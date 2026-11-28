@@ -1,7 +1,7 @@
 {
-  "web": 85,
+  "web": 86,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "Polish: combo text for gate streaks, animated boss intros, 4 new music tracks (20 total) and the 🌳 ball family tree"
+  "notes": "Unlock button fills up like a progress bar and shows the time until you can afford the next stage"
 }
