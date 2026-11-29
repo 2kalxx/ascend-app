@@ -1,7 +1,7 @@
 {
-  "web": 93,
+  "web": 94,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "PC: the upgrades/stages panel is always shown (a phone save with hidden upgrades left it empty)"
+  "notes": "PC: upgrades panel scrolls, everything fits on screen (UI scale follows the window size / Windows display scaling), side buttons visible"
 }
