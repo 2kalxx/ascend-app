@@ -1,0 +1,11 @@
+import * as ResEdit from 'resedit'; import * as PE from 'pe-library'; import fs from 'fs';
+const exe='dist/Zen Drop-win32-x64/Zen Drop.exe';
+const data=fs.readFileSync(exe); const e=PE.NtExecutable.from(data,{ignoreCert:true}); const res=PE.NtExecutableResource.from(e);
+const ico=ResEdit.Data.IconFile.from(fs.readFileSync('app/zendrop.ico'));
+const groups=ResEdit.Resource.IconGroupEntry.fromEntries(res.entries);
+const gid=groups.length?groups[0].id:1, lang=groups.length?groups[0].lang:1033;
+ResEdit.Resource.IconGroupEntry.replaceIconsForResource(res.entries,gid,lang,ico.icons.map(i=>i.data));
+const vi=ResEdit.Resource.VersionInfo.fromEntries(res.entries)[0];
+vi.setStringValues({lang:1033,codepage:1200},{FileDescription:'Zen Drop',ProductName:'Zen Drop',CompanyName:'Junii',OriginalFilename:'Zen Drop.exe',InternalName:'Zen Drop',LegalCopyright:'Junii'});
+vi.setFileVersion(1,0,0,0); vi.setProductVersion(1,0,0,0); vi.outputToResourceEntries(res.entries);
+res.outputResource(e); fs.writeFileSync(exe,Buffer.from(e.generate())); console.log('ok',gid,lang);
