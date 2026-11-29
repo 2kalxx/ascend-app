@@ -1,7 +1,7 @@
 {
-  "web": 98,
+  "web": 99,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "Auto ball limit now also reacts to slow drawing: if the game still runs below 30 fps when the board is full, it lowers the ball limit step by step until it runs smoothly"
+  "notes": "☁️ Cloud sync (☰): same progress on PC and phone automatically through a secret file on your GitHub – one-time key setup on each device"
 }
