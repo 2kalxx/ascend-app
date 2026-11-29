@@ -1,7 +1,7 @@
 {
-  "web": 87,
+  "web": 88,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "Big update: shooting stars, ball rain, workshop sales, Bell Tower machine, weekly recap, AUTO log, gate heatmap, Wanderers card set, all colours take turns when the board is full, and more"
+  "notes": "Stages 1–5 rebuilt with 5 brand-new machines (Roller Bed, Mangle Rollers, Tilt Trays, Revolving Doors, Pop-up Pins); cups only turn when full"
 }
