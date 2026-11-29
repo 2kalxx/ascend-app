@@ -104,7 +104,7 @@ body.desk .row:hover,body.desk .srow2:hover{background:#34363d}body.desk button{
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 91; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 92; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 let NF="short"; /* v87: number format – "short" (K, M, B …) or "sci" (1.23e15) */
@@ -1508,16 +1508,24 @@ const HUB=[["🏅","Season pass",()=>showSeason(),()=>1],["🎪","Weekly event",
 function showHub(){ const items=HUB.filter(h=>h[3]()); const L=popup(`<h1>🎒 More</h1><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">${items.map((h,i)=>`<button class="btn g" data-hub="${i}" style="margin:0;padding:14px 6px;font-size:14px"><div style="font-size:26px">${h[0]}</div>${h[1]}</button>`).join("")}</div><button class="btn" id="ok">Close</button>`);
   L.querySelectorAll("[data-hub]").forEach(b=>b.onclick=()=>{ L.innerHTML=""; items[+b.dataset.hub][2](); }); }
 /* v81 save backup: copy a code / download a file, and import it again */
-function showBackup(){ save(true); const code=btoa(unescape(encodeURIComponent(localStorage.getItem(LS)||JSON.stringify(S))));
-  const L=popup(`<h1>💾 Save backup</h1><p>Copy this code (or download the file) and keep it somewhere safe. Paste a code below to restore a save.</p><textarea id="bk" readonly style="width:100%;height:90px;margin-top:8px;border-radius:9px;background:#1d1e22;color:#bbb;border:1px solid #444;font-size:10px;padding:6px">${code}</textarea>
+/* v92: short backup codes – logs/graphs left out and the rest compressed ("ZD2:" prefix); old long codes still restore */
+const b64u8=u=>{ let s_=""; for(let i=0;i<u.length;i+=0x8000) s_+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000)); return btoa(s_); };
+async function packSave(){ const o=Object.assign({},S); delete o.alog; delete o.hist; delete o.offSh; const js=JSON.stringify(o);
+  try{ if(typeof CompressionStream!=="undefined"){ const buf=await new Response(new Blob([js]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer(); return "ZD2:"+b64u8(new Uint8Array(buf)); } }catch(e){}
+  return btoa(unescape(encodeURIComponent(js))); }
+async function unpackSave(raw){ raw=String(raw||"").replace(/[\s\u00a0\u200b-\u200d\ufeff]+/g,""); /* spaces, line breaks and invisible characters from chats/docs are ignored */
+  if(raw.startsWith("ZD2:")){ const bin=atob(raw.slice(4)), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); const txt=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text(); return JSON.parse(txt); }
+  try{ return JSON.parse(decodeURIComponent(escape(atob(raw)))); }catch(e){ return JSON.parse(raw); } }
+async function showBackup(){ save(true); const code=await packSave();
+  const L=popup(`<h1>💾 Save backup</h1><p>Copy this code (or download the file) and keep it somewhere safe. <small style="color:#9aa0aa">(${code.length.toLocaleString("de-DE")} characters)</small> Paste a code below to restore a save.</p><textarea id="bk" readonly style="width:100%;height:90px;margin-top:8px;border-radius:9px;background:#1d1e22;color:#bbb;border:1px solid #444;font-size:10px;padding:6px">${code}</textarea>
     <button class="btn" id="bcopy">📋 Copy code</button><button class="btn g" id="bfile">⬇️ Download file</button>
     <p style="margin-top:10px;text-align:left;font-weight:800;color:#fff">Restore</p><textarea id="bin" placeholder="Paste a backup code here" style="width:100%;height:70px;margin-top:6px;border-radius:9px;background:#1d1e22;color:#fff;border:1px solid #444;font-size:11px;padding:6px"></textarea><button class="btn g" id="bload">📂 Load a backup file</button><input type="file" id="bfin" accept=".txt,text/plain" style="display:none"><button class="btn g" id="bimp">♻️ Restore this save</button><button class="btn" id="ok">Close</button>`);
   L.querySelector("#bcopy").onclick=()=>{ const t=L.querySelector("#bk"); t.select(); let ok=false; try{ ok=document.execCommand("copy"); }catch(e){} try{ navigator.clipboard&&navigator.clipboard.writeText(code); ok=true; }catch(e){} floatText(ok?"📋 Copied":"Select the code and copy it",innerWidth/2-60,innerHeight/2); };
   L.querySelector("#bfile").onclick=()=>{ try{ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([code],{type:"text/plain"})); a.download="zendrop-save-"+new Date().toISOString().slice(0,10)+".txt"; document.body.appendChild(a); a.click(); a.remove(); }catch(e){ floatText("Download not available – copy the code instead",innerWidth/2-120,innerHeight/2); } };
   L.querySelector("#bload").onclick=()=>L.querySelector("#bfin").click(); /* v91: restore from a downloaded .txt file (handy on PC) */
   L.querySelector("#bfin").onchange=e=>{ const f=e.target.files&&e.target.files[0]; if(!f) return; const rd=new FileReader(); rd.onload=()=>{ L.querySelector("#bin").value=String(rd.result||"").trim(); L.querySelector("#bimp").click(); }; rd.readAsText(f); };
-  L.querySelector("#bimp").onclick=()=>{ const raw=L.querySelector("#bin").value.trim(); let st=null; try{ st=JSON.parse(decodeURIComponent(escape(atob(raw)))); }catch(e){ try{ st=JSON.parse(raw); }catch(_){} }
-    if(!st||typeof st!=="object"||!(st.unlocked>=1)||!(st.rate instanceof Array)){ floatText("❌ That is not a valid Zen Drop save",innerWidth/2-110,innerHeight/2); return; }
+  L.querySelector("#bimp").onclick=async()=>{ const raw=L.querySelector("#bin").value; let st=null; try{ st=await unpackSave(raw); }catch(e){}
+    if(!st||typeof st!=="object"||!(st.unlocked>=1)||!(st.rate instanceof Array)){ floatText(raw.replace(/\s/g,"").length>=19990&&!raw.includes("ZD2:")?"❌ The code is cut off – copy a new (short) code":"❌ That is not a valid Zen Drop save",innerWidth/2-130,innerHeight/2); return; }
     popup(`<h1>Restore save?</h1><p>Stage ${st.unlocked} · best ${st.best||st.unlocked} · ${money(st.total||0)} earned. Your current progress will be replaced.</p><button class="btn" id="yes">Restore</button><button class="btn g" id="no">Cancel</button>`,{yes:()=>{ window.__noSave=true; try{ localStorage.setItem(LS,JSON.stringify(st)); }catch(e){} location.reload(); }}); }; }
 $("ballCount").onclick=()=>popup(`<div style="font-size:36px">⚡</div><h1>Ball limit</h1><p>The board holds up to <b>${ballCap().toLocaleString("de-DE")}</b> balls – as many as your phone moves smoothly (it adjusts itself). When it's full, most new balls pay their value <b>instantly</b> (⚡) and a slow trickle keeps dropping at the top, so you lose nothing.</p><p style="margin-top:8px">Tip: 🧱 shrinking obstacles in the STAGES tab makes balls flow faster, so more of them fit on the board.</p><button class="btn" id="ok">OK</button>`);
 function openMenu(){ const L=$("layer");

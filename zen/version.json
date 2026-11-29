@@ -1,7 +1,7 @@
 {
-  "web": 91,
+  "web": 92,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "PC version: wide 1920×1080 layout (board left, upgrades right), keyboard shortcuts, fullscreen, bring your phone progress via save code or backup file"
+  "notes": "Save backup codes are now ~10× shorter (compressed), so they no longer get cut off when pasted into notes/docs; restore ignores spaces and line breaks"
 }
