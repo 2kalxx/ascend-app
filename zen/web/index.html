@@ -85,7 +85,7 @@ canvas{display:block;touch-action:none}
 /* v91: PC layout (wide screens, made for 1920×1080 fullscreen): board on the left, top bar + upgrades on the right */
 body.desk #app{display:grid;grid-template-columns:1fr 600px;grid-template-rows:auto auto 1fr;grid-template-areas:"board top" "board unlock" "board panel";background:radial-gradient(ellipse at 40% 50%,#33302c 0%,#232326 70%)}
 body.desk #wrap{grid-area:board}body.desk #top{grid-area:top;zoom:1.35;padding:14px 14px 4px;background:#1d1e22}body.desk #unlockBar{grid-area:unlock;zoom:1.35;padding:6px 14px 8px;background:#1d1e22}
-body.desk #panel{grid-area:panel;height:auto;zoom:1.35;border-top:1px solid #33353b}body.desk #hideB,body.desk #showB{display:none!important}
+body.desk #panel{grid-area:panel;height:auto;zoom:1.35;border-top:1px solid #33353b}body.desk #hideB,body.desk #showB{display:none!important}body.desk #panel.hid{display:flex!important} /* v93: on PC the upgrades are always shown (saves from the phone may have them hidden) */
 body.desk #wrap canvas#cv{box-shadow:0 0 0 2px #3a332c,0 0 60px rgba(0,0,0,.6);border-radius:6px}
 body.desk #ballCount,body.desk #tl,body.desk #jump{zoom:1.3}body.desk #mm{width:16px;top:60px;height:calc(100% - 120px)}
 body.desk .pop{zoom:1.35;left:calc(50% / 1.35);top:calc(50% / 1.35);max-height:calc(90vh / 1.35)}body.desk .menu .sh{max-height:calc(90vh / 1.25)}body.desk .float{font-size:20px}body.desk .menu{align-items:center;justify-content:center}body.desk .menu .sh{width:560px;border-radius:18px;zoom:1.25}
@@ -104,7 +104,7 @@ body.desk .row:hover,body.desk .srow2:hover{background:#34363d}body.desk button{
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 92; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 93; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 let NF="short"; /* v87: number format – "short" (K, M, B …) or "sci" (1.23e15) */

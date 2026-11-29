@@ -1,7 +1,7 @@
 {
-  "web": 92,
+  "web": 93,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "Save backup codes are now ~10× shorter (compressed), so they no longer get cut off when pasted into notes/docs; restore ignores spaces and line breaks"
+  "notes": "PC: the upgrades/stages panel is always shown (a phone save with hidden upgrades left it empty)"
 }
