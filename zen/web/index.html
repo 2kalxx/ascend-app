@@ -96,7 +96,7 @@ canvas{display:block;touch-action:none}
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 89; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 90; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 let NF="short"; /* v87: number format – "short" (K, M, B …) or "sci" (1.23e15) */
@@ -476,18 +476,22 @@ function buildStage(L){
     b.movs.push({x1:132,y1:oy+y+130,x2:228,y2:oy+y+130,dx:106,dy:0,w:12,per:2.2,open:0.55,ph:y/100,mode:"gate",p:0,vx:0,vy:0,cur:{x1:132,y1:oy+y+130,x2:228,y2:oy+y+130,w:12}}); };
   const DESIGN={
    // v88: stages 1-5 are five brand-new machines (user request) – rollers, mangles, rocking trays, revolving doors, pop-up pins
-   1:[210,(y,i)=>{ const d=i%2?-1:1, X=x=>d>0?x:W-x; /* ROLLER BED: a tilted row of spinning rollers carries the balls sideways, a gold peg catches them where they drop off */
-      S_(X(0),y,X(44),y+30,12); for(let j=0;j<7;j++){ ROLL(X(58+j*30),y+40+j*16,13,17*d); if(j%2===0) b.circ[b.circ.length-1].gold=1; } /* v89: steeper and faster so big streams never heap up; the golden roller pays when a ball lands on it */ C_(X(275),y+175,10,{gold:1}); b.bins.push({y:oy+y+198,xs:d>0?[0,226,310,W]:[0,50,134,W],m:[1,4,1]}); }], /* v89: ×4 slot where the bed drops its balls */
-   2:[190,(y,i)=>{ /* MANGLE ROLLERS: a funnel feeds two big rollers that turn inwards and pull the balls through the gap between them */
-      S_(0,y,44,y+40,12); S_(W,y,W-44,y+40,12); const o_=i%2?-1:1; ROLL(180-90*o_,y+100,30,4.5*o_); ROLL(180,y+100,30,-4.5*o_); ROLL(180+90*o_,y+100,30,-4.5*o_); b.circ[b.circ.length-2].gold=1; b.bins.push({y:oy+y+170,xs:[0,90,135,225,270,W],m:[1,3,1,3,1]}); }], /* v89: golden middle roller + ×3 slots under the two gaps */ /* v89: three big rollers side by side – two pull balls through their gaps, the open sides let big streams pass */
-   3:[200,(y,i)=>{ const L_=i%2===0; /* TILT TRAYS: wide trays rock to a steady beat and tip the balls left and right */
-      S_(0,y+120,48,y+150,12); S_(W,y+120,W-48,y+150,12); TRAY(L_?110:250,y+80,70,0.45,2.1,i*1.3); C_(L_?250:110,y+120,11,{gold:1}); C_(L_?310:50,y+175,10,{gold:1}); }], /* v89: gold pegs where the trays fling the balls */
-   4:[240,(y,i)=>{ /* REVOLVING DOORS: a round housing with a four-arm rotor – balls enter at the top and get turned out at the bottom */
-      S_(0,y,48,y+40,12); S_(W,y,W-48,y+40,12); const cx=180, cy=y+130, R0=78, N=24; /* v89: no feed funnel – the door takes the middle of the stream, the rest falls past */
+   1:[200,(y,i)=>{ /* ROLLER BED (v90): two roller beds carry the balls inwards to the middle, a gold peg splits them onto the next beds, every drop passes a ×4 slot */
+      S_(0,y,44,y+30,12); S_(W,y,W-44,y+30,12); for(let j=0;j<4;j++){ ROLL(56+j*28,y+44+j*12,13,15); ROLL(W-56-j*28,y+44+j*12,13,-15); if(j%2===0){ b.circ[b.circ.length-1].gold=1; b.circ[b.circ.length-2].gold=1; } }
+      C_(180,y+122,12,{gold:1}); b.bins.push({y:oy+y+152,xs:[0,W],m:[4],mid:1}); }],
+   2:[230,(y,i)=>{ /* MANGLE ROLLERS: three big rollers (golden one in the middle), then a funnel leads everything through a ×3 slot in the middle */
+      S_(0,y,44,y+40,12); S_(W,y,W-44,y+40,12); const o_=i%2?-1:1; ROLL(180-90*o_,y+95,30,4.5*o_); ROLL(180,y+95,30,-4.5*o_); b.circ[b.circ.length-1].gold=1; ROLL(180+90*o_,y+95,30,-4.5*o_);
+      S_(0,y+135,128,y+185,14); S_(W,y+135,232,y+185,14); b.bins.push({y:oy+y+200,xs:[0,W],m:[3],mid:1}); }],
+   3:[230,(y,i)=>{ const L_=i%2===0; /* TILT TRAYS: a rocking tray flings the balls onto a gold peg, then a funnel leads them through a ×3 slot in the middle */
+      S_(0,y+10,48,y+40,12); S_(W,y+10,W-48,y+40,12); TRAY(L_?110:250,y+80,70,0.45,2.1,i*1.3); C_(L_?250:110,y+105,11,{gold:1});
+      S_(0,y+150,128,y+195,14); S_(W,y+150,232,y+195,14); b.bins.push({y:oy+y+210,xs:[0,W],m:[3],mid:1}); }],
+   4:[260,(y,i)=>{ /* REVOLVING DOORS: a round housing with a four-arm rotor; a funnel under it leads every ball through a ×5 slot in the middle */
+      S_(0,y,48,y+40,12); S_(W,y,W-48,y+40,12); const cx=180, cy=y+120, R0=78, N=24;
       for(let j=0;j<N;j++){ const a0=j*2*Math.PI/N, a1=(j+1)*2*Math.PI/N, m=(a0+a1)/2; if(Math.abs(m-3*Math.PI/2)<0.72||Math.abs(m-Math.PI/2)<0.62) continue; S_(cx+Math.cos(a0)*R0,cy+Math.sin(a0)*R0,cx+Math.cos(a1)*R0,cy+Math.sin(a1)*R0,10); }
-      PLUS(cx,cy,46,i%2?1.5:-1.5,i*0.4,10); b.bins.push({y:oy+cy+R0+12,xs:[0,128,232,W],m:[1,5,1]}); }], /* v89: ×5 slot right under the door */
-   5:[260,(y,i)=>{ /* POP-UP PINS: rows of pins rise and sink in a wave – the balls weave through whatever is up */
-      S_(0,y,50,y+35,12); S_(W,y,W-50,y+35,12); for(let r_=0;r_<5;r_++){ const yy=y+60+r_*40; for(let x=r_%2?55:30;x<=W-25;x+=50) b.circ.push({x:MX(x),y:oy+yy,r:7,lit:0,pop:1,ph:r_*0.45+i*0.3,gold:(r_+Math.round(x/50))%3===0?1:0}); } }], /* v89: every third pin is golden and pays when hit */
+      PLUS(cx,cy,46,i%2?1.5:-1.5,i*0.4,10); S_(0,cy+20,118,cy+100,14); S_(W,cy+20,242,cy+100,14); b.bins.push({y:oy+cy+114,xs:[0,W],m:[5],mid:1}); }],
+   5:[320,(y,i)=>{ /* POP-UP PINS: rows of pins rise and sink in a wave (every third one golden), then a funnel leads everything through a ×3 slot in the middle */
+      S_(0,y,50,y+35,12); S_(W,y,W-50,y+35,12); for(let r_=0;r_<5;r_++){ const yy=y+60+r_*40; for(let x=r_%2?55:30;x<=W-25;x+=50) b.circ.push({x:MX(x),y:oy+yy,r:7,lit:0,pop:1,ph:r_*0.45+i*0.3,gold:(r_+Math.round(x/50))%3===0?1:0}); }
+      S_(0,y+245,128,y+290,14); S_(W,y+245,232,y+290,14); b.bins.push({y:oy+y+302,xs:[0,W],m:[3],mid:1}); }],
    6:[260,(y,i)=>{ XB(i%2?250:110,y+90,70,i%2?-1.2:1.2); XB(i%2?110:250,y+180,70,i%2?1.2:-1.2,Math.PI/4); C_(i%2?60:300,y+45,15,{bump:1}); C_(i%2?300:60,y+235,15,{bump:1}); }], // bumper crosses
    7:[240,(y,i)=>{ [45,135,225,315].forEach((x,j)=>PLUS(x,y+60,42,(j%2?-1:1)*1.6,j%2?Math.PI/4:0,9)); PLUS(80,y+175,24,i%2?-1.8:1.8,0,9); PLUS(280,y+175,24,i%2?1.8:-1.8,0,9); BAR(180,y+175,48,i%2?2:-2); }], // gear wall
    8:[640,(y,i)=>{ S_(120,y,120,y+455,14); S_(240,y,240,y+455,14); for(let j=0;j<4;j++) for(const [x,q] of [[60,0],[180,1],[300,2]]) BAR(x,y+70+j*110,50,((j+q)%2?-1:1)*1.8,j*0.7);
@@ -1032,7 +1036,7 @@ function step(dt,sim){ tankN=tankBalls(); statTick(dt);
   if(!sim){ const L0=stageAt(cam), L1=stageAt(cam+viewH); for(let L=L0;L<=L1;L++){ const s=STG[L]; if(!s) continue; for(const c of s.circ) if(c.lit>0) c.lit-=dt*3; for(const q of s.gates) if(q.lit>0) q.lit-=dt*3; }
     for(const p of pops){ p.t-=dt; p.y-=dt*24; } pops=pops.filter(p=>p.t>0); chimeT=Math.max(0,chimeT-dt);
     camV*=Math.pow(0.02,dt); if(!dragging&&Math.abs(camV)>2){ cam+=camV*dt; clampCam(); }
-    if(S.follow&&!dragging){ /* follow cam: always keeps the leading (lowest) ball in view */ let ly=-1, lb=null; for(const b of balls) if(b.y>ly){ ly=b.y; lb=b; } folB=lb; if(lb){ cam+=(lb.y-viewH*0.45-cam)*Math.min(1,dt*4); clampCam(); } } }
+    if(S.follow&&!dragging){ /* follow cam: keeps the leading (lowest) ball in view – or (v90) one random ball until it finishes, then the next */ let lb=null; if(S.follow==="rand"){ lb=folB&&balls.includes(folB)?folB:balls.length?balls[(Math.random()*balls.length)|0]:null; } else { let ly=-1; for(const b of balls) if(b.y>ly){ ly=b.y; lb=b; } } folB=lb; if(lb){ cam+=(lb.y-viewH*0.45-cam)*Math.min(1,dt*4); clampCam(); } } }
   if(gt-winStart>4){ rateNow=earnWin/(gt-winStart); earnWin=0; winStart=gt; S.avg=rateNow; }
 }
 let pops=[];
@@ -1223,6 +1227,7 @@ function render(){
     ctx.lineCap="round"; for(const m of s.movs){ const c=m.cur; ctx.strokeStyle=OB; ctx.lineWidth=c.w; ctx.beginPath(); ctx.moveTo(c.x1,c.y1); ctx.lineTo(c.x2,c.y2); ctx.stroke(); ctx.strokeStyle=m.mode==="lift"?AC:m.mode==="sine"?"#3fd6e8":"#ff9f1c"; ctx.lineWidth=3; ctx.stroke(); }
     // 2.0 machine decorations
     for(const q of s.bins){ if(q.y<cam-30||q.y>cam+viewH+30) continue; ctx.font="900 11px system-ui"; ctx.textAlign="center";
+      if(q.mid){ /* v90: one multiplier in the middle of the funnel neck */ ctx.save(); ctx.globalAlpha=0.85; ctx.fillStyle="rgba(255,176,32,.22)"; roundBox(130,q.y-4,100,8,4); ctx.fill(); ctx.globalAlpha=1; ctx.fillStyle="#2a1d00"; roundBox(156,q.y+6,48,20,10); ctx.fill(); ctx.strokeStyle="#ffd400"; ctx.lineWidth=2; ctx.stroke(); ctx.fillStyle="#ffd400"; ctx.font="900 13px system-ui"; ctx.textAlign="center"; ctx.fillText("×"+q.m[0],180,q.y+21); ctx.restore(); ctx.textAlign="left"; continue; }
       for(let j=0;j<q.m.length;j++){ const cx=(q.xs[j]+q.xs[j+1])/2; ctx.fillStyle=q.m[j]>=5?"#ffd400":q.m[j]>=3?"#ffb020":"#f0e4d0"; ctx.fillText("×"+q.m[j],cx,q.y-6);
         if(q.sort){ let n=0; for(let k=j;k<TYPES.length;k+=3){ if(!S.rate[k]) continue; ctx.fillStyle=TYPES[k].col; ctx.beginPath(); ctx.arc(cx-21+(n%6)*8.5,q.y-28-Math.floor(n/6)*9,3.2,0,7); ctx.fill(); n++; } } } ctx.textAlign="left"; }
     for(const z of s.merges){ if(z.y2<cam||z.y1>cam+viewH) continue; ctx.save(); ctx.strokeStyle="#c06bff"; ctx.globalAlpha=0.35+0.25*Math.sin(gt*3); ctx.lineWidth=3; roundBox(z.x1+6,z.y1+12,z.x2-z.x1-12,z.y2-z.y1-24,12); ctx.stroke(); ctx.globalAlpha=0.9; ctx.font="900 10px system-ui"; ctx.textAlign="center"; ctx.fillStyle="#e2b8ff"; ctx.fillText("✨ MERGE LAB ✨",(z.x1+z.x2)/2,z.y1+28); ctx.restore(); }
@@ -1473,10 +1478,10 @@ function drawMini(){ const r=mm.getBoundingClientRect(), dpr=Math.min(2,devicePi
 function mmGo(e){ if(S.follow) setFollow(false); const r=mm.getBoundingClientRect(), M=Math.min(NST,S.unlocked+1), f=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height)); cam=f*OY[M+1]-viewH/2; camV=0; clampCam(); }
 let mmDown=false; mm.addEventListener("pointerdown",e=>{ mmDown=true; try{ mm.setPointerCapture(e.pointerId); }catch(_){} mmGo(e); e.stopPropagation(); });
 mm.addEventListener("pointermove",e=>{ if(mmDown) mmGo(e); }); mm.addEventListener("pointerup",()=>{ mmDown=false; }); mm.addEventListener("pointercancel",()=>{ mmDown=false; });
-function setFollow(on){ S.follow=!!on; $("jFol").classList.toggle("on",S.follow); if(!S.follow) folB=null; save(true); }
-$("jFol").onclick=()=>{ setFollow(!S.follow); floatText(S.follow?"👁 Following the leading ball":"👁 Follow off",innerWidth/2-90,innerHeight/2); };
+function setFollow(on){ S.follow=on==="rand"?"rand":!!on; $("jFol").classList.toggle("on",!!S.follow); $("jFol").textContent=S.follow==="rand"?"🎲":"👁"; folB=null; save(true); }
+$("jFol").onclick=()=>{ setFollow(!S.follow?true:S.follow==="rand"?false:"rand"); /* v90: off → leading ball → random ball → off */ floatText(S.follow==="rand"?"🎲 Following a random ball":S.follow?"👁 Following the leading ball":"👁 Follow off",innerWidth/2-90,innerHeight/2); };
 $("jTop").onclick=()=>{ setFollow(false); goTo(1); }; $("jEnd").onclick=()=>{ setFollow(false); goTo(Math.min(NST,S.unlocked)); };
-if(S.follow) $("jFol").classList.add("on");
+if(S.follow){ $("jFol").classList.add("on"); if(S.follow==="rand") $("jFol").textContent="🎲"; }
 // drag to scroll, tap to drop a ball / unlock
 let pd=null, lastY=0, lastTime=0;
 cv.addEventListener("pointerdown",e=>{ pd={x:e.clientX,y:e.clientY,cam,moved:false}; lastY=e.clientY; lastTime=performance.now(); dragging=true; camV=0; try{ cv.setPointerCapture(e.pointerId); }catch(_){} });

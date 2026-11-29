@@ -1,7 +1,7 @@
 {
-  "web": 89,
+  "web": 90,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "Stages 1–5 tuned: no more ball heaps on the Roller Bed, faster flow, and much more profit (golden rollers, ×3–×5 slots, gold pegs, golden pins)"
+  "notes": "Stages 1–5: every machine now funnels all balls through one multiplier in the middle (×3–×5); follow button can follow a random ball (🎲)"
 }
