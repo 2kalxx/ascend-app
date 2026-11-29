@@ -14,3 +14,7 @@ Build on Linux (no wine needed):
     (cd dist && mv "Zen Drop-win32-x64" "Zen Drop" && zip -qr -9 ../ZenDrop-Windows.zip "Zen Drop")
 
 Web updates do NOT need a rebuild – the app downloads them itself.
+
+Installer (no wine needed): makensis from electron-builder's nsis-3.0.4.1 bundle (linux/makensis, NSISDIR set to the bundle):
+
+    NSISDIR=<bundle> <bundle>/linux/makensis setup.nsi    # → ZenDrop-Setup.exe (installs to %LOCALAPPDATA%\Programs\Zen Drop, shortcuts, uninstaller)
