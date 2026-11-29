@@ -1,7 +1,7 @@
 {
-  "web": 94,
+  "web": 95,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "PC: upgrades panel scrolls, everything fits on screen (UI scale follows the window size / Windows display scaling), side buttons visible"
+  "notes": "FPS limit in ☰: Auto (default – drops to 60/45/30 fps when it stutters, goes back up when there's room), Max, 30, 60, 120"
 }
