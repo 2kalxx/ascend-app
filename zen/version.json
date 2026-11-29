@@ -1,7 +1,7 @@
 {
-  "web": 90,
+  "web": 91,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "Stages 1–5: every machine now funnels all balls through one multiplier in the middle (×3–×5); follow button can follow a random ball (🎲)"
+  "notes": "PC version: wide 1920×1080 layout (board left, upgrades right), keyboard shortcuts, fullscreen, bring your phone progress via save code or backup file"
 }
