@@ -90,6 +90,7 @@ body.desk #wrap canvas#cv{box-shadow:0 0 0 2px #3a332c,0 0 60px rgba(0,0,0,.6);b
 body.desk #ballCount,body.desk #tl,body.desk #jump{zoom:var(--dz,1.3)}body.desk #mm{width:16px;top:60px;height:calc(100% - 120px)}
 body.desk .pop{zoom:var(--dz,1.35);left:calc(50% / var(--dz,1.35));top:calc(50% / var(--dz,1.35));max-height:calc(90vh / var(--dz,1.35))}body.desk .menu .sh{max-height:calc(90vh / var(--dz,1.25))}body.desk .float{font-size:20px}body.desk .menu{align-items:center;justify-content:center}body.desk .menu .sh{width:560px;border-radius:18px;zoom:var(--dz,1.25)}
 body.desk .row:hover,body.desk .srow2:hover{background:#34363d}body.desk button{cursor:pointer}body.desk .buy.ok:hover{filter:brightness(1.12)}
+#fpsB{position:absolute;left:8px;top:42px;z-index:3;font:800 11px system-ui;padding:2px 7px;border-radius:8px;background:rgba(20,21,24,.75);color:#7dff9a;pointer-events:none;font-variant-numeric:tabular-nums}body.desk #fpsB{zoom:var(--dz,1.3)}
 </style>
 </head>
 <body>
@@ -97,14 +98,14 @@ body.desk .row:hover,body.desk .srow2:hover{background:#34363d}body.desk button{
   <div id="top"><button class="icon" id="menuB">☰</button><div class="money"><b id="coinT">$0</b><small id="rateT">$0/s</small></div>
     <button class="icon" id="cardB">🃏<span class="badge" id="cardN" style="display:none"></span></button><button class="icon" id="perkB">⭐</button><button class="icon" id="troB">🏆<span class="badge" id="troN" style="display:none"></span></button><button class="icon" id="musB">🎵</button><button class="icon" id="sndB">🔔</button></div>
   <div id="unlockBar"><button id="unlockB"></button><button id="rebB" style="display:none">♻️</button></div>
-  <div id="wrap"><canvas id="cv"></canvas><div id="ballCount"></div><div id="tl"><button id="questB">📜<span class="badge" id="questN" style="display:none"></span></button></div><button id="showB">▲ Upgrades</button><canvas id="mm"></canvas><div id="jump"><button id="hubB" title="More">🎒</button><button id="jFol" title="Follow the leading ball">👁</button><button id="jTop">⤒</button><button id="jEnd">⤓</button></div></div>
+  <div id="wrap"><canvas id="cv"></canvas><div id="ballCount"></div><div id="tl"><button id="questB">📜<span class="badge" id="questN" style="display:none"></span></button></div><div id="fpsB"></div><button id="showB">▲ Upgrades</button><canvas id="mm"></canvas><div id="jump"><button id="hubB" title="More">🎒</button><button id="jFol" title="Follow the leading ball">👁</button><button id="jTop">⤒</button><button id="jEnd">⤓</button></div></div>
   <div id="panel"><div id="tabs"><button class="t on" data-t="balls">BALLS</button><button class="t" data-t="stage">STAGES</button><button class="t" data-t="shop">🔧 SHOP</button><div id="modes"><button data-m="1" class="on">x1</button><button data-m="10">x10</button><button data-m="max">MAX</button><button id="autoB">AUTO</button></div><button id="hideB" title="Hide upgrades">▼</button></div><div id="list"></div></div>
 </div>
 <div id="layer"></div>
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 95; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 96; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 let NF="short"; /* v87: number format – "short" (K, M, B …) or "sci" (1.23e15) */
@@ -1368,7 +1369,10 @@ document.querySelectorAll("#tabs .t").forEach(b=>b.onclick=()=>{ S.tab=b.dataset
 document.querySelectorAll("#modes [data-m]").forEach(b=>b.onclick=()=>{ S.mode=b.dataset.m; document.querySelectorAll("#modes [data-m]").forEach(x=>x.classList.toggle("on",x===b)); uiList(true); });
 function tankBalls(){ let n=0; for(let L=1;L<=S.unlocked;L++){ const s=STG[L]; if(s){ for(const d of s.doors) n+=d.pile.length; for(const c of s.cups) n+=c.pile.length; } } return n; }
 function etaTick(){ document.querySelectorAll("#list [data-eta]").forEach(e=>{ const c=+e.dataset.eta, t=S.coins>=c||!(rateNow>0)?"UNLOCK":"⏱ "+fmtT((c-S.coins)/rateNow); if(e.textContent!==t) e.textContent=t; }); }
-function uiTop(){ if(typeof syncAuto==='function') syncAuto(); etaTick();
+const fpsOn=()=>S.showFps===undefined?isDesk():!!S.showFps; /* shown on PC by default, on the phone only when switched on */
+let fpsUiT=0; function fpsTick(){ try{ fpsTick0(); }catch(e){} /* the fps variables are defined further down; skip until the game loop runs */ }
+function fpsTick0(){ const el=$("fpsB"); if(!el) return; if(!fpsOn()){ el.style.display="none"; return; } el.style.display="block"; const now=performance.now(); if(now-fpsUiT<500) return; fpsUiT=now; const f=Math.round(fpsA), c=fpsCapNow(); el.textContent=f+" fps"+(S.fpsCap===-1&&c?" · auto "+c:""); el.style.color=f>=50?"#7dff9a":f>=30?"#ffd400":"#ff6b6b"; if(isDesk()){ const tl=$("tl"); el.style.left=tl.style.left||""; } else el.style.left=""; } /* v96: live FPS counter (top left) */
+function uiTop(){ if(typeof syncAuto==='function') syncAuto(); etaTick(); fpsTick();
   $("coinT").textContent=money(S.coins); $("rateT").textContent=money(rateNow)+"/s · "+S.unlocked+"/"+NST+" stages"+(S.pm>1?" · ♻️×"+mx(S.pm):"");
   const rb=$("rebB"); rb.style.display=(S.unlocked>=REB_MIN||S.rebirths)?"block":"none"; rb.textContent=S.unlocked>=REB_MIN?"♻️ ×"+mx(rebGain()):"♻️"; rb.className=S.unlocked>=REB_MIN?(rebAfter()>=1.5*(S.pm||1)?"ok":"ok calm"):""; /* pulses only when a rebirth adds +50% or more */ { const n=balls.length+tankBalls(), cp=ballCap(), bc=$("ballCount"), full=n>=cp; bc.classList.toggle("full",full); bc.innerHTML=(full?"⚡ Full · "+cp.toLocaleString("de-DE")+" balls":"● "+n.toLocaleString("de-DE")+" / "+cp.toLocaleString("de-DE")+" balls")+`<small style="display:block;font-size:10.5px;color:#cfd3dc">${DN[dnP][0]} ${DN[dnP][1]}${dnP===1?" · gates ×1.2":dnP===3?" · VIP ×1.5":""}</small>`+(S.chal?`<small style="display:block;font-size:10.5px;color:#ffd86b">🏁 ${CHAL[S.chal.id][1]} · stage ${S.unlocked}/${S.chal.goal}</small>`:"")+(fever>0?`<small style="display:block;font-size:10.5px;color:#9fd8ff">🌧️ Ball rain · ${Math.ceil(fever)}s · spawns ×2</small>`:"")+(sale&&gt<sale.end?`<small style="display:block;font-size:10.5px;color:#ffb020">🏷️ ${WSHOP[sale.i].name} −40% · ${fmtT(sale.end-gt)}</small>`:"")+(wx?`<small style="display:block;font-size:10.5px;color:${WORLDS[wx.w].col}">${wx.ic} ${wx.name} · ${WORLDS[wx.w].ic} ${WORLDS[wx.w].name} · ${Math.max(0,Math.ceil(wx.end-gt))}s · gates ×${wx.g}</small>`:""); }
   const L=S.unlocked+1, u=$("unlockB"); u.style.background=u.style.color="";
@@ -1535,7 +1539,7 @@ function openMenu(){ const L=$("layer");
     <div class="srow"><span>📳 Vibration</span><button class="tg ${S.haptic?"on":""}" id="th">${S.haptic?"On":"Off"}</button></div>
     <div class="srow"><span>🔋 Power saving<br><small style="color:#9aa0aa;font-size:11px">30 fps, lower resolution, simpler graphics</small></span><button class="tg ${S.eco?"on":""}" id="teco">${S.eco?"On":"Off"}</button></div>
     ${document.fullscreenEnabled?`<div class="srow"><span>⛶ Fullscreen<br><small style="color:#9aa0aa;font-size:11px">PC: press F · keys: A = AUTO, 1/2/3 = tabs, Q/W/E = x1/x10/MAX, ↑↓ scroll</small></span><button class="tg ${document.fullscreenElement?"on":""}" id="tfs">${document.fullscreenElement?"On":"Off"}</button></div>`:""}
-    <div class="srow"><span>🎞️ FPS limit<br><small style="color:#9aa0aa;font-size:11px">${S.eco?"Power saving is on (30 fps)":S.fpsCap===-1?"Auto · now ~"+Math.round(fpsA)+" fps":"now ~"+Math.round(fpsA)+" fps · lower = smoother with many balls"}</small></span><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${[[-1,"Auto"],[0,"Max"],[30,"30"],[60,"60"],[120,"120"]].map(([k,n])=>`<button class="tg ${(S.fpsCap||0)===k?"on":""}" data-fps="${k}">${n}</button>`).join("")}</span></div>
+    <div class="srow"><span>🎞️ FPS limit<br><small style="color:#9aa0aa;font-size:11px">${S.eco?"Power saving is on (30 fps)":S.fpsCap===-1?"Auto · now ~"+Math.round(fpsA)+" fps":"now ~"+Math.round(fpsA)+" fps · lower = smoother with many balls"} · <button class="tg ${fpsOn()?"on":""}" id="tfpsB" style="padding:2px 7px;font-size:10px">counter ${fpsOn()?"on":"off"}</button></small></span><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${[[-1,"Auto"],[0,"Max"],[30,"30"],[60,"60"],[120,"120"]].map(([k,n])=>`<button class="tg ${(S.fpsCap||0)===k?"on":""}" data-fps="${k}">${n}</button>`).join("")}</span></div>
     <div class="srow"><span>ℹ️ How to play</span><button class="tg" id="info">Open</button></div>
     <div class="srow"><span>📊 Stats</span><button class="tg" id="stats">Open</button></div>
     <div class="srow"><span>💾 Save backup<br><small style="color:#9aa0aa;font-size:11px">copy / download / restore your progress</small></span><button class="tg on" id="bkB">Open</button></div>
@@ -1558,6 +1562,7 @@ function openMenu(){ const L=$("layer");
   q("#ts").onclick=()=>{ S.sound=!S.sound; save(true); uiTop(); openMenu(); };
   q("#th").onclick=()=>{ S.haptic=!S.haptic; save(true); if(S.haptic) buzz(); openMenu(); };
   q("#tfs")&&(q("#tfs").onclick=()=>{ toggleFS(); setTimeout(openMenu,300); });
+  q("#tfpsB")&&(q("#tfpsB").onclick=()=>{ S.showFps=!fpsOn(); save(true); fpsTick(); openMenu(); });
   q("#teco").onclick=()=>{ S.eco=!S.eco; save(true); resize(); openMenu(); };
   q("#upd")&&(q("#upd").onclick=()=>{ try{ NATIVE.checkUpdates(); }catch(e){} });
   q("#inst")&&(q("#inst").onclick=()=>{ try{ NATIVE.installApk(); }catch(e){} });

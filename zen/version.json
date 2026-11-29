@@ -1,7 +1,7 @@
 {
-  "web": 95,
+  "web": 96,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "FPS limit in ☰: Auto (default – drops to 60/45/30 fps when it stutters, goes back up when there's room), Max, 30, 60, 120"
+  "notes": "Live FPS counter in the top left (green/yellow/red; shows the Auto fps step) – on by default on PC, switch it in ☰ → FPS limit"
 }
