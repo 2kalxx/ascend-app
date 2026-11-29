@@ -1,7 +1,7 @@
 {
-  "web": 97,
+  "web": 98,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "Live FPS counter in the top left (green/yellow/red; shows the Auto fps step) – on by default on PC, switch it in ☰ → FPS limit"
+  "notes": "Auto ball limit now also reacts to slow drawing: if the game still runs below 30 fps when the board is full, it lowers the ball limit step by step until it runs smoothly"
 }

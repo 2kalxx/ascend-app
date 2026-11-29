@@ -105,7 +105,7 @@ body.desk .row:hover,body.desk .srow2:hover{background:#34363d}body.desk button{
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 97; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 98; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 let NF="short"; /* v87: number format – "short" (K, M, B …) or "sci" (1.23e15) */
@@ -1613,19 +1613,20 @@ document.addEventListener("visibilitychange",()=>{ syncMusic(); try{ if(AC){ doc
 window.addEventListener("pagehide",()=>save(true));
 let lastT=performance.now(), uiT=0;
 let workA=0, refI=1/60, perfT=0;
-function tunePerf(dt,work){ if(dt>0.004&&dt<0.04) refI=Math.min(refI*1.002,dt); workA=workA*0.9+work*0.1; perfT+=dt; if(perfT<1) return; perfT=0; if(S.capMode>0) return; /* fixed limit chosen: no auto tuning */
+let dtA=1/60, perfHold=0; function tunePerf(dt,work){ if(dt>0.004&&dt<0.04) refI=Math.min(refI*1.002,dt); workA=workA*0.9+work*0.1; if(dt>0&&dt<0.25) dtA=dtA*0.9+dt*0.1; /* v98: real time between frames – also catches slow drawing that the JS timer misses */ perfT+=dt; if(perfT<1) return; perfT=0; if(S.capMode>0) return; /* fixed limit chosen: no auto tuning */
   const cN=S.eco?0:fpsCapNow(), target=Math.max(6.5,Math.min(cN&&1000/cN>refI*1000*1.05?26:13,capIv(cN)*0.8)), cap=S.perfCap||4000, n=balls.length+tankN;
-  if(workA>target&&n>800&&n<=cap*1.02) S.perfCap=Math.max(800,Math.round(n*0.92)); /* only while at the cap: extra balls already on the map just drain away */
-  else if(workA<target*0.7&&n>cap*0.9) S.perfCap=Math.min(100000,Math.round(cap*1.06)); }
+  const expI=capIv(cN)/1000, lag=dtA>expI*1.25&&(S.fpsCap!==-1||afLv>=AFPS.length-1); /* still too slow although Auto fps is already at its lowest step (or the fps is fixed) */
+  if((workA>target||lag)&&n>800&&n>=ballCap()*0.85&&performance.now()>perfHold){ S.perfCap=Math.max(800,Math.round(Math.min(n,ballCap())*(lag?0.9:0.92))); perfHold=performance.now()+5000; } /* only while at the cap: extra balls already on the map just drain away */
+  else if(workA<target*0.7&&dtA<expI*1.1&&n>cap*0.9) S.perfCap=Math.min(100000,Math.round(cap*1.06)); }
 let ecoSkip=false, trT=0, fpsLast=0, fpsA=60;
 /* v95: FPS limit – Max / 120 / 60 / 30, or Auto: when frames take too long (stutter) it steps down 120 → 60 → 45 → 30, and back up when there is room again */
 const AFPS=[0,120,60,45,30]; let afLv=0, afT=0, afSlow=0, afGood=0, afWork=0, afN=0;
 const fpsCapNow=()=>S.fpsCap===-1?AFPS[afLv]:(S.fpsCap||0);
 const capIv=c=>c&&1000/c>refI*1000*1.05?1000/c:refI*1000; /* ms per drawn frame */
 function autoFps(dt0,work){ if(S.fpsCap!==-1||S.eco||document.hidden) return; afWork+=work; afN++; const iv=capIv(AFPS[afLv]); if(dt0*1000>iv*2.5&&dt0<0.25) afSlow++; afT+=dt0; if(afT<2) return;
-  const w=afWork/Math.max(1,afN); afT=0; afWork=0; afN=0;
-  if((w>iv*0.85||afSlow>=4)&&afLv<AFPS.length-1){ afLv++; while(afLv<AFPS.length-1&&AFPS[afLv]&&1000/AFPS[afLv]<=refI*1000*1.05) afLv++; afGood=0; } /* stutter → lower fps */
-  else if(afLv>0){ let up=afLv-1; while(up>0&&AFPS[up]&&1000/AFPS[up]<=refI*1000*1.05) up--; const ivUp=capIv(AFPS[up]); if(w<ivUp*0.45){ if(++afGood>=3){ afLv=up; afGood=0; } } else afGood=0; }
+  const w=afWork/Math.max(1,afN), realIv=afT*1000/Math.max(1,afN); afT=0; afWork=0; afN=0;
+  if((w>iv*0.85||afSlow>=4||realIv>iv*1.25)&&afLv<AFPS.length-1){ afLv++; while(afLv<AFPS.length-1&&AFPS[afLv]&&1000/AFPS[afLv]<=refI*1000*1.05) afLv++; afGood=0; } /* stutter → lower fps */
+  else if(afLv>0){ let up=afLv-1; while(up>0&&AFPS[up]&&1000/AFPS[up]<=refI*1000*1.05) up--; const ivUp=capIv(AFPS[up]); if(w<ivUp*0.45&&realIv<iv*1.1){ if(++afGood>=3){ afLv=up; afGood=0; } } else afGood=0; }
   afSlow=0; }
 function frame(t){ { const cap=S.eco?0:fpsCapNow(); if(cap){ const iv=1000/cap, el=t-fpsLast; if(el<iv-0.5){ requestAnimationFrame(frame); return; } fpsLast=el>=iv&&el<2*iv?t-(el-iv):t; } } /* v95: FPS limit (☰) – skips screen refreshes so the game draws at most 30/60/120 times a second */
   if(S.eco){ ecoSkip=!ecoSkip; if(ecoSkip){ requestAnimationFrame(frame); return; } } /* power saving: ~30 fps, fewer physics steps, 1× resolution, no background patterns */
@@ -1636,7 +1637,7 @@ const simOpts=()=>{ const o=[]; for(let k=0;k<TYPES.length;k++){ if(!S.rate[k]){
   if(!(S.chal&&S.chal.id==="noup")) for(let L=1;L<=S.unlocked;L++){ const st=stOf(L); if(st.o<OMAX) o.push(["o"+L,costObs(L,st.o)]); if(st.g<GMAX) o.push(["g"+L,costGate(L,st.g)]); }
   WSHOP.forEach((u,i)=>{ const l=WS(u.id); if(l<u.max) o.push(["w"+i,costWs(i,l)]); }); return o; };
 function simBuy(){ for(let q=0;q<40;q++){ const o=simOpts().sort((a,b)=>a[1]-b[1])[0]; if(o&&S.coins>=o[1]) buy(o[0],true); else break; } }
-window.__z={ev87,showWeek,showAlog,wkTick,recTick,rebirth,sigOf,get gt(){return gt;},setEv:o=>{ if(o.star!=null) starNext=o.star; if(o.rain!=null) rainNext=o.rain; if(o.sale!=null) saleNext=o.sale; },get sale(){return sale;},get fever(){return fever;},get dnP(){return dnP;},get fps(){return fpsA;},get afLv(){return afLv;},autoFps,get dqc(){return [dqG,dqM];},get stB(){ const o=[]; for(let L=1;L<=6;L++){ let v=0; for(const a of stBk) v+=a[L]; o.push(Math.round(v)); } return o; },get avgNorm(){return avgNorm;},showTree,showMach,showExp,expTick,calcMach,dnTick,get MACH(){return MACH;},showBook,showChallenges,foundShiny,chalCheck,spawn,showRelics,dropRelic,calcRelics,get REL(){return REL;},bossWin,showHub,showBackup,HUB,showBuilder,transcend,openAsc,canBall,showSeason,showEvent,seaXP,evCheck,showPets,showEvo,petTick,calcPets,calcEvo,dqTick,dqNew,autoBuy,calcSets,histTick,offShares,get SETB(){return SETB;},step,getStage,OY,stageAt,setCam:y=>{ cam=y; camV=0; clampCam(); },unlockNext,goTo,MUSIC,get S(){return S;},get STG(){return STG;},get hotL(){return hotL;},checkHot,showStats,drawCard,get balls(){return balls;},get PRICES(){return PRICES;},setPrices:a=>{ PRICES=a; },
+window.__z={ev87,showWeek,showAlog,wkTick,recTick,rebirth,sigOf,get gt(){return gt;},setEv:o=>{ if(o.star!=null) starNext=o.star; if(o.rain!=null) rainNext=o.rain; if(o.sale!=null) saleNext=o.sale; },get sale(){return sale;},get fever(){return fever;},get dnP(){return dnP;},get fps(){return fpsA;},get afLv(){return afLv;},get perfDbg(){return {dtA,workA,refI,cap:S.perfCap,n:balls.length+tankN,bc:ballCap()};},autoFps,get dqc(){return [dqG,dqM];},get stB(){ const o=[]; for(let L=1;L<=6;L++){ let v=0; for(const a of stBk) v+=a[L]; o.push(Math.round(v)); } return o; },get avgNorm(){return avgNorm;},showTree,showMach,showExp,expTick,calcMach,dnTick,get MACH(){return MACH;},showBook,showChallenges,foundShiny,chalCheck,spawn,showRelics,dropRelic,calcRelics,get REL(){return REL;},bossWin,showHub,showBackup,HUB,showBuilder,transcend,openAsc,canBall,showSeason,showEvent,seaXP,evCheck,showPets,showEvo,petTick,calcPets,calcEvo,dqTick,dqNew,autoBuy,calcSets,histTick,offShares,get SETB(){return SETB;},step,getStage,OY,stageAt,setCam:y=>{ cam=y; camV=0; clampCam(); },unlockNext,goTo,MUSIC,get S(){return S;},get STG(){return STG;},get hotL(){return hotL;},checkHot,showStats,drawCard,get balls(){return balls;},get PRICES(){return PRICES;},setPrices:a=>{ PRICES=a; },
   // calibration: let a greedy player run tgt(L) seconds on L stages, the money earned becomes the price of stage L+1
   calib(N,tgt){ const dt=1/120, out=[0,150]; PRICES=PRICES.map((p,i)=>i<2?p:1e300); const m=S.mode; S.mode="1"; const t0=performance.now();
     for(let L=1;L<N;L++){ const T=tgt(L), c0=S.total; for(let t=0;t<T;t+=dt){ step(dt,true); if(((t*120)|0)%30===0) simBuy(); if(L===1&&S.coins>=150&&S.unlocked===1){} }
