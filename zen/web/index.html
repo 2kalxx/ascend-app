@@ -96,7 +96,7 @@ canvas{display:block;touch-action:none}
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 88; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 89; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 let NF="short"; /* v87: number format – "short" (K, M, B …) or "sci" (1.23e15) */
@@ -476,18 +476,18 @@ function buildStage(L){
     b.movs.push({x1:132,y1:oy+y+130,x2:228,y2:oy+y+130,dx:106,dy:0,w:12,per:2.2,open:0.55,ph:y/100,mode:"gate",p:0,vx:0,vy:0,cur:{x1:132,y1:oy+y+130,x2:228,y2:oy+y+130,w:12}}); };
   const DESIGN={
    // v88: stages 1-5 are five brand-new machines (user request) – rollers, mangles, rocking trays, revolving doors, pop-up pins
-   1:[170,(y,i)=>{ const d=i%2?-1:1, X=x=>d>0?x:W-x; /* ROLLER BED: a tilted row of spinning rollers carries the balls sideways, a gold peg catches them where they drop off */
-      S_(X(0),y,X(44),y+30,12); for(let j=0;j<8;j++){ ROLL(X(58+j*30),y+44+j*5,13,9*d); if(b.mech==="gold"&&j===4) b.circ[b.circ.length-1].gold=1; } /* golden rollers pay when a ball lands on them */ C_(X(290),y+128,10,{gold:1}); }],
-   2:[230,(y,i)=>{ /* MANGLE ROLLERS: a funnel feeds two big rollers that turn inwards and pull the balls through the gap between them */
-      S_(0,y,120,y+70,14); S_(W,y,240,y+70,14); ROLL(135,y+122,34,3.2); ROLL(225,y+122,34,-3.2); BAR(180,y+196,30,i%2?2.2:-2.2); }],
+   1:[210,(y,i)=>{ const d=i%2?-1:1, X=x=>d>0?x:W-x; /* ROLLER BED: a tilted row of spinning rollers carries the balls sideways, a gold peg catches them where they drop off */
+      S_(X(0),y,X(44),y+30,12); for(let j=0;j<7;j++){ ROLL(X(58+j*30),y+40+j*16,13,17*d); if(j%2===0) b.circ[b.circ.length-1].gold=1; } /* v89: steeper and faster so big streams never heap up; the golden roller pays when a ball lands on it */ C_(X(275),y+175,10,{gold:1}); b.bins.push({y:oy+y+198,xs:d>0?[0,226,310,W]:[0,50,134,W],m:[1,4,1]}); }], /* v89: ×4 slot where the bed drops its balls */
+   2:[190,(y,i)=>{ /* MANGLE ROLLERS: a funnel feeds two big rollers that turn inwards and pull the balls through the gap between them */
+      S_(0,y,44,y+40,12); S_(W,y,W-44,y+40,12); const o_=i%2?-1:1; ROLL(180-90*o_,y+100,30,4.5*o_); ROLL(180,y+100,30,-4.5*o_); ROLL(180+90*o_,y+100,30,-4.5*o_); b.circ[b.circ.length-2].gold=1; b.bins.push({y:oy+y+170,xs:[0,90,135,225,270,W],m:[1,3,1,3,1]}); }], /* v89: golden middle roller + ×3 slots under the two gaps */ /* v89: three big rollers side by side – two pull balls through their gaps, the open sides let big streams pass */
    3:[200,(y,i)=>{ const L_=i%2===0; /* TILT TRAYS: wide trays rock to a steady beat and tip the balls left and right */
-      S_(0,y+120,48,y+150,12); S_(W,y+120,W-48,y+150,12); TRAY(L_?110:250,y+80,70,0.45,2.1,i*1.3); }],
-   4:[250,(y,i)=>{ /* REVOLVING DOORS: a round housing with a four-arm rotor – balls enter at the top and get turned out at the bottom */
-      S_(0,y,135,y+55,14); S_(W,y,225,y+55,14); const cx=180, cy=y+140, R0=78, N=24;
+      S_(0,y+120,48,y+150,12); S_(W,y+120,W-48,y+150,12); TRAY(L_?110:250,y+80,70,0.45,2.1,i*1.3); C_(L_?250:110,y+120,11,{gold:1}); C_(L_?310:50,y+175,10,{gold:1}); }], /* v89: gold pegs where the trays fling the balls */
+   4:[240,(y,i)=>{ /* REVOLVING DOORS: a round housing with a four-arm rotor – balls enter at the top and get turned out at the bottom */
+      S_(0,y,48,y+40,12); S_(W,y,W-48,y+40,12); const cx=180, cy=y+130, R0=78, N=24; /* v89: no feed funnel – the door takes the middle of the stream, the rest falls past */
       for(let j=0;j<N;j++){ const a0=j*2*Math.PI/N, a1=(j+1)*2*Math.PI/N, m=(a0+a1)/2; if(Math.abs(m-3*Math.PI/2)<0.72||Math.abs(m-Math.PI/2)<0.62) continue; S_(cx+Math.cos(a0)*R0,cy+Math.sin(a0)*R0,cx+Math.cos(a1)*R0,cy+Math.sin(a1)*R0,10); }
-      PLUS(cx,cy,46,i%2?1.5:-1.5,i*0.4,10); }],
+      PLUS(cx,cy,46,i%2?1.5:-1.5,i*0.4,10); b.bins.push({y:oy+cy+R0+12,xs:[0,128,232,W],m:[1,5,1]}); }], /* v89: ×5 slot right under the door */
    5:[260,(y,i)=>{ /* POP-UP PINS: rows of pins rise and sink in a wave – the balls weave through whatever is up */
-      S_(0,y,50,y+35,12); S_(W,y,W-50,y+35,12); for(let r_=0;r_<5;r_++){ const yy=y+60+r_*40; for(let x=r_%2?55:30;x<=W-25;x+=50) b.circ.push({x:MX(x),y:oy+yy,r:7,lit:0,pop:1,ph:r_*0.45+i*0.3}); } }],
+      S_(0,y,50,y+35,12); S_(W,y,W-50,y+35,12); for(let r_=0;r_<5;r_++){ const yy=y+60+r_*40; for(let x=r_%2?55:30;x<=W-25;x+=50) b.circ.push({x:MX(x),y:oy+yy,r:7,lit:0,pop:1,ph:r_*0.45+i*0.3,gold:(r_+Math.round(x/50))%3===0?1:0}); } }], /* v89: every third pin is golden and pays when hit */
    6:[260,(y,i)=>{ XB(i%2?250:110,y+90,70,i%2?-1.2:1.2); XB(i%2?110:250,y+180,70,i%2?1.2:-1.2,Math.PI/4); C_(i%2?60:300,y+45,15,{bump:1}); C_(i%2?300:60,y+235,15,{bump:1}); }], // bumper crosses
    7:[240,(y,i)=>{ [45,135,225,315].forEach((x,j)=>PLUS(x,y+60,42,(j%2?-1:1)*1.6,j%2?Math.PI/4:0,9)); PLUS(80,y+175,24,i%2?-1.8:1.8,0,9); PLUS(280,y+175,24,i%2?1.8:-1.8,0,9); BAR(180,y+175,48,i%2?2:-2); }], // gear wall
    8:[640,(y,i)=>{ S_(120,y,120,y+455,14); S_(240,y,240,y+455,14); for(let j=0;j<4;j++) for(const [x,q] of [[60,0],[180,1],[300,2]]) BAR(x,y+70+j*110,50,((j+q)%2?-1:1)*1.8,j*0.7);
@@ -1198,7 +1198,7 @@ function render(){
       for(const p of s.spins) for(const e of spinEdges(p)){ ctx.lineWidth=e.w+ow; ctx.beginPath(); ctx.moveTo(e.x1,e.y1); ctx.lineTo(e.x2,e.y2); ctx.stroke(); }
       ctx.globalAlpha=locked?0.3:1; }
     for(const c of s.circ){ if(!(c.roll||c.pop)||c.y+c.r<cam||c.y-c.r>cam+viewH) continue; if(c.roll){ const a=gt*c.roll; ctx.fillStyle=c.gold?(c.lit>0?"#fff3a0":"#e0a800"):OB; ctx.beginPath(); ctx.arc(c.x,c.y,c.r,0,7); ctx.fill(); ctx.strokeStyle=c.gold?"#7a4f00":st?AC:"#ffb020"; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(c.x,c.y,c.r-2.5,0,7); ctx.stroke(); ctx.lineWidth=2.5; ctx.beginPath(); for(let j=0;j<3;j++){ const q=a+j*2.094; ctx.moveTo(c.x+Math.cos(q)*3,c.y+Math.sin(q)*3); ctx.lineTo(c.x+Math.cos(q)*(c.r-4),c.y+Math.sin(q)*(c.r-4)); } ctx.stroke(); }
-      else { const dn=pinDn(c); ctx.fillStyle=dn?"rgba(255,180,80,.22)":"#ffb020"; ctx.beginPath(); ctx.arc(c.x,c.y,dn?c.r*0.55:c.r,0,7); ctx.fill(); if(!dn){ ctx.fillStyle="#fff3c4"; ctx.beginPath(); ctx.arc(c.x-2,c.y-2,2.2,0,7); ctx.fill(); } } }
+      else { const dn=pinDn(c); ctx.fillStyle=dn?"rgba(255,180,80,.22)":c.gold?(c.lit>0?"#fff3a0":"#ffd400"):"#c97a2a"; ctx.beginPath(); ctx.arc(c.x,c.y,dn?c.r*0.55:c.r,0,7); ctx.fill(); if(!dn){ ctx.fillStyle="#fff3c4"; ctx.beginPath(); ctx.arc(c.x-2,c.y-2,2.2,0,7); ctx.fill(); } } }
     ctx.fillStyle=OB; for(const c of s.circ){ if(c.roll||c.pop||c.y+c.r<cam||c.y-c.r>cam+viewH) continue; ctx.beginPath(); ctx.arc(c.x,c.y,c.r,0,Math.PI*2); ctx.fill(); if(c.jelly){ ctx.fillStyle=c.lit>0?"rgba(255,190,235,.8)":"rgba(255,138,216,.55)"; ctx.beginPath(); ctx.arc(c.x,c.y,c.r*(1+0.06*Math.sin(gt*6+c.x)),0,Math.PI*2); ctx.fill(); ctx.fillStyle=OB; } else if(c.bump){ ctx.strokeStyle=c.lit>0?"#b6ffb6":"#39e639"; ctx.lineWidth=2.5; ctx.stroke(); } }
     for(const pg of s.polys){ ctx.beginPath(); ctx.moveTo(pg.pts[0][0],pg.pts[0][1]); for(let i=1;i<pg.pts.length;i++) ctx.lineTo(pg.pts[i][0],pg.pts[i][1]); ctx.closePath(); ctx.fill(); }
     ctx.strokeStyle=OB; ctx.lineCap=st?"round":"butt"; for(const g of s.segs){ if(g.poly) continue; ctx.lineWidth=g.w; ctx.beginPath(); ctx.moveTo(g.x1,g.y1); ctx.lineTo(g.x2,g.y2); ctx.stroke(); }
@@ -1214,7 +1214,7 @@ function render(){
       if(p.hub){ ctx.beginPath(); ctx.arc(p.x,p.y,8,0,Math.PI*2); ctx.fillStyle=OB; ctx.fill(); ctx.strokeStyle=(MLV[L]||1)>=1.24?"#ffd400":AC; ctx.lineWidth=(MLV[L]||1)>=1.24?3.5:2.5; ctx.stroke(); ctx.strokeStyle=OB; ctx.fillStyle=OB; }
       const bl=spinBalls(p); if(bl) for(const [x,y] of bl){ ctx.beginPath(); ctx.arc(x,y,p.br,0,Math.PI*2); ctx.fill(); ctx.strokeStyle="#39e639"; ctx.lineWidth=2.5; ctx.stroke(); ctx.strokeStyle=OB; } }
     if(s.mech){ ctx.lineCap="round";
-      for(const c of s.circ) if((c.gold||c.split||c.lava)&&!c.roll){ if(c.y+c.r<cam||c.y-c.r>cam+viewH) continue; ctx.beginPath(); ctx.arc(c.x,c.y,c.r,0,Math.PI*2); ctx.fillStyle=c.lava?(c.lit>0?"#ffd0a0":"#ff5a2a"):c.gold?(c.lit>0?"#fff3a0":"#ffd400"):(c.lit>0?"#ffd0ee":"#ff7fd1"); ctx.fill(); if(c.bell){ ctx.save(); ctx.fillStyle="#8a5a00"; ctx.beginPath(); ctx.arc(c.x+(c.lit>0?Math.sin(gt*40)*2:0),c.y+c.r*0.45,c.r*0.28,0,7); ctx.fill(); ctx.strokeStyle="#8a5a00"; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(c.x-c.r*0.6,c.y+c.r*0.15); ctx.lineTo(c.x+c.r*0.6,c.y+c.r*0.15); ctx.stroke(); ctx.restore(); } if(c.lava){ ctx.strokeStyle="rgba(255,180,60,"+(0.4+0.3*Math.sin(gt*4+c.x))+")"; ctx.lineWidth=3; ctx.stroke(); } }
+      for(const c of s.circ) if((c.gold||c.split||c.lava)&&!c.roll&&!c.pop){ if(c.y+c.r<cam||c.y-c.r>cam+viewH) continue; ctx.beginPath(); ctx.arc(c.x,c.y,c.r,0,Math.PI*2); ctx.fillStyle=c.lava?(c.lit>0?"#ffd0a0":"#ff5a2a"):c.gold?(c.lit>0?"#fff3a0":"#ffd400"):(c.lit>0?"#ffd0ee":"#ff7fd1"); ctx.fill(); if(c.bell){ ctx.save(); ctx.fillStyle="#8a5a00"; ctx.beginPath(); ctx.arc(c.x+(c.lit>0?Math.sin(gt*40)*2:0),c.y+c.r*0.45,c.r*0.28,0,7); ctx.fill(); ctx.strokeStyle="#8a5a00"; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(c.x-c.r*0.6,c.y+c.r*0.15); ctx.lineTo(c.x+c.r*0.6,c.y+c.r*0.15); ctx.stroke(); ctx.restore(); } if(c.lava){ ctx.strokeStyle="rgba(255,180,60,"+(0.4+0.3*Math.sin(gt*4+c.x))+")"; ctx.lineWidth=3; ctx.stroke(); } }
       if(s.pads) for(const p of s.pads){ ctx.fillStyle="#2bd97a"; roundBox(p.x-30,p.y-5,60,10,5); ctx.fill(); ctx.strokeStyle="#0b3d22"; ctx.lineWidth=2; ctx.beginPath(); for(const dx of [-14,0,14]){ ctx.moveTo(p.x+dx-5,p.y-3+((gt*3)%1)*2); ctx.lineTo(p.x+dx,p.y+2+((gt*3)%1)*2); ctx.lineTo(p.x+dx+5,p.y-3+((gt*3)%1)*2); } ctx.stroke(); }
       for(const m of s.mags){ const on=Math.sin(gt*2.1+m.ph)>=0; ctx.strokeStyle=on?"#c06bff":"rgba(192,107,255,.35)"; ctx.lineWidth=3; for(const rr of [10,30,55]){ ctx.beginPath(); ctx.arc(m.x,m.y,rr+(on?Math.sin(gt*8)*3:0),0,Math.PI*2); ctx.stroke(); } }
       for(const p of s.ports){ ctx.lineWidth=4; ctx.strokeStyle="#ff9f1c"; ctx.beginPath(); ctx.arc(p.x,p.y,13+Math.sin(gt*5)*1.5,0,Math.PI*2); ctx.stroke(); ctx.strokeStyle="#3fa8ff"; ctx.beginPath(); ctx.arc(p.bx,p.by,13+Math.cos(gt*5)*1.5,0,Math.PI*2); ctx.stroke(); }
