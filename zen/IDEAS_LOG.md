@@ -65,3 +65,7 @@ Built so far (newest last). Daily runs: read this first, never repeat an idea, a
   - 💫 Snow trail + ❄ Flake ball skin (equip in the season screen)
   - 🌨️ snowfall over the board (toggle in the Winterfest screen, off in power saving)
   - 🎄 button top-left (badge = doors to open) + Winterfest screen in 🎒; trophies Gift Opener I–III (10/100/1000) and Advent (all 24 doors)
+- 2026-12-01 – v102 (user's thank-you request: 'build all three'):
+  - 🐧 Penguin pet (unlocks at stage 10): every 5→1.5 s (by level) it marks 1–3 balls on its stage; their next gate pays the middle (best) multiplier; ≈ +30% on a test run with Lv 10 on stage 3
+  - ⛄ Snowman machine on endless stages ending in 6 (306 … 996, were filler): gold bobble hat, snowball head (eyes, carrot, top hat) + body (scarf, coal buttons), gold-peg hands, funnel into a ×8 chimney slot; those stages earn ≈1.7–4.3× (2 seeds), flow test clean, 3,600-ball burst drains fully and faster than the old filler; in the stage builder
+  - 🎆 New Year's Eve: fireworks over the board Dec 31 18:00 – Jan 1 01:00 (off in power saving), every ball pays ×2 from 23:30 to 00:30 (toast when it starts, countdown in the Winterfest screen), New Year gift once per year Jan 1–6 (Legendary+ card, 5 essence, 10 food, 30 snowflakes), trophy 'Happy New Year'
