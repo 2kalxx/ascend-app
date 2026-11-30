@@ -105,7 +105,7 @@ body.desk .row:hover,body.desk .srow2:hover{background:#34363d}body.desk button{
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 99; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 100; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 let NF="short"; /* v87: number format – "short" (K, M, B …) or "sci" (1.23e15) */
@@ -390,7 +390,7 @@ const variantOf=L=>Math.floor((L-1)/THEMES.length);
 /* stages 11-150: 14 machine types × 10 variants, every stage has its own main machine, settings, extras, shapes, colour and name */
 const MODLIST=["drum","hourglass","sluice","swings","comb","sliders","piston","clock","sieve","gears","offset","fans","stirrer","wipers","slalom","cups","crosses","bucket","paddles"];
 const FUNNELS=["sluice","piston","cups","bucket","stirrer","hourglass","comb","sieve","offset","slalom"];
-const MODNAME={bell:"Bell Tower",hourglass:"Hourglass",comb:"Comb Slots",sieve:"Spinner Sieve",offset:"Offset Funnels",slalom:"Slalom Baffles",drum:"Tumble Drums",sluice:"Sluice Gates",piston:"Piston Pinch",swings:"Pendulums",sliders:"Sliders",clock:"Clock Tower",stirrer:"Stir Necks",gears:"Gearworks",fans:"Fan Hall",wipers:"Wiper Walk",cups:"Spill Cups",bucket:"Bucket Drop",paddles:"Paddle Mill",crosses:"Cross Bumpers",ferris:"Ferris Wheel",plinko:"Plinko Board",merge:"Merge Lab",seesaw:"Seesaws",sorter:"Colour Sorter",vortex:"Vortex",spiral:"Spiral Ramp",flipper:"Flipper Alley",pater:"Paternoster",tulip:"Pachinko Tulips",wheel:"Water Wheel",tramp:"Trampolines",bumpers:"Pinball Bumpers",catapult:"Catapults",magrail:"Magnet Rail",waterfall:"Pachinko Waterfall",domino:"Domino Seesaws",tube:"Vacuum Tubes",jelly:"Jelly Blobs",iceslide:"Ice Slides"};
+const MODNAME={bell:"Bell Tower",mills:"Twin Mills",hourglass:"Hourglass",comb:"Comb Slots",sieve:"Spinner Sieve",offset:"Offset Funnels",slalom:"Slalom Baffles",drum:"Tumble Drums",sluice:"Sluice Gates",piston:"Piston Pinch",swings:"Pendulums",sliders:"Sliders",clock:"Clock Tower",stirrer:"Stir Necks",gears:"Gearworks",fans:"Fan Hall",wipers:"Wiper Walk",cups:"Spill Cups",bucket:"Bucket Drop",paddles:"Paddle Mill",crosses:"Cross Bumpers",ferris:"Ferris Wheel",plinko:"Plinko Board",merge:"Merge Lab",seesaw:"Seesaws",sorter:"Colour Sorter",vortex:"Vortex",spiral:"Spiral Ramp",flipper:"Flipper Alley",pater:"Paternoster",tulip:"Pachinko Tulips",wheel:"Water Wheel",tramp:"Trampolines",bumpers:"Pinball Bumpers",catapult:"Catapults",magrail:"Magnet Rail",waterfall:"Pachinko Waterfall",domino:"Domino Seesaws",tube:"Vacuum Tubes",jelly:"Jelly Blobs",iceslide:"Ice Slides"};
 // 10 mechanics; machine = i%14, mechanic = (i/14 + i%14)%10 → all 140 (machine, mechanic) pairs are different and both change from one stage to the next
 const MECHS=["wind","float","bouncy","flip","pulse","belt","portal","magnet","gold","split","heavy","sticky","boost","jackpot"];
 const MECH={wind:["🌬️","Windy","Gusts push the balls left and right"],float:["🪶","Floaty","Low gravity – balls drift down slowly"],bouncy:["🏀","Bouncy","Every obstacle is super bouncy"],
@@ -413,7 +413,7 @@ const PATS=["stripes","grid","dots","waves","chevrons","rings","bricks","crosses
 const styleOf=L=>{ const i=L-11; return {pal:PAL[WPAL[worldOf(L)][i%2]],pat:PATS[i%PATS.length],draw:i%3,conn:CONNS[(i*5)%CONNS.length]}; };
 const NEWM=["plinko","merge","seesaw","sorter","vortex","spiral","flipper","pater"];
 const NEW3=["tulip","wheel","tramp"], NOLD=150, NEW8=["bumpers","catapult","magrail","waterfall","domino","tube","jelly","iceslide"];
-const sigOf=L=>L>TOWER2&&L%10===3?"bell":L>NOLD&&[1,4,7].includes(L%10)?NEW8[(Math.floor((L-151)/10)*3+[1,4,7].indexOf(L%10))%NEW8.length]:L>10&&L%10===0?NEW3[(L/10-2)%3]:L>10&&L%10===5?"ferris":L>10&&(L%10===2||L%10===8)?NEWM[(Math.floor((L-11)/10)*2+(L%10===8?1:0))%NEWM.length]:MODLIST[(L-11)%MODLIST.length], roundOf=L=>Math.floor((L-11)/MODLIST.length);
+const sigOf=L=>L>TOWER2&&L%10===3?"bell":L>TOWER2&&L%10===9?"mills":L>NOLD&&[1,4,7].includes(L%10)?NEW8[(Math.floor((L-151)/10)*3+[1,4,7].indexOf(L%10))%NEW8.length]:L>10&&L%10===0?NEW3[(L/10-2)%3]:L>10&&L%10===5?"ferris":L>10&&(L%10===2||L%10===8)?NEWM[(Math.floor((L-11)/10)*2+(L%10===8?1:0))%NEWM.length]:MODLIST[(L-11)%MODLIST.length], roundOf=L=>Math.floor((L-11)/MODLIST.length);
 // stages 1-5: zig-zag ramps, bottlenecks and one gentle mechanic each
 const EARLY_MECH=[null,"gold","belt","wind","flip","boost"], EARLY_NAME=[null,"Roller Bed","Mangle Rollers","Tilt Trays","Revolving Doors","Pop-up Pins"]; /* v88: five brand-new machines */
 const nmIdx=L=>Math.floor((L-11)/10)*2+(L%10===8?1:0), isNewM=L=>L>10&&(L%10===2||L%10===8);
@@ -571,6 +571,9 @@ function buildStage(L){
     tube:q=>({h:260,f:y=>{ S_(0,y,140,y+60,14); S_(W,y,220,y+60,14); S_(0,y+150,W-110,y+200,12); (b.tubes=b.tubes||[]).push({x:180,y:oy+y+82,bx:W-55,by:oy+y+232}); }}),
     bell:q=>({h:310,f:y=>{ /* v87 endless machine: a funnel onto a pyramid of golden bells – every bell hit pays cash and rings */ S_(0,y,90,y+45,14); S_(W,y,270,y+45,14);
         for(const [x,yy] of [[180,120],[105,180],[255,180],[45,245],[180,245],[315,245]]) C_(x,y+yy,12,{gold:1,bell:1}); }}),
+    mills:q=>{ const sp=1.5+q()*0.4; return {h:250,f:y=>{ /* v100 endless machine: two counter-turning paddle mills throw the balls inwards past gold pegs, a wide funnel leads every ball through one ×6 slot in the middle */
+        S_(0,y,50,y+36,14); S_(W,y,W-50,y+36,14); PLUS(100,y+100,38,sp,0,10); PLUS(260,y+100,38,-sp,Math.PI/4,10); C_(180,y+70,9,{gold:1}); C_(180,y+140,10,{gold:1});
+        S_(0,y+160,112,y+205,14); S_(W,y+160,248,y+205,14); b.bins.push({y:oy+y+218,xs:[0,W],m:[6],mid:1}); }}; },
     jelly:q=>({h:240,f:y=>{ C_(100,y+60,26,{jelly:1,bump:1}); C_(260,y+60,26,{jelly:1,bump:1}); C_(180,y+165,30,{jelly:1,bump:1}); }}),
     iceslide:q=>({h:400,f:y=>{ for(let j=0;j<4;j++){ const yy=y+20+j*95; if(j%2) S_(W,yy,150,yy+70,12); else S_(0,yy,W-150,yy+70,12); BELT(2.6); b.segs[b.segs.length-1].ice=1; } }}),
     // ===== v67 machines =====
