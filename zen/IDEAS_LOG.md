@@ -79,3 +79,4 @@ Built so far (newest last). Daily runs: read this first, never repeat an idea, a
   - racers & mega balls never join cup piles/tanks (cups with one inside turn after 8 s), never merge or get cashed out
   - stage 1 rebuilt as ⚡ Turbo Chutes (user screenshot: 20 fps jam at 0.09 s spawns): 5 straight lanes with turbo boosters + 10 gold coin rings per unit and one full-width ×5 band – no funnel neck; stage 1 alone +35% (25 balls/s) / +63% (60/s), first 10 stages ×2; a 3,600-ball burst drains in <60 s (old: 440 still stuck); physics step time −30% under load
   - 🃏 cards screen sorted by rarity (Common → Infinite); 4 trophy groups (Grand Prix Champion, Safecracker, Kraken Keeper, Mega Ball)
+- 2026-12-01 – v105 (user screenshot): stage 1 Turbo Chutes no longer gets the automatic wall triangles/filler pegs (spawn area and between units) – balls drop straight into the lanes; ~30% fewer balls on stage 1 under heavy spawns, burst drains fully, first 10 stages +10% vs v104
