@@ -1,7 +1,7 @@
 {
-  "web": 102,
+  "web": 103,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "🐧 Penguin pet (stage 10) slides balls onto the middle of gates · ⛄ Snowman machine on endless stages ending in 6 with a ×8 chimney · 🎆 New Year's Eve: fireworks, ×2 power hour 23:30–00:30, New Year gift"
+  "notes": "🚀 Momentum: every stage unlock gives gates +25% for 60 s, stacking up to ×2"
 }
