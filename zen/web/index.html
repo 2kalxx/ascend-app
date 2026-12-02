@@ -105,7 +105,7 @@ body.desk .row:hover,body.desk .srow2:hover{background:#34363d}body.desk button{
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 105; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 106; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 let NF="short"; /* v87: number format – "short" (K, M, B …) or "sci" (1.23e15) */
@@ -740,13 +740,17 @@ function abyHit(sim){ const a=S.aby; a.b++; if(a.b<abyNeed(a.n)) return; a.b-=ab
 /* v76 pets: they live on one stage each and work on their own (no tapping); level them up with 🍖 food */
 const PETS=[{id:"owl",ic:"🦉",name:"Owl",need:25,d:l=>`Watches its stage: gates there ×${(1+0.25*l).toFixed(2)}`},{id:"bird",ic:"🐦",name:"Bird",need:50,d:l=>`Every ${Math.max(1,4-0.25*l).toFixed(2)} s it gilds a ball on its stage (value ×2 for the rest of the way)`},
   {id:"frog",ic:"🐸",name:"Frog",need:100,d:l=>`Every ${Math.max(5,22-1.5*l).toFixed(1)} s it turns a ball on its stage into a 👑 VIP`},{id:"dragon",ic:"🐉",name:"Dragon",need:150,d:l=>`Every 20 s it breathes fire on its stage: gates ×${3+0.5*l} for ${(3+0.3*l).toFixed(1)} s`},
-  {id:"penguin",ic:"🐧",name:"Penguin",need:10,d:l=>`Every ${Math.max(1.5,5-0.35*l).toFixed(2)} s it slides ${1+Math.floor(l/4)} ball${l>=4?"s":""} on its stage onto the middle of the next gate (best multiplier)`}];
+  {id:"penguin",ic:"🐧",name:"Penguin",need:10,d:l=>`Every ${Math.max(1.5,5-0.35*l).toFixed(2)} s it slides ${1+Math.floor(l/4)} ball${l>=4?"s":""} on its stage onto the middle of the next gate (best multiplier)`},
+  /* v106 Fox: hunts the slowest balls on its stage (the ones waiting in queues) and gilds them for the rest of the way */
+  {id:"fox",ic:"🦊",name:"Fox",need:75,d:l=>`Every ${Math.max(2,8-0.5*l).toFixed(1)} s it pounces on the ${l>=5?"2 slowest balls":"slowest ball"} on its stage: value ×${(1.5+0.15*l).toFixed(2)} for the rest of the way`}];
 const petLv=id=>(S.pets[id]&&S.pets[id].lv)||0, petL=id=>(S.pets[id]&&S.pets[id].L)||0, petCost=l=>Math.ceil((2+3*l)*(AE("ae7")?0.5:1));
-let owlL=0, owlM=1, petT={bird:0,frog:0,dragon:0,penguin:0}, petFx=[];
+let owlL=0, owlM=1, petT={bird:0,frog:0,dragon:0,penguin:0,fox:0}, petFx=[];
 function calcPets(){ owlL=petLv("owl")&&!petAway("owl")?petL("owl"):0; owlM=1+0.25*petLv("owl"); }
 function petTick(dt,sim){ for(const p of PETS){ const l=petLv(p.id), L=petL(p.id); if(!l||!L||L>S.unlocked||p.id==="owl"||petAway(p.id)) continue; petT[p.id]+=dt;
-    const per=p.id==="penguin"?Math.max(1.5,5-0.35*l):p.id==="bird"?Math.max(1,4-0.25*l):p.id==="frog"?Math.max(5,22-1.5*l):20; if(petT[p.id]<per) continue; petT[p.id]=0;
+    const per=p.id==="fox"?Math.max(2,8-0.5*l):p.id==="penguin"?Math.max(1.5,5-0.35*l):p.id==="bird"?Math.max(1,4-0.25*l):p.id==="frog"?Math.max(5,22-1.5*l):20; if(petT[p.id]<per) continue; petT[p.id]=0;
     if(p.id==="dragon"){ const s=STG[L]; if(s){ s.fire=gt+3+0.3*l; s.fireM=3+0.5*l; if(!sim) petFx.push({ic:"🔥",L,t:1.2}); } continue; }
+    if(p.id==="fox"){ const y0=OY[L], y1=OY[L+1], cand=[]; for(const b of balls) if(b.y>y0&&b.y<y1&&!b.race&&!b.fox&&!(b.vm>=32)) cand.push(b); cand.sort((a,c)=>(a.vx*a.vx+a.vy*a.vy)-(c.vx*c.vx+c.vy*c.vy)); const m=1.5+0.15*l;
+      for(let n=0;n<(l>=5?2:1)&&n<cand.length;n++){ const b=cand[n]; b.fox=1; b.vm=Math.min(32,(b.vm||1)*m); if(!sim) petFx.push({ic:"🦊",x:b.x,y:b.y,t:0.9}); } continue; }
     if(p.id==="penguin"){ const y0=OY[L], y1=OY[L+1], cand=[]; for(const b of balls) if(b.y>y0&&b.y<y1&&!b.peng) cand.push(b); for(let n=1+Math.floor(l/4);n>0&&cand.length;n--){ const b=cand.splice((Math.random()*cand.length)|0,1)[0]; b.peng=1; if(!sim) petFx.push({ic:"🐧",x:b.x,y:b.y,t:0.8}); } continue; }
     const y0=OY[L], y1=OY[L+1], cand=[]; for(const b of balls) if(b.y>y0&&b.y<y1&&!b.vip&&!(b.vm>=32)) cand.push(b); if(!cand.length) continue; const b=cand[(Math.random()*cand.length)|0];
     if(p.id==="bird"){ b.vm=(b.vm||1)*2; if(!sim) petFx.push({ic:"✨",x:b.x,y:b.y,t:0.8}); } else { b.vip=true; if(!sim) petFx.push({ic:"👑",x:b.x,y:b.y,t:0.8}); } } }
