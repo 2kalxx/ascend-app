@@ -1,7 +1,7 @@
 {
-  "web": 111,
+  "web": 112,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "Bosses now every 50 stages (50, 100, 150 \u2026 1000)"
+  "notes": "Boss rewards \u00d72.5: 2.5 min income, more essence/food, relic dust, a relic every win (2 on first), a card every win"
 }
