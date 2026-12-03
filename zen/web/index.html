@@ -105,7 +105,7 @@ body.desk .row:hover,body.desk .srow2:hover{background:#34363d}body.desk button{
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 109; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 110; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 let NF="short"; /* v87: number format – "short" (K, M, B …) or "sci" (1.23e15) */
@@ -509,19 +509,24 @@ function buildStage(L){
       for(const x of [72,144,216,288]) S_(x,y+12,x,y+118,8); (b.boosts=b.boosts||[]); (b.crings=b.crings||[]);
       for(let l=0;l<5;l++){ const x1=l*72+(l?6:2), x2=(l+1)*72-(l<4?6:2); b.boosts.push({x1,x2,y1:oy+y+14,y2:oy+y+116}); for(const yy of [40,92]) b.crings.push({x:(x1+x2)/2,y:oy+y+yy,w:(x2-x1)/2,lit:0}); }
       b.bins.push({y:oy+y+160,xs:[0,W],m:[5],wide:1}); }],
-   2:[230,(y,i)=>{ /* MANGLE ROLLERS: three big rollers (golden one in the middle), then a funnel leads everything through a ×3 slot in the middle */
-      S_(0,y,44,y+40,12); S_(W,y,W-44,y+40,12); const o_=i%2?-1:1; ROLL(180-90*o_,y+95,30,4.5*o_); ROLL(180,y+95,30,-4.5*o_); b.circ[b.circ.length-1].gold=1; ROLL(180+90*o_,y+95,30,-4.5*o_);
-      S_(0,y+135,128,y+185,14); S_(W,y+135,232,y+185,14); b.bins.push({y:oy+y+200,xs:[0,W],m:[3],mid:1}); }],
-   3:[230,(y,i)=>{ const L_=i%2===0; /* TILT TRAYS: a rocking tray flings the balls onto a gold peg, then a funnel leads them through a ×3 slot in the middle */
-      S_(0,y+10,48,y+40,12); S_(W,y+10,W-48,y+40,12); TRAY(L_?110:250,y+80,70,0.45,2.1,i*1.3); C_(L_?250:110,y+105,11,{gold:1});
-      S_(0,y+150,128,y+195,14); S_(W,y+150,232,y+195,14); b.bins.push({y:oy+y+210,xs:[0,W],m:[3],mid:1}); }],
-   4:[260,(y,i)=>{ /* REVOLVING DOORS: a round housing with a four-arm rotor; a funnel under it leads every ball through a ×5 slot in the middle */
-      S_(0,y,48,y+40,12); S_(W,y,W-48,y+40,12); const cx=180, cy=y+120, R0=78, N=24;
-      for(let j=0;j<N;j++){ const a0=j*2*Math.PI/N, a1=(j+1)*2*Math.PI/N, m=(a0+a1)/2; if(Math.abs(m-3*Math.PI/2)<0.72||Math.abs(m-Math.PI/2)<0.62) continue; S_(cx+Math.cos(a0)*R0,cy+Math.sin(a0)*R0,cx+Math.cos(a1)*R0,cy+Math.sin(a1)*R0,10); }
-      PLUS(cx,cy,46,i%2?1.5:-1.5,i*0.4,10); S_(0,cy+20,118,cy+100,14); S_(W,cy+20,242,cy+100,14); b.bins.push({y:oy+cy+114,xs:[0,W],m:[5],mid:1}); }],
-   5:[320,(y,i)=>{ /* POP-UP PINS: rows of pins rise and sink in a wave (every third one golden), then a funnel leads everything through a ×3 slot in the middle */
+   /* v110 (user request: 5,000 balls at fast spawns must not get stuck, more profit): stages 2-5 lose their funnel necks – every ball still crosses ONE multiplier, now a band across the whole stage, and gold coin rings + boosters move big streams fast */
+   2:[230,(y,i)=>{ /* MANGLE ROLLERS: three rollers (golden one in the middle) with wide gaps, coin rings under every gap, a booster band, then ALL balls cross one ×4 band */
+      S_(0,y,44,y+40,12); S_(W,y,W-44,y+40,12); const o_=i%2?-1:1; ROLL(180-90*o_,y+90,22,4.5*o_); ROLL(180,y+90,22,-4.5*o_); b.circ[b.circ.length-1].gold=1; ROLL(180+90*o_,y+90,22,-4.5*o_);
+      (b.boosts=b.boosts||[]); (b.crings=b.crings||[]); b.boosts.push({x1:2,x2:W-2,y1:oy+y+120,y2:oy+y+170}); for(const [x,w] of [[45,34],[135,22],[225,22],[315,34]]) b.crings.push({x,y:oy+y+130,w,lit:0});
+      b.bins.push({y:oy+y+195,xs:[0,W],m:[4],wide:1}); }],
+   3:[230,(y,i)=>{ const L_=i%2===0; /* TILT TRAYS: a rocking tray flings the balls onto gold pegs, a coin ring across the stage, then ALL balls cross one ×4 band */
+      S_(0,y+10,48,y+40,12); S_(W,y+10,W-48,y+40,12); TRAY(L_?110:250,y+80,70,0.45,2.1,i*1.3); C_(L_?250:110,y+105,11,{gold:1}); C_(180,y+150,9,{gold:1});
+      (b.boosts=b.boosts||[]); (b.crings=b.crings||[]); b.boosts.push({x1:2,x2:W-2,y1:oy+y+165,y2:oy+y+200}); b.crings.push({x:180,y:oy+y+180,w:172,lit:0});
+      b.bins.push({y:oy+y+210,xs:[0,W],m:[4],wide:1}); }],
+   4:[260,(y,i)=>{ /* REVOLVING DOORS: a round housing with wide doors and a four-arm rotor, a coin ring under it, then ALL balls cross one ×5 band */
+      const cx=180, cy=y+120, R0=70, N=24; /* v110: no wall guides – the outer lanes stay open, the door only takes the middle */
+      for(let j=0;j<N;j++){ const a0=j*2*Math.PI/N, a1=(j+1)*2*Math.PI/N, m=(a0+a1)/2; if(Math.abs(m-3*Math.PI/2)<0.95||Math.abs(m-Math.PI/2)<0.95) continue; S_(cx+Math.cos(a0)*R0,cy+Math.sin(a0)*R0,cx+Math.cos(a1)*R0,cy+Math.sin(a1)*R0,10); }
+      PLUS(cx,cy,40,i%2?2.4:-2.4,i*0.4,10); (b.boosts=b.boosts||[]); (b.crings=b.crings||[]); b.boosts.push({x1:2,x2:W-2,y1:oy+cy+84,y2:oy+cy+120}); b.crings.push({x:180,y:oy+cy+100,w:172,lit:0});
+      b.bins.push({y:oy+cy+130,xs:[0,W],m:[5],wide:1}); }],
+   5:[320,(y,i)=>{ /* POP-UP PINS: rows of pins rise and sink in a wave (every third one golden), a coin ring, then ALL balls cross one ×4 band */
       S_(0,y,50,y+35,12); S_(W,y,W-50,y+35,12); for(let r_=0;r_<5;r_++){ const yy=y+60+r_*40; for(let x=r_%2?55:30;x<=W-25;x+=50) b.circ.push({x:MX(x),y:oy+yy,r:7,lit:0,pop:1,ph:r_*0.45+i*0.3,gold:(r_+Math.round(x/50))%3===0?1:0}); }
-      S_(0,y+245,128,y+290,14); S_(W,y+245,232,y+290,14); b.bins.push({y:oy+y+302,xs:[0,W],m:[3],mid:1}); }],
+      (b.boosts=b.boosts||[]); (b.crings=b.crings||[]); b.boosts.push({x1:2,x2:W-2,y1:oy+y+250,y2:oy+y+290}); b.crings.push({x:180,y:oy+y+265,w:172,lit:0});
+      b.bins.push({y:oy+y+300,xs:[0,W],m:[4],wide:1}); }],
    6:[260,(y,i)=>{ XB(i%2?250:110,y+90,70,i%2?-1.2:1.2); XB(i%2?110:250,y+180,70,i%2?1.2:-1.2,Math.PI/4); C_(i%2?60:300,y+45,15,{bump:1}); C_(i%2?300:60,y+235,15,{bump:1}); }], // bumper crosses
    7:[240,(y,i)=>{ [45,135,225,315].forEach((x,j)=>PLUS(x,y+60,42,(j%2?-1:1)*1.6,j%2?Math.PI/4:0,9)); PLUS(80,y+175,24,i%2?-1.8:1.8,0,9); PLUS(280,y+175,24,i%2?1.8:-1.8,0,9); BAR(180,y+175,48,i%2?2:-2); }], // gear wall
    8:[640,(y,i)=>{ S_(120,y,120,y+455,14); S_(240,y,240,y+455,14); for(let j=0;j<4;j++) for(const [x,q] of [[60,0],[180,1],[300,2]]) BAR(x,y+70+j*110,50,((j+q)%2?-1:1)*1.8,j*0.7);
@@ -685,7 +690,7 @@ function buildStage(L){
     for(const side of [0,1]) for(let y=90+r()*40;y<h-90;y+=120+r()*40){ if(gy.some(g=>Math.abs(g-y)<95)) continue; const X=side?W:0, d=side?-1:1, pts=[[X,y],[X+d*34,y+30],[X,y+60]];
       if(pts.some(([x,yy])=>near(x,oy+yy))||near(X+d*18,oy+y+30)) continue; const id=b.polys.length+1, P2=pts.map(([x,yy])=>[x,oy+yy]); b.polys.push({pts:P2,id}); for(let i=0;i<3;i++){ const a=P2[i], c=P2[(i+1)%3]; b.segs.push({x1:a[0],y1:a[1],x2:c[0],y2:c[1],w:5,lit:0,poly:id}); } } }
   // fill straight drop channels: no ball may fall far along a wall or down an open column (wall wedges at the edges, small pegs inside)
-  if(L!==1) /* v105: stage 1 (Turbo Chutes) is built for straight drops – no wall wedges or filler pegs (user request) */ { const R=7, BH=32, bands=[]; /* v75: y-bands so the hit test only looks at nearby pieces (same result, many times faster) */
+  if(L>5) /* v110: stages 1-5 are built for big streams (no wedges/filler pegs) · v105: stage 1 (Turbo Chutes) is built for straight drops – no wall wedges or filler pegs (user request) */ { const R=7, BH=32, bands=[]; /* v75: y-bands so the hit test only looks at nearby pieces (same result, many times faster) */
     const addB=(t,o,y0,y1)=>{ for(let i=Math.max(0,Math.floor((y0-oy)/BH));i<=Math.floor((y1-oy)/BH);i++) (bands[i]=bands[i]||[]).push([t,o]); };
     const addC=c=>addB(0,c,c.y-c.r-R,c.y+c.r+R), addS=g=>addB(1,g,Math.min(g.y1,g.y2)-20,Math.max(g.y1,g.y2)+20);
     for(const c of b.circ) addC(c); for(const g of b.segs) addS(g); for(const p of b.spins){ const rr=spR(p)+R; addB(2,p,p.y-rr,p.y+rr); } for(const c of b.cups){ const rr=c.w+c.h+R; addB(3,c,c.y-rr,c.y+rr); } for(const m of b.movs) addB(4,m,m.y1-40,m.y2+40);
