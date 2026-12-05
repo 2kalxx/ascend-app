@@ -1,7 +1,7 @@
 {
-  "web": 116,
+  "web": 117,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "Better advent doors: ordinary doors now give 10 snowflakes (was 5) and the card doors an Epic+ card (was Rare+)."
+  "notes": "The top of the board only shows spawn rings for colours that really drop there \u2013 locked colours' rings are gone, so you can see your colours dropping at stages 10, 20, 30 \u2026"
 }
