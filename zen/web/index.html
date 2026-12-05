@@ -105,7 +105,7 @@ body.desk .row:hover,body.desk .srow2:hover{background:#34363d}body.desk button{
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 115; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 116; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 let NF="short"; /* v87: number format – "short" (K, M, B …) or "sci" (1.23e15) */
@@ -825,7 +825,7 @@ function festCheck(){ const y=festY(); if(y&&(!S.fest||S.fest.y!==y)) S.fest={y,
 function advOpenable(d){ if(!festNow||!S.fest||S.fest.adv.includes(d)) return false; const n=new Date(), m=n.getMonth(); return m===0||(m===11&&n.getDate()>=d); }
 const advCount=()=>{ let c=0; for(let d=1;d<=24;d++) if(advOpenable(d)) c++; return c; };
 function advRw(d){ if(d===24) return [["card",5],["ess",10],["food",25],["flk",50],["skin","flake"]]; if(d===12) return [["trail","snow"],["flk",20],["food",8]]; if(d%7===0) return [["card",d>=21?4:3],["flk",15]];
-  const r=[["food",3+Math.floor(d/4)],["ess",1+Math.floor(d/8)],["flk",10],["rd",8+d],["inc",300],["card",2]]; return [r[d%6],["flk",5]]; }
+  const r=[["food",3+Math.floor(d/4)],["ess",1+Math.floor(d/8)],["flk",10],["rd",8+d],["inc",300],["card",3]]; return [r[d%6],["flk",10]]; } /* v116 (user request): ordinary doors give an Epic+ card (was Rare+) and 10 snowflakes (was 5) */
 const festRwTxt=r=>r[0]==="flk"?"❄️ "+r[1]+" snowflakes":r[0]==="rd"?"💠 "+r[1]+" relic dust":r[0]==="inc"?"💵 "+(r[1]>=60?Math.round(r[1]/60)+" min":r[1]+" s")+" income":seaRwTxt(r);
 function festGive(r){ if(r[0]==="flk"){ if(S.fest) S.fest.flakes+=r[1]; } else if(r[0]==="rd") S.rdust=(S.rdust||0)+r[1]; else if(r[0]==="inc") pay(Math.max(S.avg||0,rateNow||0)*r[1],1); else if(r[0]==="food") S.food=(S.food||0)+r[1]; else if(r[0]==="ess") addEss(r[1]);
   else if(r[0]==="card"){ drawCard(r[1]); S.newCards=(S.newCards||0)+1; } else if(r[0]==="trail"){ if(!S.cos.t.includes(r[1])) S.cos.t.push(r[1]); } else if(r[0]==="skin"){ if(!S.cos.s.includes(r[1])) S.cos.s.push(r[1]); } }

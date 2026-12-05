@@ -1,7 +1,7 @@
 {
-  "web": 115,
+  "web": 116,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "New machine: Golden Harp on endless stages ending in 0 (310, 330, 340 \u2026) \u2013 gold strings with paying pegs that pluck notes, a coin string and a \u00d78 slot."
+  "notes": "Better advent doors: ordinary doors now give 10 snowflakes (was 5) and the card doors an Epic+ card (was Rare+)."
 }
