@@ -1,7 +1,7 @@
 {
-  "web": 117,
+  "web": 118,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "The top of the board only shows spawn rings for colours that really drop there \u2013 locked colours' rings are gone, so you can see your colours dropping at stages 10, 20, 30 \u2026"
+  "notes": "New: \ud83c\udf0c Skill Galaxy (\ud83c\udf92) \u2013 10,000 skills in 8 arms (Gates, Value, Speed, Gold, VIP, Offline, Builder, Cosmic), kept forever. Points from stage unlocks, rebirths, bosses, ascensions and transcends; existing saves get points for their progress."
 }
