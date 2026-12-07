@@ -105,7 +105,7 @@ body.desk .row:hover,body.desk .srow2:hover{background:#34363d}body.desk button{
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 120; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 121; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 let NF="short"; /* v87: number format – "short" (K, M, B …) or "sci" (1.23e15) */
@@ -1195,7 +1195,7 @@ function step(dt,sim){ tankN=tankBalls(); statTick(dt);
     for(const p of pops){ p.t-=dt; p.y-=dt*24; } pops=pops.filter(p=>p.t>0); chimeT=Math.max(0,chimeT-dt);
     camV*=Math.pow(0.02,dt); if(!dragging&&Math.abs(camV)>2){ cam+=camV*dt; clampCam(); }
     if(S.follow&&!dragging){ /* follow cam: keeps the leading (lowest) ball in view – or (v90) one random ball until it finishes, then the next */ let lb=null; if(S.follow==="rand"){ lb=folB&&balls.includes(folB)?folB:balls.length?balls[(Math.random()*balls.length)|0]:null; } else { let ly=-1; for(const b of (gp.on&&gp.rb.some(r=>r.race)?gp.rb.filter(r=>r.race):balls)) if(b.y>ly){ ly=b.y; lb=b; } } folB=lb; if(lb){ cam+=(lb.y-viewH*0.45-cam)*Math.min(1,dt*4); clampCam(); } } }
-  if(gt-winStart>4){ rateNow=earnWin/(gt-winStart); earnWin=0; winStart=gt; S.avg=rateNow; }
+  if(gt-winStart>4){ rateNow=earnWin/(gt-winStart); earnWin=0; winStart=gt; S.avg=rateNow; ihPush(rateNow); }
 }
 let pops=[];
 /* ================= v104: 🔮 Mega ball · 🏁 Grand Prix · ⚙️ Contraptions · 🐙 Kraken · 🏦 Vault heist ================= */
@@ -1289,12 +1289,33 @@ const trCost=t=>t[2]==="ess"?Math.ceil(t[1]*(1-0.08*R("trade"))):t[1];
 function doTrade(i,n){ const t=TRADES[i], c=trCost(t); n=Math.min(n,Math.floor((S[t[0]]||0)/c)); if(n<=0) return 0; S[t[0]]-=c*n; S[t[2]]=(S[t[2]]||0)+t[3]*n; save(true); return n; }
 function showTrade(){ const L=popup(`<h1>🧲 Trading post</h1><p>🍖 <b>${S.food||0}</b> · 🧪 <b>${S.ess||0}</b> · 💠 <b>${S.rdust||0}</b></p>${TRADES.map((t,i)=>{ const c=trCost(t), can=Math.floor((S[t[0]]||0)/c); return `<div class="tro" style="align-items:center"><span style="flex:1"><b style="font-size:13px">${c} ${TRIC[t[0]]} → ${t[3]} ${TRIC[t[2]]}</b><small>you can do this ${can}×</small></span><button class="btn ${can?"":"g"}" data-td="${i}" data-n="1" style="width:auto;margin:0 4px;padding:6px 10px">×1</button><button class="btn ${can>=10?"":"g"}" data-td="${i}" data-n="10" style="width:auto;margin:0 4px;padding:6px 10px">×10</button><button class="btn ${can?"":"g"}" data-td="${i}" data-n="1e9" style="width:auto;margin:0;padding:6px 10px">MAX</button></div>`; }).join("")}<p style="font-size:11px;color:#9aa0aa;margin-top:6px">🧲 Trade routes research makes trades into essence cheaper.</p><button class="btn" id="ok">Close</button>`);
   L.querySelectorAll("[data-td]").forEach(b=>b.onclick=()=>{ const n=+b.dataset.n; if(n===10&&Math.floor((S[TRADES[+b.dataset.td][0]]||0)/trCost(TRADES[+b.dataset.td]))<10) return; if(doTrade(+b.dataset.td,n)){ if(S.sound) tone(880,0.05,0.03); L.innerHTML=""; showTrade(); } }); }
+/* 📈 v121 income history: 10 s samples for the last hour (memory), 5-min averages for the last 12 h (S.ih = [[bucket, $/s], …], saved) */
+const IH=[]; let ihT=0, ihS=0, ihC=0, ihSum=0, ihN=0, ihB=0, ihTab=0;
+function ihPush(r){ if(!(r>=0)||!isFinite(r)) return; const now=Date.now(); ihS+=r; ihC++; if(now-ihT>=10000){ ihT=now; IH.push([now,ihS/ihC]); ihS=0; ihC=0; while(IH.length&&IH[0][0]<now-3600000) IH.shift(); }
+  const b=Math.floor(now/300000); if(ihB&&b!==ihB&&ihN){ if(!Array.isArray(S.ih)) S.ih=[]; S.ih.push([ihB,+(ihSum/ihN).toPrecision(3)]); while(S.ih.length&&(S.ih[0][0]<b-144||S.ih.length>144)) S.ih.shift(); ihSum=0; ihN=0; } ihB=b; ihSum+=r; ihN++; }
+function ihDraw(cv){ const W=cv.width, H=cv.height, c=cv.getContext("2d"), now=Date.now(); c.clearRect(0,0,W,H);
+  let pts; if(ihTab===0) pts=IH.map((p,i)=>{ let sm=0, k=0; for(let j=Math.max(0,i-2);j<=i;j++) if(p[0]-IH[j][0]<=40000){ sm+=IH[j][1]; k++; } return [p[0],sm/k]; }); else { pts=(Array.isArray(S.ih)?S.ih:[]).filter(p=>Array.isArray(p)&&p[1]>=0).map(p=>[p[0]*300000+150000,p[1]]); if(ihN) pts.push([now,ihSum/ihN]); }
+  const span=ihTab===0?3600000:43200000, t0=now-span; pts=pts.filter(p=>p[0]>=t0);
+  const pl=8, pr=8, pt=14, pb=16, x=t=>pl+(t-t0)/span*(W-pl-pr); let mx=0; for(const p of pts) mx=Math.max(mx,p[1]); const y=v=>H-pb-(mx>0?v/mx:0)*(H-pt-pb);
+  c.strokeStyle="rgba(255,255,255,0.08)"; c.lineWidth=1; c.fillStyle="#9aa0aa"; c.font=(10*W/300)+"px sans-serif"; c.textAlign="center";
+  const n=6; for(let i=0;i<=n;i++){ const xx=pl+i/n*(W-pl-pr); c.beginPath(); c.moveTo(xx,pt); c.lineTo(xx,H-pb); c.stroke(); c.textAlign=i===0?"left":i===n?"right":"center"; c.fillText(i===n?"now":"-"+(ihTab===0?(n-i)*10+"m":(n-i)*2+"h"),xx,H-3); }
+  c.textAlign="center"; if(pts.length<2){ c.fillText("Collecting data – check back in a minute",W/2,H/2); return; }
+  const gap=ihTab===0?40000:700000; c.beginPath(); let first=null, last=null;
+  for(let i=0;i<pts.length;i++){ const p=pts[i]; if(i===0||p[0]-pts[i-1][0]>gap){ if(first) { c.lineTo(x(last[0]),H-pb); c.lineTo(x(first[0]),H-pb); c.closePath(); } c.moveTo(x(p[0]),y(p[1])); first=p; } else c.lineTo(x(p[0]),y(p[1])); last=p; }
+  c.lineTo(x(last[0]),H-pb); c.lineTo(x(first[0]),H-pb); c.closePath(); c.fillStyle="rgba(255,176,32,0.18)"; c.fill();
+  c.beginPath(); for(let i=0;i<pts.length;i++){ const p=pts[i]; if(i===0||p[0]-pts[i-1][0]>gap) c.moveTo(x(p[0]),y(p[1])); else c.lineTo(x(p[0]),y(p[1])); } c.strokeStyle="#ffb020"; c.lineWidth=2*W/300; c.stroke();
+  let pk=pts[0]; for(const p of pts) if(p[1]>pk[1]) pk=p; c.fillStyle="#fff6c8"; c.beginPath(); c.arc(x(pk[0]),y(pk[1]),3*W/300,0,7); c.fill(); c.textAlign=x(pk[0])>W*0.7?"right":x(pk[0])<W*0.3?"left":"center"; c.fillText("peak "+money(pk[1])+"/s",x(pk[0]),pt-3); }
+function ihInfo(){ const pts=ihTab===0?IH:(Array.isArray(S.ih)?S.ih.map(p=>[p[0]*300000,p[1]]):[]); const now=Date.now(), span=ihTab===0?3600000:43200000, ps=pts.filter(p=>p[0]>=now-span); if(ps.length<2) return "";
+  const avg=ps.reduce((a,p)=>a+p[1],0)/ps.length, k=Math.max(1,Math.floor(ps.length/6)), a0=ps.slice(0,k).reduce((a,p)=>a+p[1],0)/k, a1=ps.slice(-k).reduce((a,p)=>a+p[1],0)/k, ch=a0>0?(a1/a0-1)*100:0;
+  return `average ${money(avg)}/s · <b style="color:${ch>=0?"#7dff9a":"#ff8a7a"}">${ch>=0?"▲ +":"▼ "}${Math.abs(ch)>=1000?"×"+Math.round(a1/a0):Math.round(Math.abs(ch))+"%"}</b> from start to now`; }
+function ihHtml(){ return `<h1 style="font-size:16px;margin-top:6px">📈 Income over time</h1><div style="display:flex;gap:6px;justify-content:center;margin:4px 0"><button class="btn ${ihTab===0?"":"g"}" data-ih="0" style="width:auto;margin:0;padding:4px 12px">1 hour</button><button class="btn ${ihTab===1?"":"g"}" data-ih="1" style="width:auto;margin:0;padding:4px 12px">12 hours</button></div><canvas id="ihcv" width="600" height="220" style="width:100%;max-width:300px;height:auto;aspect-ratio:600/220;display:block;margin:4px auto;background:rgba(0,0,0,0.25);border-radius:8px"></canvas><p id="ihinf" style="font-size:11px;color:#9aa0aa;margin:2px 0 6px">${ihInfo()}</p>`; }
+function ihBind(L){ const cv=L.querySelector("#ihcv"); if(cv) ihDraw(cv); L.querySelectorAll("[data-ih]").forEach(b=>b.onclick=()=>{ ihTab=+b.dataset.ih; L.querySelectorAll("[data-ih]").forEach(o=>o.className="btn "+(+o.dataset.ih===ihTab?"":"g")); ihDraw(cv); const inf=L.querySelector("#ihinf"); if(inf) inf.innerHTML=ihInfo(); }); }
 /* 📊 income breakdown */
 const IBN={gates:["🚪","Gates","#ffb020"],special:["👑","VIP, shiny & mega balls","#ff5fc8"],lucky:["🎰","Lucky gate","#fff6c8"],slots:["🎯","Multiplier slots","#ff6a3d"],rings:["💍","Coin rings","#ffd400"],pegs:["🪙","Gold & lava pegs, bolts","#e0a800"],instant:["⚡","Instant pays (board full)","#9fd8ff"],bonus:["🎁","Payouts (vault, chests, Grand Prix …)","#c06bff"],other:["•","Other","#9aa0aa"]};
 function showIncome(){ const tot=Object.values(IB).reduce((a,v)=>a+v,0), el=Math.max(1,(Date.now()-IB0)/1000), ks=Object.keys(IB).filter(k=>IB[k]>0).sort((a,c)=>IB[c]-IB[a]); let acc=0;
   const grad=ks.map(k=>{ const a=acc; acc+=IB[k]/tot*360; return `${(IBN[k]||IBN.other)[2]} ${a}deg ${acc}deg`; }).join(",");
-  popup(`<h1>📊 Where your money comes from</h1><p style="color:#9aa0aa;font-size:12px">Since you opened the game (${fmtT(el)}) · ${money(tot)} · ${money(tot/el)}/s</p>${tot>0?`<div style="width:150px;height:150px;border-radius:50%;margin:10px auto;background:conic-gradient(${grad})"></div>`:""}
-    ${ks.map(k=>{ const n=IBN[k]||IBN.other, f=IB[k]/tot; return `<div class="sbar"><span class="n">${n[0]} ${n[1]}</span><i><u style="width:${Math.max(1,Math.round(f*100))}%;background:${n[2]}"></u></i><b>${Math.round(f*1000)/10}%</b></div>`; }).join("")||"<p>Nothing earned yet.</p>"}<p style="font-size:11px;color:#9aa0aa;margin-top:8px">Gates include every multiplier (upgrades, cards, pets, events). Quest rewards and offline earnings are not counted.</p><button class="btn" id="ok">Close</button>`); }
+  const L=popup(`<h1>📊 Where your money comes from</h1><p style="color:#9aa0aa;font-size:12px">Since you opened the game (${fmtT(el)}) · ${money(tot)} · ${money(tot/el)}/s</p>${tot>0?`<div style="width:150px;height:150px;border-radius:50%;margin:10px auto;background:conic-gradient(${grad})"></div>`:""}
+    ${ks.map(k=>{ const n=IBN[k]||IBN.other, f=IB[k]/tot; return `<div class="sbar"><span class="n">${n[0]} ${n[1]}</span><i><u style="width:${Math.max(1,Math.round(f*100))}%;background:${n[2]}"></u></i><b>${Math.round(f*1000)/10}%</b></div>`; }).join("")||"<p>Nothing earned yet.</p>"}<p style="font-size:11px;color:#9aa0aa;margin-top:8px">Gates include every multiplier (upgrades, cards, pets, events). Quest rewards and offline earnings are not counted.</p>${ihHtml()}<button class="btn" id="ok">Close</button>`); ihBind(L); }
 /* ================= audio ================= */
 let AC=null;
 function tone(f,len,vol){ try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); const o=AC.createOscillator(), g=AC.createGain(); o.type="sine"; o.frequency.value=f; g.gain.setValueAtTime(0.0001,AC.currentTime); g.gain.linearRampToValueAtTime(vol,AC.currentTime+0.008); g.gain.exponentialRampToValueAtTime(0.0001,AC.currentTime+len*5); o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime+len*5+0.05); }catch(e){} }
