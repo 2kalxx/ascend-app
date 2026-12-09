@@ -13,7 +13,6 @@ function sfx(n, x){ if (!AC || !S.opt.sound) return; const now = performance.now
 /* season by date: winter Dec–Feb, spring Mar–May, summer Jun–Aug, autumn Sep–Nov – each has its own scale and instrument */
 const SEASONS = { winter: { ic: "❄️", root: 293.66, sc: [0, 2, 4, 7, 9], wave: "sine", bell: 1 }, spring: { ic: "🌸", root: 329.63, sc: [0, 2, 4, 7, 9], wave: "triangle" },
   summer: { ic: "☀️", root: 349.23, sc: [0, 2, 5, 7, 9], wave: "triangle", beat: 1 }, autumn: { ic: "🍂", root: 261.63, sc: [0, 3, 5, 7, 10], wave: "sine" } };
-const seasonNow = () => { const m = new Date().getMonth(); return m === 11 || m < 2 ? "winter" : m < 5 ? "spring" : m < 8 ? "summer" : "autumn"; };
 function musicTick(dt){ if (!AC || !S.opt.music || AC.state !== "running") return; musT -= dt; if (musT > 0) return; const z = SEASONS[seasonNow()], beat = 0.42; musT = beat;
   const st = musStep++, bar = Math.floor(st / 8) % 4, chord = [0, 3, 4, 2][bar], when = AC.currentTime + 0.05;
   const note = k => z.root * Math.pow(2, (z.sc[(k % 5 + 5) % 5] + 12 * Math.floor(k / 5)) / 12);

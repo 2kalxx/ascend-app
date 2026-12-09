@@ -5,7 +5,7 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#0b0c0f;color:#f2f3f5;font:14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
-#app{position:relative;height:100%;max-width:600px;margin:0 auto;display:flex;flex-direction:column;background:#0e0f12;box-shadow:0 0 60px #000}
+#app{position:relative;height:100%;overflow:hidden;max-width:600px;margin:0 auto;display:flex;flex-direction:column;background:#0e0f12;box-shadow:0 0 60px #000}
 #hud{padding:8px 10px 6px;padding-top:max(8px,env(safe-area-inset-top));background:linear-gradient(#17181d,#121317);border-bottom:1px solid #23252c;z-index:3}
 .r1{display:flex;align-items:center;gap:8px}
 #cash{font-size:24px;font-weight:900;letter-spacing:-.5px}
@@ -16,7 +16,7 @@ html,body{margin:0;height:100%;background:#0b0c0f;color:#f2f3f5;font:14px/1.35 s
 #stageN{font-weight:800;color:#fff}
 #goal{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #goal b{color:#ffe066}
-#stage{position:relative;flex:1;min-height:0}
+#stage{position:relative;flex:1;min-height:0;overflow:hidden}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #fab{position:absolute;left:10px;right:10px;bottom:10px;display:flex;gap:8px;z-index:2}
 .unl{flex:1;border:0;border-radius:14px;padding:12px 10px;font:800 14px system-ui;background:#2a2d35;color:#c9ccd4;box-shadow:0 4px 18px #0008}
@@ -77,6 +77,14 @@ html,body{margin:0;height:100%;background:#0b0c0f;color:#f2f3f5;font:14px/1.35 s
 #toasts{position:absolute;top:84px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:6px;z-index:8;pointer-events:none}
 .toast{background:#22242bee;border-radius:999px;padding:7px 14px;font-weight:700;font-size:13px;box-shadow:0 6px 20px #0008;transition:opacity .4s,transform .4s}
 .toast.out{opacity:0;transform:translateY(-10px)}
+.prow{display:flex;align-items:center;gap:8px;background:#1e2026;border-radius:12px;padding:8px;margin-bottom:6px}
+.pi{font-size:30px;width:36px;text-align:center}.pbtn{display:flex;flex-direction:column;gap:4px}.bb.sm{min-width:84px;padding:4px 6px;font-size:10.5px}.evl{color:#9fd8ff;font-size:10.5px;max-width:84px;text-align:center}
+.rtop{display:flex;gap:8px;margin-bottom:8px}.rtop>div{flex:1;background:#1e2026;border-radius:12px;padding:8px 10px}.rtop b{font-size:18px;display:block}.rtop small{color:#9aa0aa;font-size:11px}
+.bar{height:8px;background:#2a2d35;border-radius:4px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,#b86bff,#ff6bd8)}
+.track{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:6px}.track div{background:#1e2026;border-radius:8px;padding:5px 2px;text-align:center;font-size:10.5px}.track b{display:block;font-size:11px}.track .got{background:#2e5a35}
+.shop{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}.si{border:0;border-radius:12px;background:#1e2026;color:#fff;padding:8px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.si small{color:#9aa0aa;font-size:10.5px;flex:1}.si em{font-style:normal;font-weight:800;color:#9aa0aa;font-size:12px}.si.ok{box-shadow:0 0 0 2px #ffe066}.si.ok em{color:#ffe066}.si.out{opacity:.55}
+.pal{border:0;border-radius:8px;background:#2a2d35;color:#fff;padding:5px 9px;margin-left:4px;font-weight:700}.pal.on{background:#ffe066;color:#1a1405}
 @media (min-width:900px){#app{border-left:1px solid #23252c;border-right:1px solid #23252c}}
 </style></head><body>
 <div id="app">
@@ -91,7 +99,7 @@ html,body{margin:0;height:100%;background:#0b0c0f;color:#f2f3f5;font:14px/1.35 s
 /* ---- config.js ---- */
 /* ============ config.js – every balance number of Zen Drop Remastered lives here ============
    Tuned with tools/sim.mjs (plays the first hours greedily and prints when stages, bosses and ascensions happen). */
-const ZDR_VERSION = 2;
+const ZDR_VERSION = 3;
 const SAVE_KEY = "zdr_save_v1";
 const W = 360;            /* world width in world px (the canvas scales it to the screen) */
 const STAGE_H = 900;      /* every stage is the same height */
@@ -153,9 +161,9 @@ const BUILDINGS = [
   {id:"workshop",ic:"🛠️",name:"Workshop",max:3, cost:l=>[15,60,200][l]||1e9, need:30, d:l=>["Nothing automated yet","Auto-unlocks the next stage when you can afford it","…and auto-buys colour value upgrades","…and auto-buys drop speed upgrades"][l]},
   {id:"obs",    ic:"🔭", name:"Observatory", max:1, cost:()=>0, need:50, needBoss:1, d:()=>"Opens the Ascension tree", open:"asc"},
   {id:"arena",  ic:"🏟️", name:"Arena",  max:1, cost:()=>0, need:20, d:()=>"Your journey: worlds, bosses and records", open:"worlds"},
-  {id:"rift",   ic:"🌀", name:"Rift Gate", soon:"R2", d:()=>"Timed dungeon runs – coming in Remastered R2"},
-  {id:"kennel", ic:"🐾", name:"Kennel", soon:"R2", d:()=>"Pets that work your stages – coming in Remastered R2"},
-  {id:"plaza",  ic:"🎪", name:"Event Plaza", soon:"R3", d:()=>"One rotating seasonal event with its own shop – coming in Remastered R3"},
+  {id:"kennel", ic:"🐾", name:"Kennel", max:1, cost:()=>0, need:25, d:()=>"Hatch and train pets that work your stages", open:"pets"},
+  {id:"rift",   ic:"🌀", name:"Rift Gate", max:10, cost:l=>l?12*Math.pow(1.6,l-1):0, need:50, needBoss:1, d:l=>l?`Rift keys: hold ${3+Math.floor(l/2)}, one every ${30-2*l} min`:"Timed dungeon runs on your newest stage", open:"rift"},
+  {id:"plaza",  ic:"🎪", name:"Event Plaza", max:1, cost:()=>0, need:15, d:()=>"The seasonal event: tokens, a reward track and its own shop", open:"event"},
 ];
 
 /* Ascension tree: 4 branches, bought with essence, kept forever */
@@ -173,6 +181,41 @@ const ASC = [
   {id:"auto",br:3, ic:"🤖", name:"Autopilot",   max:1,  cost:()=>40, d:()=>"Workshop automation works from the first second of every run", req:"cap"},
 ];
 const ASC_BR = ["Power","Progress","Riches","Mastery"];
+
+/* Pets: hatched and trained with gems in the Kennel. Most work the stage you put them on (or always your newest one). */
+const PETS = [
+  {id:"bird", ic:"🐦", name:"Sparrow", hatch:8,  eff:"rate", b:0.5,  p:0.1,  d:v=>`Its stage drops +${Math.round(v*100)}% balls`},
+  {id:"dog",  ic:"🐶", name:"Hound",   hatch:12, eff:"gate", b:0.5,  p:0.1,  d:v=>`Its stage pays +${Math.round(v*100)}%`},
+  {id:"frog", ic:"🐸", name:"Toad",    hatch:15, eff:"gold", b:2,    p:0.25, d:v=>`Gold pegs on its stage pay ×${(1+v).toFixed(2)}`},
+  {id:"cat",  ic:"🐱", name:"Cat",     hatch:25, eff:"near", b:0.25, p:0.05, d:v=>`Its stage and the 4 above pay +${Math.round(v*100)}%`},
+  {id:"owl",  ic:"🦉", name:"Owl",     hatch:40, eff:"all",  b:0.05, p:0.01, d:v=>`Every stage pays +${Math.round(v*100)}%`, global:1},
+  {id:"drake",ic:"🐉", name:"Drake",   hatch:60, eff:"boss", b:1,    p:0.2,  d:v=>`Bosses and rift guardians take ×${(1+v).toFixed(1)} damage`, global:1},
+  /* event pets: only from the Event Plaza shop of their season */
+  {id:"peng", ic:"🐧", name:"Penguin", ev:"winter", eff:"duo",  b:0.35, p:0.07, d:v=>`Its stage drops +${Math.round(v*100)}% balls and pays +${Math.round(v*100)}%`},
+  {id:"bun",  ic:"🐰", name:"Bunny",   ev:"spring", eff:"gold", b:3,    p:0.3,  d:v=>`Gold pegs on its stage pay ×${(1+v).toFixed(2)}`},
+  {id:"crab", ic:"🦀", name:"Crab",    ev:"summer", eff:"near", b:0.4,  p:0.06, d:v=>`Its stage and the 4 above pay +${Math.round(v*100)}%`},
+  {id:"hog",  ic:"🦔", name:"Hedgehog",ev:"autumn", eff:"all",  b:0.08, p:0.012,d:v=>`Every stage pays +${Math.round(v*100)}%`, global:1},
+];
+const PET_MAX = 20, petCost = lv => Math.ceil(5 * Math.pow(1.35, lv));
+/* Rift dungeons: 60 s on your newest stage, its gates pay ×2 and everything it earns hits the floor guardian */
+const RIFT = { time: 60, add: 8, hpSec: 9, hpGrow: 1.28, regenMin: 30, keyCap: 3,
+  guard: [["👺","Rift Imp"],["🦇","Shade Bat"],["🕷️","Void Spider"],["👻","Wraith"],["🐺","Dire Wolf"],["🦂","Glass Scorpion"],["🐲","Rift Wyrm"],["💀","Bone King"],["🌑","Eclipse"],["👁️","The Watcher"]] };
+/* Seasonal events: one at a time, chosen by the date. Tokens only live as long as their event. */
+const EVENTS = {
+  winter: { ic:"❄️", name:"Winter Festival", tok:"❄️", ball:"#bfefff", pal:["#ffffff","#bfefff","#9fd8ff","#7ab8ff","#b8a8ff","#e0d0ff","#fff6c8","rainbow"], pet:"peng" },
+  spring: { ic:"🌸", name:"Blossom Days",    tok:"🌸", ball:"#ffb8d8", pal:["#fff4f8","#ffd0e4","#ffb8d8","#c8f0a0","#a0e0a8","#f8e080","#ffc8a0","rainbow"], pet:"bun" },
+  summer: { ic:"☀️", name:"Sunset Splash",   tok:"🐚", ball:"#ffd27a", pal:["#fff2d0","#ffd27a","#ffae5a","#ff7a5a","#4ad8e8","#3aa0ff","#ffe94a","rainbow"], pet:"crab" },
+  autumn: { ic:"🍂", name:"Harvest Moon",    tok:"🍁", ball:"#ff9a4a", pal:["#fff0d8","#ffc86a","#ff9a4a","#d8602a","#a8582a","#c8a86a","#ffd400","rainbow"], pet:"hog" },
+};
+const EV_SHOP = [
+  { id:"pal",  ic:"🎨", name:"Season colours", cost:60,  max:1, d:"Your balls in this season's colours (switch in ⚙️ Menu)" },
+  { id:"pet",  ic:"🐾", name:"Season pet",     cost:150, max:1, d:"This season's pet joins your Kennel" },
+  { id:"tro",  ic:"🏅", name:"Season trophy",  cost:120, max:1, d:"+10% income forever (one per event)" },
+  { id:"gem",  ic:"💎", name:"10 gems",        cost:35,  max:6, d:"10 gems" },
+  { id:"key",  ic:"🗝️", name:"Rift key",       cost:30,  max:6, d:"One extra rift key" },
+  { id:"ess",  ic:"✨", name:"3 essence",      cost:50,  max:4, d:"3 essence" },
+];
+const EV_TRACK = [[10,"gem",5],[30,"key",1],[60,"gem",10],[100,"ess",3],[160,"gem",15],[250,"key",2],[400,"gem",25]];
 
 /* ---- util.js ---- */
 /* ============ util.js – small shared helpers ============ */
@@ -197,6 +240,10 @@ const dayKey = () => { const d = new Date(); return d.getFullYear() + "-" + (d.g
 const worldOf = L => Math.floor((L - 1) / WORLD_LEN);         /* 0-based world index */
 const isBoss = L => L % WORLD_LEN === 0;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const seasonNow = () => { if (typeof window !== "undefined" && window.__zdrSeason) return window.__zdrSeason; const m = new Date().getMonth(); return m === 11 || m < 2 ? "winter" : m < 5 ? "spring" : m < 8 ? "summer" : "autumn"; };
+/* id of the current event: the season plus the year it started in (December belongs to the next winter's year) */
+const eventId = () => { const d = new Date(), m = d.getMonth(), sn = seasonNow(); return sn + "-" + (m === 11 ? d.getFullYear() + 1 : d.getFullYear()); };
+const seasonEnd = () => { const d = new Date(), m = d.getMonth(), y = d.getFullYear(); const nm = m === 11 ? 2 : m < 2 ? 2 : m < 5 ? 5 : m < 8 ? 8 : 11; return new Date(m === 11 ? y + 1 : y, nm, 1).getTime(); };
 
 /* ---- save.js ---- */
 /* ============ save.js – one versioned save, migrations in one place ============ */
@@ -209,8 +256,9 @@ function freshState(){
     colors: COLORS.map((_, i) => ({ on: i === 0, val: 0, rate: 0 })),
     boss: { hp: 0, max: 0, L: 0 }, bossDone: 0, bossEver: 0,   /* bossDone: bosses beaten this run, bossEver: all time */
     asc: {}, bld: {},
+    pets: {}, rift: { k: 2, kt: Date.now(), best: 0, n: 0, run: null }, ev: { id: "", tok: 0, earned: 0, buy: {}, track: 0 }, pals: [], evTro: 0,
     seen: {}, tut: 0, daily: "",
-    opt: { sound: 1, music: 1, cam: "newest", buy: 1 },
+    opt: { sound: 1, music: 1, cam: "newest", buy: 1, pal: "" },
     stats: { drops: 0, gates: 0, play: 0 },
   };
 }
@@ -225,6 +273,9 @@ function migrate(s){
   if (!Array.isArray(s.colors) || s.colors.length !== COLORS.length) s.colors = f.colors;
   s.colors.forEach((c, i) => { c.val = c.val | 0; c.rate = c.rate | 0; c.on = !!c.on || i === 0; });
   s.unlocked = clamp(s.unlocked | 0, 1, STAGES);
+  for (const k in f.rift) if (s.rift[k] === undefined) s.rift[k] = f.rift[k];
+  for (const k in f.ev) if (s.ev[k] === undefined) s.ev[k] = f.ev[k];
+  if (!Array.isArray(s.pals)) s.pals = [];
   s.sv = SAVE_V;
   return s;
 }
@@ -466,15 +517,15 @@ const emit = (n, d) => { if (EV.on) EV.on(n, d); };
 const bl = id => (S.bld[id] | 0), al = id => (S.asc[id] | 0);
 /* ---- multipliers ---- */
 const essPer = () => (BAL.essIncome + 0.01 * al("cap"));
-const globalMult = () => Math.pow(1.5, al("val")) * BUILDINGS[1].eff(bl("forge")) * (1 + essPer() * S.ess);
+const globalMult = () => Math.pow(1.5, al("val")) * BUILDINGS[1].eff(bl("forge")) * (1 + essPer() * S.ess) * riftRecord() * evTroMult();
 const stageVal = L => Math.pow(BAL.stageMult, L - 1);
 const colorValue = i => { const lv = S.colors[i].val; return BAL.colorVal[i] * (1 + BAL.valStep * lv) * Math.pow(BAL.valMilestoneMult, Math.floor(lv / BAL.valMilestone)); };
 const colorRate = i => S.colors[i].on ? BAL.rate0 * Math.pow(BAL.rateStep, S.colors[i].rate) * (1 + 0.1 * al("spd")) : 0;
 const goldMult = () => 1 + al("gold");
 /* what one ball of colour c earns per gate unit on stage L */
-const unitPay = (c, L) => colorValue(c) * stageVal(L) * globalMult();
+const unitPay = (c, L) => colorValue(c) * stageVal(L) * globalMult() * petPay(L) * riftMul(L);
 /* average income of stage L per second (all colours) */
-function stageIncome(L){ const s = getStage(L), f = s.F + 0.25 * s.Fh * goldMult(); let v = 0; for (let c = 0; c < COLORS.length; c++) if (S.colors[c].on) v += colorRate(c) * colorValue(c); return v * stageVal(L) * globalMult() * f; }
+function stageIncome(L){ const s = getStage(L), f = s.F + 0.25 * s.Fh * goldMult() * petGold(L); let v = 0; for (let c = 0; c < COLORS.length; c++) if (S.colors[c].on) v += colorRate(c) * colorValue(c); return v * stageVal(L) * globalMult() * f * petRate(L) * petPay(L) * riftMul(L); }
 function totalIncome(){ let v = 0; for (let L = Math.max(1, S.unlocked - 60); L <= S.unlocked; L++) v += stageIncome(L); return v; } /* stages 60+ above the newest add < 1e-7 – skipped */
 /* ---- prices ---- */
 const stagePrice = L => (typeof PRICE_LOG !== "undefined" && PRICE_LOG[L] !== undefined ? Math.pow(10, PRICE_LOG[L]) : 25 * Math.pow(1.5, L - 2)) * (1 - 0.05 * al("cheap"));
@@ -486,7 +537,7 @@ function bulk(priceFn, lv0, mode, cap){ /* mode: 1, 10 or "max" → [levels, cos
   return [n, cost];
 }
 /* ---- earning ---- */
-function earn(v, L){ if (!(v > 0)) return; S.cash += v; S.total += v; S.runTotal += v; if (S.boss.L === L && S.boss.hp > 0) hitBoss(v); }
+function earn(v, L){ if (!(v > 0)) return; S.cash += v; S.total += v; S.runTotal += v; if (S.boss.L === L && S.boss.hp > 0) hitBoss(v * petBoss()); if (S.rift.run && S.rift.run.L === L) riftHit(v, L); }
 function hitBoss(v){ S.boss.hp -= v; if (S.boss.hp <= 0){ S.boss.hp = 0; const w = worldOf(S.boss.L); S.bossDone = Math.max(S.bossDone, w + 1); const first = w + 1 > S.bossEver; S.bossEver = Math.max(S.bossEver, w + 1);
   const g = gain(first ? BAL.gemBoss : 5); S.gems += g; emit("boss", { L: S.boss.L, w, gems: g, first }); S.boss.L = 0; } }
 const gemMult = () => BUILDINGS[0].eff(bl("castle")) * (1 + 0.2 * al("gem"));
@@ -510,7 +561,7 @@ const essGain = () => Math.floor(BAL.essFormula(S.runBest) * (1 + 0.15 * al("ess
 const canAscend = () => S.runBest >= BAL.essNeed && essGain() > 0;
 function ascend(){ if (!canAscend()) return 0; const g = essGain(); S.ess += g; S.essTot += g; S.ascN++;
   const head = [1, 5, 10, 20, 30, 40][al("head")];
-  S.cash = 0; S.runTotal = 0; S.unlocked = 1; S.runBest = 1; S.bossDone = 0; S.boss = { hp: 0, max: 0, L: 0 };
+  S.rift.run = null; S.cash = 0; S.runTotal = 0; S.unlocked = 1; S.runBest = 1; S.bossDone = 0; S.boss = { hp: 0, max: 0, L: 0 };
   S.colors.forEach((c, i) => { c.on = i === 0; c.val = 0; c.rate = 0; });
   for (let L = 2; L <= head; L++){ S.unlocked = L; S.runBest = L; }
   S.colors.forEach((c, i) => { if (BAL.colorUnlock[i] <= head) c.on = true; });
@@ -531,6 +582,75 @@ function autoTick(dt){ const w = bl("workshop"); if (!w) return; autoT += dt; if
   if (w >= 3) for (let i = COLORS.length - 1; i >= 0; i--) if (S.colors[i].on && S.colors[i].rate < BAL.rateMax && S.cash > ratePrice(i, S.colors[i].rate) * 4) buyRate(i, 1); }
 /* ---- daily gems ---- */
 function dailyCheck(){ const k = dayKey(); if (S.daily === k) return 0; S.daily = k; const g = gain(BAL.gemDaily); S.gems += g; return g; }
+
+/* ---- features.js ---- */
+/* ============ features.js – 🐾 pets, 🌀 rift dungeons, 🎪 seasonal events (no DOM here) ============ */
+/* ---------- pets ---------- */
+const petOwned = id => !!(S.pets[id] && S.pets[id].lv > 0);
+const petDef = id => PETS.find(p => p.id === id);
+const petVal = id => { const p = petDef(id), lv = S.pets[id] ? S.pets[id].lv : 0; return lv ? p.b + p.p * (lv - 1) : 0; };
+const petStage = id => { const q = S.pets[id]; return !q ? 0 : q.L > 0 ? Math.min(q.L, S.unlocked) : S.unlocked; }; /* L 0 = always the newest stage */
+let petCache = null, petSig = "";
+/* per-stage pet multipliers, cached until pets or the newest stage change */
+function petFx(){ const sig = S.unlocked + JSON.stringify(S.pets); if (sig === petSig) return petCache; petSig = sig;
+  const c = { rate: {}, pay: {}, gold: {}, all: 1, boss: 1 };
+  const add = (o, L, v) => { o[L] = (o[L] || 0) + v; };
+  for (const p of PETS){ if (!petOwned(p.id)) continue; const v = petVal(p.id), L = petStage(p.id);
+    if (p.eff === "rate") add(c.rate, L, v); else if (p.eff === "gate") add(c.pay, L, v); else if (p.eff === "gold") add(c.gold, L, v);
+    else if (p.eff === "duo"){ add(c.rate, L, v); add(c.pay, L, v); }
+    else if (p.eff === "near") for (let k = Math.max(1, L - 4); k <= L; k++) add(c.pay, k, v);
+    else if (p.eff === "all") c.all *= 1 + v; else if (p.eff === "boss") c.boss *= 1 + v; }
+  return petCache = c; }
+const petRate = L => 1 + (petFx().rate[L] || 0);
+const petPay = L => (1 + (petFx().pay[L] || 0)) * petFx().all;
+const petGold = L => 1 + (petFx().gold[L] || 0);
+const petBoss = () => petFx().boss;
+function hatchPet(id){ const p = petDef(id); if (!p || petOwned(id) || p.ev) return false; if (S.gems < p.hatch) return false; S.gems -= p.hatch; S.pets[id] = { lv: 1, L: 0 }; emit("pet", { id }); return true; }
+function trainPet(id){ const q = S.pets[id]; if (!q || q.lv >= PET_MAX) return false; const c = petCost(q.lv); if (S.gems < c) return false; S.gems -= c; q.lv++; return true; }
+function placePet(id, L){ const q = S.pets[id]; if (!q) return; q.L = L > 0 ? clamp(L, 1, S.unlocked) : 0; }
+
+/* ---------- rift dungeons ---------- */
+const riftLv = () => bl("rift");
+const riftCap = () => RIFT.keyCap + Math.floor(riftLv() / 2);
+const riftRegen = () => (RIFT.regenMin - 2 * Math.max(0, riftLv() - 1)) * 60000;
+const riftOpen = () => riftLv() > 0;
+const riftRecord = () => 1 + 0.01 * Math.min(100, S.rift.best);   /* every floor of your best run: +1% on all stages, up to +100% */
+function riftKeys(){ const R = S.rift, now = Date.now(); if (R.k >= riftCap()){ R.kt = now; return; } while (R.k < riftCap() && now - R.kt >= riftRegen()){ R.k++; R.kt += riftRegen(); } if (R.k >= riftCap()) R.kt = now; }
+const riftGuard = f => RIFT.guard[(f - 1) % RIFT.guard.length];
+function riftHpOf(f, base){ return base * RIFT.hpSec * Math.pow(RIFT.hpGrow, f - 1); }
+function riftStart(){ const R = S.rift; riftKeys(); if (!riftOpen() || R.run || R.k < 1) return false; if (S.boss.L && S.boss.hp > 0) return false;
+  R.k--; const L = S.unlocked, base = stageIncome(L) * 2; /* the run doubles that stage's gates */
+  R.run = { L, f: 1, t: RIFT.time, base, hp: riftHpOf(1, base), max: riftHpOf(1, base), got: { cash: 0, gems: 0, ess: 0, tok: 0 } }; R.n++; emit("riftStart", { L }); return true; }
+const riftMul = L => S.rift.run && S.rift.run.L === L ? 2 : 1;
+function riftHit(v, L){ const r = S.rift.run; if (!r || r.L !== L) return; r.hp -= v * petBoss(); while (r && r.hp <= 0) riftFloor(); }
+function riftFloor(){ const R = S.rift, r = R.run, f = r.f; const cash = stageIncome(r.L) * 20; S.cash += cash; S.total += cash; r.got.cash += cash;
+  if (f % 3 === 0){ const g = gain(2); S.gems += g; r.got.gems += g; }
+  if (f % 5 === 0){ S.ess += 1; S.essTot += 1; r.got.ess += 1; }
+  r.got.tok += 2; evTokens(2);
+  emit("riftFloor", { f });
+  r.f++; r.t += RIFT.add; const over = -r.hp; r.hp = riftHpOf(r.f, r.base) - over; r.max = riftHpOf(r.f, r.base); }
+function riftTick(dt){ const R = S.rift; if (!R.run) return; R.run.t -= dt; if (R.run.t <= 0) riftEnd(); }
+function riftEnd(){ const R = S.rift, r = R.run; if (!r) return; const cleared = r.f - 1, rec = cleared > R.best; if (rec) R.best = cleared; R.run = null; emit("riftEnd", { cleared, rec, got: r.got }); }
+
+/* ---------- seasonal events ---------- */
+function evCheck(){ const id = eventId(); const E = S.ev;
+  if (E.id !== id){ let gems = 0; if (E.id && E.tok > 0){ gems = Math.floor(E.tok / 10); S.gems += gems; }
+    const old = E.id; S.ev = { id, tok: 0, earned: 0, buy: {}, track: 0 }; if (old) emit("evNew", { gems }); }
+  return S.ev; }
+const evDef = () => EVENTS[seasonNow()];
+function evTokens(n){ if (!(n > 0) || bl("plaza") < 1) return; evCheck(); S.ev.tok += n; S.ev.earned += n;
+  while (S.ev.track < EV_TRACK.length && S.ev.earned >= EV_TRACK[S.ev.track][0]){ const [, k, v] = EV_TRACK[S.ev.track]; evGive(k, v); emit("evTrack", { k, v }); S.ev.track++; } }
+function evGive(k, v){ if (k === "gem") S.gems += v; else if (k === "key") S.rift.k += v; else if (k === "ess"){ S.ess += v; S.essTot += v; } }
+let evPassive = 0;
+function evTick(dt){ if (bl("plaza") < 1) return; evPassive += dt; if (evPassive >= 30){ evPassive -= 30; evTokens(1); } } /* 1 token per 30 s of play, event balls give more */
+function evBuy(id){ const it = EV_SHOP.find(x => x.id === id), E = evCheck(), sn = seasonNow(); if (!it) return false; const n = E.buy[id] | 0; if (n >= it.max || E.tok < it.cost) return false;
+  if (id === "pal" && S.pals.includes(sn)) return false;
+  if (id === "pet" && petOwned(EVENTS[sn].pet)) return false;
+  E.tok -= it.cost; E.buy[id] = n + 1;
+  if (id === "pal"){ S.pals.push(sn); S.opt.pal = sn; } else if (id === "pet"){ S.pets[EVENTS[sn].pet] = { lv: 1, L: 0 }; } else if (id === "tro") S.evTro++;
+  else if (id === "gem") S.gems += 10; else if (id === "key") S.rift.k++; else if (id === "ess"){ S.ess += 3; S.essTot += 3; }
+  emit("evBuy", { id }); return true; }
+const evTroMult = () => 1 + 0.1 * S.evTro;
 
 /* ---- render.js ---- */
 /* ============ render.js – draws the tower (canvas 2D, balls batched by colour) ============ */
@@ -617,6 +737,16 @@ function drawStage(s, t){
   for (const p of s.pegs) if (p.lit > 0){ p.lit -= 0.08; ctx.fillStyle = `rgba(255,255,255,${p.lit * 0.7})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 2, 0, 7); ctx.fill(); }
   /* collector */
   ctx.fillStyle = "#00000066"; ctx.fillRect(0, STAGE_H - 22, W, 22); ctx.fillStyle = col + "55"; ctx.fillRect(0, STAGE_H - 22, W, 2);
+  /* pets working this stage walk along the collector */
+  let pi = 0; for (const p of PETS){ if (!petOwned(p.id) || p.global || petStage(p.id) !== s.L) continue; const ph = simT * 0.25 + pi * 0.37, u = ph % 2 < 1 ? ph % 1 : 2 - ph % 2, x = 30 + u * (W - 60);
+    ctx.font = "22px system-ui"; ctx.textAlign = "center"; ctx.save(); ctx.translate(x, STAGE_H - 26 - Math.abs(Math.sin(simT * 6 + pi)) * 5); if (ph % 2 >= 1) ctx.scale(-1, 1); ctx.fillText(p.ic, 0, 0); ctx.restore(); ctx.textAlign = "left"; pi++; }
+  /* a rift run on this stage: a portal with the floor guardian */
+  const rr = S.rift.run; if (rr && rr.L === s.L){ const gd = riftGuard(rr.f), gx = W / 2 + Math.cos(t * 0.7) * 100, gy = 190 + Math.sin(t * 1.3) * 10;
+    ctx.fillStyle = "#7a3aff14"; ctx.fillRect(0, 0, W, STAGE_H);
+    ctx.strokeStyle = "#b86bff"; ctx.lineWidth = 3; for (let k = 0; k < 3; k++){ ctx.beginPath(); ctx.arc(gx, gy, 34 + k * 7, t * (2 + k) + k, t * (2 + k) + k + 4); ctx.stroke(); }
+    ctx.font = "48px system-ui"; ctx.textAlign = "center"; ctx.fillText(gd[0], gx, gy + 16);
+    ctx.fillStyle = "#000a"; ctx.fillRect(40, 24, W - 80, 30); ctx.fillStyle = "#2a1440"; ctx.fillRect(48, 40, W - 96, 8); ctx.fillStyle = "#b86bff"; ctx.fillRect(48, 40, (W - 96) * Math.max(0, rr.hp / rr.max), 8);
+    ctx.fillStyle = "#fff"; ctx.font = "900 11px system-ui"; ctx.fillText(`🌀 Floor ${rr.f} · ${gd[1]} · ${Math.ceil(rr.t)}s`, W / 2, 36); ctx.textAlign = "left"; }
   /* boss */
   if (s.boss && S.boss.L === s.L){ const bs = BOSSES[s.w], bx = W / 2 + Math.sin(t * 0.9) * 90, by = 470 + Math.sin(t * 1.7) * 12, p = S.boss.hp / S.boss.max;
     ctx.globalAlpha = 0.9; ctx.font = "84px system-ui"; ctx.textAlign = "center"; ctx.fillText(bs[0], bx, by + 30); ctx.globalAlpha = 1;
@@ -624,18 +754,21 @@ function drawStage(s, t){
     ctx.fillStyle = "#fff"; ctx.font = "900 11px system-ui"; ctx.fillText(`${bs[1]} · ${Math.ceil(p * 100)}%`, W / 2, 42); ctx.textAlign = "left"; }
   ctx.restore();
 }
+function ballCol(c){ const p = S.opt.pal && S.pals.includes(S.opt.pal) ? EVENTS[S.opt.pal].pal : null; return p ? p[c] : COLORS[c][1]; }
 function drawBalls(t){
   const byC = [[], [], [], [], [], [], [], []];
   for (const b of balls) byC[b.c].push(b);
   for (let c = 0; c < byC.length; c++){ const arr = byC[c]; if (!arr.length) continue;
-    if (COLORS[c][1] === "rainbow"){ for (const b of arr){ ctx.fillStyle = PRISM[Math.floor(t * 6 + b.x / 30) % PRISM.length]; ctx.beginPath(); ctx.arc(b.x, b.y + (b.L - 1) * STAGE_H, BALL_R, 0, 7); ctx.fill(); } continue; }
-    ctx.fillStyle = COLORS[c][1]; ctx.beginPath();
+    if (ballCol(c) === "rainbow"){ for (const b of arr){ ctx.fillStyle = PRISM[Math.floor(t * 6 + b.x / 30) % PRISM.length]; ctx.beginPath(); ctx.arc(b.x, b.y + (b.L - 1) * STAGE_H, BALL_R, 0, 7); ctx.fill(); } continue; }
+    ctx.fillStyle = ballCol(c); ctx.beginPath();
     for (const b of arr){ const y = b.y + (b.L - 1) * STAGE_H; ctx.moveTo(b.x + BALL_R, y); ctx.arc(b.x, y, BALL_R, 0, 7); }
     ctx.fill(); }
   /* banked balls (carrying the overflow bonus) get a ring */
   ctx.strokeStyle = "#ffe066"; ctx.lineWidth = 1.5; ctx.beginPath();
   for (const b of balls) if (b.m > 1.5){ const y = b.y + (b.L - 1) * STAGE_H; ctx.moveTo(b.x + BALL_R + 2, y); ctx.arc(b.x, y, BALL_R + 2, 0, 7); }
   ctx.stroke();
+  /* event balls carry a token */
+  let evb = 0; for (const b of balls) if (b.ev && evb++ < 40){ const y = b.y + (b.L - 1) * STAGE_H; ctx.font = "13px system-ui"; ctx.textAlign = "center"; ctx.fillText(evDef().tok, b.x, y + 5); ctx.textAlign = "left"; }
   /* the ball the camera follows */
   if (folB && balls.includes(folB)){ const y = folB.y + (folB.L - 1) * STAGE_H, rr = BALL_R + 5 + Math.sin(t * 8) * 1.5; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(folB.x, y, rr, 0, 7); ctx.stroke(); }
 }
@@ -645,7 +778,7 @@ function drawBalls(t){
 const balls = [];
 let simT = 0, incomeNow = 0, incT = 0, incAcc = 0, fpsLow = 0;
 const SIM_DT = 1 / 60;
-let visA = 1, visB = 1, anaT = 0, folB = null;
+let visA = 1, visB = 1, anaT = 0, folB = null, evOn = false;
 function simStep(dt){
   simT += dt;
   [visA, visB] = stagesOnScreenPad();
@@ -657,20 +790,21 @@ function simStep(dt){
   /* 2) stages on screen drop real balls */
   const cap = BAL.visCap * (fpsLow > 2 ? 0.5 : 1);
   for (let L = visA; L <= visB; L++){ const s = getStage(L);
-    for (let c = 0; c < COLORS.length; c++){ if (!S.colors[c].on) continue; s.acc[c] += colorRate(c) * dt;
+    for (let c = 0; c < COLORS.length; c++){ if (!S.colors[c].on) continue; s.acc[c] += colorRate(c) * petRate(L) * dt;
       while (s.acc[c] >= 1){ s.acc[c] -= 1; S.stats.drops++;
         if (balls.length >= cap){ s.bank[c] += 1; continue; }              /* too many balls: this drop rides on the next ball */
-        const b = newBall(s, c, 1 + s.bank[c]); s.bank[c] = 0; balls.push(b); } } }
+        const b = newBall(s, c, 1 + s.bank[c]); s.bank[c] = 0; if (evOn && Math.random() < 0.025) b.ev = 1; balls.push(b); } } }
   /* 3) move the real balls */
   for (let i = balls.length - 1; i >= 0; i--){ const b = balls[i];
     if (b.L < visA || b.L > visB){ balls[i] = balls[balls.length - 1]; balls.pop(); continue; }   /* scrolled away: its stage is back on averages */
     const s = getStage(b.L), m = moveBall(b, s, dt, simT);
+    if (m && b.ev){ b.ev = 0; evTokens(1); addPop(b.x, b.y + s.y0 - 14, evDef().tok + "+1", "#bfefff"); }
     if (m){ const v = m * unitPay(b.c, b.L) * b.m; earn(v, b.L); incAcc += v; S.stats.gates++; if (Math.random() < 0.06 * (visB - visA + 1 > 2 ? 0.5 : 1)) addPop(b.x, b.y + s.y0 - 6, "+" + fmt(v)); if (m >= 5) sfx("gate", m); }
     if (b.done){ balls[i] = balls[balls.length - 1]; balls.pop(); } }
-  autoTick(dt);
+  autoTick(dt); riftTick(dt); evTick(dt);
 }
 function stagesOnScreenPad(){ const [a, b] = stagesOnScreen(); return [a, b]; }
-HOOK.gold = (b, s, o) => { const v = 0.25 * goldMult() * unitPay(b.c, b.L) * b.m; earn(v, b.L); incAcc += v; addPop(o.x, o.y + s.y0 - 8, "+" + fmt(v), "#ffd400"); };
+HOOK.gold = (b, s, o) => { const v = 0.25 * goldMult() * petGold(b.L) * unitPay(b.c, b.L) * b.m; earn(v, b.L); incAcc += v; addPop(o.x, o.y + s.y0 - 8, "+" + fmt(v), "#ffd400"); };
 /* income meter: real earnings over the last 2 seconds */
 function incomeTick(dt){ incT += dt; if (incT >= 2){ incomeNow = Math.max(incAcc / incT, 0); incAcc = 0; incT = 0; } }
 
@@ -690,7 +824,6 @@ function sfx(n, x){ if (!AC || !S.opt.sound) return; const now = performance.now
 /* season by date: winter Dec–Feb, spring Mar–May, summer Jun–Aug, autumn Sep–Nov – each has its own scale and instrument */
 const SEASONS = { winter: { ic: "❄️", root: 293.66, sc: [0, 2, 4, 7, 9], wave: "sine", bell: 1 }, spring: { ic: "🌸", root: 329.63, sc: [0, 2, 4, 7, 9], wave: "triangle" },
   summer: { ic: "☀️", root: 349.23, sc: [0, 2, 5, 7, 9], wave: "triangle", beat: 1 }, autumn: { ic: "🍂", root: 261.63, sc: [0, 3, 5, 7, 10], wave: "sine" } };
-const seasonNow = () => { const m = new Date().getMonth(); return m === 11 || m < 2 ? "winter" : m < 5 ? "spring" : m < 8 ? "summer" : "autumn"; };
 function musicTick(dt){ if (!AC || !S.opt.music || AC.state !== "running") return; musT -= dt; if (musT > 0) return; const z = SEASONS[seasonNow()], beat = 0.42; musT = beat;
   const st = musStep++, bar = Math.floor(st / 8) % 4, chord = [0, 3, 4, 2][bar], when = AC.currentTime + 0.05;
   const note = k => z.root * Math.pow(2, (z.sc[(k % 5 + 5) % 5] + 12 * Math.floor(k / 5)) / 12);
@@ -709,16 +842,18 @@ function showModal(){ const m = mq[0], el = $("modal"); if (!m){ el.className = 
   el.innerHTML = `<div class="mbox">${m.html}<div class="mbtns">${m.btns.map((b, i) => `<button class="btn ${i ? "g" : ""}" data-i="${i}">${b[0]}</button>`).join("")}</div></div>`; el.className = "on";
   el.querySelectorAll("[data-i]").forEach(b => b.onclick = () => { const f = m.btns[+b.dataset.i][1]; mq.shift(); showModal(); if (f) f(); }); }
 const modalOpen = () => mq.length > 0;
-function toast(t){ const d = document.createElement("div"); d.className = "toast"; d.innerHTML = t; $("toasts").appendChild(d); setTimeout(() => d.classList.add("out"), 2200); setTimeout(() => d.remove(), 2700); }
+function toast(t){ const box = $("toasts"); while (box.children.length >= 3) box.firstChild.remove(); const d = document.createElement("div"); d.className = "toast"; d.innerHTML = t; $("toasts").appendChild(d); setTimeout(() => d.classList.add("out"), 2200); setTimeout(() => d.remove(), 2700); }
 /* ---------- sheets with back-gesture support ---------- */
-function openSheet(name){ if (sheet === name){ closeSheet(); return; } const was = !!sheet; sheet = name; if (!was) try { history.pushState({ zdr: 1 }, ""); } catch (e) {} renderSheet(); navSync(); if (name === "up") S.seen.up = 1; if (name === "kd") S.seen.kd = 1; }
-function closeSheet(fromPop){ if (!sheet) return; sheet = null; $("sheet").className = ""; navSync(); if (!fromPop) try { history.back(); } catch (e) {} }
-addEventListener("popstate", () => { if (modalOpen()) { /* keep modals: they need a button */ } if (sheet) closeSheet(true); });
+function openSheet(name){ if (sheet === name){ closeSheet(); return; } sheet = name; if (!histPushed) try { history.pushState({ zdr: 1 }, ""); histPushed = true; } catch (e) {} renderSheet(); navSync(); if (name === "up") S.seen.up = 1; if (name === "kd") S.seen.kd = 1; }
+/* the phone's back gesture closes a sheet: one history entry is kept while sheets are in use (never history.back(), which could leave the page) */
+let histPushed = false;
+function closeSheet(){ if (!sheet) return; sheet = null; $("sheet").className = ""; navSync(); }
+addEventListener("popstate", () => { histPushed = false; if (sheet) closeSheet(); });
 function navSync(){ document.querySelectorAll("#nav [data-n]").forEach(b => b.classList.toggle("on", b.dataset.n === (sheet || "tower"))); }
 function renderSheet(){ const el = $("sheet"); if (!sheet){ el.className = ""; return; } el.className = "on";
-  const H = { up: upHTML, kd: kdHTML, asc: ascHTML, worlds: worldsHTML, menu: menuHTML }[sheet];
-  el.innerHTML = `<div class="sh-head"><b>${{ up: "⬆️ Upgrades", kd: "🏰 Kingdom", asc: "🔭 Ascension", worlds: "🏟️ Journey", menu: "⚙️ Menu" }[sheet]}</b><button class="x" id="shX">✕</button></div><div class="sh-body">${H()}</div>`;
-  $("shX").onclick = () => closeSheet(); bindSheet(el); }
+  const H = { up: upHTML, kd: kdHTML, asc: ascHTML, worlds: worldsHTML, menu: menuHTML, pets: petsHTML, rift: riftHTML, event: eventHTML }[sheet];
+  el.innerHTML = `<div class="sh-head"><b>${{ up: "⬆️ Upgrades", kd: "🏰 Kingdom", asc: "🔭 Ascension", worlds: "🏟️ Journey", menu: "⚙️ Menu", pets: "🐾 Kennel", rift: "🌀 Rift Gate", event: evDef().ic + " " + evDef().name }[sheet]}</b><button class="x" id="shX">✕</button></div><div class="sh-body">${H()}</div>`;
+  $("shX").onclick = () => closeSheet(); bindSheet(el); if (sheet === "pets" || sheet === "rift") featFill(); }
 /* ---------- HUD ---------- */
 function hudTick(){
   $("cash").textContent = money(S.cash);
@@ -733,10 +868,11 @@ function hudTick(){
   const fb = $("jFol"); fb.classList.toggle("on", S.opt.cam === "lead" || S.opt.cam === "rand"); fb.textContent = S.opt.cam === "rand" ? "🎲" : "👁"; $("jEnd").classList.toggle("on", S.opt.cam === "newest");
   const kdLock = S.best < 20; const kb = document.querySelector('#nav [data-n="kd"]'); kb.classList.toggle("lock", kdLock); kb.querySelector("small").textContent = kdLock ? "Stage 20" : "Kingdom";
   const ub2 = document.querySelector('#nav [data-n="up"] i'); ub2.style.display = anyUpgradeCheap() && sheet !== "up" ? "" : "none";
-  if (sheet === "up") upRefresh(); else if (sheet === "kd" || sheet === "asc") { /* cheap enough to redraw only on change */ const sig = sheet + S.gems + S.ess + JSON.stringify(S.bld) + JSON.stringify(S.asc) + S.runBest; if (sig !== hudTick.sig){ hudTick.sig = sig; const sc = $("sheet").querySelector(".sh-body").scrollTop; renderSheet(); $("sheet").querySelector(".sh-body").scrollTop = sc; } }
+  if (sheet === "up") upRefresh(); else if (sheet === "pets" || sheet === "rift" || sheet === "event") featRefresh(); else if (sheet === "kd" || sheet === "asc") { /* cheap enough to redraw only on change */ const sig = sheet + S.gems + S.ess + JSON.stringify(S.bld) + JSON.stringify(S.asc) + S.runBest; if (sig !== hudTick.sig){ hudTick.sig = sig; const sc = $("sheet").querySelector(".sh-body").scrollTop; renderSheet(); $("sheet").querySelector(".sh-body").scrollTop = sc; } }
 }
 function anyUpgradeCheap(){ for (let i = 0; i < COLORS.length; i++){ const c = S.colors[i]; if (c.on && (S.cash >= valPrice(i, c.val) || (c.rate < BAL.rateMax && S.cash >= ratePrice(i, c.rate)))) return true; if (colorCan(i)) return true; } return false; }
 function goalText(){
+  if (S.rift.run){ const r = S.rift.run; return `🌀 <b>Rift floor ${r.f}</b> on stage ${r.L} · ${Math.ceil(r.t)}s · guardian ${Math.ceil(100 * Math.max(0, r.hp) / r.max)}%`; }
   if (S.boss.L && S.boss.hp > 0){ const bs = BOSSES[worldOf(S.boss.L)]; return `⚔️ <b>${bs[1]}</b> blocks the tower: everything stage ${S.boss.L} earns hits it.`; }
   if (S.unlocked === 1 && S.ascN === 0) return S.cash >= stagePrice(2) ? "👇 Tap <b>Unlock stage 2</b> – more stages, more gates, more money." : "Balls earn money when they pass a gate – the brighter the lane, the bigger the multiplier.";
   if (!S.seen.up && S.unlocked >= 2 && S.ascN === 0) return "Open <b>⬆️ Upgrades</b> to make your balls worth more.";
@@ -775,7 +911,7 @@ function kdHTML(){
     h += `<div class="kdet"><b>${b.ic} ${b.name}${b.max > 1 && !b.soon ? " · Lv " + lv + "/" + b.max : ""}</b><p>${b.d(lv)}</p>`;
     if (b.soon) h += `<p class="note">Not built yet – this part of the remaster arrives in ${b.soon}.</p>`;
     else if (!open) h += `<p class="note">🔒 ${b.needBoss ? "Beat the first boss (stage 50)" : "Reach stage " + b.need}.</p>`;
-    else { if (b.max > 1 && lv < b.max){ const c = Math.ceil(b.cost(lv)); h += `<p>Next: ${b.d(lv + 1)}</p><button class="btn ${S.gems >= c ? "" : "g"}" data-kup="${b.id}">⬆️ Upgrade · 💎 ${c}</button>`; }
+    else { if (b.max > 1 && lv < b.max){ const c = Math.ceil(b.cost(lv)); h += `<p>${lv ? "Next: " + b.d(lv + 1) : ""}</p><button class="btn ${S.gems >= c ? "" : "g"}" data-kup="${b.id}">${lv ? "⬆️ Upgrade" : "🔨 Build"}${c ? " · 💎 " + c : " (free)"}</button>`; }
       if (b.max === 1 && !lv) h += `<button class="btn" data-kup="${b.id}">🔨 Build (free)</button>`;
       if (b.open && lv) h += `<button class="btn" data-kopen="${b.open}">Open ${b.name}</button>`; }
     h += `</div>`; }
@@ -803,6 +939,7 @@ function worldDesc(i){ const fx = WORLDS[i][4]; return Object.keys(fx).length ? 
 function menuHTML(){ const z = SEASONS[seasonNow()];
   return `<div class="mrow"><span>🔊 Sound</span><button class="tg ${S.opt.sound ? "on" : ""}" data-opt="sound"></button></div>
   <div class="mrow"><span>🎵 Music <small>${z.ic} ${seasonNow()} theme (changes with the season)</small></span><button class="tg ${S.opt.music ? "on" : ""}" data-opt="music"></button></div>
+  ${S.pals.length ? `<div class="mrow"><span>🎨 Ball colours</span><span>${["", ...S.pals].map(p => `<button class="pal ${S.opt.pal === p ? "on" : ""}" data-pal="${p}">${p ? EVENTS[p].ic : "Classic"}</button>`).join("")}</span></div>` : ""}
   <div class="stats"><div><b>${money(S.total)}</b><small>earned ever</small></div><div><b>${S.best}</b><small>best stage</small></div><div><b>${S.ascN}</b><small>ascensions</small></div><div><b>${fmt(S.stats.drops)}</b><small>balls dropped</small></div><div><b>${S.bossEver}</b><small>worlds cleared</small></div><div><b>${fmtTime(S.stats.play)}</b><small>played</small></div></div>
   <button class="btn g" id="mExp">📤 Copy save code</button><button class="btn g" id="mImp">📥 Load save code</button>
   ${window.__zdrLauncher ? `<button class="btn" id="mClassic">↩️ Back to classic Zen Drop</button>` : ""}
@@ -810,7 +947,7 @@ function menuHTML(){ const z = SEASONS[seasonNow()];
 /* ---------- one place for every sheet's buttons ---------- */
 function bindSheet(el){
   el.querySelectorAll("[data-bm]").forEach(b => b.onclick = () => { buyMode = b.dataset.bm === "max" ? "max" : +b.dataset.bm; renderSheet(); });
-  el.querySelector(".sh-body").onclick = e => { const t = e.target.closest("button"); if (!t) return; const d = t.dataset;
+  el.querySelector(".sh-body").onclick = e => { const t = e.target.closest("button"); if (!t) return; const d = t.dataset; if (featClick(t, d)){ hudTick(); return; }
     if (d.col !== undefined){ if (buyColor(+d.col)){ sfx("unlock"); toast(`🎨 ${COLORS[+d.col][0]} balls are dropping!`); } }
     else if (d.val !== undefined){ if (buyVal(+d.val, buyMode)) sfx("buy"); }
     else if (d.rate !== undefined){ if (buyRate(+d.rate, buyMode)) sfx("buy"); }
@@ -839,6 +976,73 @@ EV.on = (n, d) => {
 function followTo(L){ followTarget = Math.max(0, (L - 1) * STAGE_H - 20); }
 let followTarget = null;
 
+/* ---- ui2.js ---- */
+/* ============ ui2.js – the Kennel, Rift Gate and Event Plaza screens ============ */
+const shownStage = () => stagesOnScreen()[0];
+function petsHTML(){
+  const sn = seasonNow();
+  return `<p class="note">Pets work the stage you put them on – or always your newest stage. 🦉 Owl and 🐉 Drake help everywhere. Hatch and train them with 💎 gems (you have <b>${fmt(S.gems)}</b>).</p>` +
+    PETS.filter(p => !p.ev || petOwned(p.id) || p.ev === sn).map(p => `<div class="prow" id="pr_${p.id}"></div>`).join(""); }
+function petRow(p){ const q = S.pets[p.id], own = petOwned(p.id), lv = own ? q.lv : 0;
+  let h = `<span class="pi">${p.ic}</span><div class="cinfo"><b>${p.name}${own ? " · Lv " + lv : ""}</b><small>${p.d(own ? petVal(p.id) : p.b)}</small>`;
+  if (own && !p.global) h += `<small class="ms">📍 ${q.L > 0 ? "Stage " + Math.min(q.L, S.unlocked) : "Always the newest stage (" + S.unlocked + ")"}</small>`;
+  h += `</div><div class="pbtn">`;
+  if (!own){ if (p.ev) h += `<small class="evl">${EVENTS[p.ev].ic} Event Plaza shop</small>`; else h += `<button class="bb ${S.gems >= p.hatch ? "ok" : ""}" data-hatch="${p.id}">🥚 Hatch<br><b>💎 ${p.hatch}</b></button>`; }
+  else { if (lv < PET_MAX){ const c = petCost(lv); h += `<button class="bb ${S.gems >= c ? "ok" : ""}" data-train="${p.id}">🍖 Train<br><b>💎 ${c}</b></button>`; } else h += `<button class="bb" disabled>MAX</button>`;
+    if (!p.global) h += `<button class="bb sm" data-place="${p.id}">${q.L > 0 ? "📍 Follow newest" : "📍 Put on stage " + shownStage()}</button>`; }
+  return h + `</div>`; }
+function riftHTML(){ const R = S.rift; riftKeys(); const next = R.k >= riftCap() ? "full" : fmtTime((riftRegen() - (Date.now() - R.kt)) / 1000);
+  return `<div class="rtop"><div><b>🗝️ ${R.k} / ${riftCap()}</b><small>next key ${next === "full" ? "– full" : "in " + next}</small></div><div><b>🏆 ${R.best}</b><small>best floor · all stages +${Math.min(100, R.best)}%</small></div></div>
+  <div id="riftNow"></div>
+  <p class="note">A key opens the rift on your <b>newest stage</b> for ${RIFT.time} s: its gates pay <b>×2</b> and everything it earns hits the floor guardian. Every floor cleared adds +${RIFT.add} s and pays 20 s of that stage's income. Every 3rd floor: 💎 · every 5th: ✨ essence · each floor: event tokens. Your best run raises <b>every stage by +1% per floor</b> (up to +100%). 🐉 Drake hits guardians harder; the 🌀 Rift Gate building holds more keys and refills faster.</p>`; }
+function riftNowHTML(){ const R = S.rift, r = R.run;
+  if (r) return `<div class="kdet"><b>🌀 Floor ${r.f} · ${riftGuard(r.f)[0]} ${riftGuard(r.f)[1]}</b><div class="bar"><i style="width:${Math.max(0, 100 * r.hp / r.max)}%"></i></div><p>${Math.ceil(r.t)} s left on stage ${r.L} · so far ${money(r.got.cash)}${r.got.gems ? " · 💎 " + r.got.gems : ""}${r.got.ess ? " · ✨ " + r.got.ess : ""}</p><button class="btn g" data-rgo="1">👁 Watch the run</button></div>`;
+  const why = S.boss.L && S.boss.hp > 0 ? "Beat the world boss first" : R.k < 1 ? "No key – wait for the next one" : "";
+  return `<button class="btn ${why ? "g" : ""}" data-rstart="1">${why || "🌀 Enter the rift · 1 🗝️"}</button>`; }
+function eventHTML(){ const E = evCheck(), z = evDef(), sn = seasonNow();
+  const nx = EV_TRACK.find(x => x[0] > E.earned), prev = [...EV_TRACK].reverse().find(x => x[0] <= E.earned);
+  return `<div class="rtop"><div><b>${z.tok} ${fmt(E.tok)}</b><small>tokens · ends in ${fmtTime((seasonEnd() - Date.now()) / 1000)}</small></div><div><b>${E.earned}</b><small>earned this event</small></div></div>
+  <p class="note">Tokens come from ${z.tok} event balls (they pass a gate), rift floors and 1 every 30 s of play. When the event ends, leftover tokens turn into 💎 (10 : 1) and the next season's event starts.</p>
+  <div class="track">${EV_TRACK.map(x => `<div class="${E.earned >= x[0] ? "got" : ""}"><b>${x[0]}</b><span>${x[1] === "gem" ? "💎" : x[1] === "key" ? "🗝️" : "✨"} ${x[2]}</span></div>`).join("")}</div>
+  ${nx ? `<div class="bar"><i style="width:${100 * (E.earned - (prev ? prev[0] : 0)) / (nx[0] - (prev ? prev[0] : 0))}%"></i></div>` : ""}
+  <div class="shop">${EV_SHOP.map(it => { const n = E.buy[it.id] | 0, soldOut = n >= it.max || (it.id === "pal" && S.pals.includes(sn)) || (it.id === "pet" && petOwned(z.pet)); const ok = !soldOut && E.tok >= it.cost; const nm = it.id === "pet" ? petDef(z.pet).ic + " " + petDef(z.pet).name : it.id === "pal" ? z.ic + " " + it.name : it.ic + " " + it.name;
+    return `<button class="si ${ok ? "ok" : ""} ${soldOut ? "out" : ""}" data-evb="${it.id}"><b>${nm}</b><small>${it.id === "pet" ? petDef(z.pet).d(petDef(z.pet).b) : it.d}</small><em>${soldOut ? "✓ owned" : z.tok + " " + it.cost}${it.max > 1 ? ` · ${n}/${it.max}` : ""}</em></button>`; }).join("")}</div>
+  ${S.evTro ? `<p class="note">🏅 Season trophies: ${S.evTro} → income +${10 * S.evTro}% forever.</p>` : ""}`; }
+let featSig = "";
+function featFill(){ if (sheet === "pets") PETS.forEach(p => { const el = $("pr_" + p.id); if (el){ const h = petRow(p); if (el.dataset.h !== h){ el.innerHTML = h; el.dataset.h = h; } } });
+  else if (sheet === "rift"){ const el = $("riftNow"); if (el){ const h = riftNowHTML(); if (el.dataset.h !== h){ el.innerHTML = h; el.dataset.h = h; } } } }
+function featRefresh(){ if (sheet === "pets") featFill();
+  else if (sheet === "rift"){ const sig = S.rift.k + "|" + S.rift.best; if (sig !== featSig){ featSig = sig; const sc = $("sheet").querySelector(".sh-body").scrollTop; renderSheet(); $("sheet").querySelector(".sh-body").scrollTop = sc; } else featFill(); }
+  else if (sheet === "event"){ const sig = S.ev.tok + "|" + S.ev.earned + JSON.stringify(S.ev.buy); if (sig !== featSig){ featSig = sig; const sc = $("sheet").querySelector(".sh-body").scrollTop; renderSheet(); $("sheet").querySelector(".sh-body").scrollTop = sc; } } }
+function featClick(t, d){
+  if (d.hatch){ if (hatchPet(d.hatch)) sfx("unlock"); featRefresh(); return true; }
+  if (d.train){ if (trainPet(d.train)) sfx("buy"); featRefresh(); return true; }
+  if (d.place){ const q = S.pets[d.place]; placePet(d.place, q.L > 0 ? 0 : shownStage()); toast(q.L > 0 ? `📍 ${petDef(d.place).name} works stage ${q.L}` : `📍 ${petDef(d.place).name} follows your newest stage`); featRefresh(); return true; }
+  if (d.rstart){ if (riftStart()){ closeSheet(); } else toast(S.rift.k < 1 ? "🗝️ No rift key yet" : "⚔️ Beat the world boss first"); return true; }
+  if (d.rgo){ closeSheet(); S.opt.cam = "free"; followTo(S.rift.run ? S.rift.run.L : S.unlocked); return true; }
+  if (d.evb){ if (evBuy(d.evb)) sfx("unlock"); else toast("Not enough tokens"); featSig = ""; featRefresh(); return true; }
+  if (d.pal !== undefined){ S.opt.pal = d.pal; renderSheet(); return true; }
+  return false; }
+/* events from the new features */
+const EV_UI_BASE = EV.on;
+EV.on = (n, d) => {
+  if (n === "pet"){ const p = petDef(d.id); toast(`${p.ic} ${p.name} hatched! ${p.global ? "It helps every stage." : "It works your newest stage."}`); }
+  else if (n === "riftStart"){ sfx("boss"); shake = 0.8; S.opt.cam = "free"; followTo(d.L); toast("🌀 The rift is open – everything stage " + d.L + " earns hits the guardian!"); }
+  else if (n === "riftFloor"){ sfx("win"); shake = 0.5; toast(`🌀 Floor ${d.f} cleared · +${RIFT.add}s`); }
+  else if (n === "riftEnd"){ const g = d.got; modal(`<div class="big">🌀</div><h2>${d.cleared ? d.cleared + " floor" + (d.cleared > 1 ? "s" : "") + " cleared" : "The rift closed"}</h2><p>${d.rec ? `<b>New record!</b> All stages now pay +${Math.min(100, S.rift.best)}%.<br>` : ""}${money(g.cash)}${g.gems ? " · 💎 " + g.gems : ""}${g.ess ? " · ✨ " + g.ess : ""}${g.tok && bl("plaza") ? " · " + evDef().tok + " " + g.tok : ""}</p>`); }
+  else if (n === "evTrack") toast(`${evDef().ic} Event reward: ${d.k === "gem" ? "💎" : d.k === "key" ? "🗝️" : "✨"} ${d.v}`);
+  else if (n === "evBuy") toast(`${evDef().ic} Bought!`);
+  else if (n === "evNew"){ const z = evDef(); modal(`<div class="big">${z.ic}</div><h2>${z.name}</h2><p>A new season, a new event in the 🎪 Event Plaza: new pet, new ball colours, new rewards.${d.gems ? ` Your leftover tokens became <b>💎 ${d.gems}</b>.` : ""}</p>`); }
+  else EV_UI_BASE(n, d);
+  if (n === "stage" || n === "boss") introCheck();
+};
+/* feature intros – also shown once to players who passed the stage before this update */
+function introCheck(){
+  if (S.best >= 25 && !S.seen.petIntro){ S.seen.petIntro = 1; modal(`<div class="big">🐾</div><h2>The Kennel</h2><p>Pets can now be hatched in your Kingdom's 🐾 Kennel: a Sparrow drops more balls, a Hound makes a stage pay more, a Toad loves gold pegs…</p>`, [["Open Kennel", () => { S.bld.kennel = 1; openSheet("pets"); }], ["Later"]]); }
+  if (S.best >= 15 && !S.seen.evIntro){ S.seen.evIntro = 1; S.bld.plaza = 1; evCheck(); const z = evDef(); modal(`<div class="big">${z.ic}</div><h2>${z.name}</h2><p>The 🎪 Event Plaza is open in your Kingdom. Catch ${z.tok} event balls for tokens and spend them on this season's pet, ball colours and rewards.</p>`, [["Open event", () => openSheet("event")], ["Later"]]); }
+  if (S.bossEver >= 1 && !S.seen.riftIntro){ S.seen.riftIntro = 1; modal(`<div class="big">🌀</div><h2>Rift Dungeons</h2><p>Build the 🌀 Rift Gate in your Kingdom: rift keys open 60-second runs on your newest stage with floor guardians, gems, essence – and a record bonus for every stage.</p>`); }
+};
+
 /* ---- main.js ---- */
 /* ============ main.js – start-up, input, the frame loop, offline earnings, updates ============ */
 S = loadState();
@@ -865,7 +1069,7 @@ function start(){
     if (cb){ S.gems += cb.gems; S.ess += cb.ess; S.essTot += cb.ess; S.conv = 1; } S.daily = dayKey(); }
   else { awayGain((Date.now() - (S.last || Date.now())) / 1000, true); const g = dailyCheck(); if (g) toast(`💎 Daily gift: +${g} gems`); }
   if (S.opt.cam === "newest" || S.opt.cam === "lead" || S.opt.cam === "rand"){ followTo(S.unlocked); cam = followTarget; }
-  hudTick(); navSync(); saveState(true);
+  introCheck(); hudTick(); navSync(); saveState(true);
   requestAnimationFrame(frame);
   if (window.__zdrLauncher) setTimeout(checkUpdate, 4000);
 }
@@ -888,7 +1092,7 @@ function frame(now){
   camTick();
   if (followTarget !== null && !drag){ cam += (followTarget - cam) * Math.min(1, dt * 4); if (Math.abs(followTarget - cam) < 1){ cam = followTarget; if (S.opt.cam === "free") followTarget = null; } clampCam(); }
   draw(now); musicTick(dt);
-  uiT += dt; if (uiT > 0.25){ uiT = 0; hudTick(); saveState(); }
+  uiT += dt; if (uiT > 0.25){ uiT = 0; riftKeys(); evOn = bl("plaza") > 0; if (evOn) evCheck(); hudTick(); saveState(); }
 }
 function camTick(){ if (drag) return; const m = S.opt.cam;
   if (m === "newest"){ followTo(S.unlocked); return; }

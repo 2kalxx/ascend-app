@@ -1,6 +1,6 @@
 /* ============ config.js – every balance number of Zen Drop Remastered lives here ============
    Tuned with tools/sim.mjs (plays the first hours greedily and prints when stages, bosses and ascensions happen). */
-const ZDR_VERSION = 2;
+const ZDR_VERSION = 3;
 const SAVE_KEY = "zdr_save_v1";
 const W = 360;            /* world width in world px (the canvas scales it to the screen) */
 const STAGE_H = 900;      /* every stage is the same height */
@@ -62,9 +62,9 @@ const BUILDINGS = [
   {id:"workshop",ic:"🛠️",name:"Workshop",max:3, cost:l=>[15,60,200][l]||1e9, need:30, d:l=>["Nothing automated yet","Auto-unlocks the next stage when you can afford it","…and auto-buys colour value upgrades","…and auto-buys drop speed upgrades"][l]},
   {id:"obs",    ic:"🔭", name:"Observatory", max:1, cost:()=>0, need:50, needBoss:1, d:()=>"Opens the Ascension tree", open:"asc"},
   {id:"arena",  ic:"🏟️", name:"Arena",  max:1, cost:()=>0, need:20, d:()=>"Your journey: worlds, bosses and records", open:"worlds"},
-  {id:"rift",   ic:"🌀", name:"Rift Gate", soon:"R2", d:()=>"Timed dungeon runs – coming in Remastered R2"},
-  {id:"kennel", ic:"🐾", name:"Kennel", soon:"R2", d:()=>"Pets that work your stages – coming in Remastered R2"},
-  {id:"plaza",  ic:"🎪", name:"Event Plaza", soon:"R3", d:()=>"One rotating seasonal event with its own shop – coming in Remastered R3"},
+  {id:"kennel", ic:"🐾", name:"Kennel", max:1, cost:()=>0, need:25, d:()=>"Hatch and train pets that work your stages", open:"pets"},
+  {id:"rift",   ic:"🌀", name:"Rift Gate", max:10, cost:l=>l?12*Math.pow(1.6,l-1):0, need:50, needBoss:1, d:l=>l?`Rift keys: hold ${3+Math.floor(l/2)}, one every ${30-2*l} min`:"Timed dungeon runs on your newest stage", open:"rift"},
+  {id:"plaza",  ic:"🎪", name:"Event Plaza", max:1, cost:()=>0, need:15, d:()=>"The seasonal event: tokens, a reward track and its own shop", open:"event"},
 ];
 
 /* Ascension tree: 4 branches, bought with essence, kept forever */
@@ -82,3 +82,38 @@ const ASC = [
   {id:"auto",br:3, ic:"🤖", name:"Autopilot",   max:1,  cost:()=>40, d:()=>"Workshop automation works from the first second of every run", req:"cap"},
 ];
 const ASC_BR = ["Power","Progress","Riches","Mastery"];
+
+/* Pets: hatched and trained with gems in the Kennel. Most work the stage you put them on (or always your newest one). */
+const PETS = [
+  {id:"bird", ic:"🐦", name:"Sparrow", hatch:8,  eff:"rate", b:0.5,  p:0.1,  d:v=>`Its stage drops +${Math.round(v*100)}% balls`},
+  {id:"dog",  ic:"🐶", name:"Hound",   hatch:12, eff:"gate", b:0.5,  p:0.1,  d:v=>`Its stage pays +${Math.round(v*100)}%`},
+  {id:"frog", ic:"🐸", name:"Toad",    hatch:15, eff:"gold", b:2,    p:0.25, d:v=>`Gold pegs on its stage pay ×${(1+v).toFixed(2)}`},
+  {id:"cat",  ic:"🐱", name:"Cat",     hatch:25, eff:"near", b:0.25, p:0.05, d:v=>`Its stage and the 4 above pay +${Math.round(v*100)}%`},
+  {id:"owl",  ic:"🦉", name:"Owl",     hatch:40, eff:"all",  b:0.05, p:0.01, d:v=>`Every stage pays +${Math.round(v*100)}%`, global:1},
+  {id:"drake",ic:"🐉", name:"Drake",   hatch:60, eff:"boss", b:1,    p:0.2,  d:v=>`Bosses and rift guardians take ×${(1+v).toFixed(1)} damage`, global:1},
+  /* event pets: only from the Event Plaza shop of their season */
+  {id:"peng", ic:"🐧", name:"Penguin", ev:"winter", eff:"duo",  b:0.35, p:0.07, d:v=>`Its stage drops +${Math.round(v*100)}% balls and pays +${Math.round(v*100)}%`},
+  {id:"bun",  ic:"🐰", name:"Bunny",   ev:"spring", eff:"gold", b:3,    p:0.3,  d:v=>`Gold pegs on its stage pay ×${(1+v).toFixed(2)}`},
+  {id:"crab", ic:"🦀", name:"Crab",    ev:"summer", eff:"near", b:0.4,  p:0.06, d:v=>`Its stage and the 4 above pay +${Math.round(v*100)}%`},
+  {id:"hog",  ic:"🦔", name:"Hedgehog",ev:"autumn", eff:"all",  b:0.08, p:0.012,d:v=>`Every stage pays +${Math.round(v*100)}%`, global:1},
+];
+const PET_MAX = 20, petCost = lv => Math.ceil(5 * Math.pow(1.35, lv));
+/* Rift dungeons: 60 s on your newest stage, its gates pay ×2 and everything it earns hits the floor guardian */
+const RIFT = { time: 60, add: 8, hpSec: 9, hpGrow: 1.28, regenMin: 30, keyCap: 3,
+  guard: [["👺","Rift Imp"],["🦇","Shade Bat"],["🕷️","Void Spider"],["👻","Wraith"],["🐺","Dire Wolf"],["🦂","Glass Scorpion"],["🐲","Rift Wyrm"],["💀","Bone King"],["🌑","Eclipse"],["👁️","The Watcher"]] };
+/* Seasonal events: one at a time, chosen by the date. Tokens only live as long as their event. */
+const EVENTS = {
+  winter: { ic:"❄️", name:"Winter Festival", tok:"❄️", ball:"#bfefff", pal:["#ffffff","#bfefff","#9fd8ff","#7ab8ff","#b8a8ff","#e0d0ff","#fff6c8","rainbow"], pet:"peng" },
+  spring: { ic:"🌸", name:"Blossom Days",    tok:"🌸", ball:"#ffb8d8", pal:["#fff4f8","#ffd0e4","#ffb8d8","#c8f0a0","#a0e0a8","#f8e080","#ffc8a0","rainbow"], pet:"bun" },
+  summer: { ic:"☀️", name:"Sunset Splash",   tok:"🐚", ball:"#ffd27a", pal:["#fff2d0","#ffd27a","#ffae5a","#ff7a5a","#4ad8e8","#3aa0ff","#ffe94a","rainbow"], pet:"crab" },
+  autumn: { ic:"🍂", name:"Harvest Moon",    tok:"🍁", ball:"#ff9a4a", pal:["#fff0d8","#ffc86a","#ff9a4a","#d8602a","#a8582a","#c8a86a","#ffd400","rainbow"], pet:"hog" },
+};
+const EV_SHOP = [
+  { id:"pal",  ic:"🎨", name:"Season colours", cost:60,  max:1, d:"Your balls in this season's colours (switch in ⚙️ Menu)" },
+  { id:"pet",  ic:"🐾", name:"Season pet",     cost:150, max:1, d:"This season's pet joins your Kennel" },
+  { id:"tro",  ic:"🏅", name:"Season trophy",  cost:120, max:1, d:"+10% income forever (one per event)" },
+  { id:"gem",  ic:"💎", name:"10 gems",        cost:35,  max:6, d:"10 gems" },
+  { id:"key",  ic:"🗝️", name:"Rift key",       cost:30,  max:6, d:"One extra rift key" },
+  { id:"ess",  ic:"✨", name:"3 essence",      cost:50,  max:4, d:"3 essence" },
+];
+const EV_TRACK = [[10,"gem",5],[30,"key",1],[60,"gem",10],[100,"ess",3],[160,"gem",15],[250,"key",2],[400,"gem",25]];

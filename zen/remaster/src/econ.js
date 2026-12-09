@@ -5,15 +5,15 @@ const emit = (n, d) => { if (EV.on) EV.on(n, d); };
 const bl = id => (S.bld[id] | 0), al = id => (S.asc[id] | 0);
 /* ---- multipliers ---- */
 const essPer = () => (BAL.essIncome + 0.01 * al("cap"));
-const globalMult = () => Math.pow(1.5, al("val")) * BUILDINGS[1].eff(bl("forge")) * (1 + essPer() * S.ess);
+const globalMult = () => Math.pow(1.5, al("val")) * BUILDINGS[1].eff(bl("forge")) * (1 + essPer() * S.ess) * riftRecord() * evTroMult();
 const stageVal = L => Math.pow(BAL.stageMult, L - 1);
 const colorValue = i => { const lv = S.colors[i].val; return BAL.colorVal[i] * (1 + BAL.valStep * lv) * Math.pow(BAL.valMilestoneMult, Math.floor(lv / BAL.valMilestone)); };
 const colorRate = i => S.colors[i].on ? BAL.rate0 * Math.pow(BAL.rateStep, S.colors[i].rate) * (1 + 0.1 * al("spd")) : 0;
 const goldMult = () => 1 + al("gold");
 /* what one ball of colour c earns per gate unit on stage L */
-const unitPay = (c, L) => colorValue(c) * stageVal(L) * globalMult();
+const unitPay = (c, L) => colorValue(c) * stageVal(L) * globalMult() * petPay(L) * riftMul(L);
 /* average income of stage L per second (all colours) */
-function stageIncome(L){ const s = getStage(L), f = s.F + 0.25 * s.Fh * goldMult(); let v = 0; for (let c = 0; c < COLORS.length; c++) if (S.colors[c].on) v += colorRate(c) * colorValue(c); return v * stageVal(L) * globalMult() * f; }
+function stageIncome(L){ const s = getStage(L), f = s.F + 0.25 * s.Fh * goldMult() * petGold(L); let v = 0; for (let c = 0; c < COLORS.length; c++) if (S.colors[c].on) v += colorRate(c) * colorValue(c); return v * stageVal(L) * globalMult() * f * petRate(L) * petPay(L) * riftMul(L); }
 function totalIncome(){ let v = 0; for (let L = Math.max(1, S.unlocked - 60); L <= S.unlocked; L++) v += stageIncome(L); return v; } /* stages 60+ above the newest add < 1e-7 – skipped */
 /* ---- prices ---- */
 const stagePrice = L => (typeof PRICE_LOG !== "undefined" && PRICE_LOG[L] !== undefined ? Math.pow(10, PRICE_LOG[L]) : 25 * Math.pow(1.5, L - 2)) * (1 - 0.05 * al("cheap"));
@@ -25,7 +25,7 @@ function bulk(priceFn, lv0, mode, cap){ /* mode: 1, 10 or "max" → [levels, cos
   return [n, cost];
 }
 /* ---- earning ---- */
-function earn(v, L){ if (!(v > 0)) return; S.cash += v; S.total += v; S.runTotal += v; if (S.boss.L === L && S.boss.hp > 0) hitBoss(v); }
+function earn(v, L){ if (!(v > 0)) return; S.cash += v; S.total += v; S.runTotal += v; if (S.boss.L === L && S.boss.hp > 0) hitBoss(v * petBoss()); if (S.rift.run && S.rift.run.L === L) riftHit(v, L); }
 function hitBoss(v){ S.boss.hp -= v; if (S.boss.hp <= 0){ S.boss.hp = 0; const w = worldOf(S.boss.L); S.bossDone = Math.max(S.bossDone, w + 1); const first = w + 1 > S.bossEver; S.bossEver = Math.max(S.bossEver, w + 1);
   const g = gain(first ? BAL.gemBoss : 5); S.gems += g; emit("boss", { L: S.boss.L, w, gems: g, first }); S.boss.L = 0; } }
 const gemMult = () => BUILDINGS[0].eff(bl("castle")) * (1 + 0.2 * al("gem"));
@@ -49,7 +49,7 @@ const essGain = () => Math.floor(BAL.essFormula(S.runBest) * (1 + 0.15 * al("ess
 const canAscend = () => S.runBest >= BAL.essNeed && essGain() > 0;
 function ascend(){ if (!canAscend()) return 0; const g = essGain(); S.ess += g; S.essTot += g; S.ascN++;
   const head = [1, 5, 10, 20, 30, 40][al("head")];
-  S.cash = 0; S.runTotal = 0; S.unlocked = 1; S.runBest = 1; S.bossDone = 0; S.boss = { hp: 0, max: 0, L: 0 };
+  S.rift.run = null; S.cash = 0; S.runTotal = 0; S.unlocked = 1; S.runBest = 1; S.bossDone = 0; S.boss = { hp: 0, max: 0, L: 0 };
   S.colors.forEach((c, i) => { c.on = i === 0; c.val = 0; c.rate = 0; });
   for (let L = 2; L <= head; L++){ S.unlocked = L; S.runBest = L; }
   S.colors.forEach((c, i) => { if (BAL.colorUnlock[i] <= head) c.on = true; });

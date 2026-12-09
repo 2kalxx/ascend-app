@@ -7,16 +7,18 @@ function showModal(){ const m = mq[0], el = $("modal"); if (!m){ el.className = 
   el.innerHTML = `<div class="mbox">${m.html}<div class="mbtns">${m.btns.map((b, i) => `<button class="btn ${i ? "g" : ""}" data-i="${i}">${b[0]}</button>`).join("")}</div></div>`; el.className = "on";
   el.querySelectorAll("[data-i]").forEach(b => b.onclick = () => { const f = m.btns[+b.dataset.i][1]; mq.shift(); showModal(); if (f) f(); }); }
 const modalOpen = () => mq.length > 0;
-function toast(t){ const d = document.createElement("div"); d.className = "toast"; d.innerHTML = t; $("toasts").appendChild(d); setTimeout(() => d.classList.add("out"), 2200); setTimeout(() => d.remove(), 2700); }
+function toast(t){ const box = $("toasts"); while (box.children.length >= 3) box.firstChild.remove(); const d = document.createElement("div"); d.className = "toast"; d.innerHTML = t; $("toasts").appendChild(d); setTimeout(() => d.classList.add("out"), 2200); setTimeout(() => d.remove(), 2700); }
 /* ---------- sheets with back-gesture support ---------- */
-function openSheet(name){ if (sheet === name){ closeSheet(); return; } const was = !!sheet; sheet = name; if (!was) try { history.pushState({ zdr: 1 }, ""); } catch (e) {} renderSheet(); navSync(); if (name === "up") S.seen.up = 1; if (name === "kd") S.seen.kd = 1; }
-function closeSheet(fromPop){ if (!sheet) return; sheet = null; $("sheet").className = ""; navSync(); if (!fromPop) try { history.back(); } catch (e) {} }
-addEventListener("popstate", () => { if (modalOpen()) { /* keep modals: they need a button */ } if (sheet) closeSheet(true); });
+function openSheet(name){ if (sheet === name){ closeSheet(); return; } sheet = name; if (!histPushed) try { history.pushState({ zdr: 1 }, ""); histPushed = true; } catch (e) {} renderSheet(); navSync(); if (name === "up") S.seen.up = 1; if (name === "kd") S.seen.kd = 1; }
+/* the phone's back gesture closes a sheet: one history entry is kept while sheets are in use (never history.back(), which could leave the page) */
+let histPushed = false;
+function closeSheet(){ if (!sheet) return; sheet = null; $("sheet").className = ""; navSync(); }
+addEventListener("popstate", () => { histPushed = false; if (sheet) closeSheet(); });
 function navSync(){ document.querySelectorAll("#nav [data-n]").forEach(b => b.classList.toggle("on", b.dataset.n === (sheet || "tower"))); }
 function renderSheet(){ const el = $("sheet"); if (!sheet){ el.className = ""; return; } el.className = "on";
-  const H = { up: upHTML, kd: kdHTML, asc: ascHTML, worlds: worldsHTML, menu: menuHTML }[sheet];
-  el.innerHTML = `<div class="sh-head"><b>${{ up: "⬆️ Upgrades", kd: "🏰 Kingdom", asc: "🔭 Ascension", worlds: "🏟️ Journey", menu: "⚙️ Menu" }[sheet]}</b><button class="x" id="shX">✕</button></div><div class="sh-body">${H()}</div>`;
-  $("shX").onclick = () => closeSheet(); bindSheet(el); }
+  const H = { up: upHTML, kd: kdHTML, asc: ascHTML, worlds: worldsHTML, menu: menuHTML, pets: petsHTML, rift: riftHTML, event: eventHTML }[sheet];
+  el.innerHTML = `<div class="sh-head"><b>${{ up: "⬆️ Upgrades", kd: "🏰 Kingdom", asc: "🔭 Ascension", worlds: "🏟️ Journey", menu: "⚙️ Menu", pets: "🐾 Kennel", rift: "🌀 Rift Gate", event: evDef().ic + " " + evDef().name }[sheet]}</b><button class="x" id="shX">✕</button></div><div class="sh-body">${H()}</div>`;
+  $("shX").onclick = () => closeSheet(); bindSheet(el); if (sheet === "pets" || sheet === "rift") featFill(); }
 /* ---------- HUD ---------- */
 function hudTick(){
   $("cash").textContent = money(S.cash);
@@ -31,10 +33,11 @@ function hudTick(){
   const fb = $("jFol"); fb.classList.toggle("on", S.opt.cam === "lead" || S.opt.cam === "rand"); fb.textContent = S.opt.cam === "rand" ? "🎲" : "👁"; $("jEnd").classList.toggle("on", S.opt.cam === "newest");
   const kdLock = S.best < 20; const kb = document.querySelector('#nav [data-n="kd"]'); kb.classList.toggle("lock", kdLock); kb.querySelector("small").textContent = kdLock ? "Stage 20" : "Kingdom";
   const ub2 = document.querySelector('#nav [data-n="up"] i'); ub2.style.display = anyUpgradeCheap() && sheet !== "up" ? "" : "none";
-  if (sheet === "up") upRefresh(); else if (sheet === "kd" || sheet === "asc") { /* cheap enough to redraw only on change */ const sig = sheet + S.gems + S.ess + JSON.stringify(S.bld) + JSON.stringify(S.asc) + S.runBest; if (sig !== hudTick.sig){ hudTick.sig = sig; const sc = $("sheet").querySelector(".sh-body").scrollTop; renderSheet(); $("sheet").querySelector(".sh-body").scrollTop = sc; } }
+  if (sheet === "up") upRefresh(); else if (sheet === "pets" || sheet === "rift" || sheet === "event") featRefresh(); else if (sheet === "kd" || sheet === "asc") { /* cheap enough to redraw only on change */ const sig = sheet + S.gems + S.ess + JSON.stringify(S.bld) + JSON.stringify(S.asc) + S.runBest; if (sig !== hudTick.sig){ hudTick.sig = sig; const sc = $("sheet").querySelector(".sh-body").scrollTop; renderSheet(); $("sheet").querySelector(".sh-body").scrollTop = sc; } }
 }
 function anyUpgradeCheap(){ for (let i = 0; i < COLORS.length; i++){ const c = S.colors[i]; if (c.on && (S.cash >= valPrice(i, c.val) || (c.rate < BAL.rateMax && S.cash >= ratePrice(i, c.rate)))) return true; if (colorCan(i)) return true; } return false; }
 function goalText(){
+  if (S.rift.run){ const r = S.rift.run; return `🌀 <b>Rift floor ${r.f}</b> on stage ${r.L} · ${Math.ceil(r.t)}s · guardian ${Math.ceil(100 * Math.max(0, r.hp) / r.max)}%`; }
   if (S.boss.L && S.boss.hp > 0){ const bs = BOSSES[worldOf(S.boss.L)]; return `⚔️ <b>${bs[1]}</b> blocks the tower: everything stage ${S.boss.L} earns hits it.`; }
   if (S.unlocked === 1 && S.ascN === 0) return S.cash >= stagePrice(2) ? "👇 Tap <b>Unlock stage 2</b> – more stages, more gates, more money." : "Balls earn money when they pass a gate – the brighter the lane, the bigger the multiplier.";
   if (!S.seen.up && S.unlocked >= 2 && S.ascN === 0) return "Open <b>⬆️ Upgrades</b> to make your balls worth more.";
@@ -73,7 +76,7 @@ function kdHTML(){
     h += `<div class="kdet"><b>${b.ic} ${b.name}${b.max > 1 && !b.soon ? " · Lv " + lv + "/" + b.max : ""}</b><p>${b.d(lv)}</p>`;
     if (b.soon) h += `<p class="note">Not built yet – this part of the remaster arrives in ${b.soon}.</p>`;
     else if (!open) h += `<p class="note">🔒 ${b.needBoss ? "Beat the first boss (stage 50)" : "Reach stage " + b.need}.</p>`;
-    else { if (b.max > 1 && lv < b.max){ const c = Math.ceil(b.cost(lv)); h += `<p>Next: ${b.d(lv + 1)}</p><button class="btn ${S.gems >= c ? "" : "g"}" data-kup="${b.id}">⬆️ Upgrade · 💎 ${c}</button>`; }
+    else { if (b.max > 1 && lv < b.max){ const c = Math.ceil(b.cost(lv)); h += `<p>${lv ? "Next: " + b.d(lv + 1) : ""}</p><button class="btn ${S.gems >= c ? "" : "g"}" data-kup="${b.id}">${lv ? "⬆️ Upgrade" : "🔨 Build"}${c ? " · 💎 " + c : " (free)"}</button>`; }
       if (b.max === 1 && !lv) h += `<button class="btn" data-kup="${b.id}">🔨 Build (free)</button>`;
       if (b.open && lv) h += `<button class="btn" data-kopen="${b.open}">Open ${b.name}</button>`; }
     h += `</div>`; }
@@ -101,6 +104,7 @@ function worldDesc(i){ const fx = WORLDS[i][4]; return Object.keys(fx).length ? 
 function menuHTML(){ const z = SEASONS[seasonNow()];
   return `<div class="mrow"><span>🔊 Sound</span><button class="tg ${S.opt.sound ? "on" : ""}" data-opt="sound"></button></div>
   <div class="mrow"><span>🎵 Music <small>${z.ic} ${seasonNow()} theme (changes with the season)</small></span><button class="tg ${S.opt.music ? "on" : ""}" data-opt="music"></button></div>
+  ${S.pals.length ? `<div class="mrow"><span>🎨 Ball colours</span><span>${["", ...S.pals].map(p => `<button class="pal ${S.opt.pal === p ? "on" : ""}" data-pal="${p}">${p ? EVENTS[p].ic : "Classic"}</button>`).join("")}</span></div>` : ""}
   <div class="stats"><div><b>${money(S.total)}</b><small>earned ever</small></div><div><b>${S.best}</b><small>best stage</small></div><div><b>${S.ascN}</b><small>ascensions</small></div><div><b>${fmt(S.stats.drops)}</b><small>balls dropped</small></div><div><b>${S.bossEver}</b><small>worlds cleared</small></div><div><b>${fmtTime(S.stats.play)}</b><small>played</small></div></div>
   <button class="btn g" id="mExp">📤 Copy save code</button><button class="btn g" id="mImp">📥 Load save code</button>
   ${window.__zdrLauncher ? `<button class="btn" id="mClassic">↩️ Back to classic Zen Drop</button>` : ""}
@@ -108,7 +112,7 @@ function menuHTML(){ const z = SEASONS[seasonNow()];
 /* ---------- one place for every sheet's buttons ---------- */
 function bindSheet(el){
   el.querySelectorAll("[data-bm]").forEach(b => b.onclick = () => { buyMode = b.dataset.bm === "max" ? "max" : +b.dataset.bm; renderSheet(); });
-  el.querySelector(".sh-body").onclick = e => { const t = e.target.closest("button"); if (!t) return; const d = t.dataset;
+  el.querySelector(".sh-body").onclick = e => { const t = e.target.closest("button"); if (!t) return; const d = t.dataset; if (featClick(t, d)){ hudTick(); return; }
     if (d.col !== undefined){ if (buyColor(+d.col)){ sfx("unlock"); toast(`🎨 ${COLORS[+d.col][0]} balls are dropping!`); } }
     else if (d.val !== undefined){ if (buyVal(+d.val, buyMode)) sfx("buy"); }
     else if (d.rate !== undefined){ if (buyRate(+d.rate, buyMode)) sfx("buy"); }

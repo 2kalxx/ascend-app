@@ -5,8 +5,8 @@ It has its own save (`zdr_save_v1`); the classic save is never touched. ⚙️ M
 
 ## Layout
 - `src/` – the game in modules: `config.js` (every balance number), `util.js`, `save.js` (versioned save + migrations),
-  `physics.js`, `world.js` (builds the 1000 stages), `prices.js` (generated), `econ.js` (no DOM), `render.js`, `game.js`,
-  `audio.js`, `ui.js`, `main.js`, `template.html`.
+  `physics.js`, `world.js` (builds the 1000 stages and their machines), `prices.js` (generated), `econ.js` (no DOM),
+  `features.js` (pets, rift dungeons, seasonal events – no DOM), `render.js`, `game.js`, `audio.js`, `ui.js`, `ui2.js` (Kennel, Rift Gate, Event Plaza screens), `main.js`, `template.html`.
 - `index.html` – the built single file the apps download. **Don't edit it, edit `src/` and rebuild.**
 - `version.json` – `{ "r": N }`; must match `ZDR_VERSION` in `config.js` (the build writes it).
 

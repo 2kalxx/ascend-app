@@ -82,6 +82,16 @@ function drawStage(s, t){
   for (const p of s.pegs) if (p.lit > 0){ p.lit -= 0.08; ctx.fillStyle = `rgba(255,255,255,${p.lit * 0.7})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 2, 0, 7); ctx.fill(); }
   /* collector */
   ctx.fillStyle = "#00000066"; ctx.fillRect(0, STAGE_H - 22, W, 22); ctx.fillStyle = col + "55"; ctx.fillRect(0, STAGE_H - 22, W, 2);
+  /* pets working this stage walk along the collector */
+  let pi = 0; for (const p of PETS){ if (!petOwned(p.id) || p.global || petStage(p.id) !== s.L) continue; const ph = simT * 0.25 + pi * 0.37, u = ph % 2 < 1 ? ph % 1 : 2 - ph % 2, x = 30 + u * (W - 60);
+    ctx.font = "22px system-ui"; ctx.textAlign = "center"; ctx.save(); ctx.translate(x, STAGE_H - 26 - Math.abs(Math.sin(simT * 6 + pi)) * 5); if (ph % 2 >= 1) ctx.scale(-1, 1); ctx.fillText(p.ic, 0, 0); ctx.restore(); ctx.textAlign = "left"; pi++; }
+  /* a rift run on this stage: a portal with the floor guardian */
+  const rr = S.rift.run; if (rr && rr.L === s.L){ const gd = riftGuard(rr.f), gx = W / 2 + Math.cos(t * 0.7) * 100, gy = 190 + Math.sin(t * 1.3) * 10;
+    ctx.fillStyle = "#7a3aff14"; ctx.fillRect(0, 0, W, STAGE_H);
+    ctx.strokeStyle = "#b86bff"; ctx.lineWidth = 3; for (let k = 0; k < 3; k++){ ctx.beginPath(); ctx.arc(gx, gy, 34 + k * 7, t * (2 + k) + k, t * (2 + k) + k + 4); ctx.stroke(); }
+    ctx.font = "48px system-ui"; ctx.textAlign = "center"; ctx.fillText(gd[0], gx, gy + 16);
+    ctx.fillStyle = "#000a"; ctx.fillRect(40, 24, W - 80, 30); ctx.fillStyle = "#2a1440"; ctx.fillRect(48, 40, W - 96, 8); ctx.fillStyle = "#b86bff"; ctx.fillRect(48, 40, (W - 96) * Math.max(0, rr.hp / rr.max), 8);
+    ctx.fillStyle = "#fff"; ctx.font = "900 11px system-ui"; ctx.fillText(`🌀 Floor ${rr.f} · ${gd[1]} · ${Math.ceil(rr.t)}s`, W / 2, 36); ctx.textAlign = "left"; }
   /* boss */
   if (s.boss && S.boss.L === s.L){ const bs = BOSSES[s.w], bx = W / 2 + Math.sin(t * 0.9) * 90, by = 470 + Math.sin(t * 1.7) * 12, p = S.boss.hp / S.boss.max;
     ctx.globalAlpha = 0.9; ctx.font = "84px system-ui"; ctx.textAlign = "center"; ctx.fillText(bs[0], bx, by + 30); ctx.globalAlpha = 1;
@@ -89,18 +99,21 @@ function drawStage(s, t){
     ctx.fillStyle = "#fff"; ctx.font = "900 11px system-ui"; ctx.fillText(`${bs[1]} · ${Math.ceil(p * 100)}%`, W / 2, 42); ctx.textAlign = "left"; }
   ctx.restore();
 }
+function ballCol(c){ const p = S.opt.pal && S.pals.includes(S.opt.pal) ? EVENTS[S.opt.pal].pal : null; return p ? p[c] : COLORS[c][1]; }
 function drawBalls(t){
   const byC = [[], [], [], [], [], [], [], []];
   for (const b of balls) byC[b.c].push(b);
   for (let c = 0; c < byC.length; c++){ const arr = byC[c]; if (!arr.length) continue;
-    if (COLORS[c][1] === "rainbow"){ for (const b of arr){ ctx.fillStyle = PRISM[Math.floor(t * 6 + b.x / 30) % PRISM.length]; ctx.beginPath(); ctx.arc(b.x, b.y + (b.L - 1) * STAGE_H, BALL_R, 0, 7); ctx.fill(); } continue; }
-    ctx.fillStyle = COLORS[c][1]; ctx.beginPath();
+    if (ballCol(c) === "rainbow"){ for (const b of arr){ ctx.fillStyle = PRISM[Math.floor(t * 6 + b.x / 30) % PRISM.length]; ctx.beginPath(); ctx.arc(b.x, b.y + (b.L - 1) * STAGE_H, BALL_R, 0, 7); ctx.fill(); } continue; }
+    ctx.fillStyle = ballCol(c); ctx.beginPath();
     for (const b of arr){ const y = b.y + (b.L - 1) * STAGE_H; ctx.moveTo(b.x + BALL_R, y); ctx.arc(b.x, y, BALL_R, 0, 7); }
     ctx.fill(); }
   /* banked balls (carrying the overflow bonus) get a ring */
   ctx.strokeStyle = "#ffe066"; ctx.lineWidth = 1.5; ctx.beginPath();
   for (const b of balls) if (b.m > 1.5){ const y = b.y + (b.L - 1) * STAGE_H; ctx.moveTo(b.x + BALL_R + 2, y); ctx.arc(b.x, y, BALL_R + 2, 0, 7); }
   ctx.stroke();
+  /* event balls carry a token */
+  let evb = 0; for (const b of balls) if (b.ev && evb++ < 40){ const y = b.y + (b.L - 1) * STAGE_H; ctx.font = "13px system-ui"; ctx.textAlign = "center"; ctx.fillText(evDef().tok, b.x, y + 5); ctx.textAlign = "left"; }
   /* the ball the camera follows */
   if (folB && balls.includes(folB)){ const y = folB.y + (folB.L - 1) * STAGE_H, rr = BALL_R + 5 + Math.sin(t * 8) * 1.5; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(folB.x, y, rr, 0, 7); ctx.stroke(); }
 }

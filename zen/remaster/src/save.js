@@ -8,8 +8,9 @@ function freshState(){
     colors: COLORS.map((_, i) => ({ on: i === 0, val: 0, rate: 0 })),
     boss: { hp: 0, max: 0, L: 0 }, bossDone: 0, bossEver: 0,   /* bossDone: bosses beaten this run, bossEver: all time */
     asc: {}, bld: {},
+    pets: {}, rift: { k: 2, kt: Date.now(), best: 0, n: 0, run: null }, ev: { id: "", tok: 0, earned: 0, buy: {}, track: 0 }, pals: [], evTro: 0,
     seen: {}, tut: 0, daily: "",
-    opt: { sound: 1, music: 1, cam: "newest", buy: 1 },
+    opt: { sound: 1, music: 1, cam: "newest", buy: 1, pal: "" },
     stats: { drops: 0, gates: 0, play: 0 },
   };
 }
@@ -24,6 +25,9 @@ function migrate(s){
   if (!Array.isArray(s.colors) || s.colors.length !== COLORS.length) s.colors = f.colors;
   s.colors.forEach((c, i) => { c.val = c.val | 0; c.rate = c.rate | 0; c.on = !!c.on || i === 0; });
   s.unlocked = clamp(s.unlocked | 0, 1, STAGES);
+  for (const k in f.rift) if (s.rift[k] === undefined) s.rift[k] = f.rift[k];
+  for (const k in f.ev) if (s.ev[k] === undefined) s.ev[k] = f.ev[k];
+  if (!Array.isArray(s.pals)) s.pals = [];
   s.sv = SAVE_V;
   return s;
 }

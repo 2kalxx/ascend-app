@@ -23,7 +23,7 @@ function start(){
     if (cb){ S.gems += cb.gems; S.ess += cb.ess; S.essTot += cb.ess; S.conv = 1; } S.daily = dayKey(); }
   else { awayGain((Date.now() - (S.last || Date.now())) / 1000, true); const g = dailyCheck(); if (g) toast(`💎 Daily gift: +${g} gems`); }
   if (S.opt.cam === "newest" || S.opt.cam === "lead" || S.opt.cam === "rand"){ followTo(S.unlocked); cam = followTarget; }
-  hudTick(); navSync(); saveState(true);
+  introCheck(); hudTick(); navSync(); saveState(true);
   requestAnimationFrame(frame);
   if (window.__zdrLauncher) setTimeout(checkUpdate, 4000);
 }
@@ -46,7 +46,7 @@ function frame(now){
   camTick();
   if (followTarget !== null && !drag){ cam += (followTarget - cam) * Math.min(1, dt * 4); if (Math.abs(followTarget - cam) < 1){ cam = followTarget; if (S.opt.cam === "free") followTarget = null; } clampCam(); }
   draw(now); musicTick(dt);
-  uiT += dt; if (uiT > 0.25){ uiT = 0; hudTick(); saveState(); }
+  uiT += dt; if (uiT > 0.25){ uiT = 0; riftKeys(); evOn = bl("plaza") > 0; if (evOn) evCheck(); hudTick(); saveState(); }
 }
 function camTick(){ if (drag) return; const m = S.opt.cam;
   if (m === "newest"){ followTo(S.unlocked); return; }

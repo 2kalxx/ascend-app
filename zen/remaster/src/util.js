@@ -20,3 +20,7 @@ const dayKey = () => { const d = new Date(); return d.getFullYear() + "-" + (d.g
 const worldOf = L => Math.floor((L - 1) / WORLD_LEN);         /* 0-based world index */
 const isBoss = L => L % WORLD_LEN === 0;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const seasonNow = () => { if (typeof window !== "undefined" && window.__zdrSeason) return window.__zdrSeason; const m = new Date().getMonth(); return m === 11 || m < 2 ? "winter" : m < 5 ? "spring" : m < 8 ? "summer" : "autumn"; };
+/* id of the current event: the season plus the year it started in (December belongs to the next winter's year) */
+const eventId = () => { const d = new Date(), m = d.getMonth(), sn = seasonNow(); return sn + "-" + (m === 11 ? d.getFullYear() + 1 : d.getFullYear()); };
+const seasonEnd = () => { const d = new Date(), m = d.getMonth(), y = d.getFullYear(); const nm = m === 11 ? 2 : m < 2 ? 2 : m < 5 ? 5 : m < 8 ? 8 : 11; return new Date(m === 11 ? y + 1 : y, nm, 1).getTime(); };
