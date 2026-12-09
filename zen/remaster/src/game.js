@@ -21,7 +21,7 @@ function simStep(dt){
   /* 3) move the real balls */
   for (let i = balls.length - 1; i >= 0; i--){ const b = balls[i];
     if (b.L < visA || b.L > visB){ balls[i] = balls[balls.length - 1]; balls.pop(); continue; }   /* scrolled away: its stage is back on averages */
-    const s = getStage(b.L), m = moveBall(b, s, dt, simT);
+    const s = getStage(b.L), m = moveBall(b, s, dt, simT); if (b.spl){ const t2 = splitTwin(b); if (balls.length < cap) balls.push(t2); }
     if (m && b.ev){ b.ev = 0; evTokens(1); addPop(b.x, b.y + s.y0 - 14, evDef().tok + "+1", "#bfefff"); }
     if (m){ const v = m * unitPay(b.c, b.L) * b.m; earn(v, b.L); incAcc += v; S.stats.gates++; if (Math.random() < 0.06 * (visB - visA + 1 > 2 ? 0.5 : 1)) addPop(b.x, b.y + s.y0 - 6, "+" + fmt(v)); if (m >= 5) sfx("gate", m); }
     if (b.done && !passDown(b)){ balls[i] = balls[balls.length - 1]; balls.pop(); } }
@@ -34,7 +34,7 @@ function stagesOnScreenPad(){ const [a, b] = stagesOnScreen(); return [a, S.opt.
 function passDown(b){ const L2 = b.L + 1; if (L2 > S.unlocked || L2 > visB) return false;
   const s2 = getStage(L2); if (s2.acc[b.c] < -3) return false;
   s2.acc[b.c] -= 1; b.m = 1 + s2.bank[b.c]; s2.bank[b.c] = 0;
-  b.L = L2; b.y -= STAGE_H; b.py -= STAGE_H; b.sy = b.y; b.slow = 0; b.done = 0; b.lg = null; b.gh = 0; b.pc = 0; b.vy = Math.min(b.vy, 160);
+  b.L = L2; b.y -= STAGE_H; b.py -= STAGE_H; b.sy = b.y; b.slow = 0; b.done = 0; b.lg = null; b.gh = 0; b.pc = 0; b.sp = 0; b.gm = 0; b.rm = 0; b.vt = 0; b.vy = Math.min(b.vy, 160);
   return true; }
 HOOK.gold = (b, s, o) => { const v = 0.25 * goldMult() * petGold(b.L) * unitPay(b.c, b.L) * b.m; earn(v, b.L); incAcc += v; addPop(o.x, o.y + s.y0 - 8, "+" + fmt(v), "#ffd400"); };
 /* income meter: real earnings over the last 2 seconds */

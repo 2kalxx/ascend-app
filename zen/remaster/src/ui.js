@@ -109,7 +109,11 @@ function menuHTML(){ const z = SEASONS[seasonNow()];
   <div class="stats"><div><b>${money(S.total)}</b><small>earned ever</small></div><div><b>${S.best}</b><small>best stage</small></div><div><b>${S.ascN}</b><small>ascensions</small></div><div><b>${fmt(S.stats.drops)}</b><small>balls dropped</small></div><div><b>${S.bossEver}</b><small>worlds cleared</small></div><div><b>${fmtTime(S.stats.play)}</b><small>played</small></div></div>
   <button class="btn g" id="mExp">📤 Copy save code</button><button class="btn g" id="mImp">📥 Load save code</button>
   ${window.__zdrLauncher ? `<button class="btn" id="mClassic">↩️ Back to classic Zen Drop</button>` : ""}
-  <button class="btn red" id="mReset">🗑️ Start over</button><p class="note">Zen Drop Remastered · R${ZDR_VERSION} · the classic game and its save are untouched.</p>`; }
+  <button class="btn red" id="mReset">🗑️ Start over</button><p class="note">Zen Drop · v${ZEN_WEB_VERSION} (R${ZDR_VERSION})${window.AppNative && AppNative.apkVersion ? " · app " + AppNative.apkVersion() : ""}</p>
+  ${window.AppNative && AppNative.checkUpdates ? `<button class="btn g" id="mUpd">🔄 Check for updates</button>` : ""}${window.AppNative && AppNative.installApk && apkNew ? `<button class="btn" id="mApk">📦 Install app update</button>` : ""}`; }
+/* the phone app: is a newer app (APK) on GitHub? */
+let apkNew = false;
+function apkCheck(){ if (!(window.AppNative && AppNative.apkVersion)) return; fetch("https://raw.githubusercontent.com/2kalxx/ascend-app/main/zen/version.json?t=" + Date.now()).then(r => r.json()).then(v => { apkNew = +v.apk > +AppNative.apkVersion(); }).catch(() => {}); }
 /* ---------- one place for every sheet's buttons ---------- */
 function bindSheet(el){
   el.querySelectorAll("[data-bm]").forEach(b => b.onclick = () => { buyMode = b.dataset.bm === "max" ? "max" : +b.dataset.bm; renderSheet(); });
@@ -125,8 +129,10 @@ function bindSheet(el){
     else if (t.id === "ascGo"){ if (!canAscend()) return; modal(`<div class="big">✨</div><h2>Ascend?</h2><p>The tower restarts, you get <b>${essGain()} essence</b>. Everything in the Kingdom and the tree stays.</p>`, [["✨ Ascend", () => { const g = ascend(); balls.length = 0; cam = 0; incomeNow = 0; incAcc = 0; incT = 0; sfx("win"); modal(`<div class="big">✨</div><h2>+${g} essence</h2><p>Spend it in the tree – unspent essence also adds +${Math.round(essPer() * 100)}% income each.</p>`); renderSheet(); }], ["Not yet"]]); return; }
     else if (t.id === "mExp"){ const code = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); try { navigator.clipboard.writeText(code); toast("📋 Save code copied"); } catch (e) { modal(`<p>Copy this code:</p><textarea readonly style="width:100%;height:120px">${code}</textarea>`); } return; }
     else if (t.id === "mImp"){ const c = prompt("Paste a save code"); if (!c) return; try { const s = migrate(JSON.parse(decodeURIComponent(escape(atob(c.trim()))))); S = s; balls.length = 0; saveState(true); toast("✅ Save loaded"); closeSheet(); } catch (e) { toast("❌ That code doesn't work"); } return; }
+    else if (t.id === "mUpd"){ try { AppNative.checkUpdates(); } catch (e) {} return; }
+    else if (t.id === "mApk"){ try { AppNative.installApk(); } catch (e) {} return; }
     else if (t.id === "mClassic"){ saveState(true); try { localStorage.setItem("zd_mode", "classic"); } catch (e) {} location.reload(); return; }
-    else if (t.id === "mReset"){ modal(`<h2>Start over?</h2><p>Your Remastered progress is deleted. The classic game is not touched.</p>`, [["🗑️ Delete", () => { window.__zdrNoSave = 1; localStorage.removeItem(SAVE_KEY); location.reload(); }], ["Cancel"]]); return; }
+    else if (t.id === "mReset"){ modal(`<h2>Start over?</h2><p>All your progress is deleted.</p>`, [["🗑️ Delete", () => { window.__zdrNoSave = 1; localStorage.removeItem(SAVE_KEY); location.reload(); }], ["Cancel"]]); return; }
     hudTick(); };
 }
 /* ---------- events from the economy ---------- */

@@ -1,4 +1,4 @@
-const M=require('./load.cjs')(['config.js','util.js','physics.js','world.js'],['getStage','STG']);
+const M=require('./load.cjs')(['config.js','util.js','physics.js','machines.js','world.js'],['getStage','STG']);
 let t0=Date.now(), worst=[];
 for(const L of [1,2,3,5,8,12,25,49,50,51,77,120,150,333,500,777,999,1000]){ const s=M.getStage(L); worst.push([L,s.F.toFixed(2),s.Fh.toFixed(2),s.fall.toFixed(1),s.pegs.length,s.segs.length,s.spins.length]); }
 console.log(worst.map(x=>x.join(' ')).join('\n')); console.log('ms',Date.now()-t0);

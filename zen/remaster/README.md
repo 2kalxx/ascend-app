@@ -23,5 +23,7 @@ It has its own save (`zdr_save_v1`); the classic save is never touched. ⚙️ M
 - Stage prices come from a reference player (no ascension, spends half on upgrades) who needs `BAL.stageTime(L)` seconds per stage.
 
 ## Releasing
-Bump `ZDR_VERSION` in `src/config.js`, run the build, commit `index.html` + `version.json`. Running copies fetch the new
+Since v128 this IS Zen Drop: the build also writes `zen/web/index.html` (what the phone and PC apps download), `zen/pc/ZenDrop.html` and the `web` number in `zen/version.json`.
+Bump `ZDR_VERSION` and `ZEN_WEB_VERSION` in `src/config.js`, run `node tools/build.cjs`, commit. After changing machines or physics run `node tools/ftab.cjs` (stage table), `node tools/phys.cjs` (no ball may get lost) and `node tools/calib.cjs` (prices).
+The old `index.html` + `version.json` in this folder are still built for copies cached by the old launcher. Running copies fetch the new
 version in the background and switch to it on the next start. Save changes: add a step to `MIGRATIONS` in `save.js` and bump `SAVE_V`.

@@ -19,13 +19,13 @@ function start(){
   addEventListener("pagehide", () => saveState(true));
   /* first start / welcome back */
   if (S.isNew){ delete S.isNew; const cb = classicBonus();
-    modal(`<div class="big">🗼</div><h2>Zen Drop Remastered</h2><p>One tower, 1000 stages, 20 worlds, a different machine on every stage. Every stage you own drops balls that pay at its gates – the brighter the lane, the bigger the multiplier. Balls fall through every stage on screen down to the newest one. Unlock stages, upgrade your colours, beat the world bosses. 👁 follows the leading ball, 🎲 rides one ball all the way down, ⤒ ⤓ jump to the top and the newest stage.</p>${cb ? `<p class="gift">🎁 Thanks for playing the classic game (best stage ${cb.best})!<br><b>💎 ${cb.gems} gems</b> and <b>✨ ${cb.ess} essence</b> to start with.</p>` : ""}`, [["Let's go", () => { audioInit(); }]]);
+    modal(`<div class="big">🗼</div><h2>Zen Drop</h2><p>One tower, 1000 stages, 20 worlds, 49 machines and 17 stage mechanics. Every stage you own drops balls that pay at its gates – the brighter the lane, the bigger the multiplier. Balls fall through every stage on screen down to the newest one. Unlock stages, upgrade your colours, beat the world bosses. 👁 follows the leading ball, 🎲 rides one ball all the way down, ⤒ ⤓ jump to the top and the newest stage.</p>${cb ? `<p class="gift">🎁 Thanks for playing the classic game (best stage ${cb.best})!<br><b>💎 ${cb.gems} gems</b> and <b>✨ ${cb.ess} essence</b> to start with.</p>` : ""}`, [["Let's go", () => { audioInit(); }]]);
     if (cb){ S.gems += cb.gems; S.ess += cb.ess; S.essTot += cb.ess; S.conv = 1; } S.daily = dayKey(); }
   else { awayGain((Date.now() - (S.last || Date.now())) / 1000, true); const g = dailyCheck(); if (g) toast(`💎 Daily gift: +${g} gems`); }
   if (S.opt.cam === "newest" || S.opt.cam === "lead" || S.opt.cam === "rand"){ followTo(S.unlocked); cam = followTarget; }
   introCheck(); hudTick(); navSync(); saveState(true);
   requestAnimationFrame(frame);
-  if (window.__zdrLauncher) setTimeout(checkUpdate, 4000);
+  if (window.__zdrLauncher) setTimeout(checkUpdate, 4000); setTimeout(apkCheck, 5000);
 }
 let hiddenAt = 0;
 /* away from the game: up to 10 minutes count fully, longer is offline income (Mint) */

@@ -5,13 +5,14 @@ const STG = [];
 const getStage = L => STG[L] || (STG[L] = buildStage(L));
 const BANDS = [[70, 270], [340, 590], [650, 860]];
 const SHOW = [null, "Turbo Chutes", "Mangle Rollers", "Tilt Trays", "Revolving Doors", "Pop-up Pins", "Bumper Crosses", "Gear Wall", "Paddle Lanes", "Star Fans", "Portal Maze"];
-const MECHS = [["rollers", "Rollers"], ["trays", "Tilt Trays"], ["doors", "Revolving Doors"], ["pins", "Pop-up Pins"], ["crosses", "Bumper Crosses"], ["gears", "Gear Wall"], ["paddles", "Paddle Lanes"],
+const MECHS0 = [["rollers", "Rollers"], ["trays", "Tilt Trays"], ["doors", "Revolving Doors"], ["pins", "Pop-up Pins"], ["crosses", "Bumper Crosses"], ["gears", "Gear Wall"], ["paddles", "Paddle Lanes"],
   ["fans", "Star Fans"], ["portals", "Portals"], ["magnets", "Lane Magnets"], ["chutes", "Turbo Chutes"], ["belts", "Conveyor Belts"], ["wipers", "Pendulums"], ["jackpot", "Jackpot"]];
+const MECHS = MECHS0.concat(CLASSIC_MECHS);   /* 14 remaster machines + 35 from the classic game */
 const mechOf = L => L <= 10 ? null : MECHS[(L * 5 + Math.floor(L / MECHS.length)) % MECHS.length];
 /* o (optional) builds a campaign board instead: { seed, w, plan, name } – same machines, its own layout */
 function buildStage(L, o){
-  const r = rng(o ? o.seed : L * 7919 + 17), w = o ? o.w : worldOf(L), fx = WORLDS[w][4], y0 = o ? 0 : (L - 1) * STAGE_H, boss = !o && isBoss(L), mech = o ? null : mechOf(L);
-  const s = { L, y0, w, fx, boss, camp: o || null, name: o ? o.name : L <= 10 ? SHOW[L] : boss ? "Boss Arena" : mech[1], pegs: [], segs: [], spins: [], boosts: [], rings: [], portals: [], mags: [], gates: [], rows: [],
+  const r = rng(o ? o.seed : L * 7919 + 17), w = o ? o.w : worldOf(L), fx = Object.assign({}, WORLDS[w][4]), mod = o ? null : modOf(L), y0 = o ? 0 : (L - 1) * STAGE_H, boss = !o && isBoss(L), mech = o ? null : mechOf(L);
+  const s = { L, y0, w, fx, boss, camp: o || null, mod, movs: [], vorts: [], name: o ? o.name : L <= 10 ? SHOW[L] : boss ? "Boss Arena" : mech[1], pegs: [], segs: [], spins: [], boosts: [], rings: [], portals: [], mags: [], gates: [], rows: [],
     F: 0, acc: new Float64Array(COLORS.length), bank: new Float64Array(COLORS.length) };
   const GAP = 2 * BALL_R + 6;
   const free = (x, y, rad) => { for (const p of s.pegs) if (Math.hypot(p.x - x, p.y - y) - p.r - rad < GAP) return false;
@@ -19,7 +20,11 @@ function buildStage(L, o){
     for (const p of s.spins) if (Math.hypot(p.x - x, p.y - y) < p.len + rad + GAP + (p.br || 0)) return false; return true; };
   const peg = (x, y, rad, o) => { if (x - rad < GAP || x + rad > W - GAP || !free(x, y, rad)) return null; const p = Object.assign({ x, y, r: rad, lit: 0 }, o || {}); s.pegs.push(p); return p; };
   const seg = (x1, y1, x2, y2, wd, o) => { const q = Object.assign({ x1, y1, x2, y2, w: wd || 8, lit: 0 }, o || {}); s.segs.push(q); return q; };
-  const spin = o => s.spins.push(Object.assign({ a0: r() * 6, w: 8, arms: 1, om: 0 }, o, o.om ? { om: o.om * (fx.spin || 1) } : {}));
+  const spin = o => s.spins.push(Object.assign({ a0: r() * 6, w: 8, arms: 1, om: 0 }, o, o.om ? { om: o.om * (fx.spin || 1), md: fx.flip ? 1 : fx.pulse ? 2 : 0 } : {}));
+  /* the stage mechanic changes the physics before anything is built */
+  if (mod === "wind") fx.wind = (fx.wind || 0) + 45; else if (mod === "float") fx.grav = (fx.grav || 1) * 0.65; else if (mod === "heavy") fx.grav = (fx.grav || 1) * 1.3;
+  else if (mod === "bouncy") fx.bounce = 0.8; else if (mod === "sticky") fx.drag = (fx.drag || 0) + 0.6; else if (mod === "ice"){ fx.fric = 0; fx.slick = 1; } else if (mod === "gold") fx.lava = (fx.lava || 0) + 1.5;
+  else if (mod === "flip" || mod === "pulse") fx[mod] = 1;
   const goldP = () => r() < 0.12 + 0.04 * (fx.gold || 0) + 0.08 * (fx.lava || 0);
   const gp = () => goldP() ? { gold: 1 } : null;
   /* ---- building blocks ---- */
@@ -76,6 +81,7 @@ function buildStage(L, o){
       B.row(b - 14); },
     jackpot(a, b){ s.jack = 1; B.funnel(a, b); },
   };
+  Object.assign(B, classicMachines({ s, r, L, peg, seg, spin, B }));
   /* ---- the stage ---- */
   const generic = L <= 3 ? ["pegs"] : ["pegs", "funnel", "zigzag", "split", "bumpers", "sprinkle"];
   const pick = () => generic[Math.floor(r() * generic.length)];
@@ -96,6 +102,15 @@ function buildStage(L, o){
   });
   /* lane magnets pull towards the best lane of the gate below them */
   if (plan.includes("magnets")) BANDS.forEach(([a, b], i) => { if (plan[i] !== "magnets") return; const g = s.gates.find(gg => gg.y > b) || s.gates[1], best = g.lanes.reduce((p, q) => q.m > p.m ? q : p); s.mags.push({ x: (best.x0 + best.x1) / 2, y0: a, y1: Math.min(b, g.y - 10), p: 260 }); });
+  /* ---- the stage mechanic's extra parts ---- */
+  if (mod === "jackpot") s.gates.forEach(g => g.lanes.forEach(l => { l.m *= 2; }));
+  else if (mod === "belt") s.segs.forEach(q => { if (q.belt || q.cane || q.harp || q.tramp) return; const dx = q.x2 - q.x1, dy = q.y2 - q.y1; if (Math.abs(dx) < 40 || Math.abs(dy) < 8) return; if (dy < 0){ [q.x1, q.y1, q.x2, q.y2] = [q.x2, q.y2, q.x1, q.y1]; } q.belt = 140; });
+  else if (mod === "portal"){ const x = 60 + r() * 240; s.portals.push({ ax: x, ay: BANDS[0][1] - 30, bx: W - x, by: BANDS[1][0] + 30, r: 18 }); }
+  else if (mod === "magnet"){ const g = s.gates[1], best = g.lanes.reduce((p, q) => q.m > p.m ? q : p); s.mags.push({ x: (best.x0 + best.x1) / 2, y0: BANDS[1][0], y1: g.y - 10, p: 220 }); }
+  else if (mod === "boost") s.boosts.push({ x0: 6, x1: W - 6, y0: BANDS[0][0] + 10, y1: BANDS[0][0] + 60, p: 360 });
+  else if (mod === "split"){ let n = 0; for (const p of s.pegs){ if (n >= 3) break; if (!p.gold && !p.bump && !p.roll && p.pop === undefined && p.r <= 7 && r() < 0.25){ p.split = 1; n++; } } }
+  else if (mod === "shift"){ const y = BANDS[2][0] + 14; s.movs.push({ x1: 40, y1: y, x2: 140, y2: y + 26, w: 10, dx: 180, dy: 0, mode: "sine", per: 4 + r() * 2, ph: r() * 6 }); }
+  else if (mod === "rings") for (const [a, b] of BANDS) s.rings.push({ x: 60 + r() * 240, y: (a + b) / 2, w: 44, lit: 0 });
   /* ---- your own additions from the 📐 Architect (stage editor) ---- */
   s.free = free; s.base = { pegs: s.pegs.length, spins: s.spins.length };
   if (!o && typeof S !== "undefined" && S && S.edits && S.edits[L]) for (const it of S.edits[L]) placeItem(s, it, peg, spin);
@@ -104,7 +119,9 @@ function buildStage(L, o){
   const add = (o, ya, yb) => { for (let i = Math.max(0, Math.floor((ya - BALL_R - 4) / 30)); i <= Math.min(s.rows.length - 1, Math.floor((yb + BALL_R + 4) / 30)); i++) s.rows[i].push(o); };
   s.pegs.forEach(p => { p.t = 0; add(p, p.y - p.r, p.y + p.r); });
   s.segs.forEach(q => { q.t = 1; add(q, Math.min(q.y1, q.y2) - q.w, Math.max(q.y1, q.y2) + q.w); });
-  s.F = presim(s);
+  /* what one ball earns here: measured once by tools/ftab.cjs (edited stages and campaign boards are measured now) */
+  const ft = !o && typeof FTAB !== "undefined" && !(typeof S !== "undefined" && S && S.edits && S.edits[L]) ? FTAB[L] : null;
+  if (ft){ s.F = ft[0]; s.Fh = ft[1]; s.fall = ft[2]; s.lost = 0; } else s.F = presim(s);
   return s;
 }
 /* editor items: [kind, x, y] – kind p peg, g gold peg, b bumper, s spinner */
@@ -122,8 +139,8 @@ function presim(s){
   let t = 0, gh = 0, tf = 0, n = 0;
   while (balls.length && t < 60){
     t += 1 / 60;
-    for (let i = balls.length - 1; i >= 0; i--){ const b = balls[i]; const ev = moveBall(b, s, 1 / 60, t); if (ev) sum += ev; if (b.done){ gh += b.gh; tf += t; n++; balls.splice(i, 1); } }
+    for (let i = balls.length - 1; i >= 0; i--){ const b = balls[i]; const ev = moveBall(b, s, 1 / 60, t); if (ev) sum += ev; if (b.spl) balls.push(splitTwin(b)); if (b.done){ gh += b.gh; tf += t; n++; balls.splice(i, 1); } }
   }
-  s.Fh = gh / 48; s.fall = n ? tf / n : 8; s.lost = 48 - n;
+  s.Fh = gh / 48; s.fall = n ? tf / n : 8; s.lost = balls.length;
   return sum / 48 || 3;
 }
