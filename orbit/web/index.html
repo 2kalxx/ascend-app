@@ -69,6 +69,15 @@ canvas{display:block;touch-action:none}
 .node button{min-width:62px;padding:9px 8px;border-radius:11px;border:0;font:inherit;font-weight:900;font-size:14px;background:#2a2a30;color:#777}
 .node button.ok{background:linear-gradient(#ff6b9a,#d91e5b);color:#fff}
 .node.lock{opacity:.4}.node.maxd{border-color:var(--c)}
+.lv.boss{border-color:#ff5a6a}.lv.boss.lock{border-color:#333}
+#labbar{display:none;flex-wrap:wrap;gap:6px;justify-content:center;padding:6px 12px 0}
+#labbar.on{display:flex}
+#labbar .tg{min-height:40px;font-size:15px}
+#labbar input{flex:1 1 140px;min-width:0;height:40px;border-radius:10px;border:1px solid #333;background:#111;color:#fff;font:inherit;font-size:16px;padding:0 10px;user-select:text;-webkit-user-select:text}
+#labmsg{width:100%;text-align:center;color:#c9a0ff;font-size:12px;font-weight:700;min-height:15px}
+.skin{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #222}
+.skin .sd{width:30px;height:30px;border-radius:50%;background:#000;border:3px solid var(--k);box-shadow:0 0 12px var(--g)}
+.skin b{flex:1}
 </style>
 </head>
 <body>
@@ -76,13 +85,14 @@ canvas{display:block;touch-action:none}
   <div id="top"><div style="display:flex;gap:8px"><button class="icon" id="menuB">☰</button><button class="rubyB" id="treeB">💎 <span id="rubyT">0</span></button></div><div class="coins"><div class="coin">◉</div><span id="coinT">0</span></div><div style="display:flex;gap:8px"><button class="icon" id="hapB">📳</button><button class="icon" id="sndB">🔊</button></div></div>
   <div id="stage"></div><div id="pbar"><i></i></div>
   <div id="wrap"><div id="boost">⚡ BOOST</div><canvas id="cv"></canvas><div id="rate"></div></div>
+  <div id="labbar"></div>
   <div id="cards"></div>
 </div>
 <div id="layer"></div>
 <script>
 (function(){
 "use strict";
-const ORBIT_WEB_VERSION = 8; // bump on every web update (the Android app reads this)
+const ORBIT_WEB_VERSION = 9; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 function fmt(n){ n=Math.floor(n); if(n<1000) return String(n); const u=["K","M","B","T","Qa","Qi"]; let i=-1; while(n>=1000&&i<u.length-1){ n/=1000; i++; } return (n<10?n.toFixed(2):n<100?n.toFixed(1):Math.floor(n))+u[i]; }
 const mmss=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");
@@ -109,7 +119,7 @@ const bombRadius=l=>30+8*l;
 const regrowDelay=()=>Math.max(1.4,2-0.03*((typeof run!=="undefined"&&run?run.level:1)-1));
 const laserDps=l=>dpsOf(1)*0.45*l;
 /* ================= Ascend tree (permanent, paid with rubies) ================= */
-const BR=[{id:"ball",name:"BALL",c:"#7fd8ff"},{id:"eco",name:"ECONOMY",c:"#ffd36a"},{id:"boom",name:"EXPLOSIVES",c:"#ff8a3d"},{id:"beam",name:"LASER & STORM",c:"#ff4f6b"}];
+const BR=[{id:"ball",name:"BALL",c:"#7fd8ff"},{id:"eco",name:"ECONOMY",c:"#ffd36a"},{id:"boom",name:"EXPLOSIVES",c:"#ff8a3d"},{id:"beam",name:"LASER & STORM",c:"#ff4f6b"},{id:"grav",name:"GRAVITY",c:"#b48cff"}];
 const TREE=[
  {id:"root",br:null,ic:"✨",name:"Ascend",max:1,cost:()=>1,d:()=>"+10% coins in every level. Opens all branches."},
  {id:"heavy",br:"ball",req:"root",ic:"🏋️",name:"Heavy Ball",max:5,cost:l=>1+l,d:()=>"+15% ball damage per level"},
@@ -130,8 +140,47 @@ const TREE=[
  {id:"overclock",br:"beam",req:"root",ic:"⚡",name:"Overclock",max:3,cost:l=>2+l,d:()=>"Tap boost lasts +1s per level"},
  {id:"frost",br:"beam",req:"laserkit",ic:"❄️",name:"Frost",max:3,cost:l=>3+2*l,d:()=>"Regrown blocks come back 15% weaker per level (timer stays 2s)"},
  {id:"twin",br:"beam",req:"laserkit",ic:"✖️",name:"Twin Laser",max:1,cost:()=>10,key:1,d:()=>"A second laser beam sweeps across the first"},
- {id:"storm",br:"beam",req:"overclock",ic:"🌩️",name:"Storm",max:1,cost:()=>8,key:1,d:()=>"New upgrade card: Zap – lightning destroys random blocks"}
+ {id:"storm",br:"beam",req:"overclock",ic:"🌩️",name:"Storm",max:1,cost:()=>8,key:1,d:()=>"New upgrade card: Zap – lightning destroys random blocks"},
+ {id:"lens",br:"grav",req:"root",ic:"🔭",name:"Gravity Lens",max:3,cost:l=>2+l,d:()=>"Slingshots pay 25% more per level and boost the ball for longer"},
+ {id:"combo",br:"grav",req:"root",ic:"🔗",name:"Combo Core",max:3,cost:l=>2+2*l,d:()=>"Combo bonus climbs 2 tiers higher per level (+20% coins)"},
+ {id:"siphon",br:"grav",req:"lens",ic:"🌀",name:"Well Siphon",max:5,cost:l=>3+l,d:()=>"Gravity wells crush the blocks around them"},
+ {id:"horizon",br:"grav",req:"lens",ic:"🛡️",name:"Event Shield",max:1,cost:()=>8,key:1,d:()=>"Black holes fling your ball out at slingshot speed instead of swallowing it"}
 ];
+/* ================= Gravity Wells ================= */
+const SYS=[{n:"SOL DRIFT",t:"planet"},{n:"EVENT HORIZON",t:"bh"},{n:"TWIN SUNS",t:"sun"},{n:"THE FOLD",t:"hole"},{n:"PULSAR REACH",t:"pulsar"}];
+const sysOf=lv=>Math.floor((lv-1)/10)%5;
+const WINFO={planet:"🪐 <b>Planets</b> pull your ball into curves. Skim past one for a <b>SLINGSHOT</b>: a speed burst and bonus coins.",
+ bh:"⚫ <b>Black holes</b> pull hard. If the ball crosses the horizon it is swallowed and comes back from the edge a moment later.",
+ sun:"☀️ <b>Twin suns</b> circle each other, scorching every block they pass and dragging the ball along.",
+ hole:"🌀 <b>Wormholes</b>: enter one gate, fly out of the other at the same heading.",
+ pulsar:"💫 <b>Pulsars</b> switch between pull (blue) and push (red) on a timer.",
+ boss:"👑 <b>Boss level</b>: smash the core in the middle. Only the gap in its shield hurts it – lasers and bombs cut straight through."};
+const SKINS=[{id:"classic",n:"Classic",c:"#ffffff",g:"rgba(255,255,255,.9)",cost:0},{id:"ember",n:"Ember",c:"#ff7a3d",g:"#ff4a1a",cost:3},{id:"ion",n:"Ion",c:"#5ef2ff",g:"#2a9bff",cost:5},
+ {id:"nova",n:"Nova",c:"#fff2a0",g:"#ffc21a",cost:8},{id:"void",n:"Void",c:"#c99bff",g:"#7a32ff",cost:12},{id:"aurora",n:"Aurora",c:"#7dff9b",g:"#ff6ad5",cost:15}];
+const skin=()=>SKINS.find(k=>k.id===S.skin)||SKINS[0];
+function srng(a){ return ()=>{ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const hashStr=str=>{ let h=2166136261; for(const ch of str){ h^=ch.charCodeAt(0); h=Math.imul(h,16777619); } return h>>>0; };
+const dayStr=o=>{ const d=new Date(); d.setDate(d.getDate()-(o||0)); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+function mkWell(t,x,y,x2,y2,rnd){ rnd=rnd||Math.random;
+  if(t==="planet") return [{t,x,y,r:16+rnd()*8,gm:9e5}];
+  if(t==="bh") return [{t,x,y,r:11,gm:1.8e6}];
+  if(t==="pulsar") return [{t,x,y,r:8,gm:1.2e6,p:2+rnd()*1.2}];
+  if(t==="hole") return [{t,x,y,x2,y2,r:15}];
+  if(t==="sun"){ const Rr=34+rnd()*12, w=(rnd()<.5?-1:1)*(0.6+rnd()*0.4), ph=rnd()*6.283; return [0,Math.PI].map(o=>({t,cx:x,cy:y,R:Rr,w,ph:ph+o,r:12,gm:8e5})); }
+  return []; }
+function genWells(seed,types,boss){ const rnd=srng(seed), out=[], spots=[];
+  const spot=(m,mx)=>{ for(let k=0;k<80;k++){ const a=rnd()*6.283, d=R*(0.18+rnd()*((mx||0.75)-0.18)), x=Math.cos(a)*d, y=Math.sin(a)*d;
+      if((!boss||Math.hypot(x,y)>m+60)&&spots.every(q=>Math.hypot(q[0]-x,q[1]-y)>m+q[2])){ spots.push([x,y,m]); return [x,y]; } } return null; };
+  for(const t of types){ if(t==="hole"){ const a=spot(28), b=spot(28); if(a&&b) out.push(...mkWell(t,a[0],a[1],b[0],b[1],rnd)); continue; }
+    const p=t==="sun"?spot(62,0.5):spot(t==="planet"?42:40); if(p) out.push(...mkWell(t,p[0],p[1],0,0,rnd)); }
+  return out; }
+function layoutFor(lv){ if(lv<=2) return {wells:[],boss:false}; const boss=lv%10===0, i=(lv-1)%10; let types;
+  if(lv>50){ const r=srng(lv*977); types=[SYS[(r()*5)|0].t,SYS[(r()*5)|0].t]; }
+  else { const t=SYS[sysOf(lv)].t; types=t==="sun"?["sun"]:boss?[t]:Array(i>=6?2:1).fill(t); if(t==="hole"&&!boss) types.push("planet"); }
+  return {wells:genWells(lv*7919+13,types,boss),boss}; }
+const wellPos=w=>w.t==="sun"?{x:w.cx+w.R*Math.cos(w.ph+w.w*gt),y:w.cy+w.R*Math.sin(w.ph+w.w*gt)}:w;
+const pulsarSign=w=>Math.floor(gt/w.p)%2?-1:1;
+const bossHP=lv=>levelHP(lv)*(lv<=20?240:lv<=30?90:60); // early bosses get extra HP: upgrades outpace block HP there
 const T=id=>(S&&S.tree&&S.tree[id])||0;
 const treeSpent=()=>TREE.reduce((a,n)=>{ let c=0; for(let l=0;l<T(n.id);l++) c+=n.cost(l); return a+c; },0);
 const coinMult=()=>(1+0.1*T("root"))*(1+0.15*T("golden"));
@@ -139,10 +188,10 @@ const startLv=u=>u.start+(u.id==="size"?T("bigstart"):u.id==="bomb"?T("bombkit")
 /* ================= persistent data: settings + best times only ================= */
 const LS="orbit_state_v2";
 let S=null, run=null;
-function fresh(){ return {music:true,sound:true,haptic:true,unlocked:1,best:{},stars:{},hint:true,cur:null,rubies:0,tree:{},auto:true}; }
+function fresh(){ return {music:true,sound:true,haptic:true,unlocked:1,best:{},stars:{},hint:true,cur:null,rubies:0,tree:{},auto:true,skin:"classic",skins:["classic"],daily:{},streak:0,lab:{p:0,w:[]},seenW:{}}; }
 function load(){ try{ const s=JSON.parse(localStorage.getItem(LS)); if(s&&s.best){ const o=Object.assign(fresh(),s); if(s.rubies==null) o.rubies=Object.values(o.stars).reduce((a,b)=>a+b,0); return o; } }catch(e){}
   const f=fresh(); try{ const old=JSON.parse(localStorage.getItem("orbit_state_v1")); if(old){ f.sound=old.sound!==false; f.haptic=old.haptic!==false; f.unlocked=Math.max(1,old.stage||1); } }catch(e){} return f; }
-let saveT=0; function save(force){ const now=Date.now(); if(!force&&now-saveT<2500) return; saveT=now; if(run) S.cur=packRun(); try{ localStorage.setItem(LS,JSON.stringify(S)); }catch(e){} }
+let saveT=0; function save(force){ const now=Date.now(); if(!force&&now-saveT<2500) return; saveT=now; if(run&&!run.mode) S.cur=packRun(); try{ localStorage.setItem(LS,JSON.stringify(S)); }catch(e){} }
 
 /* ================= arena ================= */
 const R=200, GRID=46, CELL=2*R/GRID;
@@ -158,23 +207,29 @@ const levelHP=lv=>Math.round(10*Math.pow(1.19,Math.min(lv,31)-1)*Math.pow(1.08,M
 const PAL=[[[210,255,60],[40,230,120]],[[90,220,255],[150,90,255]],[[255,190,60],[255,80,120]],[[120,255,220],[40,140,255]],[[255,120,220],[255,220,90]],[[180,255,120],[255,240,90]]];
 function cellColor(lv,d,f){ const [a,b]=PAL[(lv-1)%PAL.length], t=Math.min(1,d), k=0.4+0.6*f;
   return `rgb(${Math.round((a[0]+(b[0]-a[0])*(1-t))*k)},${Math.round((a[1]+(b[1]-a[1])*(1-t))*k)},${Math.round((a[2]+(b[2]-a[2])*(1-t))*k)})`; }
-function buildCells(lv){
-  const p=lv===1?"full":PATTERNS[(lv-1)%PATTERNS.length], hp=levelHP(lv);
+function buildCells(lv,pat){
+  const p=pat!=null?PATTERNS[pat%PATTERNS.length]:lv===1?"full":PATTERNS[(lv-1)%PATTERNS.length], hp=levelHP(lv);
   cells=[];
   for(let j=0;j<GRID;j++) for(let i=0;i<GRID;i++){ const x=-R+CELL*(i+0.5), y=-R+CELL*(j+0.5), d=Math.hypot(x,y);
     cells.push(d>R-CELL*0.6||!inPattern(p,x,y,i,j)?null:{x,y,d:d/R,max:hp,hp,alive:true,touch:0,grow:0}); }
+  const holes=[]; if(run){ for(const w of run.wells){ if(w.t==="sun") continue; holes.push([w.x,w.y,w.r+6]); if(w.t==="hole") holes.push([w.x2,w.y2,w.r+6]); } if(run.boss) holes.push([0,0,run.boss.r+16]); }
+  if(holes.length) cells=cells.map(c=>c&&holes.some(h=>Math.hypot(c.x-h[0],c.y-h[1])<h[2])?null:c);
   aliveCount=totalCells=cells.filter(Boolean).length;
 }
-function packRun(){ return {level:run.level,coins:run.coins,lv:run.lv,time:run.time,gt,a:cells.map(c=>c?(c.alive?Math.ceil(c.hp):-Math.round((gt-c.touch)*10)/10-0.01):null)}; }
-function startLevel(lv,resume){
-  cleared=false; document.querySelectorAll(".pop").forEach(x=>x.remove());
-  run={level:lv,coins:25*T("rich"),lv:Object.fromEntries(UP.map(u=>[u.id,startLv(u)])),time:0};
-  buildCells(lv); gt=0;
+function packRun(){ return {level:run.level,coins:run.coins,lv:run.lv,time:run.time,gt,bh:run.boss?run.boss.hp:null,a:cells.map(c=>c?(c.alive?Math.ceil(c.hp):-Math.round((gt-c.touch)*10)/10-0.01):null)}; }
+function startLevel(lv,resume,opt){
+  opt=opt||{}; cleared=false; document.querySelectorAll(".pop").forEach(x=>x.remove());
+  run={level:lv,coins:25*T("rich"),lv:Object.fromEntries(UP.map(u=>[u.id,startLv(u)])),time:0,mode:opt.mode||null};
+  const lay=opt.wells?{wells:opt.wells,boss:!!opt.boss}:layoutFor(lv); run.wells=lay.wells; run.boss=lay.boss?{hp:bossHP(lv),max:bossHP(lv),r:34,w:(sysOf(lv)%2?-1:1)*(0.7+0.05*sysOf(lv)),gap:1.7}:null;
+  gt=0; buildCells(lv,opt.pattern); combo=0; pops=[];
   if(resume&&resume.level===lv&&Array.isArray(resume.a)&&resume.a.length===cells.length){
     run.coins=resume.coins||0; run.lv=Object.assign(run.lv,resume.lv||{}); run.time=resume.time||0; gt=resume.gt||0; aliveCount=0;
+    if(run.boss&&resume.bh>0) run.boss.hp=Math.min(run.boss.max,resume.bh);
     cells.forEach((c,k)=>{ if(!c) return; const v=resume.a[k]; if(v>0){ c.hp=Math.min(c.max,v); c.alive=true; aliveCount++; } else { c.alive=false; c.hp=0; c.touch=gt+(v||0); } });
   }
-  balls=[]; syncBalls(); laserA=0; bombT=0; fires=[]; shards=[]; zaps=[]; chainQ=[]; zapT=0; detCD=0; drawLayer(); S.cur=packRun(); save(true); uiCards(true);
+  balls=[]; syncBalls(); laserA=0; bombT=0; fires=[]; shards=[]; zaps=[]; chainQ=[]; zapT=0; detCD=0; drawLayer(); if(!run.mode) S.cur=packRun(); save(true); uiCards(true); labUi();
+  if(!simming){ const types=[...new Set(run.wells.map(w=>w.t))].concat(run.boss?["boss"]:[]).filter(t=>!S.seenW[t]);
+    if(types.length){ types.forEach(t=>S.seenW[t]=1); save(true); setTimeout(()=>popup(`<div style="font-size:40px">🌌</div><h1>Gravity Wells</h1><p style="color:#bbb;text-align:left;line-height:1.45">${types.map(t=>WINFO[t]).join("<br><br>")}</p><button class="btn" id="ok">Got it</button>`),300); } }
 }
 /* ================= rendering ================= */
 const cv=document.getElementById("cv"), ctx=cv.getContext("2d");
@@ -190,13 +245,29 @@ function drawCell(c){ if(!lctx) return; const [x,y,w]=cellRect(c); lctx.clearRec
 function drawLayer(){ if(!lctx) return; lctx.clearRect(0,0,layer.width,layer.height); cells.forEach(c=>{ if(c&&c.alive) drawCell(c); }); }
 
 /* ================= gameplay ================= */
+let simming=false, combo=0, comboT=0, pops=[], labTool="planet", labPend=null;
+const comboMult=()=>1+0.1*Math.min(5+2*T("combo"),Math.floor(combo/30));
 let balls=[], parts=[], rings=[], boostUntil=0, laserA=0, bombT=0, regrowT=0, cleared=false, fires=[], shards=[], zaps=[], chainQ=[], zapT=0, detCD=0, fireT=0, homeT=0, autoT=0;
 function syncBalls(){ const n=1; while(balls.length<n){ const a=Math.random()*Math.PI*2; balls.push({x:Math.cos(a)*R*0.3,y:Math.sin(a)*R*0.3,a:Math.random()*Math.PI*2,trail:[]}); } balls.length=n; }
 function hitCell(k,dmg){ const c=cells[k]; if(!c) return 0; c.touch=gt; if(!c.alive) return 0;
-  const chip=Math.min(dmg,c.hp)/c.max*run.lv.income*0.5; c.hp-=dmg; if(c.hp<=0){ c.alive=false; c.hp=0; aliveCount--; drawCell(c); if(T("chain")&&chainQ.length<40&&Math.random()<0.03*T("chain")) chainQ.push([c.x,c.y]); if(parts.length<220) parts.push({x:c.x,y:c.y,vx:(Math.random()-.5)*120,vy:(Math.random()-.5)*120,t:0.45,col:cellColor(run.level,c.d,1)}); return run.lv.income+chip; }
+  const chip=Math.min(dmg,c.hp)/c.max*run.lv.income*0.5; c.hp-=dmg; if(c.hp<=0){ c.alive=false; c.hp=0; aliveCount--; combo++; comboT=gt; drawCell(c); if(T("chain")&&chainQ.length<40&&Math.random()<0.03*T("chain")) chainQ.push([c.x,c.y]); if(parts.length<220) parts.push({x:c.x,y:c.y,vx:(Math.random()-.5)*120,vy:(Math.random()-.5)*120,t:0.45,col:cellColor(run.level,c.d,1)}); return run.lv.income+chip; }
   if(Math.random()<0.2) drawCell(c); return chip; }
 function areaHit(x,y,rad,dmg){ let g=0; const i0=Math.max(0,Math.floor((x-rad+R)/CELL)), i1=Math.min(GRID-1,Math.floor((x+rad+R)/CELL)), j0=Math.max(0,Math.floor((y-rad+R)/CELL)), j1=Math.min(GRID-1,Math.floor((y+rad+R)/CELL));
   for(let j=j0;j<=j1;j++) for(let i=i0;i<=i1;i++){ const k=j*GRID+i, c=cells[k]; if(!c) continue; if(Math.hypot(c.x-x,c.y-y)>rad+CELL*0.35) continue; g+=hitCell(k,dmg); } return g; }
+function bossDmg(x,sim){ const B=run.boss; if(!B||B.hp<=0) return; B.hp-=x; if(B.hp<=0){ B.hp=0; if(!sim){ for(let q=0;q<60;q++){ const a=Math.random()*6.283, s=40+Math.random()*160; parts.push({x:0,y:0,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:0.7,col:"#ff6a5a"}); } rings.push({x:0,y:0,r:0,max:120,t:0.35}); } } }
+function wellPhysics(b,r,sp,h,dps,sim){ let vx=Math.cos(b.a)*sp, vy=Math.sin(b.a)*sp, g=0; b.cool=(b.cool||0)-h;
+  for(const w of run.wells){ const p=wellPos(w); const dx=p.x-b.x, dy=p.y-b.y, d=Math.hypot(dx,dy)||0.01;
+    if(w.t==="hole"){ if(b.cool<=0){ const d2=Math.hypot(w.x2-b.x,w.y2-b.y); if(d<w.r||d2<w.r){ const tx=d<w.r?w.x2:w.x, ty=d<w.r?w.y2:w.y; b.x=tx+Math.cos(b.a)*(w.r+2); b.y=ty+Math.sin(b.a)*(w.r+2); b.cool=0.5; b.trail=[]; if(!sim) rings.push({x:tx,y:ty,r:0,max:24,t:0.35}); } } continue; }
+    const gm=w.t==="pulsar"?w.gm*pulsarSign(w):w.gm, acc=gm/(d*d+400); vx+=dx/d*acc*h; vy+=dy/d*acc*h;
+    if(w.t==="bh"&&d<w.r+r*0.3){ if(T("horizon")){ b.a=Math.atan2(-dy,-dx)+(Math.random()-.5)*0.8; vx=Math.cos(b.a)*sp; vy=Math.sin(b.a)*sp; b.x=p.x-dx/d*(w.r+r); b.y=p.y-dy/d*(w.r+r); b.sling=gt+1.2+0.3*T("lens"); }
+      else { b.gone=0.7; b.x=p.x; b.y=p.y; b.trail=[]; b.near=null; combo=0; if(!sim) pops.push({x:p.x,y:p.y-16,s:"SWALLOWED",t:1,c:"#c9a0ff"}); return g; } }
+    if((w.t==="planet"||w.t==="sun")&&d<w.r+r){ const nx=-dx/d, ny=-dy/d, dot=vx*nx+vy*ny; if(dot<0){ vx-=2*dot*nx; vy-=2*dot*ny; } b.x=p.x+nx*(w.r+r); b.y=p.y+ny*(w.r+r); }
+    const z=w.r+r+30; if(d<z){ (b.near||(b.near=new Set())).add(w); }
+    else if(b.near&&b.near.has(w)){ b.near.delete(w); if(gt>(b.slingCD||0)){ b.slingCD=gt+0.8; b.sling=gt+1+0.3*T("lens"); g+=run.lv.income*4*(1+0.25*T("lens")); if(!sim){ pops.push({x:b.x,y:b.y-14,s:"SLINGSHOT",t:0.9,c:"#ffd36a"}); if(S.sound) tick(1180,0.03); } } } }
+  const B=run.boss; if(B&&B.hp>0){ const d=Math.hypot(b.x,b.y); if(d<B.r+r){ const nx=b.x/d, ny=b.y/d; let df=Math.atan2(ny,nx)-B.w*gt; df=Math.atan2(Math.sin(df),Math.cos(df));
+      if(Math.abs(df)<B.gap/2&&gt>(b.bcd||0)){ b.bcd=gt+0.25; bossDmg(dps*1.5,sim); if(!sim){ rings.push({x:nx*B.r,y:ny*B.r,r:0,max:22,t:0.35}); if(S.sound) tick(150,0.06); } }
+      const dot=vx*nx+vy*ny; if(dot<0){ vx-=2*dot*nx; vy-=2*dot*ny; } b.x=nx*(B.r+r); b.y=ny*(B.r+r); } }
+  b.a=Math.atan2(vy,vx); return g; }
 let earnedWindow=0, windowStart=0, rateNow=0;
 function step(dt,sim){
   if(cleared) return;
@@ -205,14 +276,19 @@ function step(dt,sim){
   let gained=0;
   if(T("homing")){ homeT-=dt; for(const b of balls){ if(homeT<=0||!b.tg||!b.tg.alive){ let best=null,bd=1e9; for(let q=0;q<60;q++){ const c=cells[(Math.random()*cells.length)|0]; if(c&&c.alive){ const d=Math.hypot(c.x-b.x,c.y-b.y); if(d<bd){ bd=d; best=c; } } } b.tg=best; }
       if(b.tg){ const want=Math.atan2(b.tg.y-b.y,b.tg.x-b.x); let da=want-b.a; da=Math.atan2(Math.sin(da),Math.cos(da)); b.a+=Math.max(-2.6*dt,Math.min(2.6*dt,da)); } } if(homeT<=0) homeT=0.35; }
+  if(gt-comboT>1.2) combo=0;
+  const grav=run.wells.length||run.boss;
   for(const b of balls){
-    const n=Math.ceil(sp*dt/(r*0.5)), h=dt/n;
-    for(let k=0;k<n;k++){ b.x+=Math.cos(b.a)*sp*h; b.y+=Math.sin(b.a)*sp*h; const d=Math.hypot(b.x,b.y), lim=R-r;
+    if(b.gone>0){ b.gone-=dt; if(b.gone<=0){ const a=Math.random()*6.283; b.x=Math.cos(a)*R*0.8; b.y=Math.sin(a)*R*0.8; b.a=a+Math.PI+(Math.random()-.5)*0.6; } continue; }
+    const bsp=sp*(b.sling>gt?1.5:1), n=Math.ceil(bsp*dt/(r*0.5)), h=dt/n;
+    for(let k=0;k<n;k++){ b.x+=Math.cos(b.a)*bsp*h; b.y+=Math.sin(b.a)*bsp*h; if(grav){ gained+=wellPhysics(b,r,bsp,h,dps,sim); if(b.gone>0) break; } const d=Math.hypot(b.x,b.y), lim=R-r;
       if(d>lim){ const nx=b.x/d, ny=b.y/d; let vx=Math.cos(b.a), vy=Math.sin(b.a); const dot=vx*nx+vy*ny; vx-=2*dot*nx; vy-=2*dot*ny; b.a=Math.atan2(vy,vx)+(Math.random()-0.5)*0.4; b.x=nx*lim; b.y=ny*lim; if(L.shards>0&&shards.length<60){ const n=1+L.shards; for(let q=0;q<n;q++){ const a=Math.atan2(-ny,-nx)+(q-(n-1)/2)*0.22; shards.push({x:b.x,y:b.y,a,t:0.7}); } } if(!sim&&S.sound) tick(220,0.02); } }
     if(!sim){ b.trail.push([b.x,b.y]); if(b.trail.length>8) b.trail.shift(); }
     gained+=areaHit(b.x,b.y,r,dps*dt);
     if(T("fire")){ fireT+=dt; if(fireT>0.06){ fireT=0; fires.push({x:b.x,y:b.y,t:0.6+0.5*T("fire"),r:r*0.7}); } }
   }
+  // wells: suns scorch, siphon crushes
+  for(const w of run.wells){ const p=wellPos(w); if(w.t==="sun") gained+=areaHit(p.x,p.y,w.r+2,dps*0.8*dt); else if(T("siphon")){ gained+=areaHit(p.x,p.y,w.r+20,dps*0.12*T("siphon")*dt); if(w.t==="hole") gained+=areaHit(w.x2,w.y2,w.r+20,dps*0.12*T("siphon")*dt); } }
   // fire trail
   if(fires.length){ for(const f of fires){ f.t-=dt; gained+=areaHit(f.x,f.y,f.r,dps*0.35*T("fire")*dt); } fires=fires.filter(f=>f.t>0); }
   // shards
@@ -225,17 +301,17 @@ function step(dt,sim){
   // auto-buyer
   if(T("auto")&&S.auto){ autoT+=dt; if(autoT>0.5){ autoT=0; const c=cheapestUp(); if(c&&run.coins>=costOf(c,run.lv[c.id])) buy(c.id,true); } }
   // bomb: a ball explodes every few seconds
-  if(L.bomb>0){ bombT+=dt; if(bombT>=bombEvery(L.bomb)){ bombT=0; const b=balls[Math.floor(Math.random()*balls.length)], br=bombRadius(L.bomb)*(1+0.12*T("bigboom")); gained+=areaHit(b.x,b.y,br,dps*5); if(!sim){ rings.push({x:b.x,y:b.y,r:0,max:br,t:0.35}); if(S.sound) tick(90,0.08); } } }
+  if(L.bomb>0){ bombT+=dt; if(bombT>=bombEvery(L.bomb)){ bombT=0; const b=balls[Math.floor(Math.random()*balls.length)], br=bombRadius(L.bomb)*(1+0.12*T("bigboom")); gained+=areaHit(b.x,b.y,br,dps*5); if(run.boss&&Math.hypot(b.x,b.y)<br+run.boss.r) bossDmg(dps*3,sim); if(!sim){ rings.push({x:b.x,y:b.y,r:0,max:br,t:0.35}); if(S.sound) tick(90,0.08); } } }
   // laser: rotating beam from the centre
-  if(L.laser>0){ laserA+=dt*(0.9+0.1*L.laser); const ca=Math.cos(laserA), sa=Math.sin(laserA), w=3+0.8*L.laser, ld=laserDps(L.laser)*dt, tw=T("twin");
+  if(L.laser>0){ laserA+=dt*(0.9+0.1*L.laser); const ca=Math.cos(laserA), sa=Math.sin(laserA), w=3+0.8*L.laser, ld=laserDps(L.laser)*dt, tw=T("twin"); if(run.boss) bossDmg(ld*2*(tw?2:1),sim);
     for(let k=0;k<cells.length;k++){ const c=cells[k]; if(!c) continue; if(Math.abs(-sa*c.x+ca*c.y)<w||(tw&&Math.abs(ca*c.x+sa*c.y)<w)) gained+=hitCell(k,ld); } }
   // regrowth: blocks come back if nothing touched them for a while
   regrowT+=dt; if(regrowT>0.1){ regrowT=0; const delay=regrowDelay();
     for(const c of cells){ if(c&&!c.alive&&gt-c.touch>delay){ c.alive=true; c.hp=c.max*0.4*(1-0.15*T("frost")); aliveCount++; drawCell(c); } } }
-  if(gained){ gained*=coinMult(); run.coins+=gained; earnedWindow+=gained; if(!sim&&S.sound&&Math.random()<0.3) tick(520+Math.random()*300,0.03); }
-  if(!sim){ for(const p of parts){ p.x+=p.vx*dt; p.y+=p.vy*dt; p.t-=dt; } parts=parts.filter(p=>p.t>0); for(const g of rings){ g.t-=dt; g.r=g.max*(1-g.t/0.35); } rings=rings.filter(g=>g.t>0); for(const z of zaps) z.t-=dt; zaps=zaps.filter(z=>z.t>0);
+  if(gained){ gained*=coinMult()*comboMult(); run.coins+=gained; earnedWindow+=gained; if(!sim&&S.sound&&Math.random()<0.3) tick(520+Math.random()*300,0.03); }
+  if(!sim){ for(const p of parts){ p.x+=p.vx*dt; p.y+=p.vy*dt; p.t-=dt; } parts=parts.filter(p=>p.t>0); for(const g of rings){ g.t-=dt; g.r=g.max*(1-g.t/0.35); } rings=rings.filter(g=>g.t>0); for(const z of zaps) z.t-=dt; zaps=zaps.filter(z=>z.t>0); for(const q of pops){ q.t-=dt; q.y-=20*dt; } pops=pops.filter(q=>q.t>0);
     if(gt-windowStart>3){ rateNow=earnedWindow/(gt-windowStart); earnedWindow=0; windowStart=gt; } }
-  if(aliveCount<=0) levelClear(sim);
+  if(run.boss?run.boss.hp<=0:aliveCount<=0) levelClear(sim);
 }
 function render(){
   ctx.clearRect(0,0,cv.width,cv.height);
@@ -247,11 +323,37 @@ function render(){
   for(const z of zaps){ ctx.save(); ctx.strokeStyle=`rgba(190,220,255,${z.t*4})`; ctx.lineWidth=2.5*scale; ctx.shadowColor="#9cf"; ctx.shadowBlur=12*scale; ctx.beginPath(); ctx.moveTo(cx+z.x*scale,cy+(z.y-60)*scale); ctx.lineTo(cx+(z.x+8)*scale,cy+(z.y-30)*scale); ctx.lineTo(cx+(z.x-6)*scale,cy+(z.y-14)*scale); ctx.lineTo(cx+z.x*scale,cy+z.y*scale); ctx.stroke(); ctx.restore(); }
   for(const p of parts){ ctx.globalAlpha=Math.max(0,p.t*2); ctx.fillStyle=p.col; const s=CELL*scale*0.35; ctx.fillRect(cx+p.x*scale-s/2,cy+p.y*scale-s/2,s,s); } ctx.globalAlpha=1;
   for(const g of rings){ ctx.beginPath(); ctx.arc(cx+g.x*scale,cy+g.y*scale,g.r*scale,0,Math.PI*2); ctx.strokeStyle=`rgba(255,200,80,${g.t*2.5})`; ctx.lineWidth=4*scale; ctx.stroke(); }
-  const r=ballRadius(run.lv.size)*scale, boosted=gt<boostUntil;
-  for(const b of balls){
-    b.trail.forEach((t,i)=>{ ctx.beginPath(); ctx.arc(cx+t[0]*scale,cy+t[1]*scale,r*(0.4+i/16),0,Math.PI*2); ctx.fillStyle=`rgba(255,255,255,${0.03*i})`; ctx.fill(); });
+  drawWells();
+  const r=ballRadius(run.lv.size)*scale, boosted=gt<boostUntil, sk=skin();
+  for(const b of balls){ if(b.gone>0) continue; const fast=boosted||b.sling>gt;
+    b.trail.forEach((t,i)=>{ ctx.globalAlpha=0.03*i*(fast?2:1); ctx.beginPath(); ctx.arc(cx+t[0]*scale,cy+t[1]*scale,r*(0.4+i/16),0,Math.PI*2); ctx.fillStyle=sk.c; ctx.fill(); }); ctx.globalAlpha=1;
     ctx.beginPath(); ctx.arc(cx+b.x*scale,cy+b.y*scale,r,0,Math.PI*2); ctx.fillStyle="rgba(0,0,0,.55)"; ctx.fill();
-    ctx.lineWidth=Math.max(2,r*0.16); ctx.strokeStyle=boosted?"#ffd36a":"#fff"; ctx.shadowColor=boosted?"#ffb020":"rgba(255,255,255,.9)"; ctx.shadowBlur=14*scale; ctx.stroke(); ctx.shadowBlur=0; }
+    ctx.lineWidth=Math.max(2,r*0.16); ctx.strokeStyle=fast?"#ffd36a":sk.c; ctx.shadowColor=fast?"#ffb020":sk.g; ctx.shadowBlur=14*scale; ctx.stroke(); ctx.shadowBlur=0; }
+  ctx.textAlign="center"; ctx.font=`900 ${13*scale}px system-ui,sans-serif`; for(const q of pops){ ctx.globalAlpha=Math.min(1,q.t*2); ctx.lineWidth=3*scale; ctx.strokeStyle="#000"; ctx.strokeText(q.s,cx+q.x*scale,cy+q.y*scale); ctx.fillStyle=q.c; ctx.fillText(q.s,cx+q.x*scale,cy+q.y*scale); } ctx.globalAlpha=1; ctx.textAlign="start";
+}
+function circ(x,y,r){ ctx.beginPath(); ctx.arc(x,y,Math.max(0.5,r),0,Math.PI*2); }
+function drawWells(){ const s=scale;
+  for(const w of run.wells){ const p=wellPos(w), X=cx+p.x*s, Y=cy+p.y*s, rr=w.r*s;
+    if(w.t==="planet"){ ctx.setLineDash([3*s,5*s]); ctx.strokeStyle="rgba(150,190,255,.18)"; ctx.lineWidth=1.2*s; circ(X,Y,rr+30*s); ctx.stroke(); ctx.setLineDash([]);
+      const g=ctx.createRadialGradient(X-rr*.35,Y-rr*.4,rr*.1,X,Y,rr); g.addColorStop(0,"#bfe0ff"); g.addColorStop(.55,"#4a6cf0"); g.addColorStop(1,"#141c4a"); ctx.fillStyle=g; circ(X,Y,rr); ctx.fill();
+      ctx.save(); ctx.translate(X,Y); ctx.rotate(-0.4); ctx.scale(1,0.28); ctx.strokeStyle="rgba(200,220,255,.55)"; ctx.lineWidth=3*s; circ(0,0,rr*1.6); ctx.stroke(); ctx.restore(); }
+    if(w.t==="sun"){ const g=ctx.createRadialGradient(X,Y,rr*.3,X,Y,rr*2.6); g.addColorStop(0,"rgba(255,190,60,.55)"); g.addColorStop(1,"rgba(255,110,30,0)"); ctx.fillStyle=g; circ(X,Y,rr*2.6); ctx.fill();
+      const c=ctx.createRadialGradient(X-rr*.3,Y-rr*.3,1,X,Y,rr); c.addColorStop(0,"#fffbe6"); c.addColorStop(.5,"#ffd23f"); c.addColorStop(1,"#ff7a1a"); ctx.fillStyle=c; circ(X,Y,rr); ctx.fill(); }
+    if(w.t==="bh"){ ctx.save(); ctx.translate(X,Y); ctx.rotate(-0.35+gt*0.3); ctx.scale(1,0.34); const g=ctx.createRadialGradient(0,0,rr,0,0,rr*3.4); g.addColorStop(0,"#fff0c8"); g.addColorStop(.35,"#ff9d3a"); g.addColorStop(1,"rgba(255,60,40,0)"); ctx.fillStyle=g; circ(0,0,rr*3.4); ctx.fill(); ctx.restore();
+      ctx.fillStyle="#000"; circ(X,Y,rr); ctx.fill(); ctx.strokeStyle="#ffcf8a"; ctx.lineWidth=1.5*s; circ(X,Y,rr+1.5*s); ctx.stroke(); }
+    if(w.t==="pulsar"){ const pos=pulsarSign(w)>0, col=pos?"#5ea8ff":"#ff4d6d", fr=1-(gt%w.p)/w.p;
+      ctx.save(); ctx.translate(X,Y); ctx.rotate(gt*2.6); ctx.globalAlpha=.3; ctx.fillStyle=col; for(const k of [1,-1]){ ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(k*70*s,-7*s); ctx.lineTo(k*70*s,7*s); ctx.closePath(); ctx.fill(); } ctx.restore(); ctx.globalAlpha=1;
+      ctx.strokeStyle=col; ctx.lineWidth=3*s; ctx.beginPath(); ctx.arc(X,Y,18*s,-Math.PI/2,-Math.PI/2+Math.PI*2*fr); ctx.stroke();
+      const c=ctx.createRadialGradient(X,Y,1,X,Y,rr+5*s); c.addColorStop(0,"#fff"); c.addColorStop(.5,col); c.addColorStop(1,"rgba(0,0,0,0)"); ctx.fillStyle=c; circ(X,Y,rr+5*s); ctx.fill(); }
+    if(w.t==="hole"){ ctx.setLineDash([2*s,7*s]); ctx.strokeStyle="rgba(180,107,255,.22)"; ctx.lineWidth=1.2*s; ctx.beginPath(); ctx.moveTo(X,Y); ctx.lineTo(cx+w.x2*s,cy+w.y2*s); ctx.stroke(); ctx.setLineDash([]);
+      for(const [ex,ey,dir] of [[X,Y,1],[cx+w.x2*s,cy+w.y2*s,-1]]){ const g=ctx.createRadialGradient(ex,ey,1,ex,ey,rr+4*s); g.addColorStop(0,"#1a0633"); g.addColorStop(.7,"#5a1f9e"); g.addColorStop(1,"rgba(180,107,255,0)"); ctx.fillStyle=g; circ(ex,ey,rr+4*s); ctx.fill();
+        ctx.lineWidth=2*s; for(let k=0;k<3;k++){ ctx.strokeStyle=k?"#d6a8ff":"#fff"; const a=dir*gt*2.4+k*2.09; ctx.beginPath(); ctx.arc(ex,ey,Math.max(1,rr-k*4*s),a,a+1.9); ctx.stroke(); } } } }
+  const B=run.boss; if(B&&B.hp>0){ const rr=B.r*s, rot=B.w*gt;
+    const g=ctx.createRadialGradient(cx-rr*.3,cy-rr*.35,rr*.1,cx,cy,rr); g.addColorStop(0,"#ffb38a"); g.addColorStop(.55,"#d8303f"); g.addColorStop(1,"#3a0612"); ctx.fillStyle=g; circ(cx,cy,rr); ctx.fill();
+    ctx.fillStyle="#1a0408"; for(const k of [-1,1]){ ctx.save(); ctx.translate(cx+k*11*s,cy-6*s); ctx.rotate(k*0.35); ctx.beginPath(); ctx.ellipse(0,0,7*s,4.2*s,0,0,Math.PI*2); ctx.fill(); ctx.fillStyle="#ffd23f"; circ(0,0.6*s,1.8*s); ctx.fill(); ctx.fillStyle="#1a0408"; ctx.restore(); }
+    ctx.lineCap="round"; ctx.lineWidth=7*s; ctx.strokeStyle="rgba(120,230,255,.85)"; ctx.beginPath(); ctx.arc(cx,cy,rr+7*s,rot+B.gap/2,rot-B.gap/2+Math.PI*2); ctx.stroke();
+    ctx.lineWidth=3*s; ctx.strokeStyle="#ffd23f"; ctx.globalAlpha=.55+.45*Math.sin(gt*6); ctx.beginPath(); ctx.arc(cx,cy,rr+7*s,rot-B.gap/2+.1,rot+B.gap/2-.1); ctx.stroke(); ctx.globalAlpha=1; ctx.lineCap="butt"; }
+  if(labPend&&run.mode==="lab"){ ctx.strokeStyle="#b46bff"; ctx.lineWidth=2*s; circ(cx+labPend[0]*s,cy+labPend[1]*s,15*s); ctx.stroke(); }
 }
 /* ================= sound / vibration ================= */
 let AC=null;
@@ -297,9 +399,12 @@ const $=id=>document.getElementById(id);
 function syncIcons(){ $("sndB").textContent=S.sound?"🔊":"🔇"; $("hapB").classList.toggle("off",S.haptic===false); }
 function par(lv){ return 30+12*(lv-1); }
 function uiTop(){ $("coinT").textContent=fmt(run.coins); $("rubyT").textContent=S.rubies; $("treeB").classList.toggle("glow",TREE.some(n=>canBuyNode(n)));
-  const b=S.best[run.level]; $("stage").innerHTML=`LEVEL <b>${run.level}</b> · ⏱ <b>${mmss(run.time)}</b>${b?` <span class="best">· best ${mmss(b)}</span>`:""}`;
-  $("pbar").firstChild.style.width=Math.round((1-aliveCount/Math.max(1,totalCells))*100)+"%";
-  $("rate").textContent=rateNow>0?"+"+fmt(rateNow)+" / sec · blocks regrow after "+regrowDelay().toFixed(1)+"s":"Blocks regrow after "+regrowDelay().toFixed(1)+"s – clear them all at once!";
+  const b=S.best[run.level], nm=run.mode==="daily"?"DAILY ORBIT":run.mode==="lab"?"GRAVITY LAB":"LEVEL <b>"+run.level+"</b>"+(run.level>2?" · "+(run.level>50?"DEEP SPACE":SYS[sysOf(run.level)].n):"")+(run.boss?" · 👑 BOSS":"");
+  const db=run.mode==="daily"&&S.daily.d===dayStr()?S.daily.best:run.mode?0:b;
+  $("stage").innerHTML=`${nm} · ⏱ <b>${mmss(run.time)}</b>${db?` <span class="best">· best ${mmss(db)}</span>`:""}`;
+  $("pbar").firstChild.style.width=Math.round((run.boss?1-run.boss.hp/run.boss.max:1-aliveCount/Math.max(1,totalCells))*100)+"%";
+  $("pbar").firstChild.style.background=run.boss?"linear-gradient(90deg,#ff6a5a,#ffd23f)":"";
+  $("rate").textContent=(comboMult()>1?"🔗 COMBO x"+comboMult().toFixed(1)+" · ":"")+(run.boss?"Core "+Math.round(run.boss.hp/run.boss.max*100)+"% · hit the gap in its shield":rateNow>0?"+"+fmt(rateNow)+" / sec · blocks regrow after "+regrowDelay().toFixed(1)+"s":"Blocks regrow after "+regrowDelay().toFixed(1)+"s – clear them all at once!");
   if(T("detonator")){ $("boost").textContent=detCD>0?"💣 "+detCD.toFixed(1)+"s":"💣 TAP TO BOMB"; $("boost").style.opacity=1; } else { $("boost").textContent="⚡ BOOST"; $("boost").style.opacity=gt<boostUntil?1:0; } }
 let cardsSig="";
 function uiCards(force){
@@ -319,6 +424,7 @@ function buy(id,quiet){ const u=UP.find(x=>x.id===id), l=run.lv[id]; if(l>=u.max
   if(!quiet){ buzz(); floatText((l===0?"Unlocked ":"+1 ")+u.name, innerWidth/2-50, innerHeight-200); } save(!quiet); uiCards(true); }
 function floatText(t,x,y){ const d=document.createElement("div"); d.className="float"; d.textContent=t; d.style.left=x+"px"; d.style.top=y+"px"; document.body.appendChild(d); setTimeout(()=>d.remove(),900); }
 function levelClear(sim){
+  if(run.mode) return modeClear();
   cleared=true; const lv=run.level, t=run.time, p=par(lv), stars=t<=p?3:t<=2*p?2:1;
   const prevBest=S.best[lv], record=!prevBest||t<prevBest, prevStars=S.stars[lv]||0, gain=Math.max(0,stars-prevStars)+(prevStars===0?T("hunter"):0); S.rubies+=gain;
   if(record) S.best[lv]=Math.round(t*10)/10; S.stars[lv]=Math.max(S.stars[lv]||0,stars); S.unlocked=Math.max(S.unlocked,lv+1); S.cur=null; run=null;
@@ -330,19 +436,62 @@ function levelClear(sim){
     ${gain&&TREE.some(n=>canBuyNode(n))?`<button class="btn" style="background:linear-gradient(#ff6b9a,#d91e5b);color:#fff" id="tr">💎 Open Ascend tree</button>`:""}
     <button class="btn" id="nx">Level ${lv+1} →</button><button class="btn g" id="again">Replay level ${lv}</button>`,{tr:()=>{ cleared=false; startLevel(lv+1); openTree(); },nx:()=>{ cleared=false; startLevel(lv+1); },again:()=>{ cleared=false; startLevel(lv); }});
 }
+function resumeCampaign(){ cleared=false; if(S.cur&&S.cur.level) startLevel(S.cur.level,S.cur); else startLevel(S.unlocked); }
+function modeClear(){ cleared=true; const t=run.time, mode=run.mode; run=null; let html;
+  if(mode==="daily"){ const d=dayStr(), first=S.daily.d!==d, prev=first?0:S.daily.best, rec=!prev||t<prev;
+    if(first){ S.rubies+=2; S.streak=S.daily.last===dayStr(1)?(S.streak||0)+1:1; }
+    S.daily={d,best:rec?Math.round(t*10)/10:prev,last:d}; save(true);
+    html=`<div style="font-size:44px">🌌</div><h1>Daily orbit cleared!</h1><p style="color:#bbb">Time <b style="color:#fff">${mmss(t)}</b>${rec&&prev?` · <b style="color:#3ddc84">new best!</b>`:prev?` · best ${mmss(prev)}`:""}<br>🔥 ${S.streak} day streak</p>
+      <p style="margin-top:10px;font-size:20px;font-weight:900;color:#ff7aa2">${first?"+2 💎":`<span style="font-size:13px;color:#888;font-weight:700">Rubies already claimed today – new orbit tomorrow</span>`}</p>`;
+  } else { save(true); html=`<div style="font-size:44px">🧪</div><h1>Lab orbit cleared</h1><p style="color:#bbb">Time <b style="color:#fff">${mmss(t)}</b></p>`; }
+  buzz(); if(S.sound){ [523,659,784,1046].forEach((f,i)=>setTimeout(()=>tick(f,0.06),i*90)); }
+  popup(html+`<button class="btn" id="bk">Back to level ${S.cur&&S.cur.level||S.unlocked} →</button><button class="btn g" id="again">Play again</button>`,{bk:resumeCampaign,again:()=>{ cleared=false; mode==="daily"?startDaily():startLab(); }}); }
+function startDaily(){ const d=dayStr(), sd=hashStr("orbit"+d), rnd=srng(sd), lv=Math.max(5,Math.min(S.unlocked,60));
+  const types=[SYS[(rnd()*5)|0].t,SYS[(rnd()*5)|0].t]; cleared=false; startLevel(lv,null,{mode:"daily",wells:genWells(sd,types,false),pattern:(rnd()*10)|0}); }
+/* ---- Gravity Lab: place your own wells ---- */
+const LAB_T=[["planet","🪐"],["bh","⚫"],["pulsar","💫"],["hole","🌀"],["sun","☀️"],["erase","✖"]];
+function labWells(){ const r=srng(7); return S.lab.w.flatMap(w=>mkWell(w.t,w.x,w.y,w.x2,w.y2,r)); }
+function startLab(){ cleared=false; labPend=null; startLevel(Math.max(1,Math.min(S.unlocked,60)),null,{mode:"lab",wells:labWells(),pattern:S.lab.p}); }
+function labMsg(m){ const e=$("labmsg"); if(e) e.textContent=m; }
+function labUi(){ const L=$("labbar"), on=!!(run&&run.mode==="lab"); L.classList.toggle("on",on); if(!on){ L.innerHTML=""; return; }
+  L.innerHTML=LAB_T.map(([t,ic])=>`<button class="tg ${labTool===t?"on":""}" data-lt="${t}" aria-label="${t}">${ic}</button>`).join("")+
+    `<button class="tg" id="lpat">Pattern ${S.lab.p+1}</button><button class="tg" id="lcopy">Copy code</button><button class="tg" id="lexit">Exit</button><input id="lcode" placeholder="Paste a lab code" aria-label="Lab code"><button class="tg" id="lload">Load</button><div id="labmsg">Tap inside the ring to place · ${S.lab.w.length}/8 wells</div>`;
+  L.querySelectorAll("[data-lt]").forEach(b=>b.onclick=()=>{ labTool=b.dataset.lt; labPend=null; labUi(); });
+  $("lpat").onclick=()=>{ S.lab.p=(S.lab.p+1)%PATTERNS.length; save(true); startLab(); };
+  $("lexit").onclick=()=>{ labPend=null; resumeCampaign(); };
+  $("lcopy").onclick=async()=>{ const c="OCL1."+btoa(JSON.stringify(S.lab)); $("lcode").value=c; try{ await navigator.clipboard.writeText(c); labMsg("Code copied – share it with a friend"); }catch(e){ labMsg("Code is in the box – select it to copy"); } };
+  $("lload").onclick=()=>{ try{ const j=JSON.parse(atob($("lcode").value.trim().replace(/^OCL1\./,""))), n=(v)=>{ v=+v; if(!isFinite(v)) throw 0; return Math.max(-R,Math.min(R,v)); };
+      S.lab={p:Math.abs(+j.p|0)%PATTERNS.length,w:(Array.isArray(j.w)?j.w:[]).slice(0,8).filter(w=>LAB_T.some(t=>t[0]===w.t&&t[0]!=="erase")).map(w=>({t:w.t,x:n(w.x),y:n(w.y),x2:n(w.x2||0),y2:n(w.y2||0)}))}; save(true); startLab(); labMsg("Lab orbit loaded"); }catch(e){ labMsg("That code could not be read"); } }; }
+function labTap(x,y){ if(Math.hypot(x,y)>R-10) return;
+  if(labTool==="erase"){ let bi=-1,bd=30; S.lab.w.forEach((w,i)=>{ const d=Math.min(Math.hypot(w.x-x,w.y-y),w.t==="hole"?Math.hypot(w.x2-x,w.y2-y):1e9); if(d<bd){ bd=d; bi=i; } }); if(bi<0) return; S.lab.w.splice(bi,1); }
+  else { if(S.lab.w.length>=8){ labMsg("8 wells is the limit"); return; }
+    if(labTool==="hole"&&!labPend){ labPend=[x,y]; labMsg("Now tap where the exit gate goes"); return; }
+    if(labTool==="hole"){ S.lab.w.push({t:"hole",x:labPend[0],y:labPend[1],x2:x,y2:y}); labPend=null; } else S.lab.w.push({t:labTool,x,y}); }
+  save(true); startLab(); }
+function openSkins(){ const L=$("layer");
+  L.innerHTML=`<div class="menu"><div class="sh"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Ball skins</h2><span style="color:#ff7aa2;font-weight:900">💎 ${S.rubies}</span></div>
+    ${SKINS.map(k=>{ const own=S.skins.includes(k.id), on=S.skin===k.id; return `<div class="skin" style="--k:${k.c};--g:${k.g}"><span class="sd"></span><b>${k.n}</b><button class="tg ${on?"on":""}" data-sk="${k.id}" ${!own&&S.rubies<k.cost?"disabled":""}>${on?"Equipped":own?"Equip":k.cost+" 💎"}</button></div>`; }).join("")}
+    <button class="btn" id="cl">Close</button></div></div>`;
+  L.querySelector("#cl").onclick=()=>{ L.innerHTML=""; };
+  L.querySelectorAll("[data-sk]").forEach(b=>b.onclick=()=>{ const k=SKINS.find(x=>x.id===b.dataset.sk); if(!S.skins.includes(k.id)){ if(S.rubies<k.cost) return; S.rubies-=k.cost; S.skins.push(k.id); } S.skin=k.id; save(true); buzz(); openSkins(); }); }
 function popup(html,acts){ const L=$("layer"); L.innerHTML=`<div class="pop">${html}</div>`; Object.entries(acts||{}).forEach(([id,fn])=>{ const b=L.querySelector("#"+id); if(b) b.onclick=()=>{ L.innerHTML=""; fn(); }; }); const ok=L.querySelector("#ok"); if(ok) ok.onclick=()=>{ L.innerHTML=""; }; }
-cv.addEventListener("pointerdown",e=>{ if(T("detonator")&&run){ if(detCD>0) return; const rc=cv.getBoundingClientRect(), k=cv.width/rc.width, x=((e.clientX-rc.left)*k-cx)/scale, y=((e.clientY-rc.top)*k-cy)/scale; if(Math.hypot(x,y)>R) return;
-    const br=bombRadius(Math.max(1,run.lv.bomb))*(1+0.12*T("bigboom")); const g=areaHit(x,y,br,dpsOf(run.lv.power)*(1+0.15*T("heavy"))*6)*coinMult(); run.coins+=g; rings.push({x,y,r:0,max:br,t:0.35}); detCD=4; buzz(); if(S.sound) tick(90,0.08); return; }
+cv.addEventListener("pointerdown",e=>{ if(run&&run.mode==="lab"){ const rc=cv.getBoundingClientRect(), k=cv.width/rc.width; labTap(((e.clientX-rc.left)*k-cx)/scale,((e.clientY-rc.top)*k-cy)/scale); return; }
+  if(T("detonator")&&run){ if(detCD>0) return; const rc=cv.getBoundingClientRect(), k=cv.width/rc.width, x=((e.clientX-rc.left)*k-cx)/scale, y=((e.clientY-rc.top)*k-cy)/scale; if(Math.hypot(x,y)>R) return;
+    const br=bombRadius(Math.max(1,run.lv.bomb))*(1+0.12*T("bigboom")); const g=areaHit(x,y,br,dpsOf(run.lv.power)*(1+0.15*T("heavy"))*6)*coinMult(); run.coins+=g; if(run.boss&&Math.hypot(x,y)<br+run.boss.r) bossDmg(dpsOf(run.lv.power)*(1+0.15*T("heavy"))*4); rings.push({x,y,r:0,max:br,t:0.35}); detCD=4; buzz(); if(S.sound) tick(90,0.08); return; }
   boostUntil=gt+1.5+T("overclock"); floatText("⚡",e.clientX-8,e.clientY-20); if(S.sound) tick(880,0.02); });
 $("sndB").onclick=()=>{ S.sound=!S.sound; syncIcons(); save(true); };
 $("hapB").onclick=()=>{ S.haptic=S.haptic===false; syncIcons(); save(true); if(S.haptic) buzz(); floatText(S.haptic?"📳 Vibration on":"Vibration off",innerWidth/2-60,90); };
 $("menuB").onclick=openMenu;
 function openMenu(){
   const L=$("layer"), maxL=S.unlocked, totalStars=Object.values(S.stars).reduce((a,b)=>a+b,0);
-  let grid=""; for(let i=1;i<=Math.max(maxL,5);i++){ const lock=i>maxL; grid+=`<button class="lv ${run&&run.level===i?"cur":""} ${lock?"lock":""}" ${lock?"disabled":""} data-lv="${i}">${lock?"🔒":i}<small>${"★".repeat(S.stars[i]||0)}</small></button>`; }
+  let grid=""; for(let i=1;i<=Math.max(maxL,5);i++){ const lock=i>maxL; grid+=`<button class="lv ${i%10===0?"boss":""} ${run&&!run.mode&&run.level===i?"cur":""} ${lock?"lock":""}" ${lock?"disabled":""} data-lv="${i}">${lock?"🔒":i}<small>${"★".repeat(S.stars[i]||0)||(i%10===0&&!lock?"👑":"")}</small></button>`; }
+  const dd=S.daily.d===dayStr();
   L.innerHTML=`<div class="menu"><div class="sh"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Levels</h2><span style="color:#ffd36a;font-weight:800">⭐ ${totalStars}</span></div>
     <p style="color:#888;font-size:12px;margin:4px 0 8px">Every level starts fresh: 0 coins, basic upgrades. Tap a level to (re)play it.</p>
     <div class="lvgrid">${grid}</div>
+    <button class="btn" id="dly">🌌 Daily orbit ${dd?"· best "+mmss(S.daily.best):"· +2 💎"}${S.streak&&(dd||S.daily.last===dayStr(1))?" · 🔥"+S.streak:""}</button>
+    <div style="display:flex;gap:8px"><button class="btn g" id="labB">🧪 Gravity Lab</button><button class="btn g" id="skn">🎨 Ball skins</button></div>
+    ${run&&run.mode?`<button class="btn g" id="bk">↩ Back to level ${S.cur&&S.cur.level||S.unlocked}</button>`:""}
     <div class="row"><span>🎵 Lo-fi music</span><button class="tg ${S.music?"on":""}" id="tm">${S.music?"On":"Off"}</button></div>
     <div class="row"><span>Sound effects</span><button class="tg ${S.sound?"on":""}" id="ts">${S.sound?"On":"Off"}</button></div>
     ${T("auto")?`<div class="row"><span>🤖 Auto-Buyer</span><button class="tg ${S.auto?"on":""}" id="ta">${S.auto?"On":"Off"}</button></div>`:""}<div class="row"><span>Vibration</span><button class="tg ${S.haptic!==false?"on":""}" id="th">${S.haptic!==false?"On":"Off"}</button></div>
@@ -350,6 +499,10 @@ function openMenu(){
     ${apkUpdate&&NATIVE&&NATIVE.installApk?`<button class="btn" id="inst">📦 Install app update</button>`:""}
     <button class="btn g" id="rst">Restart this level</button><button class="btn" id="cl">Close</button></div></div>`;
   L.querySelector("#cl").onclick=()=>{ L.innerHTML=""; };
+  L.querySelector("#dly").onclick=()=>{ L.innerHTML=""; startDaily(); };
+  L.querySelector("#labB").onclick=()=>{ L.innerHTML=""; startLab(); };
+  L.querySelector("#skn").onclick=openSkins;
+  const bk=L.querySelector("#bk"); bk&&(bk.onclick=()=>{ L.innerHTML=""; resumeCampaign(); });
   L.querySelector("#ts").onclick=()=>{ S.sound=!S.sound; syncIcons(); save(true); openMenu(); };
   L.querySelector("#tm").onclick=()=>{ S.music=!S.music; syncMusic(); save(true); openMenu(); };
   const ta=L.querySelector("#ta"); ta&&(ta.onclick=()=>{ S.auto=!S.auto; save(true); openMenu(); });
@@ -357,7 +510,7 @@ function openMenu(){
   L.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{ const lv=+b.dataset.lv; L.innerHTML=""; cleared=false; startLevel(lv); floatText("Level "+lv+" – fresh start!",innerWidth/2-70,120); });
   const up=L.querySelector("#upd"); up&&(up.onclick=()=>{ try{ NATIVE.checkUpdates(); }catch(e){} });
   const ins=L.querySelector("#inst"); ins&&(ins.onclick=()=>{ try{ NATIVE.installApk(); }catch(e){} });
-  L.querySelector("#rst").onclick=()=>{ const lv=run?run.level:1; L.innerHTML=""; cleared=false; startLevel(lv); };
+  L.querySelector("#rst").onclick=()=>{ L.innerHTML=""; if(run&&run.mode==="daily") return startDaily(); if(run&&run.mode==="lab") return startLab(); const lv=run?run.level:1; cleared=false; startLevel(lv); };
 }
 function canBuyNode(n){ const l=T(n.id); return l<n.max&&(!n.req||T(n.req)>0)&&S.rubies>=n.cost(l); }
 function nodeHtml(n){ const l=T(n.id), lock=n.req&&!T(n.req), max=l>=n.max, c=max?0:n.cost(l), ok=!lock&&!max&&S.rubies>=c, req=n.req&&TREE.find(x=>x.id===n.req);
@@ -392,11 +545,11 @@ function frame(t){ const dt=Math.min(0.05,(t-lastT)/1000); lastT=t; if(run&&!doc
 requestAnimationFrame(frame);
 document.addEventListener("visibilitychange",()=>{ syncMusic(); try{ if(AC){ document.hidden?AC.suspend():AC.resume(); } }catch(e){}  if(document.hidden) save(true); else lastT=performance.now(); });
 window.addEventListener("pagehide",()=>save(true));
-try{ const seen=+localStorage.getItem("orbit_seen_ver")||0; if(seen&&seen<ORBIT_WEB_VERSION) setTimeout(()=>popup(`<div style="font-size:44px">🔥</div><h1>Levels got harder</h1><p style="color:#bbb">Blocks are tougher on every level and regrow faster the higher you go (2s → 1.4s). Use your 💎 Ascend tree – later levels need it now.</p><button class="btn" id="ok">Bring it on</button>`),400); localStorage.setItem("orbit_seen_ver",String(ORBIT_WEB_VERSION)); }catch(e){}
+try{ const seen=+localStorage.getItem("orbit_seen_ver")||0; if(seen&&seen<ORBIT_WEB_VERSION) setTimeout(()=>popup(`<div style="font-size:44px">🌌</div><h1>Gravity Wells update</h1><p style="color:#bbb;text-align:left;line-height:1.45">• Five star systems: planets, black holes, twin suns, wormholes and pulsars now bend your ball from level 3 on.<br>• 👑 Boss core every 10th level.<br>• 🔗 Combos and SLINGSHOT bonuses.<br>• New 💎 GRAVITY branch in the Ascend tree.<br>• ☰ Daily orbit (+2 💎 a day), Gravity Lab editor and ball skins.</p><button class="btn" id="ok">Let's go</button>`),400); localStorage.setItem("orbit_seen_ver",String(ORBIT_WEB_VERSION)); }catch(e){}
 /* test hooks */
 let simResult=null;
-window.__oc={MUSIC,openTree,applyTree,get run(){return run;},get S(){return S;},get alive(){return aliveCount;},buy,startLevel,
-  sim(seconds,autobuy){ simResult=null; const dt=1/30; for(let t=0;t<seconds;t+=dt){ step(dt,true); if(autobuy){ const c=cheapestUp(); if(c&&run.coins>=costOf(c,run.lv[c.id])){ run.coins-=costOf(c,run.lv[c.id]); run.lv[c.id]++; } } if(simResult) return simResult; } return {notCleared:true,alive:aliveCount,total:totalCells,lv:JSON.stringify(run.lv)}; }};
+window.__oc={MUSIC,openTree,applyTree,get run(){return run;},get S(){return S;},get alive(){return aliveCount;},buy,startLevel,startDaily,startLab,labTap,layoutFor,get simming(){return simming;},set simming(v){simming=v;},
+  sim(seconds,autobuy){ simResult=null; simming=true; const dt=1/30; for(let t=0;t<seconds;t+=dt){ step(dt,true); if(autobuy){ const c=cheapestUp(); if(c&&run.coins>=costOf(c,run.lv[c.id])){ run.coins-=costOf(c,run.lv[c.id]); run.lv[c.id]++; } } if(simResult){ simming=false; return simResult; } } simming=false; return {notCleared:true,alive:aliveCount,total:totalCells,lv:JSON.stringify(run.lv)}; }};
 })();
 </script>
 </body>

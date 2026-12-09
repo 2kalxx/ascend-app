@@ -1,7 +1,7 @@
 {
-  "web": 8,
+  "web": 9,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/OrbitCrush.apk",
-  "notes": "Harder levels: tougher blocks, faster regrowth"
+  "notes": "Gravity Wells: 5 star systems with planets, black holes, twin suns, wormholes and pulsars; boss cores every 10th level; combos and slingshots; Gravity tree branch; daily orbit, Gravity Lab editor and ball skins"
 }
