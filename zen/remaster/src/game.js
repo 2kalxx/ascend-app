@@ -25,7 +25,7 @@ function simStep(dt){
     if (m && b.ev){ b.ev = 0; evTokens(1); addPop(b.x, b.y + s.y0 - 14, evDef().tok + "+1", "#bfefff"); }
     if (m){ const v = m * unitPay(b.c, b.L) * b.m; earn(v, b.L); incAcc += v; S.stats.gates++; if (Math.random() < 0.06 * (visB - visA + 1 > 2 ? 0.5 : 1)) addPop(b.x, b.y + s.y0 - 6, "+" + fmt(v)); if (m >= 5) sfx("gate", m); }
     if (b.done && !passDown(b)){ balls[i] = balls[balls.length - 1]; balls.pop(); } }
-  autoTick(dt); riftTick(dt); evTick(dt);
+  autoTick(dt); riftTick(dt); evTick(dt); soloStep(dt);
 }
 /* while the camera follows a ball, the stage below the screen runs too, so the ball can keep falling into it */
 function stagesOnScreenPad(){ const [a, b] = stagesOnScreen(); return [a, S.opt.cam === "lead" || S.opt.cam === "rand" ? Math.min(S.unlocked, b + 1) : b]; }

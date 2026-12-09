@@ -8,9 +8,10 @@ const SHOW = [null, "Turbo Chutes", "Mangle Rollers", "Tilt Trays", "Revolving D
 const MECHS = [["rollers", "Rollers"], ["trays", "Tilt Trays"], ["doors", "Revolving Doors"], ["pins", "Pop-up Pins"], ["crosses", "Bumper Crosses"], ["gears", "Gear Wall"], ["paddles", "Paddle Lanes"],
   ["fans", "Star Fans"], ["portals", "Portals"], ["magnets", "Lane Magnets"], ["chutes", "Turbo Chutes"], ["belts", "Conveyor Belts"], ["wipers", "Pendulums"], ["jackpot", "Jackpot"]];
 const mechOf = L => L <= 10 ? null : MECHS[(L * 5 + Math.floor(L / MECHS.length)) % MECHS.length];
-function buildStage(L){
-  const r = rng(L * 7919 + 17), w = worldOf(L), fx = WORLDS[w][4], y0 = (L - 1) * STAGE_H, boss = isBoss(L), mech = mechOf(L);
-  const s = { L, y0, w, fx, boss, name: L <= 10 ? SHOW[L] : boss ? "Boss Arena" : mech[1], pegs: [], segs: [], spins: [], boosts: [], rings: [], portals: [], mags: [], gates: [], rows: [],
+/* o (optional) builds a campaign board instead: { seed, w, plan, name } – same machines, its own layout */
+function buildStage(L, o){
+  const r = rng(o ? o.seed : L * 7919 + 17), w = o ? o.w : worldOf(L), fx = WORLDS[w][4], y0 = o ? 0 : (L - 1) * STAGE_H, boss = !o && isBoss(L), mech = o ? null : mechOf(L);
+  const s = { L, y0, w, fx, boss, camp: o || null, name: o ? o.name : L <= 10 ? SHOW[L] : boss ? "Boss Arena" : mech[1], pegs: [], segs: [], spins: [], boosts: [], rings: [], portals: [], mags: [], gates: [], rows: [],
     F: 0, acc: new Float64Array(COLORS.length), bank: new Float64Array(COLORS.length) };
   const GAP = 2 * BALL_R + 6;
   const free = (x, y, rad) => { for (const p of s.pegs) if (Math.hypot(p.x - x, p.y - y) - p.r - rad < GAP) return false;
@@ -79,7 +80,8 @@ function buildStage(L){
   const generic = L <= 3 ? ["pegs"] : ["pegs", "funnel", "zigzag", "split", "bumpers", "sprinkle"];
   const pick = () => generic[Math.floor(r() * generic.length)];
   let plan;
-  if (L <= 10) plan = [[["chutes"], ["pegs"], ["chutes"]], [["rollers"], ["pegs"], ["rollers"]], [["trays"], ["trays"], ["pegs"]], [["doors"], ["fans"], ["pegs"]], [["pins"], ["pins"], ["pins"]],
+  if (o) plan = o.plan;
+  else if (L <= 10) plan = [[["chutes"], ["pegs"], ["chutes"]], [["rollers"], ["pegs"], ["rollers"]], [["trays"], ["trays"], ["pegs"]], [["doors"], ["fans"], ["pegs"]], [["pins"], ["pins"], ["pins"]],
     [["crosses"], ["bumpers"], ["crosses"]], [["gears"], ["pegs"], ["gears"]], [["paddles"], ["paddles"], ["pegs"]], [["fans"], ["fans"], ["pegs"]], [["portals"], ["magnets"], ["portals"]]][L - 1].map(x => x[0]);
   else if (boss) plan = ["pegs", "rollers", "pegs"];
   else { const m = mech[0], slot = Math.floor(r() * 3); plan = [pick(), pick(), pick()]; plan[slot] = m; if (r() < 0.35){ plan[(slot + 1) % 3] = MECHS[Math.floor(r() * MECHS.length)][0]; } }
@@ -88,12 +90,15 @@ function buildStage(L){
   GATE_Y.forEach((gy, gi) => {
     const n = 3 + Math.floor(r() * 3), cuts = [0]; for (let i = 1; i < n; i++) cuts.push(Math.round(W * (i / n + (r() - 0.5) * 0.08))); cuts.push(W);
     const lanes = [], top = Math.floor(r() * n);
-    for (let i = 0; i < n; i++){ const d = Math.abs(i - top); let m = d === 0 ? (L < 5 ? 3 : [3, 5, 5, 10][Math.floor(r() * 4)]) : d === 1 ? 2 : 1; if (fx.gold) m *= 1 + 0.25 * fx.gold; lanes.push({ x0: cuts[i], x1: cuts[i + 1], m }); }
+    for (let i = 0; i < n; i++){ const d = Math.abs(i - top); let m = d === 0 ? (!o && L < 5 ? 3 : [3, 5, 5, 10][Math.floor(r() * 4)]) : d === 1 ? 2 : 1; if (fx.gold) m *= 1 + 0.25 * fx.gold; lanes.push({ x0: cuts[i], x1: cuts[i + 1], m }); }
     if (s.jack && gi === 1){ const l = lanes[Math.floor(r() * lanes.length)], c = (l.x0 + l.x1) / 2; lanes.splice(lanes.indexOf(l), 1, { x0: l.x0, x1: c - 12, m: l.m }, { x0: c - 12, x1: c + 12, m: 25, jack: 1 }, { x0: c + 12, x1: l.x1, m: l.m }); }
     s.gates.push({ y: gy, lanes });
   });
   /* lane magnets pull towards the best lane of the gate below them */
   if (plan.includes("magnets")) BANDS.forEach(([a, b], i) => { if (plan[i] !== "magnets") return; const g = s.gates.find(gg => gg.y > b) || s.gates[1], best = g.lanes.reduce((p, q) => q.m > p.m ? q : p); s.mags.push({ x: (best.x0 + best.x1) / 2, y0: a, y1: Math.min(b, g.y - 10), p: 260 }); });
+  /* ---- your own additions from the 📐 Architect (stage editor) ---- */
+  s.free = free; s.base = { pegs: s.pegs.length, spins: s.spins.length };
+  if (!o && typeof S !== "undefined" && S && S.edits && S.edits[L]) for (const it of S.edits[L]) placeItem(s, it, peg, spin);
   /* ---- spatial rows so the physics only checks what is near a ball ---- */
   for (let i = 0; i < Math.ceil(STAGE_H / 30); i++) s.rows.push([]);
   const add = (o, ya, yb) => { for (let i = Math.max(0, Math.floor((ya - BALL_R - 4) / 30)); i <= Math.min(s.rows.length - 1, Math.floor((yb + BALL_R + 4) / 30)); i++) s.rows[i].push(o); };
@@ -102,6 +107,12 @@ function buildStage(L){
   s.F = presim(s);
   return s;
 }
+/* editor items: [kind, x, y] – kind p peg, g gold peg, b bumper, s spinner */
+const EDIT_KINDS = { p: { ic: "⚪", name: "Peg", r: 5 }, g: { ic: "🟡", name: "Gold peg", r: 5, max: 4 }, b: { ic: "🔴", name: "Bumper", r: 12, max: 4 }, s: { ic: "➖", name: "Spinner", r: 34, max: 3 } };
+const EDIT_MAX = 14;
+function placeItem(s, it, peg, spin){ const [k, x, y] = it, inBand = BANDS.some(([a, b]) => y > a + 6 && y < b - 6); if (!inBand) return false;
+  if (k === "s"){ if (x < 50 || x > W - 50 || !s.free(x, y, 40)) return false; spin({ x, y, len: 34, om: 2.2, user: 1 }); return true; }
+  return !!peg(x, y, EDIT_KINDS[k].r, k === "g" ? { gold: 1, user: 1 } : k === "b" ? { bump: 1, user: 1 } : { user: 1 }); }
 function segDist(px, py, q){ const dx = q.x2 - q.x1, dy = q.y2 - q.y1, t = clamp(((px - q.x1) * dx + (py - q.y1) * dy) / (dx * dx + dy * dy || 1), 0, 1); return Math.hypot(px - (q.x1 + dx * t), py - (q.y1 + dy * t)); }
 function laneAt(g, x){ for (const l of g.lanes) if (x >= l.x0 && x < l.x1) return l.m; return 1; }
 /* drop 48 test balls through the stage without drawing to learn what one ball earns on average (in "gate units") */

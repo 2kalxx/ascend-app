@@ -5,7 +5,7 @@ const emit = (n, d) => { if (EV.on) EV.on(n, d); };
 const bl = id => (S.bld[id] | 0), al = id => (S.asc[id] | 0);
 /* ---- multipliers ---- */
 const essPer = () => (BAL.essIncome + 0.01 * al("cap"));
-const globalMult = () => Math.pow(1.5, al("val")) * BUILDINGS[1].eff(bl("forge")) * (1 + essPer() * S.ess) * riftRecord() * evTroMult();
+const globalMult = () => Math.pow(1.5, al("val")) * BUILDINGS[1].eff(bl("forge")) * (1 + essPer() * S.ess) * riftRecord() * evTroMult() * campMult();
 const stageVal = L => Math.pow(BAL.stageMult, L - 1);
 const colorValue = i => { const lv = S.colors[i].val; return BAL.colorVal[i] * (1 + BAL.valStep * lv) * Math.pow(BAL.valMilestoneMult, Math.floor(lv / BAL.valMilestone)); };
 const colorRate = i => S.colors[i].on ? BAL.rate0 * Math.pow(BAL.rateStep, S.colors[i].rate) * (1 + 0.1 * al("spd")) : 0;
@@ -26,14 +26,14 @@ function bulk(priceFn, lv0, mode, cap){ /* mode: 1, 10 or "max" → [levels, cos
 }
 /* ---- earning ---- */
 function earn(v, L){ if (!(v > 0)) return; S.cash += v; S.total += v; S.runTotal += v; if (S.boss.L === L && S.boss.hp > 0) hitBoss(v * petBoss()); if (S.rift.run && S.rift.run.L === L) riftHit(v, L); }
-function hitBoss(v){ S.boss.hp -= v; if (S.boss.hp <= 0){ S.boss.hp = 0; const w = worldOf(S.boss.L); S.bossDone = Math.max(S.bossDone, w + 1); const first = w + 1 > S.bossEver; S.bossEver = Math.max(S.bossEver, w + 1);
+function hitBoss(v){ S.boss.hp -= v; if (S.boss.hp <= 0){ S.boss.hp = 0; const w = worldOf(S.boss.L); S.bossDone = Math.max(S.bossDone, w + 1); const first = w + 1 > S.bossEver; S.bossEver = Math.max(S.bossEver, w + 1); statAdd("bk");
   const g = gain(first ? BAL.gemBoss : 5); S.gems += g; emit("boss", { L: S.boss.L, w, gems: g, first }); S.boss.L = 0; } }
 const gemMult = () => BUILDINGS[0].eff(bl("castle")) * (1 + 0.2 * al("gem"));
 const gain = g => Math.max(1, Math.round(g * gemMult()));
 /* ---- stages ---- */
 const bossBlocks = () => isBoss(S.unlocked) && S.bossDone < S.unlocked / WORLD_LEN;
 function canUnlock(){ return S.unlocked < STAGES && !bossBlocks() && S.cash >= stagePrice(S.unlocked + 1); }
-function unlockNext(){ if (!canUnlock()) return false; S.cash -= stagePrice(S.unlocked + 1); S.unlocked++; onReach(); return true; }
+function unlockNext(){ if (!canUnlock()) return false; S.cash -= stagePrice(S.unlocked + 1); S.unlocked++; statAdd("unl"); onReach(); return true; }
 function onReach(){ const L = S.unlocked; S.runBest = Math.max(S.runBest, L);
   if (L > S.best){ const old = S.best; S.best = L; if (Math.floor(L / BAL.gemEvery) > Math.floor(old / BAL.gemEvery)){ const g = gain(BAL.gemStage); S.gems += g; emit("gems", { g, why: "Stage " + L }); } }
   if (isBoss(L) && S.bossDone < L / WORLD_LEN){ const hp = BAL.bossHpSec * stageIncome(L) * (1 - 0.06 * al("boss")); S.boss = { L, hp, max: hp }; emit("bossStart", { L }); }
@@ -42,8 +42,8 @@ function onReach(){ const L = S.unlocked; S.runBest = Math.max(S.runBest, L);
 /* ---- colours ---- */
 const colorCan = i => !S.colors[i].on && S.best >= BAL.colorUnlock[i] && S.unlocked >= BAL.colorUnlock[i] && S.cash >= BAL.colorPrice[i];
 function buyColor(i){ if (!colorCan(i)) return false; S.cash -= BAL.colorPrice[i]; S.colors[i].on = true; emit("color", { i }); return true; }
-function buyVal(i, mode){ const c = S.colors[i]; if (!c.on) return 0; const [n, cost] = bulk(lv => valPrice(i, lv), c.val, mode); if (!n || cost > S.cash) return 0; S.cash -= cost; c.val += n; return n; }
-function buyRate(i, mode){ const c = S.colors[i]; if (!c.on) return 0; const [n, cost] = bulk(lv => ratePrice(i, lv), c.rate, mode, BAL.rateMax); if (!n || cost > S.cash) return 0; S.cash -= cost; c.rate += n; return n; }
+function buyVal(i, mode){ const c = S.colors[i]; if (!c.on) return 0; const [n, cost] = bulk(lv => valPrice(i, lv), c.val, mode); if (!n || cost > S.cash) return 0; S.cash -= cost; c.val += n; statAdd("up", n); return n; }
+function buyRate(i, mode){ const c = S.colors[i]; if (!c.on) return 0; const [n, cost] = bulk(lv => ratePrice(i, lv), c.rate, mode, BAL.rateMax); if (!n || cost > S.cash) return 0; S.cash -= cost; c.rate += n; statAdd("up", n); return n; }
 /* ---- ascension ---- */
 const essGain = () => Math.floor(BAL.essFormula(S.runBest) * (1 + 0.15 * al("ess")));
 const canAscend = () => S.runBest >= BAL.essNeed && essGain() > 0;

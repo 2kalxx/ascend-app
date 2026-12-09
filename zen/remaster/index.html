@@ -85,6 +85,17 @@ html,body{margin:0;height:100%;background:#0b0c0f;color:#f2f3f5;font:14px/1.35 s
 .shop{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}.si{border:0;border-radius:12px;background:#1e2026;color:#fff;padding:8px;text-align:left;display:flex;flex-direction:column;gap:2px}
 .si small{color:#9aa0aa;font-size:10.5px;flex:1}.si em{font-style:normal;font-weight:800;color:#9aa0aa;font-size:12px}.si.ok{box-shadow:0 0 0 2px #ffe066}.si.ok em{color:#ffe066}.si.out{opacity:.55}
 .pal{border:0;border-radius:8px;background:#2a2d35;color:#fff;padding:5px 9px;margin-left:4px;font-weight:700}.pal.on{background:#ffe066;color:#1a1405}
+#app.solo #fab,#app.solo #jump{display:none}
+#soloBar{position:absolute;left:0;right:0;top:0;z-index:3;background:#121317ee;border-bottom:1px solid #23252c;padding:6px 8px;font-size:12.5px}
+#soloBar .sb1{display:flex;align-items:center;gap:8px}#soloBar .sb1 b{flex:1;font-size:14px}#soloBar .sb1 span{white-space:nowrap}
+#soloBar .sb2{display:flex;gap:4px;margin-top:4px;color:#aab0bb;overflow-x:auto;white-space:nowrap}
+#soloBar button{border:0;border-radius:8px;background:#2a2d35;color:#fff;padding:5px 8px;font:700 12px system-ui;flex:none}#soloBar button.on{background:#ffe066;color:#1a1405}
+#soloBar .stars{color:#ffe066}#soloBar em{font-style:normal;font-weight:800}#soloBar em.pos{color:#9fe870}#soloBar em.neg{color:#ff7a6a}
+.lg small.note{font-weight:400}.lrow{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:9px;margin-top:3px;background:#22242b}.lrow b{flex:1}.lrow em{font-style:normal;font-weight:800}
+.lrow.me{background:#3a3418;outline:2px solid #ffe066}.lrow.up span:first-child{color:#9fe870}.lrow.dn span:first-child{color:#ff7a6a}.lrow span:first-child{width:16px;font-weight:900}
+.cgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:6px}.cb{border:0;border-radius:10px;background:#2a2d35;color:#fff;padding:6px 2px;display:flex;flex-direction:column;align-items:center;font-size:10px}.cb b{font-size:13px}.cb.got{background:#3a3418}.cb.lock{opacity:.45}
+#nav button.dot::after{content:"";position:absolute;top:6px;right:calc(50% - 18px);width:9px;height:9px;border-radius:50%;background:#ff4a5a}
+.kmap{grid-template-columns:repeat(4,1fr)}.kb .ki{font-size:26px}
 @media (min-width:900px){#app{border-left:1px solid #23252c;border-right:1px solid #23252c}}
 </style></head><body>
 <div id="app">
@@ -99,7 +110,7 @@ html,body{margin:0;height:100%;background:#0b0c0f;color:#f2f3f5;font:14px/1.35 s
 /* ---- config.js ---- */
 /* ============ config.js – every balance number of Zen Drop Remastered lives here ============
    Tuned with tools/sim.mjs (plays the first hours greedily and prints when stages, bosses and ascensions happen). */
-const ZDR_VERSION = 4;
+const ZDR_VERSION = 5;
 const SAVE_KEY = "zdr_save_v1";
 const W = 360;            /* world width in world px (the canvas scales it to the screen) */
 const STAGE_H = 900;      /* every stage is the same height */
@@ -160,9 +171,12 @@ const BUILDINGS = [
   {id:"mint",   ic:"🏦", name:"Mint",   max:10, cost:l=>6*Math.pow(1.7,l), need:20, d:l=>`Offline: ${BAL.offlineBase+2*l} h at ${Math.round(100*Math.min(1,BAL.offlineRate+0.05*l))}% income`},
   {id:"workshop",ic:"🛠️",name:"Workshop",max:3, cost:l=>[15,60,200][l]||1e9, need:30, d:l=>["Nothing automated yet","Auto-unlocks the next stage when you can afford it","…and auto-buys colour value upgrades","…and auto-buys drop speed upgrades"][l]},
   {id:"obs",    ic:"🔭", name:"Observatory", max:1, cost:()=>0, need:50, needBoss:1, d:()=>"Opens the Ascension tree", open:"asc"},
-  {id:"arena",  ic:"🏟️", name:"Arena",  max:1, cost:()=>0, need:20, d:()=>"Your journey: worlds, bosses and records", open:"worlds"},
+  {id:"arena",  ic:"🏟️", name:"Arena",  max:1, cost:()=>0, need:20, d:()=>"The weekly league against 5 rivals, your worlds and bosses", open:"worlds"},
   {id:"kennel", ic:"🐾", name:"Kennel", max:1, cost:()=>0, need:25, d:()=>"Hatch and train pets that work your stages", open:"pets"},
   {id:"rift",   ic:"🌀", name:"Rift Gate", max:10, cost:l=>l?12*Math.pow(1.6,l-1):0, need:50, needBoss:1, d:l=>l?`Rift keys: hold ${3+Math.floor(l/2)}, one every ${30-2*l} min`:"Timed dungeon runs on your newest stage", open:"rift"},
+  {id:"guild",  ic:"📜", name:"Guild Hall", max:1, cost:()=>0, need:20, d:()=>"Daily missions, a daily chest and a weekly reward", open:"missions"},
+  {id:"library",ic:"📖", name:"Library", max:1, cost:()=>0, need:20, d:()=>"The story campaign: 30 puzzle boards, every ⭐ is +1% income", open:"camp"},
+  {id:"architect",ic:"📐", name:"Architect", max:1, cost:()=>0, need:30, d:()=>"The stage editor: add your own pegs, bumpers and spinners", open:"editor"},
   {id:"plaza",  ic:"🎪", name:"Event Plaza", max:1, cost:()=>0, need:15, d:()=>"The seasonal event: tokens, a reward track and its own shop", open:"event"},
 ];
 
@@ -221,6 +235,7 @@ const EV_TRACK = [[10,"gem",5],[30,"key",1],[60,"gem",10],[100,"ess",3],[160,"ge
 /* ============ util.js – small shared helpers ============ */
 const $ = id => document.getElementById(id);
 function rng(seed){ let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const hashStr = s => { let h = 2166136261; for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const SUFFIX = ["", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc"];
 function fmt(n){
@@ -257,9 +272,10 @@ function freshState(){
     boss: { hp: 0, max: 0, L: 0 }, bossDone: 0, bossEver: 0,   /* bossDone: bosses beaten this run, bossEver: all time */
     asc: {}, bld: {},
     pets: {}, rift: { k: 2, kt: Date.now(), best: 0, n: 0, run: null }, ev: { id: "", tok: 0, earned: 0, buy: {}, track: 0 }, pals: [], evTro: 0,
+    ms: { day: "", list: [], chest: 0, wk: "", wkN: 0, wkDone: 0 }, lg: { wk: "", tier: 0, pace: 0, t0: 0, b: { unl: 0, bk: 0 }, rv: [] }, camp: [], edits: {},
     seen: {}, tut: 0, daily: "",
     opt: { sound: 1, music: 1, cam: "newest", buy: 1, pal: "" },
-    stats: { drops: 0, gates: 0, play: 0 },
+    stats: { drops: 0, gates: 0, play: 0, unl: 0, up: 0, rf: 0, tok: 0, bk: 0, cb: 0 },
   };
 }
 /* Every future save change gets one entry here: MIGRATIONS[n] turns a version-n save into version n+1. */
@@ -276,6 +292,8 @@ function migrate(s){
   for (const k in f.rift) if (s.rift[k] === undefined) s.rift[k] = f.rift[k];
   for (const k in f.ev) if (s.ev[k] === undefined) s.ev[k] = f.ev[k];
   if (!Array.isArray(s.pals)) s.pals = [];
+  for (const k of ["ms", "lg", "stats"]) for (const j in f[k]) if (s[k][j] === undefined) s[k][j] = f[k][j];
+  if (!Array.isArray(s.camp)) s.camp = []; if (!Array.isArray(s.ms.list)) s.ms.list = []; if (!Array.isArray(s.lg.rv)) s.lg.rv = [];
   s.sv = SAVE_V;
   return s;
 }
@@ -396,9 +414,10 @@ const SHOW = [null, "Turbo Chutes", "Mangle Rollers", "Tilt Trays", "Revolving D
 const MECHS = [["rollers", "Rollers"], ["trays", "Tilt Trays"], ["doors", "Revolving Doors"], ["pins", "Pop-up Pins"], ["crosses", "Bumper Crosses"], ["gears", "Gear Wall"], ["paddles", "Paddle Lanes"],
   ["fans", "Star Fans"], ["portals", "Portals"], ["magnets", "Lane Magnets"], ["chutes", "Turbo Chutes"], ["belts", "Conveyor Belts"], ["wipers", "Pendulums"], ["jackpot", "Jackpot"]];
 const mechOf = L => L <= 10 ? null : MECHS[(L * 5 + Math.floor(L / MECHS.length)) % MECHS.length];
-function buildStage(L){
-  const r = rng(L * 7919 + 17), w = worldOf(L), fx = WORLDS[w][4], y0 = (L - 1) * STAGE_H, boss = isBoss(L), mech = mechOf(L);
-  const s = { L, y0, w, fx, boss, name: L <= 10 ? SHOW[L] : boss ? "Boss Arena" : mech[1], pegs: [], segs: [], spins: [], boosts: [], rings: [], portals: [], mags: [], gates: [], rows: [],
+/* o (optional) builds a campaign board instead: { seed, w, plan, name } – same machines, its own layout */
+function buildStage(L, o){
+  const r = rng(o ? o.seed : L * 7919 + 17), w = o ? o.w : worldOf(L), fx = WORLDS[w][4], y0 = o ? 0 : (L - 1) * STAGE_H, boss = !o && isBoss(L), mech = o ? null : mechOf(L);
+  const s = { L, y0, w, fx, boss, camp: o || null, name: o ? o.name : L <= 10 ? SHOW[L] : boss ? "Boss Arena" : mech[1], pegs: [], segs: [], spins: [], boosts: [], rings: [], portals: [], mags: [], gates: [], rows: [],
     F: 0, acc: new Float64Array(COLORS.length), bank: new Float64Array(COLORS.length) };
   const GAP = 2 * BALL_R + 6;
   const free = (x, y, rad) => { for (const p of s.pegs) if (Math.hypot(p.x - x, p.y - y) - p.r - rad < GAP) return false;
@@ -467,7 +486,8 @@ function buildStage(L){
   const generic = L <= 3 ? ["pegs"] : ["pegs", "funnel", "zigzag", "split", "bumpers", "sprinkle"];
   const pick = () => generic[Math.floor(r() * generic.length)];
   let plan;
-  if (L <= 10) plan = [[["chutes"], ["pegs"], ["chutes"]], [["rollers"], ["pegs"], ["rollers"]], [["trays"], ["trays"], ["pegs"]], [["doors"], ["fans"], ["pegs"]], [["pins"], ["pins"], ["pins"]],
+  if (o) plan = o.plan;
+  else if (L <= 10) plan = [[["chutes"], ["pegs"], ["chutes"]], [["rollers"], ["pegs"], ["rollers"]], [["trays"], ["trays"], ["pegs"]], [["doors"], ["fans"], ["pegs"]], [["pins"], ["pins"], ["pins"]],
     [["crosses"], ["bumpers"], ["crosses"]], [["gears"], ["pegs"], ["gears"]], [["paddles"], ["paddles"], ["pegs"]], [["fans"], ["fans"], ["pegs"]], [["portals"], ["magnets"], ["portals"]]][L - 1].map(x => x[0]);
   else if (boss) plan = ["pegs", "rollers", "pegs"];
   else { const m = mech[0], slot = Math.floor(r() * 3); plan = [pick(), pick(), pick()]; plan[slot] = m; if (r() < 0.35){ plan[(slot + 1) % 3] = MECHS[Math.floor(r() * MECHS.length)][0]; } }
@@ -476,12 +496,15 @@ function buildStage(L){
   GATE_Y.forEach((gy, gi) => {
     const n = 3 + Math.floor(r() * 3), cuts = [0]; for (let i = 1; i < n; i++) cuts.push(Math.round(W * (i / n + (r() - 0.5) * 0.08))); cuts.push(W);
     const lanes = [], top = Math.floor(r() * n);
-    for (let i = 0; i < n; i++){ const d = Math.abs(i - top); let m = d === 0 ? (L < 5 ? 3 : [3, 5, 5, 10][Math.floor(r() * 4)]) : d === 1 ? 2 : 1; if (fx.gold) m *= 1 + 0.25 * fx.gold; lanes.push({ x0: cuts[i], x1: cuts[i + 1], m }); }
+    for (let i = 0; i < n; i++){ const d = Math.abs(i - top); let m = d === 0 ? (!o && L < 5 ? 3 : [3, 5, 5, 10][Math.floor(r() * 4)]) : d === 1 ? 2 : 1; if (fx.gold) m *= 1 + 0.25 * fx.gold; lanes.push({ x0: cuts[i], x1: cuts[i + 1], m }); }
     if (s.jack && gi === 1){ const l = lanes[Math.floor(r() * lanes.length)], c = (l.x0 + l.x1) / 2; lanes.splice(lanes.indexOf(l), 1, { x0: l.x0, x1: c - 12, m: l.m }, { x0: c - 12, x1: c + 12, m: 25, jack: 1 }, { x0: c + 12, x1: l.x1, m: l.m }); }
     s.gates.push({ y: gy, lanes });
   });
   /* lane magnets pull towards the best lane of the gate below them */
   if (plan.includes("magnets")) BANDS.forEach(([a, b], i) => { if (plan[i] !== "magnets") return; const g = s.gates.find(gg => gg.y > b) || s.gates[1], best = g.lanes.reduce((p, q) => q.m > p.m ? q : p); s.mags.push({ x: (best.x0 + best.x1) / 2, y0: a, y1: Math.min(b, g.y - 10), p: 260 }); });
+  /* ---- your own additions from the 📐 Architect (stage editor) ---- */
+  s.free = free; s.base = { pegs: s.pegs.length, spins: s.spins.length };
+  if (!o && typeof S !== "undefined" && S && S.edits && S.edits[L]) for (const it of S.edits[L]) placeItem(s, it, peg, spin);
   /* ---- spatial rows so the physics only checks what is near a ball ---- */
   for (let i = 0; i < Math.ceil(STAGE_H / 30); i++) s.rows.push([]);
   const add = (o, ya, yb) => { for (let i = Math.max(0, Math.floor((ya - BALL_R - 4) / 30)); i <= Math.min(s.rows.length - 1, Math.floor((yb + BALL_R + 4) / 30)); i++) s.rows[i].push(o); };
@@ -490,6 +513,12 @@ function buildStage(L){
   s.F = presim(s);
   return s;
 }
+/* editor items: [kind, x, y] – kind p peg, g gold peg, b bumper, s spinner */
+const EDIT_KINDS = { p: { ic: "⚪", name: "Peg", r: 5 }, g: { ic: "🟡", name: "Gold peg", r: 5, max: 4 }, b: { ic: "🔴", name: "Bumper", r: 12, max: 4 }, s: { ic: "➖", name: "Spinner", r: 34, max: 3 } };
+const EDIT_MAX = 14;
+function placeItem(s, it, peg, spin){ const [k, x, y] = it, inBand = BANDS.some(([a, b]) => y > a + 6 && y < b - 6); if (!inBand) return false;
+  if (k === "s"){ if (x < 50 || x > W - 50 || !s.free(x, y, 40)) return false; spin({ x, y, len: 34, om: 2.2, user: 1 }); return true; }
+  return !!peg(x, y, EDIT_KINDS[k].r, k === "g" ? { gold: 1, user: 1 } : k === "b" ? { bump: 1, user: 1 } : { user: 1 }); }
 function segDist(px, py, q){ const dx = q.x2 - q.x1, dy = q.y2 - q.y1, t = clamp(((px - q.x1) * dx + (py - q.y1) * dy) / (dx * dx + dy * dy || 1), 0, 1); return Math.hypot(px - (q.x1 + dx * t), py - (q.y1 + dy * t)); }
 function laneAt(g, x){ for (const l of g.lanes) if (x >= l.x0 && x < l.x1) return l.m; return 1; }
 /* drop 48 test balls through the stage without drawing to learn what one ball earns on average (in "gate units") */
@@ -517,7 +546,7 @@ const emit = (n, d) => { if (EV.on) EV.on(n, d); };
 const bl = id => (S.bld[id] | 0), al = id => (S.asc[id] | 0);
 /* ---- multipliers ---- */
 const essPer = () => (BAL.essIncome + 0.01 * al("cap"));
-const globalMult = () => Math.pow(1.5, al("val")) * BUILDINGS[1].eff(bl("forge")) * (1 + essPer() * S.ess) * riftRecord() * evTroMult();
+const globalMult = () => Math.pow(1.5, al("val")) * BUILDINGS[1].eff(bl("forge")) * (1 + essPer() * S.ess) * riftRecord() * evTroMult() * campMult();
 const stageVal = L => Math.pow(BAL.stageMult, L - 1);
 const colorValue = i => { const lv = S.colors[i].val; return BAL.colorVal[i] * (1 + BAL.valStep * lv) * Math.pow(BAL.valMilestoneMult, Math.floor(lv / BAL.valMilestone)); };
 const colorRate = i => S.colors[i].on ? BAL.rate0 * Math.pow(BAL.rateStep, S.colors[i].rate) * (1 + 0.1 * al("spd")) : 0;
@@ -538,14 +567,14 @@ function bulk(priceFn, lv0, mode, cap){ /* mode: 1, 10 or "max" → [levels, cos
 }
 /* ---- earning ---- */
 function earn(v, L){ if (!(v > 0)) return; S.cash += v; S.total += v; S.runTotal += v; if (S.boss.L === L && S.boss.hp > 0) hitBoss(v * petBoss()); if (S.rift.run && S.rift.run.L === L) riftHit(v, L); }
-function hitBoss(v){ S.boss.hp -= v; if (S.boss.hp <= 0){ S.boss.hp = 0; const w = worldOf(S.boss.L); S.bossDone = Math.max(S.bossDone, w + 1); const first = w + 1 > S.bossEver; S.bossEver = Math.max(S.bossEver, w + 1);
+function hitBoss(v){ S.boss.hp -= v; if (S.boss.hp <= 0){ S.boss.hp = 0; const w = worldOf(S.boss.L); S.bossDone = Math.max(S.bossDone, w + 1); const first = w + 1 > S.bossEver; S.bossEver = Math.max(S.bossEver, w + 1); statAdd("bk");
   const g = gain(first ? BAL.gemBoss : 5); S.gems += g; emit("boss", { L: S.boss.L, w, gems: g, first }); S.boss.L = 0; } }
 const gemMult = () => BUILDINGS[0].eff(bl("castle")) * (1 + 0.2 * al("gem"));
 const gain = g => Math.max(1, Math.round(g * gemMult()));
 /* ---- stages ---- */
 const bossBlocks = () => isBoss(S.unlocked) && S.bossDone < S.unlocked / WORLD_LEN;
 function canUnlock(){ return S.unlocked < STAGES && !bossBlocks() && S.cash >= stagePrice(S.unlocked + 1); }
-function unlockNext(){ if (!canUnlock()) return false; S.cash -= stagePrice(S.unlocked + 1); S.unlocked++; onReach(); return true; }
+function unlockNext(){ if (!canUnlock()) return false; S.cash -= stagePrice(S.unlocked + 1); S.unlocked++; statAdd("unl"); onReach(); return true; }
 function onReach(){ const L = S.unlocked; S.runBest = Math.max(S.runBest, L);
   if (L > S.best){ const old = S.best; S.best = L; if (Math.floor(L / BAL.gemEvery) > Math.floor(old / BAL.gemEvery)){ const g = gain(BAL.gemStage); S.gems += g; emit("gems", { g, why: "Stage " + L }); } }
   if (isBoss(L) && S.bossDone < L / WORLD_LEN){ const hp = BAL.bossHpSec * stageIncome(L) * (1 - 0.06 * al("boss")); S.boss = { L, hp, max: hp }; emit("bossStart", { L }); }
@@ -554,8 +583,8 @@ function onReach(){ const L = S.unlocked; S.runBest = Math.max(S.runBest, L);
 /* ---- colours ---- */
 const colorCan = i => !S.colors[i].on && S.best >= BAL.colorUnlock[i] && S.unlocked >= BAL.colorUnlock[i] && S.cash >= BAL.colorPrice[i];
 function buyColor(i){ if (!colorCan(i)) return false; S.cash -= BAL.colorPrice[i]; S.colors[i].on = true; emit("color", { i }); return true; }
-function buyVal(i, mode){ const c = S.colors[i]; if (!c.on) return 0; const [n, cost] = bulk(lv => valPrice(i, lv), c.val, mode); if (!n || cost > S.cash) return 0; S.cash -= cost; c.val += n; return n; }
-function buyRate(i, mode){ const c = S.colors[i]; if (!c.on) return 0; const [n, cost] = bulk(lv => ratePrice(i, lv), c.rate, mode, BAL.rateMax); if (!n || cost > S.cash) return 0; S.cash -= cost; c.rate += n; return n; }
+function buyVal(i, mode){ const c = S.colors[i]; if (!c.on) return 0; const [n, cost] = bulk(lv => valPrice(i, lv), c.val, mode); if (!n || cost > S.cash) return 0; S.cash -= cost; c.val += n; statAdd("up", n); return n; }
+function buyRate(i, mode){ const c = S.colors[i]; if (!c.on) return 0; const [n, cost] = bulk(lv => ratePrice(i, lv), c.rate, mode, BAL.rateMax); if (!n || cost > S.cash) return 0; S.cash -= cost; c.rate += n; statAdd("up", n); return n; }
 /* ---- ascension ---- */
 const essGain = () => Math.floor(BAL.essFormula(S.runBest) * (1 + 0.15 * al("ess")));
 const canAscend = () => S.runBest >= BAL.essNeed && essGain() > 0;
@@ -623,7 +652,7 @@ function riftStart(){ const R = S.rift; riftKeys(); if (!riftOpen() || R.run || 
   R.run = { L, f: 1, t: RIFT.time, base, hp: riftHpOf(1, base), max: riftHpOf(1, base), got: { cash: 0, gems: 0, ess: 0, tok: 0 } }; R.n++; emit("riftStart", { L }); return true; }
 const riftMul = L => S.rift.run && S.rift.run.L === L ? 2 : 1;
 function riftHit(v, L){ const r = S.rift.run; if (!r || r.L !== L) return; r.hp -= v * petBoss(); while (r && r.hp <= 0) riftFloor(); }
-function riftFloor(){ const R = S.rift, r = R.run, f = r.f; const cash = stageIncome(r.L) * 20; S.cash += cash; S.total += cash; r.got.cash += cash;
+function riftFloor(){ const R = S.rift, r = R.run, f = r.f; statAdd("rf"); const cash = stageIncome(r.L) * 20; S.cash += cash; S.total += cash; r.got.cash += cash;
   if (f % 3 === 0){ const g = gain(2); S.gems += g; r.got.gems += g; }
   if (f % 5 === 0){ S.ess += 1; S.essTot += 1; r.got.ess += 1; }
   r.got.tok += 2; evTokens(2);
@@ -638,7 +667,7 @@ function evCheck(){ const id = eventId(); const E = S.ev;
     const old = E.id; S.ev = { id, tok: 0, earned: 0, buy: {}, track: 0 }; if (old) emit("evNew", { gems }); }
   return S.ev; }
 const evDef = () => EVENTS[seasonNow()];
-function evTokens(n){ if (!(n > 0) || bl("plaza") < 1) return; evCheck(); S.ev.tok += n; S.ev.earned += n;
+function evTokens(n){ if (!(n > 0) || bl("plaza") < 1) return; evCheck(); S.ev.tok += n; S.ev.earned += n; statAdd("tok", n);
   while (S.ev.track < EV_TRACK.length && S.ev.earned >= EV_TRACK[S.ev.track][0]){ const [, k, v] = EV_TRACK[S.ev.track]; evGive(k, v); emit("evTrack", { k, v }); S.ev.track++; } }
 function evGive(k, v){ if (k === "gem") S.gems += v; else if (k === "key") S.rift.k += v; else if (k === "ess"){ S.ess += v; S.essTot += v; } }
 let evPassive = 0;
@@ -651,6 +680,122 @@ function evBuy(id){ const it = EV_SHOP.find(x => x.id === id), E = evCheck(), sn
   else if (id === "gem") S.gems += 10; else if (id === "key") S.rift.k++; else if (id === "ess"){ S.ess += 3; S.essTot += 3; }
   emit("evBuy", { id }); return true; }
 const evTroMult = () => 1 + 0.1 * S.evTro;
+
+/* ---- modes.js ---- */
+/* ============ modes.js – 📜 Guild Hall missions, 🏆 rival league, 📖 story campaign, 📐 stage editor (no DOM here) ============ */
+const stat = k => S.stats[k] || 0;
+const statAdd = (k, n) => { S.stats[k] = stat(k) + (n === undefined ? 1 : n); };
+
+/* ---------- 📜 missions: 3 a day, picked by the date, sized to how far you are ---------- */
+const MISSIONS = {
+  unl:  { ic: "🔓", t: n => `Unlock ${n} stages`, n: () => 8, v: () => stat("unl") },
+  gates:{ ic: "🚪", t: n => `${fmt(n)} gate passes`, n: () => 2500, v: () => stat("gates") },
+  earn: { ic: "💵", t: n => `Earn ${money(n)}`, n: () => Math.max(1000, totalIncome() * 900), v: () => S.total, abs: 1 },
+  up:   { ic: "⬆️", t: n => `Buy ${n} upgrade levels`, n: () => 25, v: () => stat("up") },
+  play: { ic: "⏱️", t: n => `Play ${n} minutes`, n: () => 10, v: () => stat("play") / 60 },
+  rift: { ic: "🌀", t: n => `Clear ${n} rift floors`, n: () => 3, v: () => stat("rf"), need: () => bl("rift") > 0 },
+  tok:  { ic: "🎟️", t: n => `Collect ${n} event tokens`, n: () => 12, v: () => stat("tok"), need: () => bl("plaza") > 0 },
+  camp: { ic: "📖", t: n => `Finish ${n} campaign boards`, n: () => 2, v: () => stat("cb"), need: () => bl("library") > 0 },
+  boss: { ic: "⚔️", t: n => `Beat ${n} boss`, n: () => 1, v: () => stat("bk"), need: () => S.bossEver >= 1 },
+};
+const MS_GEM = 4, MS_WEEK = 15, MS_WEEK_GEM = 30;
+function msCheck(){ const k = dayKey(), M = S.ms;
+  if (M.day !== k){ const r = rng(hashStr(k) ^ 0x51ed), keys = Object.keys(MISSIONS).filter(x => !MISSIONS[x].need || MISSIONS[x].need()), list = [];
+    while (list.length < 3 && keys.length){ const x = keys.splice(Math.floor(r() * keys.length), 1)[0]; const d = MISSIONS[x], n = d.n(); list.push({ k: x, n, b: d.v(), done: 0 }); }
+    M.day = k; M.list = list; M.chest = 0; }
+  const wk = weekKey(); if (M.wk !== wk){ M.wk = wk; M.wkN = 0; M.wkDone = 0; }
+  return M; }
+const msProg = m => Math.max(0, MISSIONS[m.k].v() - m.b);
+function msClaim(i){ const M = msCheck(), m = M.list[i]; if (!m || m.done || msProg(m) < m.n) return 0; m.done = 1; M.wkN++; const g = gain(MS_GEM); S.gems += g; emit("ms", { g }); return g; }
+function msChest(){ const M = msCheck(); if (M.chest || !M.list.length || M.list.some(m => !m.done)) return null;
+  M.chest = 1; const r = { key: 1, ess: S.essTot > 0 ? 1 + Math.floor(S.essTot / 60) : 0, gems: S.essTot > 0 ? 0 : gain(6) };
+  S.rift.k++; S.ess += r.ess; S.essTot += r.ess; S.gems += r.gems; return r; }
+function msWeek(){ const M = msCheck(); if (M.wkDone || M.wkN < MS_WEEK) return 0; M.wkDone = 1; const g = gain(MS_WEEK_GEM); S.gems += g; return g; }
+const msReady = () => { if (!bl("guild")) return false; const M = msCheck(); return M.list.some(m => !m.done && msProg(m) >= m.n) || (!M.chest && M.list.length && M.list.every(m => m.done)) || (!M.wkDone && M.wkN >= MS_WEEK); };
+
+/* ---------- 🏆 league: 5 computer rivals race you for a week; score = stages unlocked + 10 per boss ---------- */
+const TIERS = [["🥉", "Bronze"], ["🥈", "Silver"], ["🥇", "Gold"], ["💠", "Platinum"], ["💎", "Diamond"], ["☯️", "Zen"]];
+const RIVAL_NAMES = ["Pebble", "Marble Max", "Lady Bounce", "Sir Plinko", "Nova", "Drip", "Gravity Gus", "Peg Leg", "Zig", "Luna", "Bolt", "Mochi", "Rook", "Echo", "Juno", "Kip", "Tango", "Wisp"];
+const RIVAL_IC = ["🦊", "🐼", "🦁", "🐯", "🐨", "🐸", "🦉", "🐙", "🦄", "🐲", "🤖", "👾", "🐢", "🦩", "🐺", "🦝"];
+const LG_REWARD = [40, 25, 15, 10, 6, 4];
+const WEEK_MS = 7 * 864e5;
+function weekStart(){ const d = new Date(); d.setHours(0, 0, 0, 0); const wd = (d.getDay() + 6) % 7; d.setDate(d.getDate() - wd); return d.getTime(); }
+const weekKey = () => "w" + weekStart();
+const lgScore = () => stat("unl") - S.lg.b.unl + 10 * (stat("bk") - S.lg.b.bk);
+function lgCheck(){ const G = S.lg, wk = weekKey(); if (G.wk === wk) return null;
+  let res = null;
+  if (G.wk){ const my = lgScore(), all = G.rv.map(r => r.f).concat([my]).sort((a, b) => b - a), rank = all.indexOf(my) + 1;
+    const g = gain(Math.round(LG_REWARD[rank - 1] * (1 + 0.5 * G.tier))), old = G.tier;
+    if (rank <= 2) G.tier = Math.min(TIERS.length - 1, G.tier + 1); else if (rank >= 5) G.tier = Math.max(0, G.tier - 1);
+    S.gems += g; G.pace = Math.max(G.pace * 0.5, my); res = { rank, g, score: my, up: G.tier > old, down: G.tier < old }; }
+  const r = rng(hashStr(wk)), names = RIVAL_NAMES.slice(), goal = Math.max(40, G.pace || 120) * (1 + 0.12 * G.tier);
+  const share = Math.max(0.15, 1 - (Date.now() - weekStart()) / WEEK_MS);      /* joining mid-week: rivals only race the rest of it */
+  G.rv = [0.55, 0.8, 1.0, 1.2, 1.5].map(k => ({ n: names.splice(Math.floor(r() * names.length), 1)[0], ic: RIVAL_IC[Math.floor(r() * RIVAL_IC.length)], f: Math.round(goal * k * share * (0.9 + 0.2 * r())) }));
+  G.wk = wk; G.t0 = Date.now(); G.b = { unl: stat("unl"), bk: stat("bk") };
+  return res; }
+/* rivals climb steadily through the week (a little faster in the evening, like real players) */
+function rivalNow(rv){ const G = S.lg, span = weekStart() + WEEK_MS - G.t0, u = clamp((Date.now() - G.t0) / span, 0, 1); return Math.floor(rv.f * (u + 0.04 * Math.sin(u * 40)) ); }
+function lgTable(){ const t = S.lg.rv.map(r => ({ n: r.n, ic: r.ic, s: Math.max(0, rivalNow(r)) })); t.push({ n: "You", ic: "⭐", s: lgScore(), me: 1 }); return t.sort((a, b) => b.s - a.s || (b.me ? 1 : 0) - (a.me ? 1 : 0)); }
+
+/* ---------- 📖 story campaign: 30 hand-tuned boards, a few balls each, tap where to drop ---------- */
+const CHAPTERS = [
+  { ic: "🌿", name: "The Garden Gate", w: 0, txt: "The old tower keeper lost the seven garden keys in the hedges. Drop carefully – every lane counts.", mech: ["pegs", "funnel", "split", "zigzag"] },
+  { ic: "⚙️", name: "The Clockwork Keep", w: 11, txt: "Deep in the keep the gears never stop. Time your drops: the machines move while your ball falls.", mech: ["gears", "paddles", "doors", "trays", "wipers"] },
+  { ic: "🌌", name: "The Star Vault", w: 7, txt: "At the top of the world the vault opens only for perfect runs. Portals, magnets and jackpots guard it.", mech: ["portals", "magnets", "jackpot", "fans", "crosses"] },
+];
+const CAMP_PER = 10;
+const campDef = i => { const ch = CHAPTERS[Math.floor(i / CAMP_PER)], k = i % CAMP_PER, r = rng(9001 + i * 131);
+  const pick = a => a[Math.floor(r() * a.length)], gen = ["pegs", "sprinkle", "funnel", "split", "zigzag", "bumpers"];
+  const plan = [k < 3 ? pick(gen) : pick(ch.mech), pick(ch.mech), k < 5 ? pick(gen) : pick(ch.mech)];
+  return { i, ch, seed: 5000 + i * 977, w: ch.w, plan, balls: 3 + Math.floor(k / 4), name: `${ch.ic} ${Math.floor(i / CAMP_PER) + 1}-${k + 1}` }; };
+const BOARDS = [];
+function campBoard(i){ if (BOARDS[i]) return BOARDS[i]; const d = campDef(i), s = buildStage(100 + i, d); s.camp = d;
+  /* star goals from test drops: 16 columns × 3 moments (each averaged over ±4 px); 3★ needs ~90% of the best column at every drop */
+  const scores = [], best = []; for (let ph = 0; ph < 3; ph++){ let mx = 0; for (let c = 0; c < 16; c++){ const x = 16 + c * (W - 32) / 15, v = (campTry(s, x - 4, ph * 0.77) + campTry(s, x, ph * 0.77) + campTry(s, x + 4, ph * 0.77)) / 3;   /* a finger is never pixel-exact */ scores.push(v); mx = Math.max(mx, v); } best.push(mx); }
+  const avg = scores.reduce((a, b) => a + b, 0) / scores.length, top = best.reduce((a, b) => a + b, 0) / best.length;
+  s.goal = [Math.max(1, Math.round(d.balls * avg * 0.8)), Math.round(d.balls * (avg + top) / 2), Math.round(d.balls * top * 0.9)];
+  if (s.goal[1] <= s.goal[0]) s.goal[1] = s.goal[0] + 1; if (s.goal[2] <= s.goal[1]) s.goal[2] = s.goal[1] + 1;
+  return BOARDS[i] = s; }
+/* one test ball dropped at x at time t0: what it scores (gate units + 1 per gold peg) */
+function campTry(s, x, t0){ const b = { L: s.L, x, y: 24, vx: 0, vy: 0, c: 0, m: 1, gh: 0, slow: 0, sy: 24, py: 24, done: 0, pc: 0, sim: 1 }; let t = t0, v = 0;
+  while (!b.done && t < t0 + 40){ t += 1 / 60; v += moveBall(b, s, 1 / 60, t); } return v + b.gh; }
+const campStars = () => S.camp.reduce((a, b) => a + (b | 0), 0);
+const campMult = () => 1 + 0.01 * campStars();
+const campOpen = i => i === 0 || (S.camp[i - 1] | 0) > 0;
+let play = null;      /* the board being played: { i, s, left, score, balls: [] } */
+function campStart(i){ if (!campOpen(i)) return false; const s = campBoard(i); play = { i, s, left: s.camp.balls, score: 0, balls: [], end: 0, cd: 0 }; return true; }
+function campDrop(x){ const p = play; if (!p || p.left <= 0 || p.cd > 0) return false; p.left--; p.cd = 0.35;
+  p.balls.push({ L: p.s.L, x: clamp(x, BALL_R + 2, W - BALL_R - 2), y: 24, vx: 0, vy: 0, c: 0, m: 1, gh: 0, slow: 0, sy: 24, py: 24, done: 0, pc: 0, sim: 1 }); return true; }
+function campStep(dt){ const p = play; if (!p || p.end) return; p.cd = Math.max(0, p.cd - dt);
+  for (let i = p.balls.length - 1; i >= 0; i--){ const b = p.balls[i], g0 = b.gh, v = moveBall(b, p.s, dt, simT); if (v){ p.score += v; emit("campPts", { b, v }); } if (b.gh > g0){ p.score += 1; emit("campPts", { b, v: 1, gold: 1 }); }
+    if (b.done) p.balls.splice(i, 1); }
+  if (p.left <= 0 && !p.balls.length) campFinish(); }
+function campFinish(){ const p = play; p.end = 1; const g = p.s.goal, st = p.score >= g[2] ? 3 : p.score >= g[1] ? 2 : p.score >= g[0] ? 1 : 0, old = S.camp[p.i] | 0;
+  let gems = 0; if (st > old){ gems = gain(2 * (st - old)); S.gems += gems; S.camp[p.i] = st; } if (st > 0) statAdd("cb");
+  emit("campEnd", { i: p.i, st, old, gems, score: p.score }); }
+
+/* ---------- 📐 stage editor (Architect): your own pegs, bumpers and spinners on stages you own ---------- */
+const editOpen = L => L >= 6 && L <= S.unlocked;
+function editCount(L, k){ const a = S.edits[L] || []; return k ? a.filter(it => it[0] === k).length : a.length; }
+/* try a change: rebuild the stage, keep it only if no test ball gets stuck */
+function editTry(L, items){ const old = S.edits[L]; S.edits[L] = items; STG[L] = undefined; const s = getStage(L);
+  if (s.lost || s.pegs.length - s.base.pegs + s.spins.length - s.base.spins < items.length){ S.edits[L] = old; if (!old || !old.length) delete S.edits[L]; STG[L] = undefined; getStage(L); return false; }
+  if (!items.length) delete S.edits[L]; return true; }
+function editAdd(L, k, x, y){ if (!editOpen(L)) return "lock"; const d = EDIT_KINDS[k]; if (editCount(L) >= EDIT_MAX) return "full"; if (d.max && editCount(L, k) >= d.max) return "max";
+  /* the nearest free spot within ~30 px of the tap (cheap check first, then the 48-ball test) */
+  const st = getStage(L), rad = k === "s" ? 40 : d.r, inBand = yy => BANDS.some(([a, b]) => yy > a + 6 && yy < b - 6);
+  for (const [dx, dy] of EDIT_SPIRAL){ const xx = Math.round(x + dx), yy = Math.round(y + dy);
+    if (xx - rad < 2 * BALL_R + 6 || xx + rad > W - 2 * BALL_R - 6 || (k === "s" && (xx < 50 || xx > W - 50)) || !inBand(yy) || !st.free(xx, yy, rad)) continue;
+    if (editTry(L, (S.edits[L] || []).concat([[k, xx, yy]]))) return "ok"; break; }
+  return "bad"; }
+const EDIT_SPIRAL = [[0, 0]]; for (let r = 8; r <= 32; r += 8) for (let a = 0; a < 8; a++) EDIT_SPIRAL.push([Math.round(r * Math.cos(a * Math.PI / 4)), Math.round(r * Math.sin(a * Math.PI / 4))]);
+function editRemoveAt(L, x, y){ const a = S.edits[L] || []; let bi = -1, bd = 26; a.forEach((it, i) => { const d = Math.hypot(it[1] - x, it[2] - y); if (d < bd){ bd = d; bi = i; } }); if (bi < 0) return false; return editTry(L, a.filter((_, i) => i !== bi)); }
+function editClear(L){ return editTry(L, []); }
+const editCode = L => btoa(JSON.stringify({ z: 1, it: S.edits[L] || [] }));
+function editImport(L, code){ try { const o = JSON.parse(atob(code.trim())); if (!o || !Array.isArray(o.it)) return false;
+    const it = o.it.filter(a => Array.isArray(a) && EDIT_KINDS[a[0]] && isFinite(a[1]) && isFinite(a[2])).slice(0, EDIT_MAX).map(a => [a[0], Math.round(a[1]), Math.round(a[2])]);
+    for (const k in EDIT_KINDS) if (EDIT_KINDS[k].max){ let n = 0; for (let j = it.length - 1; j >= 0; j--) if (it[j][0] === k && ++n > EDIT_KINDS[k].max) it.splice(j, 1); }
+    return editTry(L, it); } catch (e) { return false; } }
 
 /* ---- render.js ---- */
 /* ============ render.js – draws the tower (canvas 2D, balls batched by colour) ============ */
@@ -669,6 +814,7 @@ function addPop(x, y, txt, col){ if (pops.length > 40) pops.shift(); pops.push({
 const PRISM = ["#ff5a5a", "#ffb84a", "#ffe94a", "#5aff7a", "#4ad8ff", "#8a6bff", "#ff6bd8"];
 function draw(now){
   const t = now / 1000, vh = viewH();
+  if (solo){ drawSolo(t); return; }
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.fillStyle = "#0e0f12"; ctx.fillRect(0, 0, VW, VH);
   let sx = 0, sy = 0; if (shake > 0){ sx = (Math.random() - 0.5) * shake * 10; sy = (Math.random() - 0.5) * shake * 10; }
@@ -693,8 +839,8 @@ function drawStage(s, t){
   const gr = ctx.createLinearGradient(0, y0, 0, y0 + STAGE_H); gr.addColorStop(0, col + "14"); gr.addColorStop(1, "#00000000"); ctx.fillStyle = gr; ctx.fillRect(0, y0, W, STAGE_H);
   /* header + dropper */
   ctx.fillStyle = "#00000055"; ctx.fillRect(0, y0, W, 18); ctx.fillStyle = col; ctx.font = "800 11px system-ui";
-  ctx.fillText(`${wd[0]} Stage ${s.L} · ${s.name}${s.boss ? " · " + BOSSES[s.w][1] : ""}`, 8, y0 + 13);
-  ctx.textAlign = "right"; ctx.fillStyle = "#ffffff88"; ctx.fillText("≈" + money(stageIncome(s.L)) + "/s", W - 8, y0 + 13); ctx.textAlign = "left";
+  ctx.fillText(s.camp ? `📖 Board ${s.name}` : `${wd[0]} Stage ${s.L} · ${s.name}${s.boss ? " · " + BOSSES[s.w][1] : ""}`, 8, y0 + 13);
+  ctx.textAlign = "right"; ctx.fillStyle = "#ffffff88"; if (!s.camp) ctx.fillText("≈" + money(stageIncome(s.L)) + "/s", W - 8, y0 + 13); ctx.textAlign = "left";
   ctx.save(); ctx.translate(0, y0);
   /* gates: lanes coloured by multiplier */
   for (const g of s.gates) for (const l of g.lanes){
@@ -738,10 +884,10 @@ function drawStage(s, t){
   /* collector */
   ctx.fillStyle = "#00000066"; ctx.fillRect(0, STAGE_H - 22, W, 22); ctx.fillStyle = col + "55"; ctx.fillRect(0, STAGE_H - 22, W, 2);
   /* pets working this stage walk along the collector */
-  let pi = 0; for (const p of PETS){ if (!petOwned(p.id) || p.global || petStage(p.id) !== s.L) continue; const ph = simT * 0.25 + pi * 0.37, u = ph % 2 < 1 ? ph % 1 : 2 - ph % 2, x = 30 + u * (W - 60);
+  let pi = 0; if (!s.camp) for (const p of PETS){ if (!petOwned(p.id) || p.global || petStage(p.id) !== s.L) continue; const ph = simT * 0.25 + pi * 0.37, u = ph % 2 < 1 ? ph % 1 : 2 - ph % 2, x = 30 + u * (W - 60);
     ctx.font = "22px system-ui"; ctx.textAlign = "center"; ctx.save(); ctx.translate(x, STAGE_H - 26 - Math.abs(Math.sin(simT * 6 + pi)) * 5); if (ph % 2 >= 1) ctx.scale(-1, 1); ctx.fillText(p.ic, 0, 0); ctx.restore(); ctx.textAlign = "left"; pi++; }
   /* a rift run on this stage: a portal with the floor guardian */
-  const rr = S.rift.run; if (rr && rr.L === s.L){ const gd = riftGuard(rr.f), gx = W / 2 + Math.cos(t * 0.7) * 100, gy = 190 + Math.sin(t * 1.3) * 10;
+  const rr = S.rift.run; if (rr && rr.L === s.L && !s.camp){ const gd = riftGuard(rr.f), gx = W / 2 + Math.cos(t * 0.7) * 100, gy = 190 + Math.sin(t * 1.3) * 10;
     ctx.fillStyle = "#7a3aff14"; ctx.fillRect(0, 0, W, STAGE_H);
     ctx.strokeStyle = "#b86bff"; ctx.lineWidth = 3; for (let k = 0; k < 3; k++){ ctx.beginPath(); ctx.arc(gx, gy, 34 + k * 7, t * (2 + k) + k, t * (2 + k) + k + 4); ctx.stroke(); }
     ctx.font = "48px system-ui"; ctx.textAlign = "center"; ctx.fillText(gd[0], gx, gy + 16);
@@ -801,7 +947,7 @@ function simStep(dt){
     if (m && b.ev){ b.ev = 0; evTokens(1); addPop(b.x, b.y + s.y0 - 14, evDef().tok + "+1", "#bfefff"); }
     if (m){ const v = m * unitPay(b.c, b.L) * b.m; earn(v, b.L); incAcc += v; S.stats.gates++; if (Math.random() < 0.06 * (visB - visA + 1 > 2 ? 0.5 : 1)) addPop(b.x, b.y + s.y0 - 6, "+" + fmt(v)); if (m >= 5) sfx("gate", m); }
     if (b.done && !passDown(b)){ balls[i] = balls[balls.length - 1]; balls.pop(); } }
-  autoTick(dt); riftTick(dt); evTick(dt);
+  autoTick(dt); riftTick(dt); evTick(dt); soloStep(dt);
 }
 /* while the camera follows a ball, the stage below the screen runs too, so the ball can keep falling into it */
 function stagesOnScreenPad(){ const [a, b] = stagesOnScreen(); return [a, S.opt.cam === "lead" || S.opt.cam === "rand" ? Math.min(S.unlocked, b + 1) : b]; }
@@ -859,8 +1005,8 @@ function closeSheet(){ if (!sheet) return; sheet = null; $("sheet").className = 
 addEventListener("popstate", () => { histPushed = false; if (sheet) closeSheet(); });
 function navSync(){ document.querySelectorAll("#nav [data-n]").forEach(b => b.classList.toggle("on", b.dataset.n === (sheet || "tower"))); }
 function renderSheet(){ const el = $("sheet"); if (!sheet){ el.className = ""; return; } el.className = "on";
-  const H = { up: upHTML, kd: kdHTML, asc: ascHTML, worlds: worldsHTML, menu: menuHTML, pets: petsHTML, rift: riftHTML, event: eventHTML }[sheet];
-  el.innerHTML = `<div class="sh-head"><b>${{ up: "⬆️ Upgrades", kd: "🏰 Kingdom", asc: "🔭 Ascension", worlds: "🏟️ Journey", menu: "⚙️ Menu", pets: "🐾 Kennel", rift: "🌀 Rift Gate", event: evDef().ic + " " + evDef().name }[sheet]}</b><button class="x" id="shX">✕</button></div><div class="sh-body">${H()}</div>`;
+  const H = { up: upHTML, kd: kdHTML, asc: ascHTML, worlds: worldsHTML, menu: menuHTML, pets: petsHTML, rift: riftHTML, event: eventHTML, missions: missionsHTML, camp: campHTML, editor: editHTML }[sheet];
+  el.innerHTML = `<div class="sh-head"><b>${{ up: "⬆️ Upgrades", kd: "🏰 Kingdom", asc: "🔭 Ascension", worlds: "🏟️ Journey", menu: "⚙️ Menu", pets: "🐾 Kennel", rift: "🌀 Rift Gate", event: evDef().ic + " " + evDef().name, missions: "📜 Guild Hall", camp: "📖 Library", editor: "📐 Architect" }[sheet]}</b><button class="x" id="shX">✕</button></div><div class="sh-body">${H()}</div>`;
   $("shX").onclick = () => closeSheet(); bindSheet(el); if (sheet === "pets" || sheet === "rift") featFill(); }
 /* ---------- HUD ---------- */
 function hudTick(){
@@ -874,7 +1020,8 @@ function hudTick(){
   else { const p = stagePrice(L), ok = S.cash >= p; ub.innerHTML = `🔓 Unlock stage ${L} · <b>${money(p)}</b>${ok ? "" : `<small>${incomeNow > 0 ? " · " + fmtTime((p - S.cash) / incomeNow) : ""}</small>`}`; ub.className = "unl" + (ok ? " ok" : ""); }
   $("goal").innerHTML = goalText();
   const fb = $("jFol"); fb.classList.toggle("on", S.opt.cam === "lead" || S.opt.cam === "rand"); fb.textContent = S.opt.cam === "rand" ? "🎲" : "👁"; $("jEnd").classList.toggle("on", S.opt.cam === "newest");
-  const kdLock = S.best < 20; const kb = document.querySelector('#nav [data-n="kd"]'); kb.classList.toggle("lock", kdLock); kb.querySelector("small").textContent = kdLock ? "Stage 20" : "Kingdom";
+  const kdLock = S.best < 20; const kb = document.querySelector('#nav [data-n="kd"]'); kb.classList.toggle("lock", kdLock); kb.querySelector("small").textContent = kdLock ? "Stage 20" : "Kingdom"; kb.classList.toggle("dot", !kdLock && msReady());
+  if (sheet === "missions"){ const sg = "ms" + S.ms.list.map(m => Math.floor(10 * Math.min(1, msProg(m) / m.n))).join(); if (sg !== hudTick.ms){ hudTick.ms = sg; const sc = $("sheet").querySelector(".sh-body").scrollTop; renderSheet(); $("sheet").querySelector(".sh-body").scrollTop = sc; } }
   const ub2 = document.querySelector('#nav [data-n="up"] i'); ub2.style.display = anyUpgradeCheap() && sheet !== "up" ? "" : "none";
   if (sheet === "up") upRefresh(); else if (sheet === "pets" || sheet === "rift" || sheet === "event") featRefresh(); else if (sheet === "kd" || sheet === "asc") { /* cheap enough to redraw only on change */ const sig = sheet + S.gems + S.ess + JSON.stringify(S.bld) + JSON.stringify(S.asc) + S.runBest; if (sig !== hudTick.sig){ hudTick.sig = sig; const sc = $("sheet").querySelector(".sh-body").scrollTop; renderSheet(); $("sheet").querySelector(".sh-body").scrollTop = sc; } }
 }
@@ -939,7 +1086,7 @@ function ascHTML(){
   return h + `</div>`; }
 /* ---------- Journey ---------- */
 function worldsHTML(){
-  return `<p class="note">20 worlds of 50 stages. Every world changes the physics a little and ends with a boss. Best stage: <b>${S.best}</b> · ascensions: ${S.ascN}.</p>` + WORLDS.map((w, i) => { const a = i * WORLD_LEN + 1, b = a + WORLD_LEN - 1, reached = S.best >= a, done = S.bossEver > i, fx = w[4];
+  return lgHTML() + `<p class="note">20 worlds of 50 stages. Every world changes the physics a little and ends with a boss. Best stage: <b>${S.best}</b> · ascensions: ${S.ascN}.</p>` + WORLDS.map((w, i) => { const a = i * WORLD_LEN + 1, b = a + WORLD_LEN - 1, reached = S.best >= a, done = S.bossEver > i, fx = w[4];
     const d = worldDesc(i);
     return `<div class="wrow ${reached ? "" : "dim"}"><span class="wi">${reached ? w[0] : "❔"}</span><div><b>${reached ? w[1] : "World " + (i + 1)}</b><small>Stages ${a}–${b}${reached ? " · " + d : ""}</small></div><span class="wb">${done ? "✅ " + BOSSES[i][0] : reached ? BOSSES[i][0] + " " + Math.min(100, Math.round(100 * (S.best - a + 1) / WORLD_LEN)) + "%" : "🔒"}</span></div>`; }).join(""); }
 function worldDesc(i){ const fx = WORLDS[i][4]; return Object.keys(fx).length ? Object.entries(fx).map(([k, v]) => ({ drag: "thick air slows the balls", fric: "slippery ramps", bounce: v > 0.5 ? "bouncy" : "soft bounces", lava: "extra gold pegs", grav: v < 1 ? "low gravity" : "", wind: "wind", spin: "fast spinners", gold: "rich gates" }[k])).filter(Boolean).join(" · ") : "calm start"; }
@@ -951,11 +1098,11 @@ function menuHTML(){ const z = SEASONS[seasonNow()];
   <div class="stats"><div><b>${money(S.total)}</b><small>earned ever</small></div><div><b>${S.best}</b><small>best stage</small></div><div><b>${S.ascN}</b><small>ascensions</small></div><div><b>${fmt(S.stats.drops)}</b><small>balls dropped</small></div><div><b>${S.bossEver}</b><small>worlds cleared</small></div><div><b>${fmtTime(S.stats.play)}</b><small>played</small></div></div>
   <button class="btn g" id="mExp">📤 Copy save code</button><button class="btn g" id="mImp">📥 Load save code</button>
   ${window.__zdrLauncher ? `<button class="btn" id="mClassic">↩️ Back to classic Zen Drop</button>` : ""}
-  <button class="btn red" id="mReset">🗑️ Start over</button><p class="note">Zen Drop Remastered · R${ZDR_VERSION} preview · the classic game and its save are untouched.</p>`; }
+  <button class="btn red" id="mReset">🗑️ Start over</button><p class="note">Zen Drop Remastered · R${ZDR_VERSION} · the classic game and its save are untouched.</p>`; }
 /* ---------- one place for every sheet's buttons ---------- */
 function bindSheet(el){
   el.querySelectorAll("[data-bm]").forEach(b => b.onclick = () => { buyMode = b.dataset.bm === "max" ? "max" : +b.dataset.bm; renderSheet(); });
-  el.querySelector(".sh-body").onclick = e => { const t = e.target.closest("button"); if (!t) return; const d = t.dataset; if (featClick(t, d)){ hudTick(); return; }
+  el.querySelector(".sh-body").onclick = e => { const t = e.target.closest("button"); if (!t) return; const d = t.dataset; if (featClick(t, d) || modesClick(t, d)){ hudTick(); return; }
     if (d.col !== undefined){ if (buyColor(+d.col)){ sfx("unlock"); toast(`🎨 ${COLORS[+d.col][0]} balls are dropping!`); } }
     else if (d.val !== undefined){ if (buyVal(+d.val, buyMode)) sfx("buy"); }
     else if (d.rate !== undefined){ if (buyRate(+d.rate, buyMode)) sfx("buy"); }
@@ -1048,8 +1195,106 @@ EV.on = (n, d) => {
 function introCheck(){
   if (S.best >= 25 && !S.seen.petIntro){ S.seen.petIntro = 1; modal(`<div class="big">🐾</div><h2>The Kennel</h2><p>Pets can now be hatched in your Kingdom's 🐾 Kennel: a Sparrow drops more balls, a Hound makes a stage pay more, a Toad loves gold pegs…</p>`, [["Open Kennel", () => { S.bld.kennel = 1; openSheet("pets"); }], ["Later"]]); }
   if (S.best >= 15 && !S.seen.evIntro){ S.seen.evIntro = 1; S.bld.plaza = 1; evCheck(); const z = evDef(); modal(`<div class="big">${z.ic}</div><h2>${z.name}</h2><p>The 🎪 Event Plaza is open in your Kingdom. Catch ${z.tok} event balls for tokens and spend them on this season's pet, ball colours and rewards.</p>`, [["Open event", () => openSheet("event")], ["Later"]]); }
+  if (S.best >= 20 && !S.seen.r5){ S.seen.r5 = 1; modal(`<div class="big">📜</div><h2>New in your Kingdom</h2><p><b>📜 Guild Hall</b>: daily missions and chests · <b>📖 Library</b>: a story campaign of puzzle boards (every ⭐ is +1% income) · <b>📐 Architect</b> (stage 30): build your own stage layouts · <b>🏆 League</b> in the 🏟️ Arena: race 5 rivals every week.</p>`, [["Open Kingdom", () => openSheet("kd")], ["Later"]]); }
   if (S.bossEver >= 1 && !S.seen.riftIntro){ S.seen.riftIntro = 1; modal(`<div class="big">🌀</div><h2>Rift Dungeons</h2><p>Build the 🌀 Rift Gate in your Kingdom: rift keys open 60-second runs on your newest stage with floor guardians, gems, essence – and a record bonus for every stage.</p>`); }
 };
+
+/* ---- ui3.js ---- */
+/* ============ ui3.js – Guild Hall, League, Library (campaign) and Architect (editor) screens + the solo board view ============ */
+/* ---------- 📜 Guild Hall ---------- */
+function missionsHTML(){ const M = msCheck(), all = M.list.length && M.list.every(m => m.done);
+  return `<p class="note">Three new missions every day. Each pays 💎 ${MS_GEM}; finish all three for a chest. ${MS_WEEK} missions in a week pay 💎 ${MS_WEEK_GEM} more.</p>` +
+    M.list.map((m, i) => { const d = MISSIONS[m.k], p = Math.min(m.n, msProg(m)), ok = !m.done && p >= m.n;
+      return `<div class="prow"><span class="pi">${d.ic}</span><div class="cinfo"><b>${d.t(m.k === "earn" ? m.n : Math.round(m.n))}</b><div class="bar"><i style="width:${100 * p / m.n}%"></i></div><small>${m.done ? "✅ done" : (m.k === "earn" ? money(p) : fmt(Math.floor(p))) + " / " + (m.k === "earn" ? money(m.n) : fmt(m.n))}</small></div>
+        <button class="bb ${ok ? "ok" : ""}" data-msc="${i}" ${m.done ? "disabled" : ""}>${m.done ? "✓" : "Claim<br><b>💎 " + MS_GEM + "</b>"}</button></div>`; }).join("") +
+    `<div class="rtop"><div><b>🎁 ${M.chest ? "opened" : all ? "ready!" : M.list.filter(m => m.done).length + " / 3"}</b><small>daily chest: 🗝️ rift key + ${S.essTot > 0 ? "✨ essence" : "💎 gems"}</small></div><div><b>📅 ${Math.min(M.wkN, MS_WEEK)} / ${MS_WEEK}</b><small>this week${M.wkDone ? " · claimed" : ""}</small></div></div>
+    <button class="btn ${!M.chest && all ? "" : "g"}" data-mchest="1">${M.chest ? "Chest opened – new missions tomorrow" : "🎁 Open the daily chest"}</button>
+    <button class="btn ${!M.wkDone && M.wkN >= MS_WEEK ? "" : "g"}" data-mweek="1">${M.wkDone ? "Weekly reward claimed" : `📅 Weekly reward · 💎 ${MS_WEEK_GEM}`}</button>`; }
+/* ---------- 🏆 League (top of the Arena) ---------- */
+function lgHTML(){ lgCheck(); const G = S.lg, t = lgTable(), tr = TIERS[G.tier], left = weekStart() + WEEK_MS - Date.now();
+  return `<div class="kdet lg"><b>${tr[0]} ${tr[1]} League</b><small class="note"> · ends in ${fmtTime(left / 1000)}</small>
+    <p class="note">Score: stages unlocked this week (they count again after ascending) + 10 per boss. Top 2 move up a league, the last 2 move down. Rewards: 💎 ${LG_REWARD.map(g => Math.round(g * (1 + 0.5 * G.tier))).join(" / ")}.</p>
+    ${t.map((r, i) => `<div class="lrow ${r.me ? "me" : ""} ${i < 2 ? "up" : i >= 4 ? "dn" : ""}"><span>${i + 1}</span><span>${r.ic}</span><b>${esc(r.n)}</b><em>${fmt(r.s)}</em></div>`).join("")}</div>`; }
+/* ---------- 📖 Library ---------- */
+function campHTML(){ let h = `<p class="note">Story boards: a few balls, tap where each one drops. Machines keep moving, so timing matters. Every ⭐ adds <b>+1% to all income</b> forever and pays 💎 2 the first time. Stars: <b>${campStars()} / ${CHAPTERS.length * CAMP_PER * 3}</b> (+${campStars()}%).</p>`;
+  CHAPTERS.forEach((ch, c) => { const first = c * CAMP_PER, open = campOpen(first);
+    h += `<div class="kdet"><b>${ch.ic} Chapter ${c + 1}: ${ch.name}</b>${open ? `<p class="note">${ch.txt}</p>` : `<p class="note">🔒 Finish the chapter before.</p>`}<div class="cgrid">`;
+    for (let k = 0; k < CAMP_PER; k++){ const i = first + k, st = S.camp[i] | 0, op = campOpen(i);
+      h += `<button class="cb ${st ? "got" : ""} ${op ? "" : "lock"}" data-camp="${i}"><b>${c + 1}-${k + 1}</b><span>${op ? "⭐".repeat(st) + "☆".repeat(3 - st) : "🔒"}</span></button>`; }
+    h += `</div></div>`; });
+  return h; }
+/* ---------- 📐 Architect ---------- */
+function editHTML(){ const L = editOpen(shownStage()) ? shownStage() : S.unlocked;
+  return `<p class="note">Add your own pegs, gold pegs, bumpers and spinners to any stage you own from stage 6 (up to ${EDIT_MAX} per stage). Every change is tested with 48 balls first – a spot where balls could get stuck is refused. The stage's $/s updates live, and layouts can be shared as codes.</p>
+    <p class="note">Edited stages: ${Object.keys(S.edits).length ? Object.keys(S.edits).map(k => `<b>${k}</b>`).join(", ") : "none yet"}.</p>
+    <button class="btn" data-edit="${L}" ${editOpen(L) ? "" : "disabled"}>📐 Edit stage ${L}</button>`; }
+
+/* ---------- the solo view: one board filling the screen (campaign or editor) ---------- */
+let solo = null;     /* { kind: "camp" } or { kind: "edit", L, tool, F0, balls, t } */
+const soloPops = [];
+function soloOpen(o){ closeSheet(); solo = o; $("app").classList.add("solo"); soloBar(); }
+function soloClose(){ solo = null; play = null; $("app").classList.remove("solo"); const b = $("soloBar"); if (b) b.remove(); hudTick(); }
+function soloGeo(){ const k = Math.min(VW / W, (VH - 64) / STAGE_H), ox = (VW - W * k) / 2, oy = 60; return { k, ox, oy }; }
+function soloStage(){ return solo.kind === "camp" ? play.s : getStage(solo.L); }
+function drawSolo(t){ const s = soloStage(), g = soloGeo();
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = "#0b0c0f"; ctx.fillRect(0, 0, VW, VH);
+  ctx.setTransform(DPR * g.k, 0, 0, DPR * g.k, DPR * g.ox, DPR * g.oy); ctx.translate(0, -s.y0);
+  drawStage(s, t);
+  const bl = solo.kind === "camp" ? play.balls : solo.balls;
+  ctx.fillStyle = solo.kind === "camp" ? "#fff" : "#ffffffaa"; ctx.beginPath(); for (const b of bl){ ctx.moveTo(b.x + BALL_R, b.y + s.y0); ctx.arc(b.x, b.y + s.y0, BALL_R, 0, 7); } ctx.fill();
+  if (solo.kind === "camp" && play.left > 0 && !play.end){ ctx.strokeStyle = "#ffe06688"; ctx.lineWidth = 2; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.moveTo(solo.aim, s.y0 + 20); ctx.lineTo(solo.aim, s.y0 + 70); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = "#ffe066"; ctx.beginPath(); ctx.arc(solo.aim, s.y0 + 24, BALL_R, 0, 7); ctx.fill(); }
+  if (solo.kind === "edit"){ ctx.strokeStyle = "#ffe066"; ctx.lineWidth = 2; for (const it of S.edits[solo.L] || []){ ctx.beginPath(); ctx.arc(it[1], it[2] + s.y0, (it[0] === "s" ? 38 : EDIT_KINDS[it[0]].r + 5), 0, 7); ctx.stroke(); }
+    ctx.fillStyle = "#ffffff10"; for (const [a, b] of BANDS) ctx.fillRect(0, a + s.y0, W, b - a); }
+  ctx.font = "900 14px system-ui"; ctx.textAlign = "center";
+  for (let i = soloPops.length - 1; i >= 0; i--){ const p = soloPops[i]; p.t -= 0.016; p.y -= 0.6; if (p.t <= 0){ soloPops.splice(i, 1); continue; } ctx.globalAlpha = Math.min(1, p.t * 2); ctx.fillStyle = p.col; ctx.fillText(p.txt, p.x, p.y + s.y0); }
+  ctx.globalAlpha = 1; ctx.textAlign = "left"; }
+function soloStep(dt){ if (!solo) return; if (solo.kind === "camp"){ campStep(dt); return; }
+  /* the editor drops test balls so you can watch your layout work */
+  const s = getStage(solo.L); solo.t += dt; if (solo.t > 0.3 && solo.balls.length < 40){ solo.t = 0; solo.balls.push({ L: s.L, x: 24 + Math.random() * (W - 48), y: 24, vx: (Math.random() - 0.5) * 40, vy: 0, c: 0, m: 1, gh: 0, slow: 0, sy: 24, py: 24, done: 0, pc: 0, sim: 1 }); }
+  for (let i = solo.balls.length - 1; i >= 0; i--){ const b = solo.balls[i], v = moveBall(b, s, dt, simT); if (v >= 5) soloPops.push({ x: b.x, y: b.y - 6, txt: "×" + v, col: "#ffe066", t: 0.7 }); if (b.done) solo.balls.splice(i, 1); } }
+function soloTap(e){ const r = cv.getBoundingClientRect(), g = soloGeo(), x = (e.clientX - r.left - g.ox) / g.k, y = (e.clientY - r.top - g.oy) / g.k; if (x < 0 || x > W) return;
+  if (solo.kind === "camp"){ solo.aim = clamp(x, 10, W - 10); if (campDrop(solo.aim)){ sfx("buy"); soloBar(); } return; }
+  const L = solo.L; if (solo.tool === "x"){ if (editRemoveAt(L, x, y)){ sfx("buy"); solo.balls.length = 0; } soloBar(); return; }
+  const res = editAdd(L, solo.tool, x, y);
+  if (res === "ok"){ sfx("unlock"); solo.balls.length = 0; } else toast({ lock: "🔒 Not your stage yet", full: `Up to ${EDIT_MAX} items per stage`, max: `Up to ${EDIT_KINDS[solo.tool].max} of these per stage`, bad: "🚫 Not there – too close to something, outside a machine area, or balls could get stuck" }[res]);
+  soloBar(); }
+function soloBar(){ let b = $("soloBar"); if (!b){ b = document.createElement("div"); b.id = "soloBar"; $("stage").appendChild(b); b.onclick = soloClick; }
+  if (solo.kind === "camp"){ const p = play, g = p.s.goal, st = p.score >= g[2] ? 3 : p.score >= g[1] ? 2 : p.score >= g[0] ? 1 : 0;
+    b.innerHTML = `<div class="sb1"><b>${p.s.camp.name}</b><span>⚪ ${p.left} left</span><span>🎯 <b>${fmt(p.score)}</b></span><span class="stars">${"⭐".repeat(st)}${"☆".repeat(3 - st)}</span><button data-so="x">✕</button></div><div class="sb2">⭐ ${g[0]} · ⭐⭐ ${g[1]} · ⭐⭐⭐ ${g[2]} — tap the board to drop</div>`; }
+  else { const L = solo.L, s = getStage(L), d = solo.F0 ? Math.round(100 * (s.F + 0.25 * s.Fh * goldMult()) / solo.F0 - 100) : 0;
+    b.innerHTML = `<div class="sb1"><button data-so="prev">◀</button><b>📐 Stage ${L}</b><button data-so="next">▶</button><span>≈${money(stageIncome(L))}/s <em class="${d >= 0 ? "pos" : "neg"}">${d >= 0 ? "+" : ""}${d}%</em></span><span>${editCount(L)}/${EDIT_MAX}</span><button data-so="x">✓</button></div>
+      <div class="sb2">${Object.entries(EDIT_KINDS).map(([k, v]) => `<button class="${solo.tool === k ? "on" : ""}" data-tool="${k}">${v.ic} ${v.name}${v.max ? " " + editCount(L, k) + "/" + v.max : ""}</button>`).join("")}<button class="${solo.tool === "x" ? "on" : ""}" data-tool="x">🧽 Remove</button><button data-so="share">📤</button><button data-so="load">📥</button><button data-so="clear">🗑️</button></div>`; } }
+function soloClick(e){ const t = e.target.closest("button"); if (!t) return; const d = t.dataset;
+  if (d.tool){ solo.tool = d.tool; soloBar(); return; }
+  if (d.so === "x"){ if (solo.kind === "camp" && play && !play.end && play.left < play.s.camp.balls){ modal(`<h2>Leave the board?</h2><p>This try is lost.</p>`, [["Leave", () => { soloClose(); openSheet("camp"); }], ["Stay"]]); return; } const k = solo.kind; soloClose(); openSheet(k === "camp" ? "camp" : "editor"); return; }
+  if (d.so === "prev" || d.so === "next"){ let L = solo.L + (d.so === "next" ? 1 : -1); if (!editOpen(L)) return; editEnter(L); return; }
+  if (d.so === "share"){ const c = editCode(solo.L); try { navigator.clipboard.writeText(c); toast("📋 Layout code copied"); } catch (er) { modal(`<p>Layout code:</p><textarea readonly style="width:100%;height:80px">${c}</textarea>`); } return; }
+  if (d.so === "load"){ const c = prompt("Paste a layout code"); if (!c) return; toast(editImport(solo.L, c) ? "✅ Layout loaded" : "❌ That layout doesn't fit this stage"); solo.balls.length = 0; soloBar(); return; }
+  if (d.so === "clear"){ editClear(solo.L); solo.balls.length = 0; soloBar(); return; } }
+function editEnter(L){ const old = S.edits[L]; delete S.edits[L]; STG[L] = undefined; const s0 = getStage(L), F0 = s0.F + 0.25 * s0.Fh * goldMult();
+  if (old) S.edits[L] = old; STG[L] = undefined; getStage(L);
+  soloOpen({ kind: "edit", L, tool: solo && solo.tool || "p", F0, balls: [], t: 0 }); }
+function campEnter(i){ if (!campStart(i)) return; soloPops.length = 0; soloOpen({ kind: "camp", aim: W / 2 }); }
+/* ---------- sheet glue ---------- */
+function modesClick(t, d){
+  if (d.msc !== undefined){ if (msClaim(+d.msc)) sfx("gem"); renderSheet(); return true; }
+  if (d.mchest){ const r = msChest(); if (r){ sfx("win"); toast(`🎁 🗝️ +1${r.ess ? " · ✨ +" + r.ess : ""}${r.gems ? " · 💎 +" + r.gems : ""}`); } renderSheet(); return true; }
+  if (d.mweek){ const g = msWeek(); if (g){ sfx("win"); toast(`📅 Weekly reward: 💎 +${g}`); } renderSheet(); return true; }
+  if (d.camp !== undefined){ const i = +d.camp; if (!campOpen(i)){ toast("🔒 Get at least ⭐ on the board before"); return true; } campEnter(i); return true; }
+  if (d.edit){ editEnter(+d.edit); return true; }
+  return false; }
+const EV_UI3_BASE = EV.on;
+EV.on = (n, d) => {
+  if (n === "campPts"){ soloPops.push({ x: d.b.x, y: d.b.y - 8, txt: d.gold ? "🟡+1" : "+" + fmt(d.v), col: d.gold ? "#ffd400" : d.v >= 5 ? "#ff6bd8" : "#ffe066", t: 0.9 }); if (d.v >= 5) sfx("gate", d.v); if (solo) soloBar(); }
+  else if (n === "campEnd"){ if (solo) soloBar(); const i = d.i, nx = i + 1 < CHAPTERS.length * CAMP_PER && campOpen(i + 1);
+    const chEnd = d.st && !d.old && (i + 1) % CAMP_PER === 0 && i + 1 < CHAPTERS.length * CAMP_PER, ch2 = chEnd ? CHAPTERS[(i + 1) / CAMP_PER] : null;
+    setTimeout(() => modal(`<div class="big">${d.st ? "⭐".repeat(d.st) : "💨"}</div><h2>${d.st ? (d.st === 3 ? "Perfect!" : "Board cleared") : "Not quite"}</h2><p>Score <b>${fmt(d.score)}</b>${d.gems ? ` · 💎 +${d.gems} · income +${campStars()}% now` : ""}.</p>${ch2 ? `<p><b>${ch2.ic} Chapter ${(i + 1) / CAMP_PER + 1}: ${ch2.name}</b><br>${ch2.txt}</p>` : ""}`,
+      [["🔁 Retry", () => campEnter(i)], ...(nx ? [["▶ Next", () => campEnter(i + 1)]] : []), ["Library", () => { soloClose(); openSheet("camp"); }]]), 500); }
+  else if (n === "ms") toast(`📜 Mission done · 💎 +${d.g}`);
+  else EV_UI3_BASE(n, d);
+};
+function leagueTick(){ const r = lgCheck(); if (r){ const tr = TIERS[S.lg.tier]; modal(`<div class="big">${r.rank <= 3 ? ["🥇", "🥈", "🥉"][r.rank - 1] : "🏁"}</div><h2>League week over: #${r.rank}</h2><p>You scored <b>${r.score}</b>. Reward: <b>💎 ${r.g}</b>.${r.up ? `<br>⬆️ Promoted to <b>${tr[0]} ${tr[1]}</b>!` : r.down ? `<br>⬇️ Down to ${tr[0]} ${tr[1]}.` : ""}</p>`); } }
 
 /* ---- main.js ---- */
 /* ============ main.js – start-up, input, the frame loop, offline earnings, updates ============ */
@@ -1057,18 +1302,18 @@ S = loadState();
 let acc = 0, lastF = 0, fpsN = 0, fpsT = 0, uiT = 0, drag = null, vcam = 0;
 function start(){
   setupCanvas();
-  document.querySelectorAll("#nav [data-n]").forEach(b => b.onclick = () => { audioInit(); const n = b.dataset.n; if (n === "tower"){ closeSheet(); return; } if (n === "kd" && S.best < 20){ toast("🏰 The Kingdom opens at stage 20"); return; } openSheet(n); });
+  document.querySelectorAll("#nav [data-n]").forEach(b => b.onclick = () => { audioInit(); const n = b.dataset.n; if (solo) soloClose(); if (n === "tower"){ closeSheet(); return; } if (n === "kd" && S.best < 20){ toast("🏰 The Kingdom opens at stage 20"); return; } openSheet(n); });
   $("unl").onclick = () => { audioInit(); if (unlockNext()) hudTick(); else if (bossBlocks()) followTo(S.unlocked); };
   /* camera: 👁 follows the leading ball, tap again for a random ball (🎲), again to stop · ⤒ top · ⤓ newest stage */
   $("jFol").onclick = () => { S.opt.cam = S.opt.cam === "lead" ? "rand" : S.opt.cam === "rand" ? "free" : "lead"; folB = null; if (S.opt.cam === "free") followTarget = null; toast(S.opt.cam === "lead" ? "👁 Following the leading ball" : S.opt.cam === "rand" ? "🎲 Following a random ball" : "Camera free"); hudTick(); };
   $("jTop").onclick = () => { S.opt.cam = "free"; folB = null; followTarget = 0; hudTick(); };
   $("jEnd").onclick = () => { S.opt.cam = "newest"; folB = null; followTo(S.unlocked); hudTick(); };
   /* drag / wheel to scroll the tower; scrolling yourself turns "follow" off */
-  cv.addEventListener("pointerdown", e => { audioInit(); drag = { y: e.clientY, c: cam, t: performance.now() }; vcam = 0; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener("pointerdown", e => { audioInit(); if (solo){ soloTap(e); return; } drag = { y: e.clientY, c: cam, t: performance.now() }; vcam = 0; cv.setPointerCapture(e.pointerId); });
   cv.addEventListener("pointermove", e => { if (!drag) return; const dy = (drag.y - e.clientY) / SC; if (Math.abs(dy) > 4 && S.opt.cam !== "free"){ S.opt.cam = "free"; folB = null; followTarget = null; hudTick(); } const n = performance.now(); vcam = (drag.c + dy - cam) / Math.max(1, n - drag.t) * 16; cam = drag.c + dy; drag.t = n; drag.c = cam; drag.y = e.clientY; clampCam(); });
   cv.addEventListener("pointerup", () => { drag = null; });
-  cv.addEventListener("wheel", e => { e.preventDefault(); if (S.opt.cam !== "free"){ S.opt.cam = "free"; folB = null; hudTick(); } followTarget = null; cam += e.deltaY / SC; clampCam(); }, { passive: false });
-  addEventListener("keydown", e => { if (e.key === "Escape"){ if (sheet) closeSheet(); } });
+  cv.addEventListener("wheel", e => { e.preventDefault(); if (solo) return; if (S.opt.cam !== "free"){ S.opt.cam = "free"; folB = null; hudTick(); } followTarget = null; cam += e.deltaY / SC; clampCam(); }, { passive: false });
+  addEventListener("keydown", e => { if (e.key === "Escape"){ if (sheet) closeSheet(); else if (solo) soloClose(); } });
   document.addEventListener("visibilitychange", () => { if (document.hidden){ saveState(true); hiddenAt = Date.now(); } else if (hiddenAt){ awayGain((Date.now() - hiddenAt) / 1000, false); hiddenAt = 0; lastF = 0; } });
   addEventListener("pagehide", () => saveState(true));
   /* first start / welcome back */
@@ -1100,7 +1345,7 @@ function frame(now){
   camTick();
   if (followTarget !== null && !drag){ const fol = (S.opt.cam === "lead" || S.opt.cam === "rand") && folB; cam += (followTarget - cam) * Math.min(1, dt * (fol ? 7 : 4)); if (Math.abs(followTarget - cam) < 1){ cam = followTarget; if (S.opt.cam === "free") followTarget = null; } clampCam(); }
   draw(now); musicTick(dt);
-  uiT += dt; if (uiT > 0.25){ uiT = 0; riftKeys(); evOn = bl("plaza") > 0; if (evOn) evCheck(); hudTick(); saveState(); }
+  uiT += dt; if (uiT > 0.25){ uiT = 0; riftKeys(); leagueTick(); evOn = bl("plaza") > 0; if (evOn) evCheck(); hudTick(); saveState(); }
 }
 /* follow camera: 👁 rides the leading ball on screen, 🎲 a random one – through the stages until it is collected,
    then the next ball on screen */
@@ -1119,7 +1364,7 @@ function earnAll(sec){ for (let L = Math.max(1, S.unlocked - 60); L <= S.unlocke
 /* the classic game's launcher keeps a copy of this page; fetch a newer one in the background */
 function checkUpdate(){ const base = "https://raw.githubusercontent.com/2kalxx/ascend-app/main/zen/remaster/";
   fetch(base + "version.json?t=" + Date.now()).then(r => r.json()).then(v => { if (!(v.r > ZDR_VERSION)) return; return fetch(base + "index.html?t=" + Date.now()).then(r => r.text()).then(t => { if (t.indexOf("ZDR_VERSION") < 0) return; localStorage.setItem("zdr_code", t); toast(`⬇️ Remastered R${v.r} downloaded – it starts next time`); }); }).catch(() => {}); }
-window.__zdr = { get S(){ return S; }, get folB(){ return folB; }, set S(v){ S = v; }, simStep, balls, getStage, stageIncome, totalIncome, unlockNext, buyVal, buyRate, buyColor, buyBld, buyAsc, ascend, canAscend, essGain, openSheet, closeSheet, hudTick, awayGain, get cam(){ return cam; }, set cam(v){ cam = v; }, get mq(){ return mq; }, stagePrice, followTo, earn };
+window.__zdr = { get S(){ return S; }, get folB(){ return folB; }, get play(){ return play; }, get solo(){ return solo; }, campEnter, editEnter, editAdd, msCheck, lgTable, lgCheck, set S(v){ S = v; }, simStep, balls, getStage, stageIncome, totalIncome, unlockNext, buyVal, buyRate, buyColor, buyBld, buyAsc, ascend, canAscend, essGain, openSheet, closeSheet, hudTick, awayGain, get cam(){ return cam; }, set cam(v){ cam = v; }, get mq(){ return mq; }, stagePrice, followTo, earn };
 start();
 
 })();

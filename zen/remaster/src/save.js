@@ -9,9 +9,10 @@ function freshState(){
     boss: { hp: 0, max: 0, L: 0 }, bossDone: 0, bossEver: 0,   /* bossDone: bosses beaten this run, bossEver: all time */
     asc: {}, bld: {},
     pets: {}, rift: { k: 2, kt: Date.now(), best: 0, n: 0, run: null }, ev: { id: "", tok: 0, earned: 0, buy: {}, track: 0 }, pals: [], evTro: 0,
+    ms: { day: "", list: [], chest: 0, wk: "", wkN: 0, wkDone: 0 }, lg: { wk: "", tier: 0, pace: 0, t0: 0, b: { unl: 0, bk: 0 }, rv: [] }, camp: [], edits: {},
     seen: {}, tut: 0, daily: "",
     opt: { sound: 1, music: 1, cam: "newest", buy: 1, pal: "" },
-    stats: { drops: 0, gates: 0, play: 0 },
+    stats: { drops: 0, gates: 0, play: 0, unl: 0, up: 0, rf: 0, tok: 0, bk: 0, cb: 0 },
   };
 }
 /* Every future save change gets one entry here: MIGRATIONS[n] turns a version-n save into version n+1. */
@@ -28,6 +29,8 @@ function migrate(s){
   for (const k in f.rift) if (s.rift[k] === undefined) s.rift[k] = f.rift[k];
   for (const k in f.ev) if (s.ev[k] === undefined) s.ev[k] = f.ev[k];
   if (!Array.isArray(s.pals)) s.pals = [];
+  for (const k of ["ms", "lg", "stats"]) for (const j in f[k]) if (s[k][j] === undefined) s[k][j] = f[k][j];
+  if (!Array.isArray(s.camp)) s.camp = []; if (!Array.isArray(s.ms.list)) s.ms.list = []; if (!Array.isArray(s.lg.rv)) s.lg.rv = [];
   s.sv = SAVE_V;
   return s;
 }

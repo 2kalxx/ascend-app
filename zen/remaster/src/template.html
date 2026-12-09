@@ -85,6 +85,17 @@ html,body{margin:0;height:100%;background:#0b0c0f;color:#f2f3f5;font:14px/1.35 s
 .shop{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}.si{border:0;border-radius:12px;background:#1e2026;color:#fff;padding:8px;text-align:left;display:flex;flex-direction:column;gap:2px}
 .si small{color:#9aa0aa;font-size:10.5px;flex:1}.si em{font-style:normal;font-weight:800;color:#9aa0aa;font-size:12px}.si.ok{box-shadow:0 0 0 2px #ffe066}.si.ok em{color:#ffe066}.si.out{opacity:.55}
 .pal{border:0;border-radius:8px;background:#2a2d35;color:#fff;padding:5px 9px;margin-left:4px;font-weight:700}.pal.on{background:#ffe066;color:#1a1405}
+#app.solo #fab,#app.solo #jump{display:none}
+#soloBar{position:absolute;left:0;right:0;top:0;z-index:3;background:#121317ee;border-bottom:1px solid #23252c;padding:6px 8px;font-size:12.5px}
+#soloBar .sb1{display:flex;align-items:center;gap:8px}#soloBar .sb1 b{flex:1;font-size:14px}#soloBar .sb1 span{white-space:nowrap}
+#soloBar .sb2{display:flex;gap:4px;margin-top:4px;color:#aab0bb;overflow-x:auto;white-space:nowrap}
+#soloBar button{border:0;border-radius:8px;background:#2a2d35;color:#fff;padding:5px 8px;font:700 12px system-ui;flex:none}#soloBar button.on{background:#ffe066;color:#1a1405}
+#soloBar .stars{color:#ffe066}#soloBar em{font-style:normal;font-weight:800}#soloBar em.pos{color:#9fe870}#soloBar em.neg{color:#ff7a6a}
+.lg small.note{font-weight:400}.lrow{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:9px;margin-top:3px;background:#22242b}.lrow b{flex:1}.lrow em{font-style:normal;font-weight:800}
+.lrow.me{background:#3a3418;outline:2px solid #ffe066}.lrow.up span:first-child{color:#9fe870}.lrow.dn span:first-child{color:#ff7a6a}.lrow span:first-child{width:16px;font-weight:900}
+.cgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:6px}.cb{border:0;border-radius:10px;background:#2a2d35;color:#fff;padding:6px 2px;display:flex;flex-direction:column;align-items:center;font-size:10px}.cb b{font-size:13px}.cb.got{background:#3a3418}.cb.lock{opacity:.45}
+#nav button.dot::after{content:"";position:absolute;top:6px;right:calc(50% - 18px);width:9px;height:9px;border-radius:50%;background:#ff4a5a}
+.kmap{grid-template-columns:repeat(4,1fr)}.kb .ki{font-size:26px}
 @media (min-width:900px){#app{border-left:1px solid #23252c;border-right:1px solid #23252c}}
 </style></head><body>
 <div id="app">

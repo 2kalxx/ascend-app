@@ -14,6 +14,7 @@ function addPop(x, y, txt, col){ if (pops.length > 40) pops.shift(); pops.push({
 const PRISM = ["#ff5a5a", "#ffb84a", "#ffe94a", "#5aff7a", "#4ad8ff", "#8a6bff", "#ff6bd8"];
 function draw(now){
   const t = now / 1000, vh = viewH();
+  if (solo){ drawSolo(t); return; }
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.fillStyle = "#0e0f12"; ctx.fillRect(0, 0, VW, VH);
   let sx = 0, sy = 0; if (shake > 0){ sx = (Math.random() - 0.5) * shake * 10; sy = (Math.random() - 0.5) * shake * 10; }
@@ -38,8 +39,8 @@ function drawStage(s, t){
   const gr = ctx.createLinearGradient(0, y0, 0, y0 + STAGE_H); gr.addColorStop(0, col + "14"); gr.addColorStop(1, "#00000000"); ctx.fillStyle = gr; ctx.fillRect(0, y0, W, STAGE_H);
   /* header + dropper */
   ctx.fillStyle = "#00000055"; ctx.fillRect(0, y0, W, 18); ctx.fillStyle = col; ctx.font = "800 11px system-ui";
-  ctx.fillText(`${wd[0]} Stage ${s.L} · ${s.name}${s.boss ? " · " + BOSSES[s.w][1] : ""}`, 8, y0 + 13);
-  ctx.textAlign = "right"; ctx.fillStyle = "#ffffff88"; ctx.fillText("≈" + money(stageIncome(s.L)) + "/s", W - 8, y0 + 13); ctx.textAlign = "left";
+  ctx.fillText(s.camp ? `📖 Board ${s.name}` : `${wd[0]} Stage ${s.L} · ${s.name}${s.boss ? " · " + BOSSES[s.w][1] : ""}`, 8, y0 + 13);
+  ctx.textAlign = "right"; ctx.fillStyle = "#ffffff88"; if (!s.camp) ctx.fillText("≈" + money(stageIncome(s.L)) + "/s", W - 8, y0 + 13); ctx.textAlign = "left";
   ctx.save(); ctx.translate(0, y0);
   /* gates: lanes coloured by multiplier */
   for (const g of s.gates) for (const l of g.lanes){
@@ -83,10 +84,10 @@ function drawStage(s, t){
   /* collector */
   ctx.fillStyle = "#00000066"; ctx.fillRect(0, STAGE_H - 22, W, 22); ctx.fillStyle = col + "55"; ctx.fillRect(0, STAGE_H - 22, W, 2);
   /* pets working this stage walk along the collector */
-  let pi = 0; for (const p of PETS){ if (!petOwned(p.id) || p.global || petStage(p.id) !== s.L) continue; const ph = simT * 0.25 + pi * 0.37, u = ph % 2 < 1 ? ph % 1 : 2 - ph % 2, x = 30 + u * (W - 60);
+  let pi = 0; if (!s.camp) for (const p of PETS){ if (!petOwned(p.id) || p.global || petStage(p.id) !== s.L) continue; const ph = simT * 0.25 + pi * 0.37, u = ph % 2 < 1 ? ph % 1 : 2 - ph % 2, x = 30 + u * (W - 60);
     ctx.font = "22px system-ui"; ctx.textAlign = "center"; ctx.save(); ctx.translate(x, STAGE_H - 26 - Math.abs(Math.sin(simT * 6 + pi)) * 5); if (ph % 2 >= 1) ctx.scale(-1, 1); ctx.fillText(p.ic, 0, 0); ctx.restore(); ctx.textAlign = "left"; pi++; }
   /* a rift run on this stage: a portal with the floor guardian */
-  const rr = S.rift.run; if (rr && rr.L === s.L){ const gd = riftGuard(rr.f), gx = W / 2 + Math.cos(t * 0.7) * 100, gy = 190 + Math.sin(t * 1.3) * 10;
+  const rr = S.rift.run; if (rr && rr.L === s.L && !s.camp){ const gd = riftGuard(rr.f), gx = W / 2 + Math.cos(t * 0.7) * 100, gy = 190 + Math.sin(t * 1.3) * 10;
     ctx.fillStyle = "#7a3aff14"; ctx.fillRect(0, 0, W, STAGE_H);
     ctx.strokeStyle = "#b86bff"; ctx.lineWidth = 3; for (let k = 0; k < 3; k++){ ctx.beginPath(); ctx.arc(gx, gy, 34 + k * 7, t * (2 + k) + k, t * (2 + k) + k + 4); ctx.stroke(); }
     ctx.font = "48px system-ui"; ctx.textAlign = "center"; ctx.fillText(gd[0], gx, gy + 16);

@@ -37,7 +37,7 @@ function riftStart(){ const R = S.rift; riftKeys(); if (!riftOpen() || R.run || 
   R.run = { L, f: 1, t: RIFT.time, base, hp: riftHpOf(1, base), max: riftHpOf(1, base), got: { cash: 0, gems: 0, ess: 0, tok: 0 } }; R.n++; emit("riftStart", { L }); return true; }
 const riftMul = L => S.rift.run && S.rift.run.L === L ? 2 : 1;
 function riftHit(v, L){ const r = S.rift.run; if (!r || r.L !== L) return; r.hp -= v * petBoss(); while (r && r.hp <= 0) riftFloor(); }
-function riftFloor(){ const R = S.rift, r = R.run, f = r.f; const cash = stageIncome(r.L) * 20; S.cash += cash; S.total += cash; r.got.cash += cash;
+function riftFloor(){ const R = S.rift, r = R.run, f = r.f; statAdd("rf"); const cash = stageIncome(r.L) * 20; S.cash += cash; S.total += cash; r.got.cash += cash;
   if (f % 3 === 0){ const g = gain(2); S.gems += g; r.got.gems += g; }
   if (f % 5 === 0){ S.ess += 1; S.essTot += 1; r.got.ess += 1; }
   r.got.tok += 2; evTokens(2);
@@ -52,7 +52,7 @@ function evCheck(){ const id = eventId(); const E = S.ev;
     const old = E.id; S.ev = { id, tok: 0, earned: 0, buy: {}, track: 0 }; if (old) emit("evNew", { gems }); }
   return S.ev; }
 const evDef = () => EVENTS[seasonNow()];
-function evTokens(n){ if (!(n > 0) || bl("plaza") < 1) return; evCheck(); S.ev.tok += n; S.ev.earned += n;
+function evTokens(n){ if (!(n > 0) || bl("plaza") < 1) return; evCheck(); S.ev.tok += n; S.ev.earned += n; statAdd("tok", n);
   while (S.ev.track < EV_TRACK.length && S.ev.earned >= EV_TRACK[S.ev.track][0]){ const [, k, v] = EV_TRACK[S.ev.track]; evGive(k, v); emit("evTrack", { k, v }); S.ev.track++; } }
 function evGive(k, v){ if (k === "gem") S.gems += v; else if (k === "key") S.rift.k += v; else if (k === "ess"){ S.ess += v; S.essTot += v; } }
 let evPassive = 0;

@@ -16,8 +16,8 @@ function closeSheet(){ if (!sheet) return; sheet = null; $("sheet").className = 
 addEventListener("popstate", () => { histPushed = false; if (sheet) closeSheet(); });
 function navSync(){ document.querySelectorAll("#nav [data-n]").forEach(b => b.classList.toggle("on", b.dataset.n === (sheet || "tower"))); }
 function renderSheet(){ const el = $("sheet"); if (!sheet){ el.className = ""; return; } el.className = "on";
-  const H = { up: upHTML, kd: kdHTML, asc: ascHTML, worlds: worldsHTML, menu: menuHTML, pets: petsHTML, rift: riftHTML, event: eventHTML }[sheet];
-  el.innerHTML = `<div class="sh-head"><b>${{ up: "⬆️ Upgrades", kd: "🏰 Kingdom", asc: "🔭 Ascension", worlds: "🏟️ Journey", menu: "⚙️ Menu", pets: "🐾 Kennel", rift: "🌀 Rift Gate", event: evDef().ic + " " + evDef().name }[sheet]}</b><button class="x" id="shX">✕</button></div><div class="sh-body">${H()}</div>`;
+  const H = { up: upHTML, kd: kdHTML, asc: ascHTML, worlds: worldsHTML, menu: menuHTML, pets: petsHTML, rift: riftHTML, event: eventHTML, missions: missionsHTML, camp: campHTML, editor: editHTML }[sheet];
+  el.innerHTML = `<div class="sh-head"><b>${{ up: "⬆️ Upgrades", kd: "🏰 Kingdom", asc: "🔭 Ascension", worlds: "🏟️ Journey", menu: "⚙️ Menu", pets: "🐾 Kennel", rift: "🌀 Rift Gate", event: evDef().ic + " " + evDef().name, missions: "📜 Guild Hall", camp: "📖 Library", editor: "📐 Architect" }[sheet]}</b><button class="x" id="shX">✕</button></div><div class="sh-body">${H()}</div>`;
   $("shX").onclick = () => closeSheet(); bindSheet(el); if (sheet === "pets" || sheet === "rift") featFill(); }
 /* ---------- HUD ---------- */
 function hudTick(){
@@ -31,7 +31,8 @@ function hudTick(){
   else { const p = stagePrice(L), ok = S.cash >= p; ub.innerHTML = `🔓 Unlock stage ${L} · <b>${money(p)}</b>${ok ? "" : `<small>${incomeNow > 0 ? " · " + fmtTime((p - S.cash) / incomeNow) : ""}</small>`}`; ub.className = "unl" + (ok ? " ok" : ""); }
   $("goal").innerHTML = goalText();
   const fb = $("jFol"); fb.classList.toggle("on", S.opt.cam === "lead" || S.opt.cam === "rand"); fb.textContent = S.opt.cam === "rand" ? "🎲" : "👁"; $("jEnd").classList.toggle("on", S.opt.cam === "newest");
-  const kdLock = S.best < 20; const kb = document.querySelector('#nav [data-n="kd"]'); kb.classList.toggle("lock", kdLock); kb.querySelector("small").textContent = kdLock ? "Stage 20" : "Kingdom";
+  const kdLock = S.best < 20; const kb = document.querySelector('#nav [data-n="kd"]'); kb.classList.toggle("lock", kdLock); kb.querySelector("small").textContent = kdLock ? "Stage 20" : "Kingdom"; kb.classList.toggle("dot", !kdLock && msReady());
+  if (sheet === "missions"){ const sg = "ms" + S.ms.list.map(m => Math.floor(10 * Math.min(1, msProg(m) / m.n))).join(); if (sg !== hudTick.ms){ hudTick.ms = sg; const sc = $("sheet").querySelector(".sh-body").scrollTop; renderSheet(); $("sheet").querySelector(".sh-body").scrollTop = sc; } }
   const ub2 = document.querySelector('#nav [data-n="up"] i'); ub2.style.display = anyUpgradeCheap() && sheet !== "up" ? "" : "none";
   if (sheet === "up") upRefresh(); else if (sheet === "pets" || sheet === "rift" || sheet === "event") featRefresh(); else if (sheet === "kd" || sheet === "asc") { /* cheap enough to redraw only on change */ const sig = sheet + S.gems + S.ess + JSON.stringify(S.bld) + JSON.stringify(S.asc) + S.runBest; if (sig !== hudTick.sig){ hudTick.sig = sig; const sc = $("sheet").querySelector(".sh-body").scrollTop; renderSheet(); $("sheet").querySelector(".sh-body").scrollTop = sc; } }
 }
@@ -96,7 +97,7 @@ function ascHTML(){
   return h + `</div>`; }
 /* ---------- Journey ---------- */
 function worldsHTML(){
-  return `<p class="note">20 worlds of 50 stages. Every world changes the physics a little and ends with a boss. Best stage: <b>${S.best}</b> · ascensions: ${S.ascN}.</p>` + WORLDS.map((w, i) => { const a = i * WORLD_LEN + 1, b = a + WORLD_LEN - 1, reached = S.best >= a, done = S.bossEver > i, fx = w[4];
+  return lgHTML() + `<p class="note">20 worlds of 50 stages. Every world changes the physics a little and ends with a boss. Best stage: <b>${S.best}</b> · ascensions: ${S.ascN}.</p>` + WORLDS.map((w, i) => { const a = i * WORLD_LEN + 1, b = a + WORLD_LEN - 1, reached = S.best >= a, done = S.bossEver > i, fx = w[4];
     const d = worldDesc(i);
     return `<div class="wrow ${reached ? "" : "dim"}"><span class="wi">${reached ? w[0] : "❔"}</span><div><b>${reached ? w[1] : "World " + (i + 1)}</b><small>Stages ${a}–${b}${reached ? " · " + d : ""}</small></div><span class="wb">${done ? "✅ " + BOSSES[i][0] : reached ? BOSSES[i][0] + " " + Math.min(100, Math.round(100 * (S.best - a + 1) / WORLD_LEN)) + "%" : "🔒"}</span></div>`; }).join(""); }
 function worldDesc(i){ const fx = WORLDS[i][4]; return Object.keys(fx).length ? Object.entries(fx).map(([k, v]) => ({ drag: "thick air slows the balls", fric: "slippery ramps", bounce: v > 0.5 ? "bouncy" : "soft bounces", lava: "extra gold pegs", grav: v < 1 ? "low gravity" : "", wind: "wind", spin: "fast spinners", gold: "rich gates" }[k])).filter(Boolean).join(" · ") : "calm start"; }
@@ -108,11 +109,11 @@ function menuHTML(){ const z = SEASONS[seasonNow()];
   <div class="stats"><div><b>${money(S.total)}</b><small>earned ever</small></div><div><b>${S.best}</b><small>best stage</small></div><div><b>${S.ascN}</b><small>ascensions</small></div><div><b>${fmt(S.stats.drops)}</b><small>balls dropped</small></div><div><b>${S.bossEver}</b><small>worlds cleared</small></div><div><b>${fmtTime(S.stats.play)}</b><small>played</small></div></div>
   <button class="btn g" id="mExp">📤 Copy save code</button><button class="btn g" id="mImp">📥 Load save code</button>
   ${window.__zdrLauncher ? `<button class="btn" id="mClassic">↩️ Back to classic Zen Drop</button>` : ""}
-  <button class="btn red" id="mReset">🗑️ Start over</button><p class="note">Zen Drop Remastered · R${ZDR_VERSION} preview · the classic game and its save are untouched.</p>`; }
+  <button class="btn red" id="mReset">🗑️ Start over</button><p class="note">Zen Drop Remastered · R${ZDR_VERSION} · the classic game and its save are untouched.</p>`; }
 /* ---------- one place for every sheet's buttons ---------- */
 function bindSheet(el){
   el.querySelectorAll("[data-bm]").forEach(b => b.onclick = () => { buyMode = b.dataset.bm === "max" ? "max" : +b.dataset.bm; renderSheet(); });
-  el.querySelector(".sh-body").onclick = e => { const t = e.target.closest("button"); if (!t) return; const d = t.dataset; if (featClick(t, d)){ hudTick(); return; }
+  el.querySelector(".sh-body").onclick = e => { const t = e.target.closest("button"); if (!t) return; const d = t.dataset; if (featClick(t, d) || modesClick(t, d)){ hudTick(); return; }
     if (d.col !== undefined){ if (buyColor(+d.col)){ sfx("unlock"); toast(`🎨 ${COLORS[+d.col][0]} balls are dropping!`); } }
     else if (d.val !== undefined){ if (buyVal(+d.val, buyMode)) sfx("buy"); }
     else if (d.rate !== undefined){ if (buyRate(+d.rate, buyMode)) sfx("buy"); }

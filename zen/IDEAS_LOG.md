@@ -161,3 +161,10 @@ Built so far (newest last). Daily runs: read this first, never repeat an idea, a
 - Balls now fall from stage to stage like the classic tower when the next stage is running (on screen, or one below the screen while following). An arriving ball counts as one of that stage's own drops, so income is unchanged.
 - 👁 rides the lowest ball on screen, 🎲 a random one, each until it is collected at the newest stage; the camera tracks faster while following.
 - Prices re-calibrated for the new physics (pacing unchanged: stage 20 ≈ 9 min, first boss ≈ 85 min in the sim).
+
+## Remastered R5 – the rest of the remaster plan
+- 📜 Guild Hall (stage 20): 3 daily missions picked by the date (unlock stages, gate passes, earn 15 min of income, upgrade levels, play time, rift floors, event tokens, campaign boards, a boss). 💎 4 each, a daily chest (🗝️ + ✨ or 💎) and 💎 30 for 15 missions a week.
+- 🏆 League (in the 🏟️ Arena): 5 computer rivals per week; score = stages unlocked this week + 10 per boss. Rivals' week totals scale with last week's own score (first week: 120), so it adapts. Top 2 promote, last 2 demote, 6 tiers Bronze→Zen; rewards 💎 40/25/15/10/6/4 × (1 + 0.5·tier).
+- 📖 Library (stage 20): 3 chapters × 10 boards with a short story; 3–5 balls, tap where to drop, machines move so timing matters. Star goals come from 48 test drops (each averaged over ±4 px so no pixel-perfect spot is needed); an oracle player reaches 3★ on all 30 boards, random drops get 1★ ~80% and 3★ rarely. Every ⭐ +1% all income and 💎 2 the first time.
+- 📐 Architect (stage 30): up to 14 own pegs / gold pegs (4) / bumpers (4) / spinners (3) per stage from stage 6. Each change is tested with 48 balls and refused if one gets stuck; a tap snaps to the nearest free spot within ~30 px. Live $/s and % change, share/load layout codes. Gains are modest (a few %), so it is a toy, not a must.
+- Menu label "preview" dropped; the classic launcher entry stays.

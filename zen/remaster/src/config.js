@@ -1,6 +1,6 @@
 /* ============ config.js – every balance number of Zen Drop Remastered lives here ============
    Tuned with tools/sim.mjs (plays the first hours greedily and prints when stages, bosses and ascensions happen). */
-const ZDR_VERSION = 4;
+const ZDR_VERSION = 5;
 const SAVE_KEY = "zdr_save_v1";
 const W = 360;            /* world width in world px (the canvas scales it to the screen) */
 const STAGE_H = 900;      /* every stage is the same height */
@@ -61,9 +61,12 @@ const BUILDINGS = [
   {id:"mint",   ic:"🏦", name:"Mint",   max:10, cost:l=>6*Math.pow(1.7,l), need:20, d:l=>`Offline: ${BAL.offlineBase+2*l} h at ${Math.round(100*Math.min(1,BAL.offlineRate+0.05*l))}% income`},
   {id:"workshop",ic:"🛠️",name:"Workshop",max:3, cost:l=>[15,60,200][l]||1e9, need:30, d:l=>["Nothing automated yet","Auto-unlocks the next stage when you can afford it","…and auto-buys colour value upgrades","…and auto-buys drop speed upgrades"][l]},
   {id:"obs",    ic:"🔭", name:"Observatory", max:1, cost:()=>0, need:50, needBoss:1, d:()=>"Opens the Ascension tree", open:"asc"},
-  {id:"arena",  ic:"🏟️", name:"Arena",  max:1, cost:()=>0, need:20, d:()=>"Your journey: worlds, bosses and records", open:"worlds"},
+  {id:"arena",  ic:"🏟️", name:"Arena",  max:1, cost:()=>0, need:20, d:()=>"The weekly league against 5 rivals, your worlds and bosses", open:"worlds"},
   {id:"kennel", ic:"🐾", name:"Kennel", max:1, cost:()=>0, need:25, d:()=>"Hatch and train pets that work your stages", open:"pets"},
   {id:"rift",   ic:"🌀", name:"Rift Gate", max:10, cost:l=>l?12*Math.pow(1.6,l-1):0, need:50, needBoss:1, d:l=>l?`Rift keys: hold ${3+Math.floor(l/2)}, one every ${30-2*l} min`:"Timed dungeon runs on your newest stage", open:"rift"},
+  {id:"guild",  ic:"📜", name:"Guild Hall", max:1, cost:()=>0, need:20, d:()=>"Daily missions, a daily chest and a weekly reward", open:"missions"},
+  {id:"library",ic:"📖", name:"Library", max:1, cost:()=>0, need:20, d:()=>"The story campaign: 30 puzzle boards, every ⭐ is +1% income", open:"camp"},
+  {id:"architect",ic:"📐", name:"Architect", max:1, cost:()=>0, need:30, d:()=>"The stage editor: add your own pegs, bumpers and spinners", open:"editor"},
   {id:"plaza",  ic:"🎪", name:"Event Plaza", max:1, cost:()=>0, need:15, d:()=>"The seasonal event: tokens, a reward track and its own shop", open:"event"},
 ];
 

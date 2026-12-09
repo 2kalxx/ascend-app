@@ -1,7 +1,7 @@
 /* calibrates stage prices: a reference player (no ascension, no kingdom) plays BAL.stageTime(L) seconds on each stage,
    spending at most half of its income on upgrades; what it saved becomes the price of the next stage. Writes src/prices.js */
 const fs=require('fs'), path=require('path');
-const M=require('./load.cjs')(['config.js','util.js','save.js','physics.js','world.js','econ.js','features.js'],
+const M=require('./load.cjs')(['config.js','util.js','save.js','physics.js','world.js','econ.js','features.js','modes.js'],
  ['freshState','getStage','stageIncome','valPrice','ratePrice','buyVal','buyRate','BAL','setS:(s)=>{S=s}','COLORS']);
 const S=M.freshState(); M.setS(S); const out=[0,0]; let tot=0; const t0=Date.now();
 const inc=()=>{ let v=0; for(let L=Math.max(1,S.unlocked-60);L<=S.unlocked;L++) v+=M.stageIncome(L); return v; };
