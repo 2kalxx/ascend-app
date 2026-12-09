@@ -9,7 +9,7 @@ function freshState(){
     boss: { hp: 0, max: 0, L: 0 }, bossDone: 0, bossEver: 0,   /* bossDone: bosses beaten this run, bossEver: all time */
     asc: {}, bld: {},
     seen: {}, tut: 0, daily: "",
-    opt: { sound: 1, music: 1, follow: 1, buy: 1 },
+    opt: { sound: 1, music: 1, cam: "newest", buy: 1 },
     stats: { drops: 0, gates: 0, play: 0 },
   };
 }

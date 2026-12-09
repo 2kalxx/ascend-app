@@ -28,7 +28,7 @@ function hudTick(){
   else if (bossBlocks()){ const bs = BOSSES[worldOf(S.unlocked)]; ub.innerHTML = `${bs[0]} Beat ${bs[1]} · ${Math.ceil(100 * S.boss.hp / (S.boss.max || 1))}% HP`; ub.className = "unl boss"; }
   else { const p = stagePrice(L), ok = S.cash >= p; ub.innerHTML = `🔓 Unlock stage ${L} · <b>${money(p)}</b>${ok ? "" : `<small>${incomeNow > 0 ? " · " + fmtTime((p - S.cash) / incomeNow) : ""}</small>`}`; ub.className = "unl" + (ok ? " ok" : ""); }
   $("goal").innerHTML = goalText();
-  $("follow").classList.toggle("on", !!S.opt.follow);
+  const fb = $("jFol"); fb.classList.toggle("on", S.opt.cam === "lead" || S.opt.cam === "rand"); fb.textContent = S.opt.cam === "rand" ? "🎲" : "👁"; $("jEnd").classList.toggle("on", S.opt.cam === "newest");
   const kdLock = S.best < 20; const kb = document.querySelector('#nav [data-n="kd"]'); kb.classList.toggle("lock", kdLock); kb.querySelector("small").textContent = kdLock ? "Stage 20" : "Kingdom";
   const ub2 = document.querySelector('#nav [data-n="up"] i'); ub2.style.display = anyUpgradeCheap() && sheet !== "up" ? "" : "none";
   if (sheet === "up") upRefresh(); else if (sheet === "kd" || sheet === "asc") { /* cheap enough to redraw only on change */ const sig = sheet + S.gems + S.ess + JSON.stringify(S.bld) + JSON.stringify(S.asc) + S.runBest; if (sig !== hudTick.sig){ hudTick.sig = sig; const sc = $("sheet").querySelector(".sh-body").scrollTop; renderSheet(); $("sheet").querySelector(".sh-body").scrollTop = sc; } }
@@ -101,7 +101,6 @@ function worldDesc(i){ const fx = WORLDS[i][4]; return Object.keys(fx).length ? 
 function menuHTML(){ const z = SEASONS[seasonNow()];
   return `<div class="mrow"><span>🔊 Sound</span><button class="tg ${S.opt.sound ? "on" : ""}" data-opt="sound"></button></div>
   <div class="mrow"><span>🎵 Music <small>${z.ic} ${seasonNow()} theme (changes with the season)</small></span><button class="tg ${S.opt.music ? "on" : ""}" data-opt="music"></button></div>
-  <div class="mrow"><span>📍 Follow the newest stage</span><button class="tg ${S.opt.follow ? "on" : ""}" data-opt="follow"></button></div>
   <div class="stats"><div><b>${money(S.total)}</b><small>earned ever</small></div><div><b>${S.best}</b><small>best stage</small></div><div><b>${S.ascN}</b><small>ascensions</small></div><div><b>${fmt(S.stats.drops)}</b><small>balls dropped</small></div><div><b>${S.bossEver}</b><small>worlds cleared</small></div><div><b>${fmtTime(S.stats.play)}</b><small>played</small></div></div>
   <button class="btn g" id="mExp">📤 Copy save code</button><button class="btn g" id="mImp">📥 Load save code</button>
   ${window.__zdrLauncher ? `<button class="btn" id="mClassic">↩️ Back to classic Zen Drop</button>` : ""}
@@ -127,7 +126,7 @@ function bindSheet(el){
 }
 /* ---------- events from the economy ---------- */
 EV.on = (n, d) => {
-  if (n === "stage"){ sfx("unlock"); if (S.opt.follow) followTo(d.L); if (d.L === 3) modal(`<div class="big">🎨</div><h2>A new colour</h2><p>Cyan balls can now be bought in ⬆️ Upgrades. Every colour drops on every stage and is worth far more than the last.</p>`);
+  if (n === "stage"){ sfx("unlock"); if (S.opt.cam === "newest") followTo(d.L); if (d.L === 3) modal(`<div class="big">🎨</div><h2>A new colour</h2><p>Cyan balls can now be bought in ⬆️ Upgrades. Every colour drops on every stage and is worth far more than the last.</p>`);
     if (d.L === 20 && !S.seen.kdIntro){ S.seen.kdIntro = 1; modal(`<div class="big">🏰</div><h2>Your Kingdom</h2><p>The Kingdom is your hub: every building is a feature. The <b>Forge</b> boosts all values, the <b>Mint</b> works while you're away, the <b>Workshop</b> automates, the <b>Arena</b> shows your journey. Build them with 💎 gems.</p>`, [["Open Kingdom", () => openSheet("kd")], ["Later"]]); } }
   else if (n === "gems"){ sfx("gem"); toast(`💎 +${d.g} gems · ${d.why}`); }
   else if (n === "bossStart"){ const bs = BOSSES[worldOf(d.L)]; shake = 1; sfx("boss"); modal(`<div class="big">${bs[0]}</div><h2>${bs[1]}</h2><p>The world boss blocks the tower. <b>Everything stage ${d.L} earns hits it</b> – make that stage strong.</p>`, [["⚔️ Fight", () => followTo(d.L)]]); }

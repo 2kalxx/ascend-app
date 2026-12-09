@@ -38,27 +38,47 @@ function drawStage(s, t){
   const gr = ctx.createLinearGradient(0, y0, 0, y0 + STAGE_H); gr.addColorStop(0, col + "14"); gr.addColorStop(1, "#00000000"); ctx.fillStyle = gr; ctx.fillRect(0, y0, W, STAGE_H);
   /* header + dropper */
   ctx.fillStyle = "#00000055"; ctx.fillRect(0, y0, W, 18); ctx.fillStyle = col; ctx.font = "800 11px system-ui";
-  ctx.fillText(`${wd[0]} Stage ${s.L} · ${wd[1]}${s.boss ? " · BOSS" : ""}`, 8, y0 + 13);
+  ctx.fillText(`${wd[0]} Stage ${s.L} · ${s.name}${s.boss ? " · " + BOSSES[s.w][1] : ""}`, 8, y0 + 13);
   ctx.textAlign = "right"; ctx.fillStyle = "#ffffff88"; ctx.fillText("≈" + money(stageIncome(s.L)) + "/s", W - 8, y0 + 13); ctx.textAlign = "left";
   ctx.save(); ctx.translate(0, y0);
   /* gates: lanes coloured by multiplier */
   for (const g of s.gates) for (const l of g.lanes){
-    const m = l.m, c = m >= 10 ? "#ff4ad8" : m >= 5 ? "#ffb02e" : m >= 3 ? "#ffe94a" : m >= 2 ? "#5adfff" : "#6c7380";
+    const m = l.m, c = l.jack ? "#ff3df5" : m >= 10 ? "#ff4ad8" : m >= 5 ? "#ffb02e" : m >= 3 ? "#ffe94a" : m >= 2 ? "#5adfff" : "#6c7380";
     ctx.fillStyle = c + "33"; ctx.fillRect(l.x0 + 1, g.y - 9, l.x1 - l.x0 - 2, 18); ctx.fillStyle = c; ctx.fillRect(l.x0 + 1, g.y - 1.5, l.x1 - l.x0 - 2, 3);
     ctx.font = "900 11px system-ui"; ctx.textAlign = "center"; ctx.fillText("×" + (m % 1 ? m.toFixed(1) : m), (l.x0 + l.x1) / 2, g.y - 12); ctx.textAlign = "left"; }
-  /* ramps */
+  /* turbo boosters: animated chevrons */
+  for (const z of s.boosts){ ctx.fillStyle = "#3aa0ff18"; ctx.fillRect(z.x0, z.y0, z.x1 - z.x0, z.y1 - z.y0); ctx.strokeStyle = "#5ac8ff88"; ctx.lineWidth = 2; const cx = (z.x0 + z.x1) / 2, ph = (simT * 120) % 30;
+    ctx.beginPath(); for (let y = z.y0 + ph; y < z.y1 - 6; y += 30){ ctx.moveTo(cx - 8, y); ctx.lineTo(cx, y + 7); ctx.lineTo(cx + 8, y); } ctx.stroke(); }
+  /* lane magnets: a magnet over the lane they pull to + field lines */
+  for (const m of s.mags){ ctx.strokeStyle = "#ff5a7a44"; ctx.lineWidth = 1.5; ctx.setLineDash([4, 6]); ctx.lineDashOffset = -simT * 30; ctx.beginPath();
+    for (const xo of [-60, -30, 30, 60]){ ctx.moveTo(m.x + xo * 2, m.y0 + 10); ctx.quadraticCurveTo(m.x + xo, (m.y0 + m.y1) / 2, m.x, m.y1 - 6); } ctx.stroke(); ctx.setLineDash([]);
+    ctx.font = "22px system-ui"; ctx.textAlign = "center"; ctx.fillText("🧲", m.x, m.y0 + 4); ctx.textAlign = "left"; }
+  /* coin rings */
+  for (const q of s.rings){ ctx.strokeStyle = q.lit > 0 ? "#fff6a0" : "#ffd400"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(q.x, q.y, q.w, 5, 0, 0, 7); ctx.stroke(); if (q.lit > 0) q.lit -= 0.06; }
+  /* portals */
+  for (const q of s.portals){ for (const [x, y, c] of [[q.ax, q.ay, "#3aa0ff"], [q.bx, q.by, "#ff9a2e"]]){ ctx.strokeStyle = c; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, q.r, simT * 3, simT * 3 + 5); ctx.stroke();
+      ctx.fillStyle = c + "33"; ctx.beginPath(); ctx.arc(x, y, q.r - 3, 0, 7); ctx.fill(); } }
+  /* ramps and conveyor belts */
   ctx.lineCap = "round"; ctx.strokeStyle = col; ctx.globalAlpha = 0.85;
-  for (const q of s.segs){ ctx.lineWidth = q.w; ctx.beginPath(); ctx.moveTo(q.x1, q.y1); ctx.lineTo(q.x2, q.y2); ctx.stroke(); }
+  for (const q of s.segs){ ctx.lineWidth = q.w; ctx.beginPath(); ctx.moveTo(q.x1, q.y1); ctx.lineTo(q.x2, q.y2); ctx.stroke();
+    if (q.belt){ ctx.strokeStyle = "#1118"; ctx.lineWidth = 2; ctx.setLineDash([6, 8]); ctx.lineDashOffset = -simT * q.belt / 4; ctx.beginPath(); ctx.moveTo(q.x1, q.y1); ctx.lineTo(q.x2, q.y2); ctx.stroke(); ctx.setLineDash([]); ctx.strokeStyle = col; } }
   ctx.globalAlpha = 1;
   /* spinners */
   ctx.strokeStyle = "#e8e8ee";
-  for (const p of s.spins){ const a = p.a0 + p.om * simT, arms = p.kind === "plus" ? 2 : 1; ctx.lineWidth = p.w;
-    for (let j = 0; j < arms; j++){ const aa = a + j * Math.PI / 2, cx = Math.cos(aa) * p.len, cy = Math.sin(aa) * p.len; ctx.beginPath(); ctx.moveTo(p.x - cx, p.y - cy); ctx.lineTo(p.x + cx, p.y + cy); ctx.stroke(); }
+  for (const p of s.spins){ ctx.lineWidth = p.w; ctx.strokeStyle = p.kind === "tray" ? "#c8a46a" : p.kind === "wiper" ? "#b8c4d8" : "#e8e8ee"; const bars = spinBars(p, simT);
+    for (const q of bars){ ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.lineTo(q[2], q[3]); ctx.stroke(); }
+    if (p.kind === "xballs") for (const q of bars) for (const [x, y] of [[q[0], q[1]], [q[2], q[3]]]){ ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, p.br, 0, 7); ctx.fill(); ctx.fillStyle = wd[3]; ctx.beginPath(); ctx.arc(x, y, p.br * 0.45, 0, 7); ctx.fill(); }
+    if (p.kind === "wiper"){ const q = bars[0]; ctx.fillStyle = "#b8c4d8"; ctx.beginPath(); ctx.arc(q[2], q[3], 9, 0, 7); ctx.fill(); }
     ctx.fillStyle = col; ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, 7); ctx.fill(); }
   /* pegs: normal batch, then gold, then bumpers */
-  ctx.fillStyle = "#d9dbe3"; ctx.beginPath(); for (const p of s.pegs) if (!p.gold && !p.bump){ ctx.moveTo(p.x + p.r, p.y); ctx.arc(p.x, p.y, p.r, 0, 7); } ctx.fill();
-  ctx.fillStyle = "#ffd400"; ctx.beginPath(); for (const p of s.pegs) if (p.gold){ ctx.moveTo(p.x + p.r + 1, p.y); ctx.arc(p.x, p.y, p.r + 1, 0, 7); } ctx.fill();
+  ctx.fillStyle = "#d9dbe3"; ctx.beginPath(); for (const p of s.pegs) if (!p.gold && !p.bump && !p.roll && p.pop === undefined){ ctx.moveTo(p.x + p.r, p.y); ctx.arc(p.x, p.y, p.r, 0, 7); } ctx.fill();
+  ctx.fillStyle = "#ffd400"; ctx.beginPath(); for (const p of s.pegs) if (p.gold && !p.roll && p.pop === undefined){ ctx.moveTo(p.x + p.r + 1, p.y); ctx.arc(p.x, p.y, p.r + 1, 0, 7); } ctx.fill();
   for (const p of s.pegs) if (p.bump){ ctx.fillStyle = p.lit > 0 ? "#fff" : col; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); ctx.fillStyle = wd[3]; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.45, 0, 7); ctx.fill(); }
+  /* rollers: drums with turning stripes */
+  for (const p of s.pegs) if (p.roll){ ctx.fillStyle = p.gold ? "#c9a400" : "#8a909c"; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); ctx.strokeStyle = p.gold ? "#ffe066" : "#d9dbe3"; ctx.lineWidth = 3;
+    const a = simT * p.roll; ctx.beginPath(); for (let j = 0; j < 3; j++){ const aa = a + j * 2.094; ctx.moveTo(p.x + Math.cos(aa) * 5, p.y + Math.sin(aa) * 5); ctx.lineTo(p.x + Math.cos(aa) * (p.r - 3), p.y + Math.sin(aa) * (p.r - 3)); } ctx.stroke(); }
+  /* pop-up pins: bright when up, a dark hole when down */
+  for (const p of s.pegs) if (p.pop !== undefined){ const up = popUp(p, simT); ctx.fillStyle = up ? (p.gold ? "#ffd400" : "#d9dbe3") : "#00000066"; ctx.beginPath(); ctx.arc(p.x, p.y, up ? p.r : p.r * 0.7, 0, 7); ctx.fill(); }
   for (const p of s.pegs) if (p.lit > 0){ p.lit -= 0.08; ctx.fillStyle = `rgba(255,255,255,${p.lit * 0.7})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 2, 0, 7); ctx.fill(); }
   /* collector */
   ctx.fillStyle = "#00000066"; ctx.fillRect(0, STAGE_H - 22, W, 22); ctx.fillStyle = col + "55"; ctx.fillRect(0, STAGE_H - 22, W, 2);
@@ -81,4 +101,6 @@ function drawBalls(t){
   ctx.strokeStyle = "#ffe066"; ctx.lineWidth = 1.5; ctx.beginPath();
   for (const b of balls) if (b.m > 1.5){ const y = b.y + (b.L - 1) * STAGE_H; ctx.moveTo(b.x + BALL_R + 2, y); ctx.arc(b.x, y, BALL_R + 2, 0, 7); }
   ctx.stroke();
+  /* the ball the camera follows */
+  if (folB && balls.includes(folB)){ const y = folB.y + (folB.L - 1) * STAGE_H, rr = BALL_R + 5 + Math.sin(t * 8) * 1.5; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(folB.x, y, rr, 0, 7); ctx.stroke(); }
 }

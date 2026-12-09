@@ -2,7 +2,7 @@
 const balls = [];
 let simT = 0, incomeNow = 0, incT = 0, incAcc = 0, fpsLow = 0;
 const SIM_DT = 1 / 60;
-let visA = 1, visB = 1, anaT = 0;
+let visA = 1, visB = 1, anaT = 0, folB = null;
 function simStep(dt){
   simT += dt;
   [visA, visB] = stagesOnScreenPad();

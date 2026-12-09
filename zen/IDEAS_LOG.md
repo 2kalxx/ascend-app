@@ -145,3 +145,6 @@ Built so far (newest last). Daily runs: read this first, never repeat an idea, a
   - Pacing (greedy sim): stage 20 at ~8 min, first boss (50) ~85 min, first ascension ~4 h, ~stage 345 after 24 h.
   - Classic players get a starting gift from their classic best stage (gems ≤400, essence ≤150).
   - Assumptions: R1 leaves out pets, rifts, events, editor, campaign (planned R2/R3); the sim player is greedier than a real one, so real pacing is slower.
+- 2026-12-09 – Remastered R2 (user: "the machines are not just like this" + "a follow button like before"):
+  - Machines like the classic game, rebuilt for the new physics: Turbo Chutes (boosters + coin rings), Mangle Rollers (drums carry balls), Tilt Trays, Revolving Doors (housing + rotor), Pop-up Pins, Bumper Crosses, Gear Wall, Paddle Lanes, Star Fans, Portals, Lane Magnets (pull towards the best lane), Conveyor Belts, Pendulums, Jackpot (hidden ×25 lane). Stages 1–10 are hand-made showcases, from 11 on every stage has a named machine (each ~70× over 1000 stages), world bosses get a Boss Arena. 0 stuck balls in 48,000 test drops on all 1000 stages; prices recalibrated.
+  - Camera buttons like the classic: 👁 follows the leading ball (white ring), tap again 🎲 a random ball, again = free; ⤒ top, ⤓ newest stage (default mode). Dragging frees the camera.

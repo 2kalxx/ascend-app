@@ -25,8 +25,9 @@ html,body{margin:0;height:100%;background:#0b0c0f;color:#f2f3f5;font:14px/1.35 s
 .unl.done{background:#2e5a35;color:#fff}
 .unl small{font-weight:600;opacity:.8}
 @keyframes pulse{50%{transform:scale(1.02)}}
-#follow{width:52px;border:0;border-radius:14px;background:#2a2d35;color:#fff;font-size:20px;box-shadow:0 4px 18px #0008}
-#follow.on{background:#3a6dff}
+#jump{position:absolute;right:8px;bottom:76px;display:flex;flex-direction:column;gap:6px;z-index:2}
+#jump button{width:42px;height:42px;border:0;border-radius:12px;background:#22242bdd;color:#fff;font-size:19px;box-shadow:0 4px 14px #0008}
+#jump button.on{background:#3a6dff}
 #nav{display:flex;background:#121317;border-top:1px solid #23252c;padding-bottom:env(safe-area-inset-bottom);z-index:5}
 #nav button{flex:1;border:0;background:none;color:#8a909c;padding:8px 0 7px;font-size:20px;position:relative}
 #nav button small{display:block;font-size:10.5px;font-weight:700;margin-top:1px}
@@ -81,7 +82,7 @@ html,body{margin:0;height:100%;background:#0b0c0f;color:#f2f3f5;font:14px/1.35 s
 <div id="app">
  <div id="hud"><div class="r1"><div><div id="cash">$0</div><div id="rate">$0/s</div></div><div class="cur"><span>💎 <b id="gems">0</b></span><span id="essW">✨ <b id="ess">0</b></span></div></div>
   <div class="r2"><span id="stageN"></span><span id="goal"></span></div></div>
- <div id="stage"><canvas id="cv"></canvas><div id="fab"><button id="unl" class="unl"></button><button id="follow" title="Follow the newest stage">📍</button></div><div id="sheet"></div><div id="toasts"></div></div>
+ <div id="stage"><canvas id="cv"></canvas><div id="fab"><button id="unl" class="unl"></button></div><div id="jump"><button id="jFol" title="Follow the leading ball (tap again: a random ball)">👁</button><button id="jTop" title="Top of the tower">⤒</button><button id="jEnd" title="Newest stage">⤓</button></div><div id="sheet"></div><div id="toasts"></div></div>
  <nav id="nav"><button data-n="tower" class="on">🗼<small>Tower</small></button><button data-n="up">⬆️<small>Upgrades</small><i style="display:none"></i></button><button data-n="kd">🏰<small>Kingdom</small></button><button data-n="menu">⚙️<small>Menu</small></button></nav>
  <div id="modal"></div>
 </div>
