@@ -154,3 +154,10 @@ Built so far (newest last). Daily runs: read this first, never repeat an idea, a
   - 🎪 Event Plaza (stage 15, free): one event per season by date (Winter Festival now, then Blossom Days, Sunset Splash, Harvest Moon). Tokens from event balls (2.5% of drops on screen), rift floors, 1 per 30 s; reward track 10…400 tokens; shop: season ball colours (switch in Menu), season pet, season trophy (+10% income forever, one per event), gems, keys, essence. Leftover tokens → 💎 10:1 when the next event starts.
   - Fixes: page could be scrolled by focus (overflow hidden), at most 3 toasts, back gesture no longer uses history.back(). Old saves migrate (tested), intros are shown once to players already past the stages.
   - Assumption: gems are tight (pets, Kingdom and Rift Gate all use them) – watch this in real play.
+
+## Remastered R4 – classic speed + real follow
+- Feedback: "balls fall really fast", "follow doesn't really work".
+- Gravity 980→400, top speed 560→330 (classic is 300/300); boosters may go 25% over the top speed. A stage now takes ~5 s to fall through (was ~2 s).
+- Balls now fall from stage to stage like the classic tower when the next stage is running (on screen, or one below the screen while following). An arriving ball counts as one of that stage's own drops, so income is unchanged.
+- 👁 rides the lowest ball on screen, 🎲 a random one, each until it is collected at the newest stage; the camera tracks faster while following.
+- Prices re-calibrated for the new physics (pacing unchanged: stage 20 ≈ 9 min, first boss ≈ 85 min in the sim).

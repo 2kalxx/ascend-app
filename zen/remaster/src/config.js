@@ -1,6 +1,6 @@
 /* ============ config.js – every balance number of Zen Drop Remastered lives here ============
    Tuned with tools/sim.mjs (plays the first hours greedily and prints when stages, bosses and ascensions happen). */
-const ZDR_VERSION = 3;
+const ZDR_VERSION = 4;
 const SAVE_KEY = "zdr_save_v1";
 const W = 360;            /* world width in world px (the canvas scales it to the screen) */
 const STAGE_H = 900;      /* every stage is the same height */

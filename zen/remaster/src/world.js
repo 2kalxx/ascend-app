@@ -36,7 +36,7 @@ function buildStage(L){
     /* ---- machines ---- */
     chutes(a, b){ /* lanes with turbo boosters and gold coin rings */ const n = 4 + (r() < 0.5 ? 1 : 0), lw = W / n;
       for (let i = 1; i < n; i++) seg(i * lw, a + 30, i * lw, b - 40, 6);
-      for (let i = 0; i < n; i++){ const x0 = i * lw + 6, x1 = (i + 1) * lw - 6; s.boosts.push({ x0, x1, y0: a + 34, y1: b - 44, p: 520 });
+      for (let i = 0; i < n; i++){ const x0 = i * lw + 6, x1 = (i + 1) * lw - 6; s.boosts.push({ x0, x1, y0: a + 34, y1: b - 44, p: 380 });
         for (const f of [0.35, 0.7]) s.rings.push({ x: (x0 + x1) / 2, y: a + (b - a) * f, w: (x1 - x0) / 2 - 2, lit: 0 }); } },
     rollers(a, b){ /* mangle rollers: spinning drums that carry balls along their surface */ const rows = (b - a) > 220 ? 2 : 1;
       for (let j = 0; j < rows; j++){ const y = a + (b - a) * (j + 0.5) / rows, n = 3, o = (j + L) % 2 ? 1 : -1;
@@ -109,7 +109,7 @@ function presim(s){
   const balls = [], rr = rng(s.L * 31 + 5); let sum = 0;
   for (let i = 0; i < 48; i++){ const b = newBall(s, 0, 1, rr); b.sim = 1; balls.push(b); }
   let t = 0, gh = 0, tf = 0, n = 0;
-  while (balls.length && t < 40){
+  while (balls.length && t < 60){
     t += 1 / 60;
     for (let i = balls.length - 1; i >= 0; i--){ const b = balls[i]; const ev = moveBall(b, s, 1 / 60, t); if (ev) sum += ev; if (b.done){ gh += b.gh; tf += t; n++; balls.splice(i, 1); } }
   }

@@ -24,10 +24,18 @@ function simStep(dt){
     const s = getStage(b.L), m = moveBall(b, s, dt, simT);
     if (m && b.ev){ b.ev = 0; evTokens(1); addPop(b.x, b.y + s.y0 - 14, evDef().tok + "+1", "#bfefff"); }
     if (m){ const v = m * unitPay(b.c, b.L) * b.m; earn(v, b.L); incAcc += v; S.stats.gates++; if (Math.random() < 0.06 * (visB - visA + 1 > 2 ? 0.5 : 1)) addPop(b.x, b.y + s.y0 - 6, "+" + fmt(v)); if (m >= 5) sfx("gate", m); }
-    if (b.done){ balls[i] = balls[balls.length - 1]; balls.pop(); } }
+    if (b.done && !passDown(b)){ balls[i] = balls[balls.length - 1]; balls.pop(); } }
   autoTick(dt); riftTick(dt); evTick(dt);
 }
-function stagesOnScreenPad(){ const [a, b] = stagesOnScreen(); return [a, b]; }
+/* while the camera follows a ball, the stage below the screen runs too, so the ball can keep falling into it */
+function stagesOnScreenPad(){ const [a, b] = stagesOnScreen(); return [a, S.opt.cam === "lead" || S.opt.cam === "rand" ? Math.min(S.unlocked, b + 1) : b]; }
+/* a ball that reaches the bottom of its stage falls into the next stage (like the classic tower) when that stage is running.
+   It counts as one of that stage's own drops, so income is exactly the same as if it had been collected. */
+function passDown(b){ const L2 = b.L + 1; if (L2 > S.unlocked || L2 > visB) return false;
+  const s2 = getStage(L2); if (s2.acc[b.c] < -3) return false;
+  s2.acc[b.c] -= 1; b.m = 1 + s2.bank[b.c]; s2.bank[b.c] = 0;
+  b.L = L2; b.y -= STAGE_H; b.py -= STAGE_H; b.sy = b.y; b.slow = 0; b.done = 0; b.lg = null; b.gh = 0; b.pc = 0; b.vy = Math.min(b.vy, 160);
+  return true; }
 HOOK.gold = (b, s, o) => { const v = 0.25 * goldMult() * petGold(b.L) * unitPay(b.c, b.L) * b.m; earn(v, b.L); incAcc += v; addPop(o.x, o.y + s.y0 - 8, "+" + fmt(v), "#ffd400"); };
 /* income meter: real earnings over the last 2 seconds */
 function incomeTick(dt){ incT += dt; if (incT >= 2){ incomeNow = Math.max(incAcc / incT, 0); incAcc = 0; incT = 0; } }

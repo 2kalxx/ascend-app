@@ -19,7 +19,7 @@ function start(){
   addEventListener("pagehide", () => saveState(true));
   /* first start / welcome back */
   if (S.isNew){ delete S.isNew; const cb = classicBonus();
-    modal(`<div class="big">🗼</div><h2>Zen Drop Remastered</h2><p>One tower, 1000 stages, 20 worlds, a different machine on every stage. Every stage you own drops balls that pay at its gates – the brighter the lane, the bigger the multiplier. Unlock stages, upgrade your colours, beat the world bosses. 👁 follows a ball, ⤒ ⤓ jump to the top and the newest stage.</p>${cb ? `<p class="gift">🎁 Thanks for playing the classic game (best stage ${cb.best})!<br><b>💎 ${cb.gems} gems</b> and <b>✨ ${cb.ess} essence</b> to start with.</p>` : ""}`, [["Let's go", () => { audioInit(); }]]);
+    modal(`<div class="big">🗼</div><h2>Zen Drop Remastered</h2><p>One tower, 1000 stages, 20 worlds, a different machine on every stage. Every stage you own drops balls that pay at its gates – the brighter the lane, the bigger the multiplier. Balls fall through every stage on screen down to the newest one. Unlock stages, upgrade your colours, beat the world bosses. 👁 follows the leading ball, 🎲 rides one ball all the way down, ⤒ ⤓ jump to the top and the newest stage.</p>${cb ? `<p class="gift">🎁 Thanks for playing the classic game (best stage ${cb.best})!<br><b>💎 ${cb.gems} gems</b> and <b>✨ ${cb.ess} essence</b> to start with.</p>` : ""}`, [["Let's go", () => { audioInit(); }]]);
     if (cb){ S.gems += cb.gems; S.ess += cb.ess; S.essTot += cb.ess; S.conv = 1; } S.daily = dayKey(); }
   else { awayGain((Date.now() - (S.last || Date.now())) / 1000, true); const g = dailyCheck(); if (g) toast(`💎 Daily gift: +${g} gems`); }
   if (S.opt.cam === "newest" || S.opt.cam === "lead" || S.opt.cam === "rand"){ followTo(S.unlocked); cam = followTarget; }
@@ -44,19 +44,26 @@ function frame(now){
   incomeTick(dt);
   if (!drag && Math.abs(vcam) > 0.1){ cam += vcam; vcam *= 0.92; clampCam(); }
   camTick();
-  if (followTarget !== null && !drag){ cam += (followTarget - cam) * Math.min(1, dt * 4); if (Math.abs(followTarget - cam) < 1){ cam = followTarget; if (S.opt.cam === "free") followTarget = null; } clampCam(); }
+  if (followTarget !== null && !drag){ const fol = (S.opt.cam === "lead" || S.opt.cam === "rand") && folB; cam += (followTarget - cam) * Math.min(1, dt * (fol ? 7 : 4)); if (Math.abs(followTarget - cam) < 1){ cam = followTarget; if (S.opt.cam === "free") followTarget = null; } clampCam(); }
   draw(now); musicTick(dt);
   uiT += dt; if (uiT > 0.25){ uiT = 0; riftKeys(); evOn = bl("plaza") > 0; if (evOn) evCheck(); hudTick(); saveState(); }
 }
+/* follow camera: 👁 rides the leading ball on screen, 🎲 a random one – through the stages until it is collected,
+   then the next ball on screen */
 function camTick(){ if (drag) return; const m = S.opt.cam;
   if (m === "newest"){ followTo(S.unlocked); return; }
   if (m !== "lead" && m !== "rand") return;
-  if (!folB || folB.done || !balls.includes(folB)){ folB = null; if (balls.length){ if (m === "rand") folB = balls[(Math.random() * balls.length) | 0];
-      else { let best = -1; for (const b of balls){ const y = b.y + (b.L - 1) * STAGE_H; if (y > best && b.y < STAGE_H - 60){ best = y; folB = b; } } } } }
-  if (folB) followTarget = clamp(folB.y + (folB.L - 1) * STAGE_H - viewH() * 0.4, 0, maxCam()); }
+  const wy = b => b.y + (b.L - 1) * STAGE_H, top = cam - 40, bot = cam + viewH() + 40;
+  const alive = folB && !folB.done && balls.includes(folB);
+  if (m === "lead"){ if (!alive){ let best = -1e9; folB = null;   /* the lowest ball on screen; the camera then stays with it until it is collected */
+      for (const b of balls){ const y = wy(b); if (y < top || y > bot - 120 || (b.L === S.unlocked && b.y > STAGE_H - 200)) continue; if (y > best){ best = y; folB = b; } }
+      if (!folB) for (const b of balls){ const y = wy(b); if (y > best){ best = y; folB = b; } } } }
+  else if (!alive){ const near = balls.filter(b => { const y = wy(b); return y > top && y < bot && !(b.L === S.unlocked && b.y > STAGE_H - 200); });
+    const pool = near.length ? near : balls; folB = pool.length ? pool[(Math.random() * pool.length) | 0] : null; }
+  if (folB) followTarget = clamp(wy(folB) - viewH() * 0.42, 0, maxCam()); }
 function earnAll(sec){ for (let L = Math.max(1, S.unlocked - 60); L <= S.unlocked; L++) earn(stageIncome(L) * sec, L); }
 /* the classic game's launcher keeps a copy of this page; fetch a newer one in the background */
 function checkUpdate(){ const base = "https://raw.githubusercontent.com/2kalxx/ascend-app/main/zen/remaster/";
   fetch(base + "version.json?t=" + Date.now()).then(r => r.json()).then(v => { if (!(v.r > ZDR_VERSION)) return; return fetch(base + "index.html?t=" + Date.now()).then(r => r.text()).then(t => { if (t.indexOf("ZDR_VERSION") < 0) return; localStorage.setItem("zdr_code", t); toast(`⬇️ Remastered R${v.r} downloaded – it starts next time`); }); }).catch(() => {}); }
-window.__zdr = { get S(){ return S; }, set S(v){ S = v; }, simStep, balls, getStage, stageIncome, totalIncome, unlockNext, buyVal, buyRate, buyColor, buyBld, buyAsc, ascend, canAscend, essGain, openSheet, closeSheet, hudTick, awayGain, get cam(){ return cam; }, set cam(v){ cam = v; }, get mq(){ return mq; }, stagePrice, followTo, earn };
+window.__zdr = { get S(){ return S; }, get folB(){ return folB; }, set S(v){ S = v; }, simStep, balls, getStage, stageIncome, totalIncome, unlockNext, buyVal, buyRate, buyColor, buyBld, buyAsc, ascend, canAscend, essGain, openSheet, closeSheet, hudTick, awayGain, get cam(){ return cam; }, set cam(v){ cam = v; }, get mq(){ return mq; }, stagePrice, followTo, earn };
 start();
