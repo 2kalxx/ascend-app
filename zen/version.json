@@ -1,7 +1,7 @@
 {
-  "web": 124,
+  "web": 125,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "10 big updates: Rival towers, Dice board, Boss Rush, Seasons, Pipelines, Breeding lab, Pet skills & bonds, Dimensions, Stage editor 2.0 and a 50-board Story campaign – all in the 🎒 menu."
+  "notes": "Auto drop speed limit that adjusts itself, and 16 new seasonal music tracks (winter, spring, summer, autumn) that change automatically with the season."
 }
