@@ -1,0 +1,22 @@
+/* ============ util.js – small shared helpers ============ */
+const $ = id => document.getElementById(id);
+function rng(seed){ let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const SUFFIX = ["", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc"];
+function fmt(n){
+  if (!isFinite(n)) return "∞";
+  if (n < 0) return "-" + fmt(-n);
+  if (n < 1000) return n < 10 && n % 1 ? n.toFixed(1) : Math.floor(n).toString();
+  const e = Math.floor(Math.log10(n) / 3);
+  let s;
+  if (e < SUFFIX.length) s = SUFFIX[e];
+  else { const k = e - SUFFIX.length; s = String.fromCharCode(97 + Math.floor(k / 26) % 26) + String.fromCharCode(97 + k % 26); } /* aa, ab, … */
+  const v = n / Math.pow(10, e * 3);
+  return (v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2)) + s;
+}
+const money = n => "$" + fmt(n);
+function fmtTime(s){ s = Math.max(0, Math.round(s)); if (s < 60) return s + "s"; if (s < 3600) return Math.floor(s / 60) + "m " + (s % 60) + "s"; const h = Math.floor(s / 3600); return h < 48 ? h + "h " + Math.floor(s % 3600 / 60) + "m" : Math.floor(h / 24) + "d " + (h % 24) + "h"; }
+const dayKey = () => { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
+const worldOf = L => Math.floor((L - 1) / WORLD_LEN);         /* 0-based world index */
+const isBoss = L => L % WORLD_LEN === 0;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));

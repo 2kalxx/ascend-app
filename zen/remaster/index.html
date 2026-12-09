@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0e0f12"><title>Zen Drop Remastered</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0b0c0f;color:#f2f3f5;font:14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+#app{position:relative;height:100%;max-width:600px;margin:0 auto;display:flex;flex-direction:column;background:#0e0f12;box-shadow:0 0 60px #000}
+#hud{padding:8px 10px 6px;padding-top:max(8px,env(safe-area-inset-top));background:linear-gradient(#17181d,#121317);border-bottom:1px solid #23252c;z-index:3}
+.r1{display:flex;align-items:center;gap:8px}
+#cash{font-size:24px;font-weight:900;letter-spacing:-.5px}
+#rate{color:#9fe870;font-weight:800;font-size:12px}
+.cur{margin-left:auto;display:flex;gap:6px}
+.cur span{background:#22242b;border-radius:999px;padding:3px 9px;font-weight:800;font-size:13px}
+.r2{display:flex;gap:8px;align-items:center;margin-top:3px;font-size:12px;color:#aab0bb}
+#stageN{font-weight:800;color:#fff}
+#goal{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#goal b{color:#ffe066}
+#stage{position:relative;flex:1;min-height:0}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#fab{position:absolute;left:10px;right:10px;bottom:10px;display:flex;gap:8px;z-index:2}
+.unl{flex:1;border:0;border-radius:14px;padding:12px 10px;font:800 14px system-ui;background:#2a2d35;color:#c9ccd4;box-shadow:0 4px 18px #0008}
+.unl.ok{background:linear-gradient(#ffe066,#ffc400);color:#1a1405;animation:pulse 1.4s infinite}
+.unl.boss{background:linear-gradient(#ff6a4a,#d8301a);color:#fff}
+.unl.done{background:#2e5a35;color:#fff}
+.unl small{font-weight:600;opacity:.8}
+@keyframes pulse{50%{transform:scale(1.02)}}
+#follow{width:52px;border:0;border-radius:14px;background:#2a2d35;color:#fff;font-size:20px;box-shadow:0 4px 18px #0008}
+#follow.on{background:#3a6dff}
+#nav{display:flex;background:#121317;border-top:1px solid #23252c;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+#nav button{flex:1;border:0;background:none;color:#8a909c;padding:8px 0 7px;font-size:20px;position:relative}
+#nav button small{display:block;font-size:10.5px;font-weight:700;margin-top:1px}
+#nav button.on{color:#fff}#nav button.on small{color:#ffe066}
+#nav button.lock{opacity:.45}
+#nav i{position:absolute;top:6px;right:calc(50% - 18px);width:9px;height:9px;border-radius:50%;background:#ff4a5a}
+#sheet{position:absolute;left:0;right:0;bottom:0;height:64%;background:#16171c;border-radius:18px 18px 0 0;box-shadow:0 -10px 40px #000a;transform:translateY(105%);transition:transform .22s ease;z-index:4;display:flex;flex-direction:column}
+#sheet.on{transform:none}
+.sh-head{display:flex;align-items:center;padding:12px 14px 8px;font-size:16px}
+.sh-head b{flex:1}
+.x{border:0;background:#2a2d35;color:#fff;border-radius:10px;width:34px;height:34px;font-size:15px}
+.sh-body{overflow:auto;padding:0 12px 16px;flex:1}
+.seg{display:flex;gap:4px;margin-bottom:8px}
+.seg button{flex:1;border:0;border-radius:9px;padding:7px;background:#23252c;color:#c9ccd4;font-weight:800}
+.seg button.on{background:#ffe066;color:#1a1405}
+.crow{display:flex;align-items:center;gap:8px;background:#1e2026;border-radius:12px;padding:8px;margin-bottom:6px}
+.dot{width:26px;height:26px;border-radius:50%;flex:none;box-shadow:inset 0 -3px 0 #0003}
+.cinfo{flex:1;min-width:0}.cinfo b{display:block}.cinfo small{display:block;color:#9aa0aa;font-size:11px}.cinfo .ms{color:#c9a8ff}
+.bb{border:0;border-radius:10px;background:#2a2d35;color:#8a909c;font:700 11px system-ui;padding:6px 8px;min-width:84px}
+.bb b{font-size:12.5px}.bb.ok{background:#3fb950;color:#fff}.bb:disabled{opacity:.5}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:12px;margin-top:8px;font:800 14px system-ui;background:#ffe066;color:#1a1405}
+.btn.g{background:#2a2d35;color:#e6e8ee}.btn.red{background:#5a1c1c;color:#fff}
+.note{color:#9aa0aa;font-size:12.5px}
+.kmap{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:radial-gradient(#2a4a2a,#18241a);padding:10px;border-radius:14px}
+.kb{border:0;border-radius:12px;background:#2c4a30;color:#fff;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.kb .ki{font-size:30px}.kb .kn{font-weight:800;font-size:11.5px}.kb .kl{font-size:10.5px;color:#ffe066;font-weight:800}
+.kb.sel{outline:3px solid #ffe066}.kb.lock{filter:grayscale(1);opacity:.55}.kb.soon{background:#2a2d35;opacity:.6}.kb.soon .kl{color:#9aa0aa}
+.kdet{background:#1e2026;border-radius:12px;padding:10px;margin-top:10px}.kdet p{margin:6px 0}
+.ascTop{display:flex;gap:10px;align-items:center}.ascTop>div{flex:1}.ascTop b{font-size:20px}.ascTop small{display:block;color:#9aa0aa}.ascTop .btn{width:auto;margin:0}
+.tree{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.br{display:flex;flex-direction:column;align-items:stretch}
+.brh{text-align:center;font-weight:900;font-size:11px;color:#c9a8ff;margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
+.link{width:3px;height:12px;background:#33363e;margin:0 auto}.link.on{background:#c9a8ff}
+.node{border:0;border-radius:12px;background:#22242b;color:#fff;padding:7px 4px;position:relative;font:11px system-ui;display:flex;flex-direction:column;align-items:center;gap:1px}
+.node span{font-size:22px}.node b{font-size:11px}.node small{color:#9aa0aa;font-size:9.5px;min-height:24px}.node em{font-style:normal;font-weight:800;color:#c9a8ff}.node i{position:absolute;top:4px;right:6px;font-style:normal;font-size:9px;color:#9aa0aa}
+.node.ok{background:#3a2a5a;box-shadow:0 0 0 2px #c9a8ff}.node.max{background:#2e3a2e}.node.max em{color:#9fe870}.node.lock{opacity:.45}
+.wrow{display:flex;align-items:center;gap:10px;background:#1e2026;border-radius:12px;padding:8px 10px;margin-bottom:6px}.wrow.dim{opacity:.5}
+.wi{font-size:26px}.wrow div{flex:1}.wrow small{display:block;color:#9aa0aa;font-size:11px}.wb{font-weight:800;font-size:12px}
+.mrow{display:flex;align-items:center;justify-content:space-between;padding:10px 2px;border-bottom:1px solid #23252c}.mrow small{display:block;color:#9aa0aa;font-size:11px}
+.tg{width:46px;height:26px;border-radius:999px;border:0;background:#3a3d46;position:relative}.tg::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}.tg.on{background:#3fb950}.tg.on::after{left:23px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}.stats div{background:#1e2026;border-radius:10px;padding:8px;text-align:center}.stats b{display:block;font-size:15px}.stats small{color:#9aa0aa;font-size:10.5px}
+#modal{position:absolute;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:9;padding:20px}
+#modal.on{display:flex}
+.mbox{background:#1a1b21;border-radius:18px;padding:18px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 60px #000;animation:pop .25s}
+.mbox h2{margin:4px 0 6px}.mbox p{color:#c9ccd4}.mbox .big{font-size:52px}.mbox .gift{background:#2a2410;border-radius:12px;padding:8px;color:#ffe066}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+#toasts{position:absolute;top:84px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:6px;z-index:8;pointer-events:none}
+.toast{background:#22242bee;border-radius:999px;padding:7px 14px;font-weight:700;font-size:13px;box-shadow:0 6px 20px #0008;transition:opacity .4s,transform .4s}
+.toast.out{opacity:0;transform:translateY(-10px)}
+@media (min-width:900px){#app{border-left:1px solid #23252c;border-right:1px solid #23252c}}
+</style></head><body>
+<div id="app">
+ <div id="hud"><div class="r1"><div><div id="cash">$0</div><div id="rate">$0/s</div></div><div class="cur"><span>💎 <b id="gems">0</b></span><span id="essW">✨ <b id="ess">0</b></span></div></div>
+  <div class="r2"><span id="stageN"></span><span id="goal"></span></div></div>
+ <div id="stage"><canvas id="cv"></canvas><div id="fab"><button id="unl" class="unl"></button><button id="follow" title="Follow the newest stage">📍</button></div><div id="sheet"></div><div id="toasts"></div></div>
+ <nav id="nav"><button data-n="tower" class="on">🗼<small>Tower</small></button><button data-n="up">⬆️<small>Upgrades</small><i style="display:none"></i></button><button data-n="kd">🏰<small>Kingdom</small></button><button data-n="menu">⚙️<small>Menu</small></button></nav>
+ <div id="modal"></div>
+</div>
+<script>
+(()=>{"use strict";
+/* ---- config.js ---- */
+/* ============ config.js – every balance number of Zen Drop Remastered lives here ============
+   Tuned with tools/sim.mjs (plays the first hours greedily and prints when stages, bosses and ascensions happen). */
+const ZDR_VERSION = 1;
+const SAVE_KEY = "zdr_save_v1";
+const W = 360;            /* world width in world px (the canvas scales it to the screen) */
+const STAGE_H = 900;      /* every stage is the same height */
+const STAGES = 1000, WORLD_LEN = 50;
+const GATE_Y = [300, 620];/* local y of the two gate rows on every stage */
+const BALL_R = 6;
+
+const BAL = {
+  stageMult: 1.3,        /* each stage's gates pay ×1.32 more than the stage above */
+  stageTime: L => 8 + 0.22 * Math.pow(L, 1.65),  /* seconds a reference player (no ascension, spends half on upgrades) needs per stage – tools/calib.cjs turns this into src/prices.js */
+  bossHpSec: 75,          /* a boss has as much HP as ~75 s of that stage's income at the moment it is reached */
+  colorUnlock: [1, 3, 8, 15, 25, 40, 60, 90],          /* stage needed to buy each colour */
+  colorPrice:  [0, 60, 4e3, 1.5e6, 4e9, 2e14, 1e20, 5e27],
+  colorVal:    [1, 6, 40, 300, 2500, 2.2e4, 2e5, 2e6],  /* base value per gate pass */
+  valCost0:    [5, 50, 3e3, 1e6, 3e9, 1.5e14, 8e19, 4e27],
+  valCostGrow: 1.16, valStep: 0.1, valMilestone: 25, valMilestoneMult: 2, /* every 25 levels ×2 */
+  rateCost0:   [10, 120, 8e3, 3e6, 8e9, 4e14, 2e20, 1e28],
+  rateCostGrow: 1.6, rateMax: 30, rate0: 1.2, rateStep: 1.1, /* drops per second per stage: 1.2 × 1.1^lv */
+  gemEvery: 10, gemStage: 2, gemBoss: 25, gemDaily: 5,
+  essNeed: 50,            /* first ascension needs stage 50 (the first boss) */
+  essFormula: best => best < 50 ? 0 : Math.floor(Math.pow(best / 25, 2.2)),
+  essIncome: 0.05,        /* every unspent essence: +5% income */
+  offlineBase: 2, offlineRate: 0.5, /* hours, share of income */
+  visCap: 420,            /* max simulated balls on screen; extra drops become a value bonus (income stays the same) */
+};
+
+/* 20 worlds × 50 stages – each world changes the physics a little and ends with a boss */
+const WORLDS = [
+  ["🌿","Garden","#7fc45a","#16261a",{}],
+  ["🏜️","Desert","#e8b765","#2a2214",{drag:0.35}],
+  ["🧊","Ice","#9fe6ff","#14222c",{fric:0.0,bounce:0.25}],
+  ["🌋","Volcano","#ff6a3a","#2c1410",{lava:1}],
+  ["🌊","Ocean","#5ab8ff","#0f1e2e",{drag:0.6,grav:0.8}],
+  ["⚙️","Factory","#d8904c","#221a12",{spin:1.5}],
+  ["🍬","Candy","#ff8ad8","#2a1424",{bounce:0.75}],
+  ["🌌","Space","#c690ff","#140f26",{grav:0.55}],
+  ["⛈️","Storm","#ffd24a","#1a1a22",{wind:60}],
+  ["👑","Palace","#ffd400","#2a2410",{gold:2}],
+  ["🌴","Jungle","#a8d84a","#142414",{wind:35}],
+  ["⏰","Clockwork","#e6b450","#221c12",{spin:2}],
+  ["💎","Crystal","#ff9ef0","#24142a",{bounce:0.6}],
+  ["🐚","Deep Sea","#4ad8c8","#0c1e22",{drag:0.7,grav:0.75}],
+  ["🌙","Moon","#f0e6d0","#1a1a20",{grav:0.45}],
+  ["☁️","Sky Isles","#bfe4ff","#16202c",{grav:0.7,wind:40}],
+  ["🔥","Inferno","#ff4a2a","#2a0e0c",{lava:2}],
+  ["❄️","Glacier","#dff6ff","#121c24",{fric:0.0,bounce:0.3}],
+  ["🌈","Aurora","#7affc8","#0e1e1c",{gold:2,bounce:0.55}],
+  ["✨","Zenith","#ffffff","#141418",{gold:3,spin:2}],
+];
+const BOSSES = [["🐲","Hedge Dragon"],["🗿","Sand Golem"],["☃️","Frost Titan"],["👹","Magma King"],["🐙","Kraken"],["🤖","Iron Colossus"],["🍭","Sugar Queen"],["👁️","Void Eye"],["🦅","Thunder Roc"],["🤴","Golden Emperor"],
+  ["🐍","Vine Serpent"],["🕰️","Gear Warden"],["🔮","Crystal Hydra"],["🦈","Abyss Shark"],["🌝","Lunar Golem"],["🦚","Sky Sovereign"],["😈","Inferno Lord"],["🐻‍❄️","Glacier Bear"],["🦄","Aurora Spirit"],["🌟","The Zenith"]];
+const COLORS = [["White","#f4f4f4"],["Cyan","#3fd6e8"],["Lime","#a6e33b"],["Orange","#ff9f1c"],["Purple","#b86bff"],["Pink","#ff6bb5"],["Gold","#ffd400"],["Prism","rainbow"]];
+
+/* Kingdom: the hub. Every building is a feature; levels cost gems. */
+const BUILDINGS = [
+  {id:"castle", ic:"🏰", name:"Castle", max:10, cost:l=>10*Math.pow(2,l), need:20, d:l=>`Gems from milestones and bosses +${25*l}%`, eff:l=>1+0.25*l},
+  {id:"forge",  ic:"🔨", name:"Forge",  max:20, cost:l=>8*Math.pow(1.6,l), need:20, d:l=>`All ball values +${25*l}%`, eff:l=>1+0.25*l},
+  {id:"mint",   ic:"🏦", name:"Mint",   max:10, cost:l=>6*Math.pow(1.7,l), need:20, d:l=>`Offline: ${BAL.offlineBase+2*l} h at ${Math.round(100*Math.min(1,BAL.offlineRate+0.05*l))}% income`},
+  {id:"workshop",ic:"🛠️",name:"Workshop",max:3, cost:l=>[15,60,200][l]||1e9, need:30, d:l=>["Nothing automated yet","Auto-unlocks the next stage when you can afford it","…and auto-buys colour value upgrades","…and auto-buys drop speed upgrades"][l]},
+  {id:"obs",    ic:"🔭", name:"Observatory", max:1, cost:()=>0, need:50, needBoss:1, d:()=>"Opens the Ascension tree", open:"asc"},
+  {id:"arena",  ic:"🏟️", name:"Arena",  max:1, cost:()=>0, need:20, d:()=>"Your journey: worlds, bosses and records", open:"worlds"},
+  {id:"rift",   ic:"🌀", name:"Rift Gate", soon:"R2", d:()=>"Timed dungeon runs – coming in Remastered R2"},
+  {id:"kennel", ic:"🐾", name:"Kennel", soon:"R2", d:()=>"Pets that work your stages – coming in Remastered R2"},
+  {id:"plaza",  ic:"🎪", name:"Event Plaza", soon:"R3", d:()=>"One rotating seasonal event with its own shop – coming in Remastered R3"},
+];
+
+/* Ascension tree: 4 branches, bought with essence, kept forever */
+const ASC = [
+  {id:"val", br:0, ic:"💵", name:"Value",       max:25, cost:l=>Math.ceil(2*Math.pow(1.5,l)), d:l=>`All values ×${Math.pow(1.5,l).toFixed(2)}`},
+  {id:"spd", br:0, ic:"⏩", name:"Drop speed",  max:10, cost:l=>Math.ceil(3*Math.pow(1.7,l)), d:l=>`All drop rates ×${(1+0.1*l).toFixed(1)}`, req:"val"},
+  {id:"gold",br:0, ic:"🟡", name:"Golden pegs", max:10, cost:l=>Math.ceil(4*Math.pow(1.6,l)), d:l=>`Gold pegs pay ×${1+l}`, req:"spd"},
+  {id:"head",br:1, ic:"🚀", name:"Head start",  max:5,  cost:l=>[3,10,30,90,250][l], d:l=>`Start every ascension at stage ${[1,5,10,20,30,40][l]}`},
+  {id:"cheap",br:1,ic:"🏷️", name:"Bargains",    max:10, cost:l=>Math.ceil(3*Math.pow(1.6,l)), d:l=>`Stages cost −${5*l}%`, req:"head"},
+  {id:"boss",br:1, ic:"⚔️", name:"Boss slayer", max:10, cost:l=>Math.ceil(5*Math.pow(1.5,l)), d:l=>`Boss HP −${6*l}%`, req:"cheap"},
+  {id:"gem", br:2, ic:"💎", name:"Gem finder",  max:10, cost:l=>Math.ceil(4*Math.pow(1.6,l)), d:l=>`Gems +${20*l}%`},
+  {id:"off", br:2, ic:"🌙", name:"Night shift", max:5,  cost:l=>Math.ceil(5*Math.pow(2,l)), d:l=>`Offline +${2*l} h`, req:"gem"},
+  {id:"ess", br:2, ic:"✨", name:"Deep roots",  max:10, cost:l=>Math.ceil(8*Math.pow(1.7,l)), d:l=>`Essence from ascending +${15*l}%`, req:"off"},
+  {id:"cap", br:3, ic:"🫧", name:"Bigger tower",max:5,  cost:l=>Math.ceil(6*Math.pow(2,l)), d:l=>`Unspent essence gives +${5+l}% each`},
+  {id:"auto",br:3, ic:"🤖", name:"Autopilot",   max:1,  cost:()=>40, d:()=>"Workshop automation works from the first second of every run", req:"cap"},
+];
+const ASC_BR = ["Power","Progress","Riches","Mastery"];
+
+/* ---- util.js ---- */
+/* ============ util.js – small shared helpers ============ */
+const $ = id => document.getElementById(id);
+function rng(seed){ let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const SUFFIX = ["", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc"];
+function fmt(n){
+  if (!isFinite(n)) return "∞";
+  if (n < 0) return "-" + fmt(-n);
+  if (n < 1000) return n < 10 && n % 1 ? n.toFixed(1) : Math.floor(n).toString();
+  const e = Math.floor(Math.log10(n) / 3);
+  let s;
+  if (e < SUFFIX.length) s = SUFFIX[e];
+  else { const k = e - SUFFIX.length; s = String.fromCharCode(97 + Math.floor(k / 26) % 26) + String.fromCharCode(97 + k % 26); } /* aa, ab, … */
+  const v = n / Math.pow(10, e * 3);
+  return (v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2)) + s;
+}
+const money = n => "$" + fmt(n);
+function fmtTime(s){ s = Math.max(0, Math.round(s)); if (s < 60) return s + "s"; if (s < 3600) return Math.floor(s / 60) + "m " + (s % 60) + "s"; const h = Math.floor(s / 3600); return h < 48 ? h + "h " + Math.floor(s % 3600 / 60) + "m" : Math.floor(h / 24) + "d " + (h % 24) + "h"; }
+const dayKey = () => { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
+const worldOf = L => Math.floor((L - 1) / WORLD_LEN);         /* 0-based world index */
+const isBoss = L => L % WORLD_LEN === 0;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+/* ---- save.js ---- */
+/* ============ save.js – one versioned save, migrations in one place ============ */
+const SAVE_V = 1;
+function freshState(){
+  return {
+    sv: SAVE_V, created: Date.now(), last: Date.now(),
+    cash: 0, total: 0, runTotal: 0, gems: 0, ess: 0, essTot: 0, ascN: 0,
+    unlocked: 1, runBest: 1, best: 1,
+    colors: COLORS.map((_, i) => ({ on: i === 0, val: 0, rate: 0 })),
+    boss: { hp: 0, max: 0, L: 0 }, bossDone: 0, bossEver: 0,   /* bossDone: bosses beaten this run, bossEver: all time */
+    asc: {}, bld: {},
+    seen: {}, tut: 0, daily: "",
+    opt: { sound: 1, music: 1, follow: 1, buy: 1 },
+    stats: { drops: 0, gates: 0, play: 0 },
+  };
+}
+/* Every future save change gets one entry here: MIGRATIONS[n] turns a version-n save into version n+1. */
+const MIGRATIONS = [];
+function migrate(s){
+  const f = freshState();
+  for (let v = s.sv || 0; v < SAVE_V; v++) if (MIGRATIONS[v]) MIGRATIONS[v](s);
+  /* fill any missing field from a fresh save so new fields never crash old saves */
+  for (const k in f) if (s[k] === undefined || s[k] === null || typeof s[k] !== typeof f[k]) s[k] = f[k];
+  for (const k in f.opt) if (s.opt[k] === undefined) s.opt[k] = f.opt[k];
+  if (!Array.isArray(s.colors) || s.colors.length !== COLORS.length) s.colors = f.colors;
+  s.colors.forEach((c, i) => { c.val = c.val | 0; c.rate = c.rate | 0; c.on = !!c.on || i === 0; });
+  s.unlocked = clamp(s.unlocked | 0, 1, STAGES);
+  s.sv = SAVE_V;
+  return s;
+}
+function loadState(){
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); } catch (e) { s = null; }
+  if (!s || typeof s !== "object") { s = freshState(); s.isNew = 1; }
+  return migrate(s);
+}
+let saveT = 0;
+function saveState(force){
+  if (window.__zdrNoSave) return;
+  const n = Date.now(); if (!force && n - saveT < 4000) return; saveT = n;
+  S.last = n;
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {}
+}
+/* one-time gift for players of the classic Zen Drop: their best stage turns into gems and essence */
+function classicBonus(){
+  try {
+    const c = JSON.parse(localStorage.getItem("zen_state_v3") || "null");
+    const best = c && (c.best || c.unlocked) || 0;
+    if (best < 2) return null;
+    return { best, gems: Math.min(400, 5 + Math.floor(best / 10) * 4), ess: Math.min(150, Math.floor(Math.pow(best / 25, 1.5))) };
+  } catch (e) { return null; }
+}
+
+/* ---- physics.js ---- */
+/* ============ physics.js – fixed-step ball physics ============
+   Balls never touch each other (so they can never jam), only pegs, ramps and spinners. Only stages on screen
+   are simulated ball by ball; every other stage pays what its balls earn on average (measured by presim). */
+const GRAV = 980, VMAX = 560;
+function newBall(s, c, m, rr){
+  const R = rr || Math.random;
+  return { L: s.L, x: 24 + R() * (W - 48), y: 24 + R() * 16, vx: (R() - 0.5) * 40, vy: 0, c, m: m || 1, gh: 0, slow: 0, sy: 0, py: 0, done: 0, fl: 0 };
+}
+/* moves one ball one step; returns the gate multiplier it crossed this step (0 if none) */
+function moveBall(b, s, dt, t){
+  const fx = s.fx, g = GRAV * (fx.grav || 1);
+  b.vy += g * dt;
+  if (fx.wind) b.vx += fx.wind * Math.sin(t * 0.8 + s.L) * dt;
+  if (fx.drag){ const k = 1 - fx.drag * dt; b.vx *= k; b.vy *= k; }
+  const sp = Math.hypot(b.vx, b.vy); if (sp > VMAX){ b.vx *= VMAX / sp; b.vy *= VMAX / sp; }
+  b.py = b.y; b.x += b.vx * dt; b.y += b.vy * dt;
+  const e0 = fx.bounce !== undefined ? fx.bounce : 0.45, fr = fx.fric !== undefined ? fx.fric : 0.04;
+  /* side walls */
+  if (b.x < BALL_R){ b.x = BALL_R; if (b.vx < 0) b.vx = -b.vx * e0; }
+  else if (b.x > W - BALL_R){ b.x = W - BALL_R; if (b.vx > 0) b.vx = -b.vx * e0; }
+  /* statics in this ball's row */
+  const ri = Math.floor(b.y / 30), row = s.rows[ri];
+  if (row) for (let k = 0; k < row.length; k++){
+    const o = row[k];
+    if (o.t === 0){
+      const dx = b.x - o.x, dy = b.y - o.y, R = o.r + BALL_R, d2 = dx * dx + dy * dy;
+      if (d2 < R * R){ const d = Math.sqrt(d2) || 0.01, nx = dx / d, ny = dy / d; b.x = o.x + nx * R; b.y = o.y + ny * R;
+        const vn = b.vx * nx + b.vy * ny;
+        if (vn < 0){ const e = o.bump ? 1.05 : e0; b.vx -= (1 + e) * vn * nx; b.vy -= (1 + e) * vn * ny; b.vx *= 1 - fr; if (o.bump){ const s2 = Math.hypot(b.vx, b.vy); if (s2 < 260){ b.vx *= 260 / (s2 || 1); b.vy *= 260 / (s2 || 1); } }
+          o.lit = 1; if (o.gold && b.lg !== o && b.gh < 6){ b.lg = o; b.gh++; if (HOOK.gold && !b.sim) HOOK.gold(b, s, o); } }
+      }
+    } else {
+      collideSeg(b, o.x1, o.y1, o.x2, o.y2, o.w / 2, 0, 0, e0, fr, o);
+    }
+  }
+  /* spinners: rotating bars (plus = two bars) */
+  for (let k = 0; k < s.spins.length; k++){
+    const p = s.spins[k]; if (Math.abs(b.y - p.y) > p.len + 12) continue;
+    const a = p.a0 + p.om * t, arms = p.kind === "plus" ? 2 : 1;
+    for (let j = 0; j < arms; j++){ const aa = a + j * Math.PI / 2, cx = Math.cos(aa) * p.len, cy = Math.sin(aa) * p.len;
+      collideSeg(b, p.x - cx, p.y - cy, p.x + cx, p.y + cy, p.w / 2, p.om, p, 0.5, 0.02, null); }
+  }
+  /* stuck guard: a ball that makes no progress downwards for 1.5 s hops past whatever holds it */
+  b.slow += dt; if (b.slow > 1.5){ if (b.y - b.sy < 10){ b.y += 24; b.x = clamp(b.x + (b.x < W / 2 ? 30 : -30), BALL_R, W - BALL_R); b.vy = 60; b.vx = 0; } b.slow = 0; b.sy = b.y; }
+  /* gates and the collector */
+  let pay = 0;
+  for (let k = 0; k < s.gates.length; k++){ const gg = s.gates[k]; if (b.py < gg.y && b.y >= gg.y) pay += laneAt(gg, b.x); }
+  if (b.y > STAGE_H - 22) b.done = 1;
+  return pay;
+}
+function collideSeg(b, x1, y1, x2, y2, hw, om, piv, e0, fr, o){
+  const dx = x2 - x1, dy = y2 - y1, l2 = dx * dx + dy * dy || 1;
+  const t = clamp(((b.x - x1) * dx + (b.y - y1) * dy) / l2, 0, 1), qx = x1 + dx * t, qy = y1 + dy * t;
+  const ex = b.x - qx, ey = b.y - qy, R = hw + BALL_R, d2 = ex * ex + ey * ey;
+  if (d2 >= R * R) return;
+  const d = Math.sqrt(d2) || 0.01; let nx = ex / d, ny = ey / d;
+  if (d2 < 0.0001){ nx = -dy / Math.sqrt(l2); ny = dx / Math.sqrt(l2); if (ny > 0){ nx = -nx; ny = -ny; } }
+  b.x = qx + nx * R; b.y = qy + ny * R;
+  let svx = 0, svy = 0; if (om){ svx = -om * (qy - piv.y); svy = om * (qx - piv.x); }
+  const rvx = b.vx - svx, rvy = b.vy - svy, vn = rvx * nx + rvy * ny;
+  if (vn < 0){ b.vx -= (1 + e0) * vn * nx; b.vy -= (1 + e0) * vn * ny;
+    const tx = -ny, ty = nx, vt = (b.vx - svx) * tx + (b.vy - svy) * ty; b.vx -= fr * vt * tx; b.vy -= fr * vt * ty; if (o) o.lit = 1; }
+}
+const HOOK = { gold: null };
+
+/* ---- world.js ---- */
+/* ============ world.js – builds each of the 1000 stages from its number (same stage every time) ============
+   A stage is 900 px tall: a dropper at the top, three bands of machines, two gate rows split into
+   multiplier lanes (×1 … ×10) and a collector at the bottom. Machines decide which lanes the balls reach. */
+const STG = [];
+const getStage = L => STG[L] || (STG[L] = buildStage(L));
+const BANDS = [[70, 270], [340, 590], [650, 860]];
+function buildStage(L){
+  const r = rng(L * 7919 + 17), w = worldOf(L), fx = WORLDS[w][4], y0 = (L - 1) * STAGE_H, boss = isBoss(L);
+  const s = { L, y0, w, fx, boss, pegs: [], segs: [], spins: [], gates: [], rows: [], F: 0, Fn: 0, Fsum: 0, acc: new Float64Array(COLORS.length), bank: new Float64Array(COLORS.length), n: 0 };
+  const peg = (x, y, rad, o) => {
+    if (x - rad < 2 * BALL_R + 6 || x + rad > W - 2 * BALL_R - 6) return;
+    for (const p of s.pegs) { const g = Math.hypot(p.x - x, p.y - y) - p.r - rad; if (g < 2 * BALL_R + 6) return; } /* never leave a gap a ball could get wedged in */
+    for (const q of s.segs) if (segDist(x, y, q) - q.w / 2 - rad < 2 * BALL_R + 6) return;
+    s.pegs.push(Object.assign({ x, y, r: rad, lit: 0 }, o || {}));
+  };
+  const seg = (x1, y1, x2, y2, wd) => s.segs.push({ x1, y1, x2, y2, w: wd || 8, lit: 0 });
+  const spin = (x, y, len, om, kind) => s.spins.push({ x, y, len, om: om * (fx.spin || 1), a0: r() * 6, kind: kind || "bar", w: 8 });
+  const goldP = () => r() < 0.12 + 0.04 * (fx.gold || 0) + 0.08 * (fx.lava || 0);
+  /* ---- band patterns ---- */
+  const P = {
+    pegs(a, b){ const dx = 38 + Math.floor(r() * 3) * 6, dy = 32 + Math.floor(r() * 3) * 4, off = r() * dx;
+      for (let y = a + 14, i = 0; y < b - 8; y += dy, i++) for (let x = (i % 2 ? dx / 2 : 0) + off % dx; x < W; x += dx) peg(x, y, 4.5, goldP() ? { gold: 1 } : null); },
+    funnel(a, b){ const cx = 110 + r() * 140, neck = 56 + r() * 20, h = Math.min(b - a - 40, 150);
+      seg(0, a + 10, cx - neck / 2, a + 10 + h); seg(W, a + 10, cx + neck / 2, a + 10 + h);
+      peg(cx, a + h + 60, 9, { bump: 1 }); P.sprinkle(a + h + 90, b); },
+    zigzag(a, b){ const n = (b - a) > 220 ? 2 : 1, step = (b - a) / n; for (let i = 0; i < n; i++){ const left = (i + (L % 2)) % 2 === 0, y = a + 14 + i * step, x2 = left ? 250 : 110;
+        if (left) seg(0, y, x2, y + 0.42 * x2); else seg(W, y, x2, y + 0.42 * (W - x2)); }
+      P.sprinkle(a + step * n - 30, b); },
+    spinners(a, b){ const n = 2 + (r() < 0.5 ? 1 : 0), y = (a + b) / 2, sp = W / (n + 1);
+      for (let i = 1; i <= n; i++) spin(sp * i, y, 34 + r() * 10, (i % 2 ? 1 : -1) * (1.2 + r() * 1.2), r() < 0.3 ? "plus" : "bar");
+      P.sprinkleRow(a + 16); P.sprinkleRow(b - 16); },
+    bumpers(a, b){ const n = 3 + Math.floor(r() * 3); for (let i = 0; i < n * 3 && s.pegs.length < 400; i++) peg(30 + r() * (W - 60), a + 20 + r() * (b - a - 40), 12 + r() * 4, { bump: 1 }); P.sprinkle(a, b); },
+    split(a, b){ /* a roof that splits the stream, then two lanes */ const cx = 120 + r() * 120; seg(cx - 70, a + 70, cx, a + 20); seg(cx, a + 20, cx + 70, a + 70);
+      seg(cx, a + 100, cx, b - 30, 6); P.sprinkle(a + 90, b); },
+    sprinkle(a, b){ for (let y = a + 12; y < b - 10; y += 40) P.sprinkleRow(y); },
+    sprinkleRow(y){ const dx = 46, off = r() * dx; for (let x = off; x < W; x += dx) if (r() < 0.6) peg(x, y, 4.5, goldP() ? { gold: 1 } : null); },
+  };
+  const pool = L <= 3 ? ["pegs"] : L <= 10 ? ["pegs", "funnel", "zigzag", "pegs"] : ["pegs", "funnel", "zigzag", "spinners", "bumpers", "split"];
+  for (const [a, b] of BANDS) P[boss ? "pegs" : pool[Math.floor(r() * pool.length)]](a, b);
+  /* ---- gate rows: lanes with multipliers; the world's gold bonus lifts them ---- */
+  for (const gy of GATE_Y){
+    const n = 3 + Math.floor(r() * 3), cuts = [0]; for (let i = 1; i < n; i++) cuts.push(Math.round(W * (i / n + (r() - 0.5) * 0.08))); cuts.push(W);
+    const lanes = []; const top = Math.floor(r() * n);
+    for (let i = 0; i < n; i++){ const d = Math.abs(i - top); let m = d === 0 ? (L < 5 ? 3 : [3, 5, 5, 10][Math.floor(r() * 4)]) : d === 1 ? 2 : 1; if (fx.gold) m *= 1 + 0.25 * fx.gold; lanes.push({ x0: cuts[i], x1: cuts[i + 1], m }); }
+    s.gates.push({ y: gy, lanes });
+  }
+  /* ---- spatial rows so the physics only checks what is near a ball ---- */
+  for (let i = 0; i < Math.ceil(STAGE_H / 30); i++) s.rows.push([]);
+  const add = (o, t, ya, yb) => { for (let i = Math.max(0, Math.floor((ya - BALL_R - 4) / 30)); i <= Math.min(s.rows.length - 1, Math.floor((yb + BALL_R + 4) / 30)); i++) s.rows[i].push(o); };
+  s.pegs.forEach(p => { p.t = 0; add(p, 0, p.y - p.r, p.y + p.r); });
+  s.segs.forEach(q => { q.t = 1; add(q, 1, Math.min(q.y1, q.y2) - q.w, Math.max(q.y1, q.y2) + q.w); });
+  s.F = presim(s);
+  return s;
+}
+function segDist(px, py, q){ const dx = q.x2 - q.x1, dy = q.y2 - q.y1, t = clamp(((px - q.x1) * dx + (py - q.y1) * dy) / (dx * dx + dy * dy || 1), 0, 1); return Math.hypot(px - (q.x1 + dx * t), py - (q.y1 + dy * t)); }
+/* lane multiplier at x for a gate row */
+function laneAt(g, x){ for (const l of g.lanes) if (x >= l.x0 && x < l.x1) return l.m; return 1; }
+/* drop 48 test balls through the stage without drawing to learn what one ball earns on average (in "gate units") */
+function presim(s){
+  const balls = [], rr = rng(s.L * 31 + 5); let sum = 0;
+  for (let i = 0; i < 48; i++){ const b = newBall(s, 0, 1, rr); b.sim = 1; balls.push(b); }
+  let t = 0, gh = 0, tf = 0, n = 0;
+  while (balls.length && t < 40){
+    t += 1 / 60;
+    for (let i = balls.length - 1; i >= 0; i--){ const b = balls[i]; const ev = moveBall(b, s, 1 / 60, t); if (ev) sum += ev; if (b.done){ gh += b.gh; tf += t; n++; balls.splice(i, 1); } }
+  }
+  s.Fh = gh / 48; s.fall = n ? tf / n : 8; s.lost = 48 - n;
+  return sum / 48 || 3;
+}
+
+/* ---- prices.js ---- */
+/* generated by tools/calib.cjs – stage prices as log10($) for stages 1…1000 */
+const PRICE_LOG = [0,0,1.33,1.837,2.344,3.092,3.993,4.538,5.183,5.679,5.948,6.387,6.799,7.081,7.318,7.537,7.976,8.385,8.668,8.901,9.11,9.403,9.72,9.951,10.142,10.324,10.591,10.731,11.089,11.421,11.619,11.78,11.948,12.17,12.366,12.52,12.718,12.932,13.117,13.272,13.412,13.625,13.841,13.995,14.181,14.491,14.629,14.756,15.034,15.299,15.504,15.647,15.815,15.966,16.116,16.244,16.368,16.508,16.63,16.785,17.036,17.276,17.464,17.656,17.815,17.953,18.153,18.29,18.432,18.609,18.872,18.988,19.15,19.331,19.537,19.625,19.742,19.859,20.042,20.23,20.43,20.537,20.677,20.863,20.969,21.094,21.25,21.507,21.655,21.909,22.087,22.275,22.439,22.582,22.715,22.885,23.098,23.212,23.407,23.635,23.828,23.965,24.222,24.287,24.351,24.42,24.511,24.662,24.762,24.982,25.172,25.344,25.507,25.67,25.88,26.007,26.154,26.251,26.331,26.486,26.653,26.865,27.005,27.17,27.414,27.563,27.728,27.848,27.935,28.091,28.313,28.561,28.706,28.856,28.948,29.077,29.226,29.363,29.518,29.612,29.766,29.964,30.26,30.401,30.507,30.651,30.739,30.913,30.994,31.079,31.239,31.381,31.572,31.832,31.967,32.144,32.312,32.445,32.579,32.737,32.943,33.069,33.275,33.443,33.567,33.706,33.902,34.021,34.141,34.191,34.313,34.447,34.574,34.774,34.994,35.093,35.205,35.349,35.454,35.602,35.815,35.987,36.113,36.286,36.505,36.663,36.736,36.879,37.044,37.136,37.32,37.462,37.583,37.679,37.996,38.178,38.329,38.438,38.551,38.642,38.753,38.913,39.045,39.122,39.288,39.454,39.626,39.823,39.996,40.126,40.286,40.404,40.578,40.678,40.785,40.889,41.081,41.328,41.494,41.643,41.758,41.831,41.971,42.088,42.28,42.381,42.485,42.668,42.867,43.089,43.273,43.362,43.534,43.684,43.889,44,44.129,44.246,44.472,44.713,44.826,44.918,45,45.099,45.24,45.339,45.422,45.603,45.762,45.887,46.074,46.297,46.397,46.533,46.721,46.816,46.958,47.171,47.25,47.303,47.468,47.635,47.832,47.96,48.125,48.296,48.436,48.616,48.759,48.82,48.922,49.045,49.254,49.501,49.625,49.752,49.879,49.974,50.144,50.257,50.364,50.577,50.692,50.877,51.046,51.207,51.335,51.48,51.545,51.717,51.869,52.031,52.152,52.284,52.568,52.748,52.91,52.99,53.185,53.342,53.471,53.584,53.674,53.777,53.967,54.185,54.353,54.473,54.65,54.79,54.856,54.991,55.122,55.288,55.346,55.55,55.802,56.009,56.099,56.249,56.355,56.513,56.67,56.762,56.907,57.04,57.214,57.471,57.599,57.771,57.86,57.957,58.047,58.261,58.378,58.636,58.697,58.888,59.142,59.269,59.386,59.514,59.614,59.764,59.866,59.942,60.047,60.165,60.329,60.531,60.707,60.845,60.958,61.092,61.221,61.342,61.523,61.619,61.762,61.972,62.158,62.349,62.511,62.636,62.739,62.866,63.108,63.203,63.297,63.389,63.536,63.728,63.902,64.101,64.186,64.312,64.499,64.63,64.735,64.884,65.177,65.305,65.479,65.595,65.713,65.787,65.955,66.065,66.196,66.269,66.476,66.56,66.688,66.846,67.156,67.318,67.415,67.52,67.654,67.78,67.911,68.045,68.171,68.258,68.352,68.599,68.778,68.901,69.028,69.165,69.269,69.395,69.538,69.676,69.784,69.917,70.046,70.251,70.437,70.571,70.735,70.911,71.047,71.24,71.359,71.477,71.578,71.732,71.884,72.047,72.154,72.227,72.333,72.461,72.643,72.84,72.949,73.057,73.217,73.38,73.54,73.744,73.919,74.052,74.125,74.259,74.408,74.698,74.745,74.841,75.074,75.268,75.448,75.58,75.726,75.904,76.03,76.124,76.248,76.338,76.583,76.803,77.003,77.089,77.289,77.378,77.539,77.698,77.855,77.96,78.133,78.361,78.52,78.632,78.723,78.854,78.995,79.248,79.43,79.511,79.601,79.843,80.025,80.145,80.248,80.373,80.557,80.663,80.81,80.945,81.042,81.086,81.183,81.427,81.608,81.732,81.836,81.934,82.093,82.19,82.379,82.495,82.606,82.683,82.766,82.89,83.026,83.195,83.301,83.486,83.562,83.645,83.76,83.933,84.019,84.149,84.242,84.367,84.546,84.78,85.002,85.164,85.3,85.429,85.532,85.679,85.801,85.941,86.142,86.295,86.495,86.669,86.78,86.876,87.025,87.19,87.364,87.444,87.648,87.764,87.942,88.102,88.281,88.374,88.508,88.586,88.688,88.94,89.025,89.124,89.293,89.427,89.641,89.816,89.915,90.036,90.318,90.43,90.542,90.645,90.744,90.869,91.014,91.208,91.375,91.477,91.598,91.773,91.93,92.1,92.256,92.365,92.446,92.559,92.808,93.032,93.16,93.262,93.384,93.488,93.664,93.751,93.878,93.957,94.148,94.383,94.534,94.654,94.756,94.871,94.992,95.08,95.262,95.453,95.503,95.608,95.833,96.079,96.243,96.381,96.532,96.716,96.828,96.934,97.019,97.107,97.186,97.354,97.524,97.709,97.873,97.984,98.125,98.322,98.435,98.558,98.681,98.817,98.969,99.145,99.31,99.457,99.582,99.776,99.878,100.024,100.12,100.23,100.304,100.43,100.566,100.795,101.019,101.163,101.263,101.446,101.557,101.766,101.891,101.974,102.104,102.288,102.443,102.621,102.758,102.879,103.055,103.139,103.294,103.441,103.582,103.696,103.797,103.951,104.152,104.313,104.461,104.608,104.732,104.87,105.037,105.119,105.218,105.27,105.415,105.593,105.859,106.077,106.16,106.302,106.402,106.552,106.69,106.777,106.91,107.111,107.267,107.503,107.662,107.802,107.908,108.008,108.176,108.256,108.318,108.463,108.577,108.732,108.916,109.154,109.294,109.425,109.527,109.782,109.904,110.026,110.135,110.265,110.445,110.611,110.762,110.919,111.069,111.137,111.381,111.5,111.581,111.69,111.785,111.988,112.164,112.391,112.505,112.645,112.766,112.835,112.967,113.064,113.284,113.402,113.53,113.718,113.962,114.09,114.177,114.292,114.43,114.588,114.737,114.852,114.956,115.021,115.199,115.395,115.546,115.706,115.857,116.014,116.097,116.288,116.469,116.524,116.671,116.818,117.003,117.143,117.238,117.295,117.606,117.662,117.777,117.913,118.009,118.155,118.281,118.463,118.652,118.853,118.955,119.16,119.254,119.391,119.537,119.586,119.707,119.817,119.916,120.17,120.38,120.474,120.606,120.78,120.876,121.032,121.184,121.311,121.378,121.468,121.623,121.811,121.979,122.111,122.314,122.441,122.568,122.699,122.865,123.018,123.096,123.235,123.496,123.672,123.783,123.888,124.028,124.134,124.285,124.395,124.51,124.602,124.727,124.925,125.144,125.243,125.357,125.542,125.729,125.876,126.005,126.106,126.279,126.398,126.588,126.771,126.907,127.067,127.212,127.325,127.488,127.609,127.745,127.856,127.94,128.137,128.369,128.539,128.633,128.761,128.919,129.054,129.174,129.273,129.38,129.458,129.616,129.798,130.072,130.207,130.325,130.47,130.628,130.778,130.877,130.95,131.052,131.152,131.346,131.579,131.716,131.784,131.931,132.122,132.296,132.437,132.573,132.661,132.764,132.967,133.165,133.344,133.525,133.695,133.802,133.934,134.014,134.151,134.352,134.451,134.652,134.838,134.975,135.06,135.301,135.42,135.537,135.668,135.74,135.835,135.936,136.059,136.187,136.399,136.515,136.734,136.83,136.934,137.071,137.253,137.323,137.429,137.538,137.683,137.891,138.069,138.299,138.408,138.569,138.756,138.939,139.001,139.11,139.185,139.366,139.599,139.794,139.952,140.082,140.198,140.321,140.45,140.634,140.766,140.915,141.111,141.274,141.353,141.492,141.638,141.841,141.962,142.126,142.237,142.29,142.417,142.602,142.819,143.029,143.153,143.23,143.357,143.544,143.702,143.82,143.896,144.047,144.174,144.385,144.659,144.757,144.878,145.002,145.195,145.32,145.426,145.538,145.671,145.847,146.071,146.212,146.272,146.439,146.624,146.723,146.912,146.996,147.105,147.35,147.55,147.727,147.868,147.929,148.066,148.225,148.321,148.474,148.618,148.708,148.756,148.889,149.093,149.241,149.447,149.578,149.725,149.834,149.951,150.095,150.284,150.408,150.509,150.686,150.826,151.045,151.176,151.285,151.408,151.611,151.804,151.956,152.032,152.126,152.284,152.451,152.607,152.754,152.814,152.988,153.098,153.283,153.462,153.571];
+
+/* ---- econ.js ---- */
+/* ============ econ.js – money, prices, bosses, ascension, kingdom (no DOM here, the sim uses it too) ============ */
+let S = null;
+const EV = { on: null };                 /* UI hook: EV.on(name, data) */
+const emit = (n, d) => { if (EV.on) EV.on(n, d); };
+const bl = id => (S.bld[id] | 0), al = id => (S.asc[id] | 0);
+/* ---- multipliers ---- */
+const essPer = () => (BAL.essIncome + 0.01 * al("cap"));
+const globalMult = () => Math.pow(1.5, al("val")) * BUILDINGS[1].eff(bl("forge")) * (1 + essPer() * S.ess);
+const stageVal = L => Math.pow(BAL.stageMult, L - 1);
+const colorValue = i => { const lv = S.colors[i].val; return BAL.colorVal[i] * (1 + BAL.valStep * lv) * Math.pow(BAL.valMilestoneMult, Math.floor(lv / BAL.valMilestone)); };
+const colorRate = i => S.colors[i].on ? BAL.rate0 * Math.pow(BAL.rateStep, S.colors[i].rate) * (1 + 0.1 * al("spd")) : 0;
+const goldMult = () => 1 + al("gold");
+/* what one ball of colour c earns per gate unit on stage L */
+const unitPay = (c, L) => colorValue(c) * stageVal(L) * globalMult();
+/* average income of stage L per second (all colours) */
+function stageIncome(L){ const s = getStage(L), f = s.F + 0.25 * s.Fh * goldMult(); let v = 0; for (let c = 0; c < COLORS.length; c++) if (S.colors[c].on) v += colorRate(c) * colorValue(c); return v * stageVal(L) * globalMult() * f; }
+function totalIncome(){ let v = 0; for (let L = Math.max(1, S.unlocked - 60); L <= S.unlocked; L++) v += stageIncome(L); return v; } /* stages 60+ above the newest add < 1e-7 – skipped */
+/* ---- prices ---- */
+const stagePrice = L => (typeof PRICE_LOG !== "undefined" && PRICE_LOG[L] !== undefined ? Math.pow(10, PRICE_LOG[L]) : 25 * Math.pow(1.5, L - 2)) * (1 - 0.05 * al("cheap"));
+const valPrice = (i, lv) => BAL.valCost0[i] * Math.pow(BAL.valCostGrow, lv);
+const ratePrice = (i, lv) => BAL.rateCost0[i] * Math.pow(BAL.rateCostGrow, lv);
+function bulk(priceFn, lv0, mode, cap){ /* mode: 1, 10 or "max" → [levels, cost] */
+  let n = 0, cost = 0; const lim = mode === "max" ? 1e4 : mode;
+  while (n < lim && lv0 + n < (cap || 1e9)){ const p = priceFn(lv0 + n); if (mode === "max" && cost + p > S.cash) break; cost += p; n++; }
+  return [n, cost];
+}
+/* ---- earning ---- */
+function earn(v, L){ if (!(v > 0)) return; S.cash += v; S.total += v; S.runTotal += v; if (S.boss.L === L && S.boss.hp > 0) hitBoss(v); }
+function hitBoss(v){ S.boss.hp -= v; if (S.boss.hp <= 0){ S.boss.hp = 0; const w = worldOf(S.boss.L); S.bossDone = Math.max(S.bossDone, w + 1); const first = w + 1 > S.bossEver; S.bossEver = Math.max(S.bossEver, w + 1);
+  const g = gain(first ? BAL.gemBoss : 5); S.gems += g; emit("boss", { L: S.boss.L, w, gems: g, first }); S.boss.L = 0; } }
+const gemMult = () => BUILDINGS[0].eff(bl("castle")) * (1 + 0.2 * al("gem"));
+const gain = g => Math.max(1, Math.round(g * gemMult()));
+/* ---- stages ---- */
+const bossBlocks = () => isBoss(S.unlocked) && S.bossDone < S.unlocked / WORLD_LEN;
+function canUnlock(){ return S.unlocked < STAGES && !bossBlocks() && S.cash >= stagePrice(S.unlocked + 1); }
+function unlockNext(){ if (!canUnlock()) return false; S.cash -= stagePrice(S.unlocked + 1); S.unlocked++; onReach(); return true; }
+function onReach(){ const L = S.unlocked; S.runBest = Math.max(S.runBest, L);
+  if (L > S.best){ const old = S.best; S.best = L; if (Math.floor(L / BAL.gemEvery) > Math.floor(old / BAL.gemEvery)){ const g = gain(BAL.gemStage); S.gems += g; emit("gems", { g, why: "Stage " + L }); } }
+  if (isBoss(L) && S.bossDone < L / WORLD_LEN){ const hp = BAL.bossHpSec * stageIncome(L) * (1 - 0.06 * al("boss")); S.boss = { L, hp, max: hp }; emit("bossStart", { L }); }
+  if (L % WORLD_LEN === 1 && L > 1) emit("world", { w: worldOf(L) });
+  emit("stage", { L }); }
+/* ---- colours ---- */
+const colorCan = i => !S.colors[i].on && S.best >= BAL.colorUnlock[i] && S.unlocked >= BAL.colorUnlock[i] && S.cash >= BAL.colorPrice[i];
+function buyColor(i){ if (!colorCan(i)) return false; S.cash -= BAL.colorPrice[i]; S.colors[i].on = true; emit("color", { i }); return true; }
+function buyVal(i, mode){ const c = S.colors[i]; if (!c.on) return 0; const [n, cost] = bulk(lv => valPrice(i, lv), c.val, mode); if (!n || cost > S.cash) return 0; S.cash -= cost; c.val += n; return n; }
+function buyRate(i, mode){ const c = S.colors[i]; if (!c.on) return 0; const [n, cost] = bulk(lv => ratePrice(i, lv), c.rate, mode, BAL.rateMax); if (!n || cost > S.cash) return 0; S.cash -= cost; c.rate += n; return n; }
+/* ---- ascension ---- */
+const essGain = () => Math.floor(BAL.essFormula(S.runBest) * (1 + 0.15 * al("ess")));
+const canAscend = () => S.runBest >= BAL.essNeed && essGain() > 0;
+function ascend(){ if (!canAscend()) return 0; const g = essGain(); S.ess += g; S.essTot += g; S.ascN++;
+  const head = [1, 5, 10, 20, 30, 40][al("head")];
+  S.cash = 0; S.runTotal = 0; S.unlocked = 1; S.runBest = 1; S.bossDone = 0; S.boss = { hp: 0, max: 0, L: 0 };
+  S.colors.forEach((c, i) => { c.on = i === 0; c.val = 0; c.rate = 0; });
+  for (let L = 2; L <= head; L++){ S.unlocked = L; S.runBest = L; }
+  S.colors.forEach((c, i) => { if (BAL.colorUnlock[i] <= head) c.on = true; });
+  emit("ascend", { g }); return g; }
+const ascCost = id => { const a = ASC.find(x => x.id === id); return a.cost(al(id)); };
+const ascOpen = a => !a.req || al(a.req) > 0;
+function buyAsc(id){ const a = ASC.find(x => x.id === id); if (!a || !ascOpen(a) || al(id) >= a.max) return false; const c = a.cost(al(id)); if (S.ess < c) return false; S.ess -= c; S.asc[id] = al(id) + 1; emit("asc", { id }); return true; }
+/* ---- kingdom ---- */
+const bldOpen = b => !b.soon && S.best >= b.need && (!b.needBoss || S.bossEver >= b.needBoss);
+function buyBld(id){ const b = BUILDINGS.find(x => x.id === id); if (!b || !bldOpen(b) || bl(id) >= b.max) return false; const c = Math.ceil(b.cost(bl(id))); if (S.gems < c) return false; S.gems -= c; S.bld[id] = bl(id) + 1; emit("bld", { id }); return true; }
+const offlineH = () => BAL.offlineBase + 2 * bl("mint") + 2 * al("off");
+const offlineShare = () => Math.min(1, BAL.offlineRate + 0.05 * bl("mint"));
+/* ---- automation (Workshop) ---- */
+let autoT = 0;
+function autoTick(dt){ const w = bl("workshop"); if (!w) return; autoT += dt; if (autoT < 0.5) return; autoT = 0;
+  if (w >= 1) while (canUnlock()) unlockNext();
+  if (w >= 2) for (let i = COLORS.length - 1; i >= 0; i--) if (S.colors[i].on) while (S.cash > valPrice(i, S.colors[i].val) * 4 && buyVal(i, 1));
+  if (w >= 3) for (let i = COLORS.length - 1; i >= 0; i--) if (S.colors[i].on && S.colors[i].rate < BAL.rateMax && S.cash > ratePrice(i, S.colors[i].rate) * 4) buyRate(i, 1); }
+/* ---- daily gems ---- */
+function dailyCheck(){ const k = dayKey(); if (S.daily === k) return 0; S.daily = k; const g = gain(BAL.gemDaily); S.gems += g; return g; }
+
+/* ---- render.js ---- */
+/* ============ render.js – draws the tower (canvas 2D, balls batched by colour) ============ */
+let cv, ctx, DPR = 1, SC = 1, VW = 360, VH = 640, cam = 0, shake = 0;
+const pops = [];                         /* floating "+$" texts, pooled */
+function setupCanvas(){
+  cv = $("cv"); ctx = cv.getContext("2d", { alpha: false });
+  const fit = () => { const r = cv.getBoundingClientRect(); DPR = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(r.width * DPR); cv.height = Math.round(r.height * DPR); SC = r.width / W; VW = r.width; VH = r.height; clampCam(); };
+  addEventListener("resize", fit); fit();
+}
+const viewH = () => VH / SC;
+const maxCam = () => Math.max(0, S.unlocked * STAGE_H - viewH() + 40);
+function clampCam(){ cam = clamp(cam, -10, maxCam()); }
+function stagesOnScreen(){ const a = Math.max(1, Math.floor(cam / STAGE_H) + 1), b = Math.min(S.unlocked, Math.floor((cam + viewH()) / STAGE_H) + 1); return [a, b]; }
+function addPop(x, y, txt, col){ if (pops.length > 40) pops.shift(); pops.push({ x, y, txt, col: col || "#ffe066", t: 1 }); }
+const PRISM = ["#ff5a5a", "#ffb84a", "#ffe94a", "#5aff7a", "#4ad8ff", "#8a6bff", "#ff6bd8"];
+function draw(now){
+  const t = now / 1000, vh = viewH();
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.fillStyle = "#0e0f12"; ctx.fillRect(0, 0, VW, VH);
+  let sx = 0, sy = 0; if (shake > 0){ sx = (Math.random() - 0.5) * shake * 10; sy = (Math.random() - 0.5) * shake * 10; }
+  ctx.setTransform(DPR * SC, 0, 0, DPR * SC, sx * DPR, sy * DPR);
+  ctx.translate(0, -cam);
+  const [a, b] = stagesOnScreen();
+  for (let L = a; L <= b; L++) drawStage(getStage(L), t);
+  /* locked stage below the newest */
+  const yl = S.unlocked * STAGE_H; if (yl < cam + vh){ ctx.fillStyle = "#15161b"; ctx.fillRect(0, yl, W, vh); ctx.fillStyle = "#3a3d46"; ctx.font = "900 22px system-ui"; ctx.textAlign = "center";
+    ctx.fillText(S.unlocked >= STAGES ? "🏁 The top of the tower" : "🔒 Stage " + (S.unlocked + 1), W / 2, yl + 70); ctx.textAlign = "left"; }
+  drawBalls(t);
+  /* pops */
+  ctx.font = "800 11px system-ui"; ctx.textAlign = "center";
+  for (let i = pops.length - 1; i >= 0; i--){ const p = pops[i]; p.t -= 0.016; p.y -= 0.5; if (p.t <= 0){ pops.splice(i, 1); continue; } ctx.globalAlpha = Math.min(1, p.t * 2); ctx.fillStyle = p.col; ctx.fillText(p.txt, p.x, p.y); }
+  ctx.globalAlpha = 1; ctx.textAlign = "left";
+  if (shake > 0) shake = Math.max(0, shake - 0.03);
+}
+function drawStage(s, t){
+  const y0 = s.y0, wd = WORLDS[s.w], col = wd[2];
+  ctx.fillStyle = wd[3]; ctx.fillRect(0, y0, W, STAGE_H);
+  /* soft world glow */
+  const gr = ctx.createLinearGradient(0, y0, 0, y0 + STAGE_H); gr.addColorStop(0, col + "14"); gr.addColorStop(1, "#00000000"); ctx.fillStyle = gr; ctx.fillRect(0, y0, W, STAGE_H);
+  /* header + dropper */
+  ctx.fillStyle = "#00000055"; ctx.fillRect(0, y0, W, 18); ctx.fillStyle = col; ctx.font = "800 11px system-ui";
+  ctx.fillText(`${wd[0]} Stage ${s.L} · ${wd[1]}${s.boss ? " · BOSS" : ""}`, 8, y0 + 13);
+  ctx.textAlign = "right"; ctx.fillStyle = "#ffffff88"; ctx.fillText("≈" + money(stageIncome(s.L)) + "/s", W - 8, y0 + 13); ctx.textAlign = "left";
+  ctx.save(); ctx.translate(0, y0);
+  /* gates: lanes coloured by multiplier */
+  for (const g of s.gates) for (const l of g.lanes){
+    const m = l.m, c = m >= 10 ? "#ff4ad8" : m >= 5 ? "#ffb02e" : m >= 3 ? "#ffe94a" : m >= 2 ? "#5adfff" : "#6c7380";
+    ctx.fillStyle = c + "33"; ctx.fillRect(l.x0 + 1, g.y - 9, l.x1 - l.x0 - 2, 18); ctx.fillStyle = c; ctx.fillRect(l.x0 + 1, g.y - 1.5, l.x1 - l.x0 - 2, 3);
+    ctx.font = "900 11px system-ui"; ctx.textAlign = "center"; ctx.fillText("×" + (m % 1 ? m.toFixed(1) : m), (l.x0 + l.x1) / 2, g.y - 12); ctx.textAlign = "left"; }
+  /* ramps */
+  ctx.lineCap = "round"; ctx.strokeStyle = col; ctx.globalAlpha = 0.85;
+  for (const q of s.segs){ ctx.lineWidth = q.w; ctx.beginPath(); ctx.moveTo(q.x1, q.y1); ctx.lineTo(q.x2, q.y2); ctx.stroke(); }
+  ctx.globalAlpha = 1;
+  /* spinners */
+  ctx.strokeStyle = "#e8e8ee";
+  for (const p of s.spins){ const a = p.a0 + p.om * simT, arms = p.kind === "plus" ? 2 : 1; ctx.lineWidth = p.w;
+    for (let j = 0; j < arms; j++){ const aa = a + j * Math.PI / 2, cx = Math.cos(aa) * p.len, cy = Math.sin(aa) * p.len; ctx.beginPath(); ctx.moveTo(p.x - cx, p.y - cy); ctx.lineTo(p.x + cx, p.y + cy); ctx.stroke(); }
+    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, 7); ctx.fill(); }
+  /* pegs: normal batch, then gold, then bumpers */
+  ctx.fillStyle = "#d9dbe3"; ctx.beginPath(); for (const p of s.pegs) if (!p.gold && !p.bump){ ctx.moveTo(p.x + p.r, p.y); ctx.arc(p.x, p.y, p.r, 0, 7); } ctx.fill();
+  ctx.fillStyle = "#ffd400"; ctx.beginPath(); for (const p of s.pegs) if (p.gold){ ctx.moveTo(p.x + p.r + 1, p.y); ctx.arc(p.x, p.y, p.r + 1, 0, 7); } ctx.fill();
+  for (const p of s.pegs) if (p.bump){ ctx.fillStyle = p.lit > 0 ? "#fff" : col; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); ctx.fillStyle = wd[3]; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.45, 0, 7); ctx.fill(); }
+  for (const p of s.pegs) if (p.lit > 0){ p.lit -= 0.08; ctx.fillStyle = `rgba(255,255,255,${p.lit * 0.7})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 2, 0, 7); ctx.fill(); }
+  /* collector */
+  ctx.fillStyle = "#00000066"; ctx.fillRect(0, STAGE_H - 22, W, 22); ctx.fillStyle = col + "55"; ctx.fillRect(0, STAGE_H - 22, W, 2);
+  /* boss */
+  if (s.boss && S.boss.L === s.L){ const bs = BOSSES[s.w], bx = W / 2 + Math.sin(t * 0.9) * 90, by = 470 + Math.sin(t * 1.7) * 12, p = S.boss.hp / S.boss.max;
+    ctx.globalAlpha = 0.9; ctx.font = "84px system-ui"; ctx.textAlign = "center"; ctx.fillText(bs[0], bx, by + 30); ctx.globalAlpha = 1;
+    ctx.fillStyle = "#000a"; ctx.fillRect(40, 30, W - 80, 30); ctx.fillStyle = "#3a1414"; ctx.fillRect(48, 46, W - 96, 8); ctx.fillStyle = "#ff4a3a"; ctx.fillRect(48, 46, (W - 96) * p, 8);
+    ctx.fillStyle = "#fff"; ctx.font = "900 11px system-ui"; ctx.fillText(`${bs[1]} · ${Math.ceil(p * 100)}%`, W / 2, 42); ctx.textAlign = "left"; }
+  ctx.restore();
+}
+function drawBalls(t){
+  const byC = [[], [], [], [], [], [], [], []];
+  for (const b of balls) byC[b.c].push(b);
+  for (let c = 0; c < byC.length; c++){ const arr = byC[c]; if (!arr.length) continue;
+    if (COLORS[c][1] === "rainbow"){ for (const b of arr){ ctx.fillStyle = PRISM[Math.floor(t * 6 + b.x / 30) % PRISM.length]; ctx.beginPath(); ctx.arc(b.x, b.y + (b.L - 1) * STAGE_H, BALL_R, 0, 7); ctx.fill(); } continue; }
+    ctx.fillStyle = COLORS[c][1]; ctx.beginPath();
+    for (const b of arr){ const y = b.y + (b.L - 1) * STAGE_H; ctx.moveTo(b.x + BALL_R, y); ctx.arc(b.x, y, BALL_R, 0, 7); }
+    ctx.fill(); }
+  /* banked balls (carrying the overflow bonus) get a ring */
+  ctx.strokeStyle = "#ffe066"; ctx.lineWidth = 1.5; ctx.beginPath();
+  for (const b of balls) if (b.m > 1.5){ const y = b.y + (b.L - 1) * STAGE_H; ctx.moveTo(b.x + BALL_R + 2, y); ctx.arc(b.x, y, BALL_R + 2, 0, 7); }
+  ctx.stroke();
+}
+
+/* ---- game.js ---- */
+/* ============ game.js – the simulation loop: real balls on screen, measured averages everywhere else ============ */
+const balls = [];
+let simT = 0, incomeNow = 0, incT = 0, incAcc = 0, fpsLow = 0;
+const SIM_DT = 1 / 60;
+let visA = 1, visB = 1, anaT = 0;
+function simStep(dt){
+  simT += dt;
+  [visA, visB] = stagesOnScreenPad();
+  /* 1) every stage that is NOT on screen pays its average directly */
+  anaT += dt;
+  if (anaT >= 0.25){ const lo = Math.max(1, S.unlocked - 60);
+    for (let L = lo; L <= S.unlocked; L++){ if (L >= visA && L <= visB) continue; const v = stageIncome(L) * anaT; earn(v, L); incAcc += v; }
+    anaT = 0; }
+  /* 2) stages on screen drop real balls */
+  const cap = BAL.visCap * (fpsLow > 2 ? 0.5 : 1);
+  for (let L = visA; L <= visB; L++){ const s = getStage(L);
+    for (let c = 0; c < COLORS.length; c++){ if (!S.colors[c].on) continue; s.acc[c] += colorRate(c) * dt;
+      while (s.acc[c] >= 1){ s.acc[c] -= 1; S.stats.drops++;
+        if (balls.length >= cap){ s.bank[c] += 1; continue; }              /* too many balls: this drop rides on the next ball */
+        const b = newBall(s, c, 1 + s.bank[c]); s.bank[c] = 0; balls.push(b); } } }
+  /* 3) move the real balls */
+  for (let i = balls.length - 1; i >= 0; i--){ const b = balls[i];
+    if (b.L < visA || b.L > visB){ balls[i] = balls[balls.length - 1]; balls.pop(); continue; }   /* scrolled away: its stage is back on averages */
+    const s = getStage(b.L), m = moveBall(b, s, dt, simT);
+    if (m){ const v = m * unitPay(b.c, b.L) * b.m; earn(v, b.L); incAcc += v; S.stats.gates++; if (Math.random() < 0.06 * (visB - visA + 1 > 2 ? 0.5 : 1)) addPop(b.x, b.y + s.y0 - 6, "+" + fmt(v)); if (m >= 5) sfx("gate", m); }
+    if (b.done){ balls[i] = balls[balls.length - 1]; balls.pop(); } }
+  autoTick(dt);
+}
+function stagesOnScreenPad(){ const [a, b] = stagesOnScreen(); return [a, b]; }
+HOOK.gold = (b, s, o) => { const v = 0.25 * goldMult() * unitPay(b.c, b.L) * b.m; earn(v, b.L); incAcc += v; addPop(o.x, o.y + s.y0 - 8, "+" + fmt(v), "#ffd400"); };
+/* income meter: real earnings over the last 2 seconds */
+function incomeTick(dt){ incT += dt; if (incT >= 2){ incomeNow = Math.max(incAcc / incT, 0); incAcc = 0; incT = 0; } }
+
+/* ---- audio.js ---- */
+/* ============ audio.js – small synth sound effects + a calm seasonal music loop (no files) ============ */
+let AC = null, master = null, musGain = null, musT = 0, musStep = 0, sfxT = {};
+function audioInit(){ if (AC) return; try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = 0.5; master.connect(AC.destination); musGain = AC.createGain(); musGain.gain.value = 0.18; musGain.connect(master); } catch (e) { AC = null; } }
+function tone(f, d, v, type, dest, when){ if (!AC) return; const t0 = when || AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = type || "sine"; o.frequency.value = f;
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(v || 0.05, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d); o.connect(g); g.connect(dest || master); o.start(t0); o.stop(t0 + d + 0.05); }
+function sfx(n, x){ if (!AC || !S.opt.sound) return; const now = performance.now(); if (sfxT[n] && now - sfxT[n] < (n === "gate" ? 90 : 40)) return; sfxT[n] = now;
+  if (n === "gate") tone(x >= 10 ? 1320 : 990, 0.08, 0.025, "triangle");
+  else if (n === "buy") tone(660, 0.07, 0.04, "square");
+  else if (n === "unlock") [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.18, 0.06, "triangle", null, AC.currentTime + i * 0.07));
+  else if (n === "boss") [196, 185, 174, 165].forEach((f, i) => tone(f, 0.3, 0.08, "sawtooth", null, AC.currentTime + i * 0.12));
+  else if (n === "win") [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, 0.3, 0.07, "triangle", null, AC.currentTime + i * 0.09));
+  else if (n === "gem") tone(1568, 0.15, 0.05, "sine"); }
+/* season by date: winter Dec–Feb, spring Mar–May, summer Jun–Aug, autumn Sep–Nov – each has its own scale and instrument */
+const SEASONS = { winter: { ic: "❄️", root: 293.66, sc: [0, 2, 4, 7, 9], wave: "sine", bell: 1 }, spring: { ic: "🌸", root: 329.63, sc: [0, 2, 4, 7, 9], wave: "triangle" },
+  summer: { ic: "☀️", root: 349.23, sc: [0, 2, 5, 7, 9], wave: "triangle", beat: 1 }, autumn: { ic: "🍂", root: 261.63, sc: [0, 3, 5, 7, 10], wave: "sine" } };
+const seasonNow = () => { const m = new Date().getMonth(); return m === 11 || m < 2 ? "winter" : m < 5 ? "spring" : m < 8 ? "summer" : "autumn"; };
+function musicTick(dt){ if (!AC || !S.opt.music || AC.state !== "running") return; musT -= dt; if (musT > 0) return; const z = SEASONS[seasonNow()], beat = 0.42; musT = beat;
+  const st = musStep++, bar = Math.floor(st / 8) % 4, chord = [0, 3, 4, 2][bar], when = AC.currentTime + 0.05;
+  const note = k => z.root * Math.pow(2, (z.sc[(k % 5 + 5) % 5] + 12 * Math.floor(k / 5)) / 12);
+  if (st % 8 === 0){ tone(note(chord) / 2, beat * 7.5, 0.05, "sine", musGain, when); tone(note(chord + 2) / 2, beat * 7.5, 0.035, "sine", musGain, when); }
+  const r = rng(st * 13 + bar)(); if (r < 0.6) tone(note(chord + [0, 2, 4, 5, 7][Math.floor(r * 8.3) % 5]), beat * 1.8, 0.04, z.wave, musGain, when);
+  if (z.bell && st % 4 === 2) tone(note(chord + 10), 0.6, 0.015, "sine", musGain, when);
+  if (z.beat && st % 2 === 0) tone(90, 0.08, 0.05, "sine", musGain, when); }
+
+/* ---- ui.js ---- */
+/* ============ ui.js – HUD, sheets (Upgrades, Kingdom, Ascension, Worlds, Menu), one modal queue, onboarding ============ */
+let sheet = null, buyMode = 1;
+/* ---------- modal queue: exactly one modal at a time, the rest waits ---------- */
+const mq = [];
+function modal(html, btns, opts){ mq.push({ html, btns: btns || [["OK"]], opts: opts || {} }); if (mq.length === 1) showModal(); }
+function showModal(){ const m = mq[0], el = $("modal"); if (!m){ el.className = ""; el.innerHTML = ""; return; }
+  el.innerHTML = `<div class="mbox">${m.html}<div class="mbtns">${m.btns.map((b, i) => `<button class="btn ${i ? "g" : ""}" data-i="${i}">${b[0]}</button>`).join("")}</div></div>`; el.className = "on";
+  el.querySelectorAll("[data-i]").forEach(b => b.onclick = () => { const f = m.btns[+b.dataset.i][1]; mq.shift(); showModal(); if (f) f(); }); }
+const modalOpen = () => mq.length > 0;
+function toast(t){ const d = document.createElement("div"); d.className = "toast"; d.innerHTML = t; $("toasts").appendChild(d); setTimeout(() => d.classList.add("out"), 2200); setTimeout(() => d.remove(), 2700); }
+/* ---------- sheets with back-gesture support ---------- */
+function openSheet(name){ if (sheet === name){ closeSheet(); return; } const was = !!sheet; sheet = name; if (!was) try { history.pushState({ zdr: 1 }, ""); } catch (e) {} renderSheet(); navSync(); if (name === "up") S.seen.up = 1; if (name === "kd") S.seen.kd = 1; }
+function closeSheet(fromPop){ if (!sheet) return; sheet = null; $("sheet").className = ""; navSync(); if (!fromPop) try { history.back(); } catch (e) {} }
+addEventListener("popstate", () => { if (modalOpen()) { /* keep modals: they need a button */ } if (sheet) closeSheet(true); });
+function navSync(){ document.querySelectorAll("#nav [data-n]").forEach(b => b.classList.toggle("on", b.dataset.n === (sheet || "tower"))); }
+function renderSheet(){ const el = $("sheet"); if (!sheet){ el.className = ""; return; } el.className = "on";
+  const H = { up: upHTML, kd: kdHTML, asc: ascHTML, worlds: worldsHTML, menu: menuHTML }[sheet];
+  el.innerHTML = `<div class="sh-head"><b>${{ up: "⬆️ Upgrades", kd: "🏰 Kingdom", asc: "🔭 Ascension", worlds: "🏟️ Journey", menu: "⚙️ Menu" }[sheet]}</b><button class="x" id="shX">✕</button></div><div class="sh-body">${H()}</div>`;
+  $("shX").onclick = () => closeSheet(); bindSheet(el); }
+/* ---------- HUD ---------- */
+function hudTick(){
+  $("cash").textContent = money(S.cash);
+  $("rate").textContent = money(Math.max(incomeNow, 0)) + "/s";
+  $("gems").textContent = fmt(S.gems); $("ess").textContent = fmt(S.ess); $("essW").style.display = S.essTot > 0 ? "" : "none";
+  $("stageN").textContent = `${WORLDS[worldOf(S.unlocked)][0]} Stage ${S.unlocked}`;
+  const L = S.unlocked + 1, ub = $("unl");
+  if (S.unlocked >= STAGES){ ub.innerHTML = "🏁 All 1000 stages!"; ub.className = "unl done"; }
+  else if (bossBlocks()){ const bs = BOSSES[worldOf(S.unlocked)]; ub.innerHTML = `${bs[0]} Beat ${bs[1]} · ${Math.ceil(100 * S.boss.hp / (S.boss.max || 1))}% HP`; ub.className = "unl boss"; }
+  else { const p = stagePrice(L), ok = S.cash >= p; ub.innerHTML = `🔓 Unlock stage ${L} · <b>${money(p)}</b>${ok ? "" : `<small>${incomeNow > 0 ? " · " + fmtTime((p - S.cash) / incomeNow) : ""}</small>`}`; ub.className = "unl" + (ok ? " ok" : ""); }
+  $("goal").innerHTML = goalText();
+  $("follow").classList.toggle("on", !!S.opt.follow);
+  const kdLock = S.best < 20; const kb = document.querySelector('#nav [data-n="kd"]'); kb.classList.toggle("lock", kdLock); kb.querySelector("small").textContent = kdLock ? "Stage 20" : "Kingdom";
+  const ub2 = document.querySelector('#nav [data-n="up"] i'); ub2.style.display = anyUpgradeCheap() && sheet !== "up" ? "" : "none";
+  if (sheet === "up") upRefresh(); else if (sheet === "kd" || sheet === "asc") { /* cheap enough to redraw only on change */ const sig = sheet + S.gems + S.ess + JSON.stringify(S.bld) + JSON.stringify(S.asc) + S.runBest; if (sig !== hudTick.sig){ hudTick.sig = sig; const sc = $("sheet").querySelector(".sh-body").scrollTop; renderSheet(); $("sheet").querySelector(".sh-body").scrollTop = sc; } }
+}
+function anyUpgradeCheap(){ for (let i = 0; i < COLORS.length; i++){ const c = S.colors[i]; if (c.on && (S.cash >= valPrice(i, c.val) || (c.rate < BAL.rateMax && S.cash >= ratePrice(i, c.rate)))) return true; if (colorCan(i)) return true; } return false; }
+function goalText(){
+  if (S.boss.L && S.boss.hp > 0){ const bs = BOSSES[worldOf(S.boss.L)]; return `⚔️ <b>${bs[1]}</b> blocks the tower: everything stage ${S.boss.L} earns hits it.`; }
+  if (S.unlocked === 1 && S.ascN === 0) return S.cash >= stagePrice(2) ? "👇 Tap <b>Unlock stage 2</b> – more stages, more gates, more money." : "Balls earn money when they pass a gate – the brighter the lane, the bigger the multiplier.";
+  if (!S.seen.up && S.unlocked >= 2 && S.ascN === 0) return "Open <b>⬆️ Upgrades</b> to make your balls worth more.";
+  const nc = BAL.colorUnlock.findIndex((u, i) => !S.colors[i].on);
+  if (nc > 0 && S.unlocked >= BAL.colorUnlock[nc]) return `🎨 A new colour is ready: <b>${COLORS[nc][0]}</b> balls (⬆️ Upgrades).`;
+  if (S.best < 20) return `🏰 The Kingdom opens at stage 20 (${S.unlocked}/20).`;
+  if (S.best >= 20 && !S.seen.kd) return "🏰 Your Kingdom is open – spend 💎 gems on buildings.";
+  if (S.bossEver < 1) return `${BOSSES[0][0]} The first boss waits on stage 50 (${S.unlocked}/50).`;
+  if (canAscend() && S.ascN === 0) return `✨ Ascend in the 🔭 Observatory for <b>${essGain()}</b> essence – start over much stronger.`;
+  if (canAscend()) return `✨ Ascending now gives <b>${essGain()}</b> essence.`;
+  return `Next world in ${WORLD_LEN - ((S.unlocked - 1) % WORLD_LEN) - 1} stages · best ${S.best}`;
+}
+/* ---------- Upgrades ---------- */
+function upHTML(){
+  return `<div class="seg">${[1, 10, "max"].map(m => `<button class="${buyMode === m ? "on" : ""}" data-bm="${m}">${m === "max" ? "MAX" : "×" + m}</button>`).join("")}</div>` +
+    COLORS.map((c, i) => `<div class="crow" id="cr${i}"></div>`).join("");
+}
+function upRefresh(){ for (let i = 0; i < COLORS.length; i++){ const el = $("cr" + i); if (!el) return; const h = colorRow(i); if (el.dataset.h !== h){ el.innerHTML = h; el.dataset.h = h; } } }
+function colorRow(i){ const c = S.colors[i], nm = COLORS[i][0], col = COLORS[i][1] === "rainbow" ? "conic-gradient(#ff5a5a,#ffe94a,#5aff7a,#4ad8ff,#8a6bff,#ff5a5a)" : COLORS[i][1];
+  const dot = `<span class="dot" style="background:${col}"></span>`;
+  if (!c.on){ const need = BAL.colorUnlock[i], ok = S.unlocked >= need;
+    return `${dot}<div class="cinfo"><b>${nm}</b><small>${ok ? "worth " + fmt(BAL.colorVal[i]) + "× a White ball" : "🔒 from stage " + need}</small></div>${ok ? `<button class="bb ${S.cash >= BAL.colorPrice[i] ? "ok" : ""}" data-col="${i}">Unlock<br><b>${money(BAL.colorPrice[i])}</b></button>` : ""}`; }
+  const [vn, vc] = bulk(lv => valPrice(i, lv), c.val, buyMode), [rn, rc] = bulk(lv => ratePrice(i, lv), c.rate, buyMode, BAL.rateMax);
+  const vOk = vn > 0 && S.cash >= vc, rOk = rn > 0 && S.cash >= rc, nextMs = BAL.valMilestone - c.val % BAL.valMilestone;
+  return `${dot}<div class="cinfo"><b>${nm}</b><small>${money(colorValue(i) * globalMult())} · ${colorRate(i).toFixed(2)}/s per stage</small><small class="ms">×2 in ${nextMs} value levels</small></div>
+    <button class="bb ${vOk ? "ok" : ""}" data-val="${i}">💵 Lv ${c.val}${vn > 1 ? " +" + vn : ""}<br><b>${money(vn ? vc : valPrice(i, c.val))}</b></button>
+    <button class="bb ${rOk ? "ok" : ""}" data-rate="${i}" ${c.rate >= BAL.rateMax ? "disabled" : ""}>⏩ ${c.rate >= BAL.rateMax ? "MAX" : "Lv " + c.rate + (rn > 1 ? " +" + rn : "")}<br><b>${c.rate >= BAL.rateMax ? "" : money(rn ? rc : ratePrice(i, c.rate))}</b></button>`; }
+/* ---------- Kingdom (the hub) ---------- */
+let kdSel = null;
+function kdHTML(){
+  if (S.best < 20) return `<p class="note">🔒 The Kingdom opens at stage 20.</p>`;
+  let h = `<div class="kmap">${BUILDINGS.map(b => { const lv = bl(b.id), open = bldOpen(b);
+    return `<button class="kb ${kdSel === b.id ? "sel" : ""} ${b.soon ? "soon" : !open ? "lock" : ""}" data-kb="${b.id}"><span class="ki">${b.ic}</span><span class="kn">${b.name}</span><span class="kl">${b.soon ? b.soon : !open ? "🔒" : b.max > 1 ? "Lv " + lv : lv ? "✓" : "build"}</span></button>`; }).join("")}</div>`;
+  const b = BUILDINGS.find(x => x.id === kdSel);
+  if (b){ const lv = bl(b.id), open = bldOpen(b);
+    h += `<div class="kdet"><b>${b.ic} ${b.name}${b.max > 1 && !b.soon ? " · Lv " + lv + "/" + b.max : ""}</b><p>${b.d(lv)}</p>`;
+    if (b.soon) h += `<p class="note">Not built yet – this part of the remaster arrives in ${b.soon}.</p>`;
+    else if (!open) h += `<p class="note">🔒 ${b.needBoss ? "Beat the first boss (stage 50)" : "Reach stage " + b.need}.</p>`;
+    else { if (b.max > 1 && lv < b.max){ const c = Math.ceil(b.cost(lv)); h += `<p>Next: ${b.d(lv + 1)}</p><button class="btn ${S.gems >= c ? "" : "g"}" data-kup="${b.id}">⬆️ Upgrade · 💎 ${c}</button>`; }
+      if (b.max === 1 && !lv) h += `<button class="btn" data-kup="${b.id}">🔨 Build (free)</button>`;
+      if (b.open && lv) h += `<button class="btn" data-kopen="${b.open}">Open ${b.name}</button>`; }
+    h += `</div>`; }
+  else h += `<p class="note">Tap a building. 💎 Gems come from every 10th stage, bosses and the daily gift. You have <b>💎 ${fmt(S.gems)}</b>.</p>`;
+  return h; }
+/* ---------- Ascension tree ---------- */
+function ascHTML(){
+  const g = essGain();
+  let h = `<div class="ascTop"><div><b>✨ ${fmt(S.ess)}</b> essence<small>each unspent one: +${Math.round(essPer() * 100)}% income</small></div>
+    <button class="btn ${canAscend() ? "" : "g"}" id="ascGo">${S.runBest < BAL.essNeed ? "Ascend from stage " + BAL.essNeed : "Ascend · +" + g + " ✨"}</button></div>
+    <p class="note">Ascending restarts the tower at stage ${[1, 5, 10, 20, 30, 40][al("head")]}. You keep essence, gems, the Kingdom, this tree and your best stage (${S.best}). Gain grows fast with depth: stage 75 → ${Math.floor(BAL.essFormula(75))}, 100 → ${Math.floor(BAL.essFormula(100))}, 150 → ${Math.floor(BAL.essFormula(150))}.</p><div class="tree">`;
+  for (let br = 0; br < ASC_BR.length; br++){
+    h += `<div class="br"><div class="brh">${ASC_BR[br]}</div>`;
+    ASC.filter(a => a.br === br).forEach((a, k) => { const lv = al(a.id), open = ascOpen(a), mx = lv >= a.max, c = mx ? 0 : a.cost(lv), ok = open && !mx && S.ess >= c;
+      h += `${k ? '<div class="link ' + (open ? "on" : "") + '"></div>' : ""}<button class="node ${mx ? "max" : ok ? "ok" : !open ? "lock" : ""}" data-asc="${a.id}"><span>${a.ic}</span><b>${a.name}</b><small>${mx ? a.d(lv) : (lv ? "Now: " + a.d(lv) + "<br>" : "") + "Next: " + a.d(lv + 1)}</small><em>${mx ? "MAX" : !open ? "🔒" : "✨ " + c}</em><i>${lv}/${a.max}</i></button>`; });
+    h += `</div>`; }
+  return h + `</div>`; }
+/* ---------- Journey ---------- */
+function worldsHTML(){
+  return `<p class="note">20 worlds of 50 stages. Every world changes the physics a little and ends with a boss. Best stage: <b>${S.best}</b> · ascensions: ${S.ascN}.</p>` + WORLDS.map((w, i) => { const a = i * WORLD_LEN + 1, b = a + WORLD_LEN - 1, reached = S.best >= a, done = S.bossEver > i, fx = w[4];
+    const d = worldDesc(i);
+    return `<div class="wrow ${reached ? "" : "dim"}"><span class="wi">${reached ? w[0] : "❔"}</span><div><b>${reached ? w[1] : "World " + (i + 1)}</b><small>Stages ${a}–${b}${reached ? " · " + d : ""}</small></div><span class="wb">${done ? "✅ " + BOSSES[i][0] : reached ? BOSSES[i][0] + " " + Math.min(100, Math.round(100 * (S.best - a + 1) / WORLD_LEN)) + "%" : "🔒"}</span></div>`; }).join(""); }
+function worldDesc(i){ const fx = WORLDS[i][4]; return Object.keys(fx).length ? Object.entries(fx).map(([k, v]) => ({ drag: "thick air slows the balls", fric: "slippery ramps", bounce: v > 0.5 ? "bouncy" : "soft bounces", lava: "extra gold pegs", grav: v < 1 ? "low gravity" : "", wind: "wind", spin: "fast spinners", gold: "rich gates" }[k])).filter(Boolean).join(" · ") : "calm start"; }
+/* ---------- Menu ---------- */
+function menuHTML(){ const z = SEASONS[seasonNow()];
+  return `<div class="mrow"><span>🔊 Sound</span><button class="tg ${S.opt.sound ? "on" : ""}" data-opt="sound"></button></div>
+  <div class="mrow"><span>🎵 Music <small>${z.ic} ${seasonNow()} theme (changes with the season)</small></span><button class="tg ${S.opt.music ? "on" : ""}" data-opt="music"></button></div>
+  <div class="mrow"><span>📍 Follow the newest stage</span><button class="tg ${S.opt.follow ? "on" : ""}" data-opt="follow"></button></div>
+  <div class="stats"><div><b>${money(S.total)}</b><small>earned ever</small></div><div><b>${S.best}</b><small>best stage</small></div><div><b>${S.ascN}</b><small>ascensions</small></div><div><b>${fmt(S.stats.drops)}</b><small>balls dropped</small></div><div><b>${S.bossEver}</b><small>worlds cleared</small></div><div><b>${fmtTime(S.stats.play)}</b><small>played</small></div></div>
+  <button class="btn g" id="mExp">📤 Copy save code</button><button class="btn g" id="mImp">📥 Load save code</button>
+  ${window.__zdrLauncher ? `<button class="btn" id="mClassic">↩️ Back to classic Zen Drop</button>` : ""}
+  <button class="btn red" id="mReset">🗑️ Start over</button><p class="note">Zen Drop Remastered · R${ZDR_VERSION} preview · the classic game and its save are untouched.</p>`; }
+/* ---------- one place for every sheet's buttons ---------- */
+function bindSheet(el){
+  el.querySelectorAll("[data-bm]").forEach(b => b.onclick = () => { buyMode = b.dataset.bm === "max" ? "max" : +b.dataset.bm; renderSheet(); });
+  el.querySelector(".sh-body").onclick = e => { const t = e.target.closest("button"); if (!t) return; const d = t.dataset;
+    if (d.col !== undefined){ if (buyColor(+d.col)){ sfx("unlock"); toast(`🎨 ${COLORS[+d.col][0]} balls are dropping!`); } }
+    else if (d.val !== undefined){ if (buyVal(+d.val, buyMode)) sfx("buy"); }
+    else if (d.rate !== undefined){ if (buyRate(+d.rate, buyMode)) sfx("buy"); }
+    else if (d.kb){ kdSel = kdSel === d.kb ? null : d.kb; renderSheet(); return; }
+    else if (d.kup){ if (buyBld(d.kup)){ sfx("unlock"); renderSheet(); } return; }
+    else if (d.kopen){ sheet = null; openSheet(d.kopen); return; }
+    else if (d.asc){ if (buyAsc(d.asc)){ sfx("buy"); renderSheet(); } return; }
+    else if (d.opt){ S.opt[d.opt] = S.opt[d.opt] ? 0 : 1; if (d.opt === "music" && S.opt.music) audioInit(); renderSheet(); return; }
+    else if (t.id === "ascGo"){ if (!canAscend()) return; modal(`<div class="big">✨</div><h2>Ascend?</h2><p>The tower restarts, you get <b>${essGain()} essence</b>. Everything in the Kingdom and the tree stays.</p>`, [["✨ Ascend", () => { const g = ascend(); balls.length = 0; cam = 0; incomeNow = 0; incAcc = 0; incT = 0; sfx("win"); modal(`<div class="big">✨</div><h2>+${g} essence</h2><p>Spend it in the tree – unspent essence also adds +${Math.round(essPer() * 100)}% income each.</p>`); renderSheet(); }], ["Not yet"]]); return; }
+    else if (t.id === "mExp"){ const code = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); try { navigator.clipboard.writeText(code); toast("📋 Save code copied"); } catch (e) { modal(`<p>Copy this code:</p><textarea readonly style="width:100%;height:120px">${code}</textarea>`); } return; }
+    else if (t.id === "mImp"){ const c = prompt("Paste a save code"); if (!c) return; try { const s = migrate(JSON.parse(decodeURIComponent(escape(atob(c.trim()))))); S = s; balls.length = 0; saveState(true); toast("✅ Save loaded"); closeSheet(); } catch (e) { toast("❌ That code doesn't work"); } return; }
+    else if (t.id === "mClassic"){ saveState(true); try { localStorage.setItem("zd_mode", "classic"); } catch (e) {} location.reload(); return; }
+    else if (t.id === "mReset"){ modal(`<h2>Start over?</h2><p>Your Remastered progress is deleted. The classic game is not touched.</p>`, [["🗑️ Delete", () => { window.__zdrNoSave = 1; localStorage.removeItem(SAVE_KEY); location.reload(); }], ["Cancel"]]); return; }
+    hudTick(); };
+}
+/* ---------- events from the economy ---------- */
+EV.on = (n, d) => {
+  if (n === "stage"){ sfx("unlock"); if (S.opt.follow) followTo(d.L); if (d.L === 3) modal(`<div class="big">🎨</div><h2>A new colour</h2><p>Cyan balls can now be bought in ⬆️ Upgrades. Every colour drops on every stage and is worth far more than the last.</p>`);
+    if (d.L === 20 && !S.seen.kdIntro){ S.seen.kdIntro = 1; modal(`<div class="big">🏰</div><h2>Your Kingdom</h2><p>The Kingdom is your hub: every building is a feature. The <b>Forge</b> boosts all values, the <b>Mint</b> works while you're away, the <b>Workshop</b> automates, the <b>Arena</b> shows your journey. Build them with 💎 gems.</p>`, [["Open Kingdom", () => openSheet("kd")], ["Later"]]); } }
+  else if (n === "gems"){ sfx("gem"); toast(`💎 +${d.g} gems · ${d.why}`); }
+  else if (n === "bossStart"){ const bs = BOSSES[worldOf(d.L)]; shake = 1; sfx("boss"); modal(`<div class="big">${bs[0]}</div><h2>${bs[1]}</h2><p>The world boss blocks the tower. <b>Everything stage ${d.L} earns hits it</b> – make that stage strong.</p>`, [["⚔️ Fight", () => followTo(d.L)]]); }
+  else if (n === "boss"){ const bs = BOSSES[d.w]; shake = 1.4; sfx("win");
+    modal(`<div class="big">🏆</div><h2>${bs[1]} defeated!</h2><p>${d.first ? `World ${d.w + 1} cleared for the first time: <b>💎 ${d.gems}</b>.` : `💎 +${d.gems}`}</p>${d.w === 0 && S.ascN === 0 ? `<p>✨ <b>Ascension</b> is now open: build the 🔭 Observatory in your Kingdom.</p>` : ""}`); }
+  else if (n === "world"){ const w = WORLDS[d.w]; shake = 0.6; modal(`<div class="big">${w[0]}</div><h2>World ${d.w + 1}: ${w[1]}</h2><p>Stages ${d.w * WORLD_LEN + 1}–${(d.w + 1) * WORLD_LEN}: <b>${worldDesc(d.w)}</b>. Its boss waits on stage ${(d.w + 1) * WORLD_LEN}.</p>`); }
+};
+function followTo(L){ followTarget = Math.max(0, (L - 1) * STAGE_H - 20); }
+let followTarget = null;
+
+/* ---- main.js ---- */
+/* ============ main.js – start-up, input, the frame loop, offline earnings, updates ============ */
+S = loadState();
+let acc = 0, lastF = 0, fpsN = 0, fpsT = 0, uiT = 0, drag = null, vcam = 0;
+function start(){
+  setupCanvas();
+  document.querySelectorAll("#nav [data-n]").forEach(b => b.onclick = () => { audioInit(); const n = b.dataset.n; if (n === "tower"){ closeSheet(); return; } if (n === "kd" && S.best < 20){ toast("🏰 The Kingdom opens at stage 20"); return; } openSheet(n); });
+  $("unl").onclick = () => { audioInit(); if (unlockNext()) hudTick(); else if (bossBlocks()) followTo(S.unlocked); };
+  $("follow").onclick = () => { S.opt.follow = S.opt.follow ? 0 : 1; if (S.opt.follow) followTo(S.unlocked); hudTick(); };
+  /* drag / wheel to scroll the tower; scrolling yourself turns "follow" off */
+  cv.addEventListener("pointerdown", e => { audioInit(); drag = { y: e.clientY, c: cam, t: performance.now() }; vcam = 0; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener("pointermove", e => { if (!drag) return; const dy = (drag.y - e.clientY) / SC; if (Math.abs(dy) > 4){ S.opt.follow = 0; followTarget = null; } const n = performance.now(); vcam = (drag.c + dy - cam) / Math.max(1, n - drag.t) * 16; cam = drag.c + dy; drag.t = n; drag.c = cam; drag.y = e.clientY; clampCam(); });
+  cv.addEventListener("pointerup", () => { drag = null; });
+  cv.addEventListener("wheel", e => { e.preventDefault(); S.opt.follow = 0; followTarget = null; cam += e.deltaY / SC; clampCam(); }, { passive: false });
+  addEventListener("keydown", e => { if (e.key === "Escape"){ if (sheet) closeSheet(); } });
+  document.addEventListener("visibilitychange", () => { if (document.hidden){ saveState(true); hiddenAt = Date.now(); } else if (hiddenAt){ awayGain((Date.now() - hiddenAt) / 1000, false); hiddenAt = 0; lastF = 0; } });
+  addEventListener("pagehide", () => saveState(true));
+  /* first start / welcome back */
+  if (S.isNew){ delete S.isNew; const cb = classicBonus();
+    modal(`<div class="big">🗼</div><h2>Zen Drop Remastered</h2><p>One tower, 1000 stages, 20 worlds. Balls fall through every stage you own and pay at the gates – the brighter the lane, the bigger the multiplier. Unlock stages, upgrade your colours, beat the world bosses.</p>${cb ? `<p class="gift">🎁 Thanks for playing the classic game (best stage ${cb.best})!<br><b>💎 ${cb.gems} gems</b> and <b>✨ ${cb.ess} essence</b> to start with.</p>` : ""}`, [["Let's go", () => { audioInit(); }]]);
+    if (cb){ S.gems += cb.gems; S.ess += cb.ess; S.essTot += cb.ess; S.conv = 1; } S.daily = dayKey(); }
+  else { awayGain((Date.now() - (S.last || Date.now())) / 1000, true); const g = dailyCheck(); if (g) toast(`💎 Daily gift: +${g} gems`); }
+  if (S.opt.follow) { followTo(S.unlocked); cam = followTarget; }
+  hudTick(); navSync(); saveState(true);
+  requestAnimationFrame(frame);
+  if (window.__zdrLauncher) setTimeout(checkUpdate, 4000);
+}
+let hiddenAt = 0;
+/* away from the game: up to 10 minutes count fully, longer is offline income (Mint) */
+function awayGain(sec, cold){ if (!(sec > 2)) return; const full = !cold && sec <= 600; const cap = offlineH() * 3600, t = full ? sec : Math.min(sec, cap), share = full ? 1 : offlineShare();
+  let v = 0; for (let L = Math.max(1, S.unlocked - 60); L <= S.unlocked; L++){ const x = stageIncome(L) * t * share; v += x; earn(x, L); }
+  if (!full && sec > 60 && v > 0) modal(`<div class="big">🌙</div><h2>Welcome back</h2><p>You were away ${fmtTime(sec)}. Your tower earned <b>${money(v)}</b>${sec > cap ? ` (the 🏦 Mint stores up to ${offlineH()} h)` : ""} at ${Math.round(share * 100)}% speed.</p>`);
+  else if (v > 0 && sec > 20) toast(`⏱️ +${money(v)} while you were gone`); }
+function frame(now){
+  requestAnimationFrame(frame);
+  if (!lastF){ lastF = now; return; }
+  let dt = Math.min(0.25, (now - lastF) / 1000); lastF = now;
+  /* frame-rate watch: if the phone struggles, fewer real balls (income stays the same) */
+  fpsN++; fpsT += dt; if (fpsT >= 2){ const fps = fpsN / fpsT; fpsLow = fps < 40 ? fpsLow + 1 : Math.max(0, fpsLow - 1); fpsN = 0; fpsT = 0; }
+  S.stats.play += dt;
+  acc += dt; let n = 0; while (acc >= SIM_DT && n < 6){ simStep(SIM_DT); acc -= SIM_DT; n++; } if (acc > SIM_DT * 6) { const lost = acc; acc = 0; earnAll(lost); }
+  incomeTick(dt);
+  if (!drag && Math.abs(vcam) > 0.1){ cam += vcam; vcam *= 0.92; clampCam(); }
+  if (S.opt.follow && !drag) followTo(S.unlocked);
+  if (followTarget !== null && !drag){ cam += (followTarget - cam) * Math.min(1, dt * 4); if (Math.abs(followTarget - cam) < 1){ cam = followTarget; if (!S.opt.follow) followTarget = null; } clampCam(); }
+  draw(now); musicTick(dt);
+  uiT += dt; if (uiT > 0.25){ uiT = 0; hudTick(); saveState(); }
+}
+function earnAll(sec){ for (let L = Math.max(1, S.unlocked - 60); L <= S.unlocked; L++) earn(stageIncome(L) * sec, L); }
+/* the classic game's launcher keeps a copy of this page; fetch a newer one in the background */
+function checkUpdate(){ const base = "https://raw.githubusercontent.com/2kalxx/ascend-app/main/zen/remaster/";
+  fetch(base + "version.json?t=" + Date.now()).then(r => r.json()).then(v => { if (!(v.r > ZDR_VERSION)) return; return fetch(base + "index.html?t=" + Date.now()).then(r => r.text()).then(t => { if (t.indexOf("ZDR_VERSION") < 0) return; localStorage.setItem("zdr_code", t); toast(`⬇️ Remastered R${v.r} downloaded – it starts next time`); }); }).catch(() => {}); }
+window.__zdr = { get S(){ return S; }, set S(v){ S = v; }, simStep, balls, getStage, stageIncome, totalIncome, unlockNext, buyVal, buyRate, buyColor, buyBld, buyAsc, ascend, canAscend, essGain, openSheet, closeSheet, hudTick, awayGain, get cam(){ return cam; }, set cam(v){ cam = v; }, get mq(){ return mq; }, stagePrice, followTo, earn };
+start();
+
+})();
+</script>
+</body></html>

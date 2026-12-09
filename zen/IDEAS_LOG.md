@@ -137,3 +137,11 @@ Built so far (newest last). Daily runs: read this first, never repeat an idea, a
   - 📅 Login calendar: 28-day cycle, every day you open counts (no streak). Days 7/14/21 Legendary+ card, 5 essence, 2 keys, kingdom pack; day 28 Mythic+ card, 10 essence, 3 keys, big kingdom pack, 5 dice. Shown after the 5.0 intro.
   - 🎒 Hub tabs: Grow / Events / Play & build / Info, last tab remembered.
   - 3 trophy groups (Kingdom Builder, Titan Slayer, Regular).
+
+- 2026-12-09 – v127 + Remastered R1 (user: "rebuild the entire game on your expectations", 1000 stages stay):
+  - New folder zen/remaster (modular src/ + node build/calibration/sim tools, see its README). Launched from classic 🎒 → Play & build → 🗼 Remastered preview; downloads once, cached in localStorage `zdr_code`, own save `zdr_save_v1`, "Back to classic" in its menu. Classic boot checks `zd_mode` and swaps documents before the classic code runs.
+  - R1 content: 1000 stages = 20 worlds × 50 with world physics (drag, ice, low gravity, wind, bouncy, fast spinners, rich gates) and a boss every 50th stage (blocks the tower until beaten; HP = 75 s of that stage's income; everything that stage earns hits it). Gates are lanes ×1…×10, machines (pegs, funnels, ramps, spinners, bumpers, splitters) decide which lanes balls reach. 8 colours with value/drop-speed levels. 3 currencies: cash, 💎 gems (every 10th best stage, bosses, daily), ✨ essence (ascension). Kingdom hub: Castle, Forge, Mint, Workshop (automation), Observatory (Ascension tree), Arena (journey); Rift Gate, Kennel, Event Plaza shown as "R2/R3". Ascension tree: 11 nodes in 4 branches. Seasonal synth music. One modal queue, sheets with back gesture, guided goals line.
+  - Physics: balls don't collide with each other; only on-screen stages are simulated, all others pay their measured average; on-screen cap 420 balls with overflow bonus. 60 fps with 417 balls in headless Chromium, 0 stuck balls over 48,000 test drops on all 1000 stages.
+  - Pacing (greedy sim): stage 20 at ~8 min, first boss (50) ~85 min, first ascension ~4 h, ~stage 345 after 24 h.
+  - Classic players get a starting gift from their classic best stage (gems ≤400, essence ≤150).
+  - Assumptions: R1 leaves out pets, rifts, events, editor, campaign (planned R2/R3); the sim player is greedier than a real one, so real pacing is slower.

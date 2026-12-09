@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0e0f12"><title>Zen Drop Remastered</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0b0c0f;color:#f2f3f5;font:14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+#app{position:relative;height:100%;max-width:600px;margin:0 auto;display:flex;flex-direction:column;background:#0e0f12;box-shadow:0 0 60px #000}
+#hud{padding:8px 10px 6px;padding-top:max(8px,env(safe-area-inset-top));background:linear-gradient(#17181d,#121317);border-bottom:1px solid #23252c;z-index:3}
+.r1{display:flex;align-items:center;gap:8px}
+#cash{font-size:24px;font-weight:900;letter-spacing:-.5px}
+#rate{color:#9fe870;font-weight:800;font-size:12px}
+.cur{margin-left:auto;display:flex;gap:6px}
+.cur span{background:#22242b;border-radius:999px;padding:3px 9px;font-weight:800;font-size:13px}
+.r2{display:flex;gap:8px;align-items:center;margin-top:3px;font-size:12px;color:#aab0bb}
+#stageN{font-weight:800;color:#fff}
+#goal{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#goal b{color:#ffe066}
+#stage{position:relative;flex:1;min-height:0}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#fab{position:absolute;left:10px;right:10px;bottom:10px;display:flex;gap:8px;z-index:2}
+.unl{flex:1;border:0;border-radius:14px;padding:12px 10px;font:800 14px system-ui;background:#2a2d35;color:#c9ccd4;box-shadow:0 4px 18px #0008}
+.unl.ok{background:linear-gradient(#ffe066,#ffc400);color:#1a1405;animation:pulse 1.4s infinite}
+.unl.boss{background:linear-gradient(#ff6a4a,#d8301a);color:#fff}
+.unl.done{background:#2e5a35;color:#fff}
+.unl small{font-weight:600;opacity:.8}
+@keyframes pulse{50%{transform:scale(1.02)}}
+#follow{width:52px;border:0;border-radius:14px;background:#2a2d35;color:#fff;font-size:20px;box-shadow:0 4px 18px #0008}
+#follow.on{background:#3a6dff}
+#nav{display:flex;background:#121317;border-top:1px solid #23252c;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+#nav button{flex:1;border:0;background:none;color:#8a909c;padding:8px 0 7px;font-size:20px;position:relative}
+#nav button small{display:block;font-size:10.5px;font-weight:700;margin-top:1px}
+#nav button.on{color:#fff}#nav button.on small{color:#ffe066}
+#nav button.lock{opacity:.45}
+#nav i{position:absolute;top:6px;right:calc(50% - 18px);width:9px;height:9px;border-radius:50%;background:#ff4a5a}
+#sheet{position:absolute;left:0;right:0;bottom:0;height:64%;background:#16171c;border-radius:18px 18px 0 0;box-shadow:0 -10px 40px #000a;transform:translateY(105%);transition:transform .22s ease;z-index:4;display:flex;flex-direction:column}
+#sheet.on{transform:none}
+.sh-head{display:flex;align-items:center;padding:12px 14px 8px;font-size:16px}
+.sh-head b{flex:1}
+.x{border:0;background:#2a2d35;color:#fff;border-radius:10px;width:34px;height:34px;font-size:15px}
+.sh-body{overflow:auto;padding:0 12px 16px;flex:1}
+.seg{display:flex;gap:4px;margin-bottom:8px}
+.seg button{flex:1;border:0;border-radius:9px;padding:7px;background:#23252c;color:#c9ccd4;font-weight:800}
+.seg button.on{background:#ffe066;color:#1a1405}
+.crow{display:flex;align-items:center;gap:8px;background:#1e2026;border-radius:12px;padding:8px;margin-bottom:6px}
+.dot{width:26px;height:26px;border-radius:50%;flex:none;box-shadow:inset 0 -3px 0 #0003}
+.cinfo{flex:1;min-width:0}.cinfo b{display:block}.cinfo small{display:block;color:#9aa0aa;font-size:11px}.cinfo .ms{color:#c9a8ff}
+.bb{border:0;border-radius:10px;background:#2a2d35;color:#8a909c;font:700 11px system-ui;padding:6px 8px;min-width:84px}
+.bb b{font-size:12.5px}.bb.ok{background:#3fb950;color:#fff}.bb:disabled{opacity:.5}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:12px;margin-top:8px;font:800 14px system-ui;background:#ffe066;color:#1a1405}
+.btn.g{background:#2a2d35;color:#e6e8ee}.btn.red{background:#5a1c1c;color:#fff}
+.note{color:#9aa0aa;font-size:12.5px}
+.kmap{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:radial-gradient(#2a4a2a,#18241a);padding:10px;border-radius:14px}
+.kb{border:0;border-radius:12px;background:#2c4a30;color:#fff;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.kb .ki{font-size:30px}.kb .kn{font-weight:800;font-size:11.5px}.kb .kl{font-size:10.5px;color:#ffe066;font-weight:800}
+.kb.sel{outline:3px solid #ffe066}.kb.lock{filter:grayscale(1);opacity:.55}.kb.soon{background:#2a2d35;opacity:.6}.kb.soon .kl{color:#9aa0aa}
+.kdet{background:#1e2026;border-radius:12px;padding:10px;margin-top:10px}.kdet p{margin:6px 0}
+.ascTop{display:flex;gap:10px;align-items:center}.ascTop>div{flex:1}.ascTop b{font-size:20px}.ascTop small{display:block;color:#9aa0aa}.ascTop .btn{width:auto;margin:0}
+.tree{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.br{display:flex;flex-direction:column;align-items:stretch}
+.brh{text-align:center;font-weight:900;font-size:11px;color:#c9a8ff;margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
+.link{width:3px;height:12px;background:#33363e;margin:0 auto}.link.on{background:#c9a8ff}
+.node{border:0;border-radius:12px;background:#22242b;color:#fff;padding:7px 4px;position:relative;font:11px system-ui;display:flex;flex-direction:column;align-items:center;gap:1px}
+.node span{font-size:22px}.node b{font-size:11px}.node small{color:#9aa0aa;font-size:9.5px;min-height:24px}.node em{font-style:normal;font-weight:800;color:#c9a8ff}.node i{position:absolute;top:4px;right:6px;font-style:normal;font-size:9px;color:#9aa0aa}
+.node.ok{background:#3a2a5a;box-shadow:0 0 0 2px #c9a8ff}.node.max{background:#2e3a2e}.node.max em{color:#9fe870}.node.lock{opacity:.45}
+.wrow{display:flex;align-items:center;gap:10px;background:#1e2026;border-radius:12px;padding:8px 10px;margin-bottom:6px}.wrow.dim{opacity:.5}
+.wi{font-size:26px}.wrow div{flex:1}.wrow small{display:block;color:#9aa0aa;font-size:11px}.wb{font-weight:800;font-size:12px}
+.mrow{display:flex;align-items:center;justify-content:space-between;padding:10px 2px;border-bottom:1px solid #23252c}.mrow small{display:block;color:#9aa0aa;font-size:11px}
+.tg{width:46px;height:26px;border-radius:999px;border:0;background:#3a3d46;position:relative}.tg::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}.tg.on{background:#3fb950}.tg.on::after{left:23px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}.stats div{background:#1e2026;border-radius:10px;padding:8px;text-align:center}.stats b{display:block;font-size:15px}.stats small{color:#9aa0aa;font-size:10.5px}
+#modal{position:absolute;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:9;padding:20px}
+#modal.on{display:flex}
+.mbox{background:#1a1b21;border-radius:18px;padding:18px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 60px #000;animation:pop .25s}
+.mbox h2{margin:4px 0 6px}.mbox p{color:#c9ccd4}.mbox .big{font-size:52px}.mbox .gift{background:#2a2410;border-radius:12px;padding:8px;color:#ffe066}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+#toasts{position:absolute;top:84px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:6px;z-index:8;pointer-events:none}
+.toast{background:#22242bee;border-radius:999px;padding:7px 14px;font-weight:700;font-size:13px;box-shadow:0 6px 20px #0008;transition:opacity .4s,transform .4s}
+.toast.out{opacity:0;transform:translateY(-10px)}
+@media (min-width:900px){#app{border-left:1px solid #23252c;border-right:1px solid #23252c}}
+</style></head><body>
+<div id="app">
+ <div id="hud"><div class="r1"><div><div id="cash">$0</div><div id="rate">$0/s</div></div><div class="cur"><span>💎 <b id="gems">0</b></span><span id="essW">✨ <b id="ess">0</b></span></div></div>
+  <div class="r2"><span id="stageN"></span><span id="goal"></span></div></div>
+ <div id="stage"><canvas id="cv"></canvas><div id="fab"><button id="unl" class="unl"></button><button id="follow" title="Follow the newest stage">📍</button></div><div id="sheet"></div><div id="toasts"></div></div>
+ <nav id="nav"><button data-n="tower" class="on">🗼<small>Tower</small></button><button data-n="up">⬆️<small>Upgrades</small><i style="display:none"></i></button><button data-n="kd">🏰<small>Kingdom</small></button><button data-n="menu">⚙️<small>Menu</small></button></nav>
+ <div id="modal"></div>
+</div>
+<script>
+/*SCRIPT*/
+</script>
+</body></html>

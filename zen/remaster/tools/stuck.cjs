@@ -1,0 +1,3 @@
+const M=require('./load.cjs')(['config.js','util.js','physics.js','world.js'],['getStage','newBall','moveBall']);
+for(const L of [185,269,25,16]){ const s=M.getStage(L); const balls=[]; for(let i=0;i<48;i++){ const b=M.newBall(s,0,1); b.sim=1; balls.push(b);} let t=0; while(t<40){ t+=1/60; for(const b of balls) if(!b.done) M.moveBall(b,s,1/60,t); }
+ const st=balls.filter(b=>!b.done); console.log(L, st.map(b=>`(${b.x.toFixed(0)},${b.y.toFixed(0)} v${b.vx.toFixed(0)},${b.vy.toFixed(0)})`).join(' '), 'segs', JSON.stringify(s.segs.map(q=>[q.x1,q.y1,q.x2,q.y2].map(v=>Math.round(v)))), 'spins', s.spins.length); }

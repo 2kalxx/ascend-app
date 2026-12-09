@@ -1,0 +1,53 @@
+/* ============ main.js – start-up, input, the frame loop, offline earnings, updates ============ */
+S = loadState();
+let acc = 0, lastF = 0, fpsN = 0, fpsT = 0, uiT = 0, drag = null, vcam = 0;
+function start(){
+  setupCanvas();
+  document.querySelectorAll("#nav [data-n]").forEach(b => b.onclick = () => { audioInit(); const n = b.dataset.n; if (n === "tower"){ closeSheet(); return; } if (n === "kd" && S.best < 20){ toast("🏰 The Kingdom opens at stage 20"); return; } openSheet(n); });
+  $("unl").onclick = () => { audioInit(); if (unlockNext()) hudTick(); else if (bossBlocks()) followTo(S.unlocked); };
+  $("follow").onclick = () => { S.opt.follow = S.opt.follow ? 0 : 1; if (S.opt.follow) followTo(S.unlocked); hudTick(); };
+  /* drag / wheel to scroll the tower; scrolling yourself turns "follow" off */
+  cv.addEventListener("pointerdown", e => { audioInit(); drag = { y: e.clientY, c: cam, t: performance.now() }; vcam = 0; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener("pointermove", e => { if (!drag) return; const dy = (drag.y - e.clientY) / SC; if (Math.abs(dy) > 4){ S.opt.follow = 0; followTarget = null; } const n = performance.now(); vcam = (drag.c + dy - cam) / Math.max(1, n - drag.t) * 16; cam = drag.c + dy; drag.t = n; drag.c = cam; drag.y = e.clientY; clampCam(); });
+  cv.addEventListener("pointerup", () => { drag = null; });
+  cv.addEventListener("wheel", e => { e.preventDefault(); S.opt.follow = 0; followTarget = null; cam += e.deltaY / SC; clampCam(); }, { passive: false });
+  addEventListener("keydown", e => { if (e.key === "Escape"){ if (sheet) closeSheet(); } });
+  document.addEventListener("visibilitychange", () => { if (document.hidden){ saveState(true); hiddenAt = Date.now(); } else if (hiddenAt){ awayGain((Date.now() - hiddenAt) / 1000, false); hiddenAt = 0; lastF = 0; } });
+  addEventListener("pagehide", () => saveState(true));
+  /* first start / welcome back */
+  if (S.isNew){ delete S.isNew; const cb = classicBonus();
+    modal(`<div class="big">🗼</div><h2>Zen Drop Remastered</h2><p>One tower, 1000 stages, 20 worlds. Balls fall through every stage you own and pay at the gates – the brighter the lane, the bigger the multiplier. Unlock stages, upgrade your colours, beat the world bosses.</p>${cb ? `<p class="gift">🎁 Thanks for playing the classic game (best stage ${cb.best})!<br><b>💎 ${cb.gems} gems</b> and <b>✨ ${cb.ess} essence</b> to start with.</p>` : ""}`, [["Let's go", () => { audioInit(); }]]);
+    if (cb){ S.gems += cb.gems; S.ess += cb.ess; S.essTot += cb.ess; S.conv = 1; } S.daily = dayKey(); }
+  else { awayGain((Date.now() - (S.last || Date.now())) / 1000, true); const g = dailyCheck(); if (g) toast(`💎 Daily gift: +${g} gems`); }
+  if (S.opt.follow) { followTo(S.unlocked); cam = followTarget; }
+  hudTick(); navSync(); saveState(true);
+  requestAnimationFrame(frame);
+  if (window.__zdrLauncher) setTimeout(checkUpdate, 4000);
+}
+let hiddenAt = 0;
+/* away from the game: up to 10 minutes count fully, longer is offline income (Mint) */
+function awayGain(sec, cold){ if (!(sec > 2)) return; const full = !cold && sec <= 600; const cap = offlineH() * 3600, t = full ? sec : Math.min(sec, cap), share = full ? 1 : offlineShare();
+  let v = 0; for (let L = Math.max(1, S.unlocked - 60); L <= S.unlocked; L++){ const x = stageIncome(L) * t * share; v += x; earn(x, L); }
+  if (!full && sec > 60 && v > 0) modal(`<div class="big">🌙</div><h2>Welcome back</h2><p>You were away ${fmtTime(sec)}. Your tower earned <b>${money(v)}</b>${sec > cap ? ` (the 🏦 Mint stores up to ${offlineH()} h)` : ""} at ${Math.round(share * 100)}% speed.</p>`);
+  else if (v > 0 && sec > 20) toast(`⏱️ +${money(v)} while you were gone`); }
+function frame(now){
+  requestAnimationFrame(frame);
+  if (!lastF){ lastF = now; return; }
+  let dt = Math.min(0.25, (now - lastF) / 1000); lastF = now;
+  /* frame-rate watch: if the phone struggles, fewer real balls (income stays the same) */
+  fpsN++; fpsT += dt; if (fpsT >= 2){ const fps = fpsN / fpsT; fpsLow = fps < 40 ? fpsLow + 1 : Math.max(0, fpsLow - 1); fpsN = 0; fpsT = 0; }
+  S.stats.play += dt;
+  acc += dt; let n = 0; while (acc >= SIM_DT && n < 6){ simStep(SIM_DT); acc -= SIM_DT; n++; } if (acc > SIM_DT * 6) { const lost = acc; acc = 0; earnAll(lost); }
+  incomeTick(dt);
+  if (!drag && Math.abs(vcam) > 0.1){ cam += vcam; vcam *= 0.92; clampCam(); }
+  if (S.opt.follow && !drag) followTo(S.unlocked);
+  if (followTarget !== null && !drag){ cam += (followTarget - cam) * Math.min(1, dt * 4); if (Math.abs(followTarget - cam) < 1){ cam = followTarget; if (!S.opt.follow) followTarget = null; } clampCam(); }
+  draw(now); musicTick(dt);
+  uiT += dt; if (uiT > 0.25){ uiT = 0; hudTick(); saveState(); }
+}
+function earnAll(sec){ for (let L = Math.max(1, S.unlocked - 60); L <= S.unlocked; L++) earn(stageIncome(L) * sec, L); }
+/* the classic game's launcher keeps a copy of this page; fetch a newer one in the background */
+function checkUpdate(){ const base = "https://raw.githubusercontent.com/2kalxx/ascend-app/main/zen/remaster/";
+  fetch(base + "version.json?t=" + Date.now()).then(r => r.json()).then(v => { if (!(v.r > ZDR_VERSION)) return; return fetch(base + "index.html?t=" + Date.now()).then(r => r.text()).then(t => { if (t.indexOf("ZDR_VERSION") < 0) return; localStorage.setItem("zdr_code", t); toast(`⬇️ Remastered R${v.r} downloaded – it starts next time`); }); }).catch(() => {}); }
+window.__zdr = { get S(){ return S; }, set S(v){ S = v; }, simStep, balls, getStage, stageIncome, totalIncome, unlockNext, buyVal, buyRate, buyColor, buyBld, buyAsc, ascend, canAscend, essGain, openSheet, closeSheet, hudTick, awayGain, get cam(){ return cam; }, set cam(v){ cam = v; }, get mq(){ return mq; }, stagePrice, followTo, earn };
+start();
