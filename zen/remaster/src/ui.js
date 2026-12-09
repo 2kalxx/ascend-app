@@ -75,7 +75,7 @@ function kdHTML(){
   const b = BUILDINGS.find(x => x.id === kdSel);
   if (b){ const lv = bl(b.id), open = bldOpen(b);
     h += `<div class="kdet"><b>${b.ic} ${b.name}${b.max > 1 && !b.soon ? " · Lv " + lv + "/" + b.max : ""}</b><p>${b.d(lv)}</p>`;
-    if (b.soon) h += `<p class="note">Not built yet – this part of the remaster arrives in ${b.soon}.</p>`;
+    if (b.soon) h += `<p class="note">Not built yet – arrives in a later update.</p>`;
     else if (!open) h += `<p class="note">🔒 ${b.needBoss ? "Beat the first boss (stage 50)" : "Reach stage " + b.need}.</p>`;
     else { if (b.max > 1 && lv < b.max){ const c = Math.ceil(b.cost(lv)); h += `<p>${lv ? "Next: " + b.d(lv + 1) : ""}</p><button class="btn ${S.gems >= c ? "" : "g"}" data-kup="${b.id}">${lv ? "⬆️ Upgrade" : "🔨 Build"}${c ? " · 💎 " + c : " (free)"}</button>`; }
       if (b.max === 1 && !lv) h += `<button class="btn" data-kup="${b.id}">🔨 Build (free)</button>`;
@@ -107,7 +107,7 @@ function menuHTML(){ const z = SEASONS[seasonNow()];
   ${S.pals.length ? `<div class="mrow"><span>🎨 Ball colours</span><span>${["", ...S.pals].map(p => `<button class="pal ${S.opt.pal === p ? "on" : ""}" data-pal="${p}">${p ? EVENTS[p].ic : "Classic"}</button>`).join("")}</span></div>` : ""}
   <div class="stats"><div><b>${money(S.total)}</b><small>earned ever</small></div><div><b>${S.best}</b><small>best stage</small></div><div><b>${S.ascN}</b><small>ascensions</small></div><div><b>${fmt(S.stats.drops)}</b><small>balls dropped</small></div><div><b>${S.bossEver}</b><small>worlds cleared</small></div><div><b>${fmtTime(S.stats.play)}</b><small>played</small></div></div>
   ${window.__zdrLauncher ? `<button class="btn" id="mClassic">↩️ Back to classic Zen Drop</button>` : ""}
-  <button class="btn red" id="mReset">🗑️ Start over</button><p class="note">Zen Drop · v${ZEN_WEB_VERSION} (R${ZDR_VERSION})${window.AppNative && AppNative.apkVersion ? " · app " + AppNative.apkVersion() : ""}</p>
+  <button class="btn red" id="mReset">🗑️ Start over</button><p class="note">Zen Drop 6.0 · v${ZEN_WEB_VERSION}${window.AppNative && AppNative.apkVersion ? " · app " + AppNative.apkVersion() : ""}</p>
   ${window.AppNative && AppNative.checkUpdates ? `<button class="btn g" id="mUpd">🔄 Check for updates</button>` : ""}${window.AppNative && AppNative.installApk && apkNew ? `<button class="btn" id="mApk">📦 Install app update</button>` : ""}`; }
 /* the phone app: is a newer app (APK) on GitHub? */
 let apkNew = false;

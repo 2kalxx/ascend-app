@@ -1,7 +1,7 @@
 {
-  "web": 129,
+  "web": 130,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v129: classic settings menu (music modes, FPS/ball limit, power saving, number format, cloud sync, backup) + AUTO buy button"
+  "notes": "v130: Zen Drop 6.0 – the overhaul is now the main game and your old progress carries over"
 }

@@ -47,12 +47,31 @@ function saveState(force){
   S.last = n;
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {}
 }
-/* one-time gift for players of the classic Zen Drop: their best stage turns into gems and essence */
-function classicBonus(){
-  try {
-    const c = JSON.parse(localStorage.getItem("zen_state_v3") || "null");
-    const best = c && (c.best || c.unlocked) || 0;
-    if (best < 2) return null;
-    return { best, gems: Math.min(400, 5 + Math.floor(best / 10) * 4), ess: Math.min(150, Math.floor(Math.pow(best / 25, 1.5))) };
-  } catch (e) { return null; }
+/* One-time carry-over from the pre-overhaul Zen Drop save (zen_state_v3): your best stage, worlds and settings come along,
+   and colours, ascension tree, Kingdom and essence are set to where a typical player stands at that stage (CLASSIC_SNAP). */
+function classicImport(){
+  if (S.clImp) return null; S.clImp = 1;
+  let c = null; try { c = JSON.parse(localStorage.getItem("zen_state_v3") || "null"); } catch (e) { c = null; }
+  if (!c || typeof c !== "object") return null;
+  const o = S.opt;
+  if (c.sound === false) o.sound = 0; if (c.music === false) o.music = 0; if (c.haptic === false) o.haptic = 0;
+  if (c.auto) o.auto = 1; if (["mix", "season", "classic"].includes(c.musMode)) o.musMode = c.musMode;
+  if (c.nf === "sci") o.nf = "sci"; if ([-1, 0, 30, 60, 120].includes(c.fpsCap)) o.fps = c.fpsCap;
+  const best = clamp(Math.max(c.best | 0, c.unlocked | 0), 1, STAGES);
+  if (best <= S.best) return { best, kept: 1 };
+  let k = 0; for (const key in CLASSIC_SNAP) if (+key <= best && +key > k) k = +key;
+  const sn = CLASSIC_SNAP[k];
+  if (sn){ const [col, asc, bld, e, et, n, g] = sn;
+    col.forEach((x, i) => { if (!x) return; const cc = S.colors[i]; cc.on = true; cc.val = Math.max(cc.val, x[0]); cc.rate = Math.max(cc.rate, x[1]); });
+    for (const a in asc) S.asc[a] = Math.max(S.asc[a] | 0, asc[a]);
+    for (const b in bld) S.bld[b] = Math.max(S.bld[b] | 0, bld[b]);
+    S.ess = Math.max(S.ess, e); S.essTot = Math.max(S.essTot, et); S.ascN = Math.max(S.ascN, n); S.gems = Math.max(S.gems, g); }
+  S.ascN = Math.max(S.ascN, (c.asc | 0) + (c.trans | 0));
+  const gift = 25 + Math.floor(best / 10) * 2; S.gems += gift;
+  S.unlocked = best; S.runBest = Math.max(S.runBest, best); S.best = Math.max(S.best, best);
+  const w = Math.floor((best - 1) / WORLD_LEN); S.bossDone = Math.max(S.bossDone, w); S.bossEver = Math.max(S.bossEver, w);
+  S.boss = { hp: 0, max: 0, L: 0 }; S.rift.run = null;
+  if (isBoss(best) && S.bossDone < best / WORLD_LEN){ const hp = BAL.bossHpSec * stageIncome(best); S.boss = { L: best, hp, max: hp }; }
+  S.total = Math.max(S.total, +c.total || 0);
+  return { best, gift, cols: S.colors.filter(x => x.on).length, ess: S.ess, w };
 }

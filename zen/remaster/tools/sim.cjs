@@ -1,6 +1,6 @@
 /* balance sim: a greedy player plays N hours on average stage income (no rendering). Usage: node tools/sim.cjs [hours] */
 const H=+(process.argv[2]||10);
-const M=require('./load.cjs')(['config.js','util.js','save.js','physics.js','machines.js','ftab.js','world.js','prices.js','econ.js','features.js','modes.js'],
+const M=require('./load.cjs')(['config.js','util.js','save.js','snaps.js','physics.js','machines.js','ftab.js','world.js','prices.js','econ.js','features.js','modes.js'],
  ['freshState','getStage','stageIncome','totalIncome','stagePrice','valPrice','ratePrice','canUnlock','unlockNext','buyVal','buyRate','buyColor','colorCan','ascend','canAscend','essGain','buyAsc','ASC','BUILDINGS','buyBld','EV','setS:(s)=>{S=s}','getS:()=>S','autoTick','BAL','colorValue','ascOpen','bldOpen','hitBoss:(v,L)=>earn(v,L)']);
 let cache=[]; const S=M.freshState(); M.setS(S); const log=[]; let t=0, lastUnl=0; const dt=1;
 M.EV.on=(n,d)=>{ if(n==='boss') log.push(`${(t/60).toFixed(1)}m BOSS ${d.L} beaten`); if(n==='ascend') log.push(`${(t/60).toFixed(1)}m ASCEND +${d.g} ess (total ${S.ess})`); };

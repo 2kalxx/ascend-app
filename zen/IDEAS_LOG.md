@@ -185,3 +185,9 @@ Built so far (newest last). Daily runs: read this first, never repeat an idea, a
 - AUTO button (bottom right) + key A: buys colours, value/rate upgrades (best income per $) and stages by profile, every 0.5 s.
 - PC keys: F fullscreen, A AUTO, 1–4 tabs, Q/W/E buy ×1/×10/MAX, ↑↓ scroll.
 - Assumptions: the classic "drop speed limit" is replaced by the ball limit (extra drops ride on drawn balls, same income); Workshop now gives +10% drop rates per level (its old automation job moved to AUTO); the Autopilot ascension node became "Quick start" (colours restart at value level 10); cloud sync uses the same GitHub key as classic but a new gist file (zendrop6-save.json), the save with more play time wins.
+
+## v130 – Zen Drop 6.0: the overhaul is the main game (no separate "Remastered")
+- No more "Remastered"/R-number labels anywhere; menu shows "Zen Drop 6.0 · v130", update toast says "Zen Drop update downloaded".
+- One-time carry-over from the old save (zen_state_v3): best stage (up to 1000), cleared worlds/bosses, ascension count, total earned, and settings (sound, music, vibration, AUTO, music mode, number format, FPS limit).
+- Assumption: old upgrade levels don't map 1:1 (different economy), so colours, ascension tree, Kingdom buildings and essence are set to where the 60 h balance sim (tools/snap.cjs → src/snaps.js) stands when it first reaches that stage, plus 25 + 2 per 10 stages thank-you gems.
+- If the current save is already further than the old one, it is kept as is (only settings are taken over). Cards, relics, trophies, pets and other classic-only items are not carried over.
