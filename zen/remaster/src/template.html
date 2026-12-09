@@ -96,12 +96,15 @@ html,body{margin:0;height:100%;background:#0b0c0f;color:#f2f3f5;font:14px/1.35 s
 .cgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:6px}.cb{border:0;border-radius:10px;background:#2a2d35;color:#fff;padding:6px 2px;display:flex;flex-direction:column;align-items:center;font-size:10px}.cb b{font-size:13px}.cb.got{background:#3a3418}.cb.lock{opacity:.45}
 #nav button.dot::after{content:"";position:absolute;top:6px;right:calc(50% - 18px);width:9px;height:9px;border-radius:50%;background:#ff4a5a}
 .kmap{grid-template-columns:repeat(4,1fr)}.kb .ki{font-size:26px}
+.autoB{border:0;border-radius:14px;padding:0 12px;font:900 12px system-ui;background:#2a2d35;color:#c9ccd4;box-shadow:0 4px 18px #0008;flex:none}.autoB.on{background:#3fb950;color:#fff}
+#fpsC{position:absolute;left:8px;top:6px;z-index:2;background:#000a;border-radius:8px;padding:2px 7px;font:700 11px system-ui;color:#9fe870;pointer-events:none}
+.segs{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:60%}.segs .pal{margin-left:0}
 @media (min-width:900px){#app{border-left:1px solid #23252c;border-right:1px solid #23252c}}
 </style></head><body>
 <div id="app">
  <div id="hud"><div class="r1"><div><div id="cash">$0</div><div id="rate">$0/s</div></div><div class="cur"><span>💎 <b id="gems">0</b></span><span id="essW">✨ <b id="ess">0</b></span></div></div>
   <div class="r2"><span id="stageN"></span><span id="goal"></span></div></div>
- <div id="stage"><canvas id="cv"></canvas><div id="fab"><button id="unl" class="unl"></button></div><div id="jump"><button id="jFol" title="Follow the leading ball (tap again: a random ball)">👁</button><button id="jTop" title="Top of the tower">⤒</button><button id="jEnd" title="Newest stage">⤓</button></div><div id="sheet"></div><div id="toasts"></div></div>
+ <div id="stage"><canvas id="cv"></canvas><div id="fab"><button id="autoB" class="autoB">AUTO</button><button id="unl" class="unl"></button></div><div id="jump"><button id="jFol" title="Follow the leading ball (tap again: a random ball)">👁</button><button id="jTop" title="Top of the tower">⤒</button><button id="jEnd" title="Newest stage">⤓</button></div><div id="sheet"></div><div id="toasts"></div></div>
  <nav id="nav"><button data-n="tower" class="on">🗼<small>Tower</small></button><button data-n="up">⬆️<small>Upgrades</small><i style="display:none"></i></button><button data-n="kd">🏰<small>Kingdom</small></button><button data-n="menu">⚙️<small>Menu</small></button></nav>
  <div id="modal"></div>
 </div>

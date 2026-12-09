@@ -12,7 +12,7 @@ function simStep(dt){
     for (let L = lo; L <= S.unlocked; L++){ if (L >= visA && L <= visB) continue; const v = stageIncome(L) * anaT; earn(v, L); incAcc += v; }
     anaT = 0; }
   /* 2) stages on screen drop real balls */
-  const cap = BAL.visCap * (fpsLow > 2 ? 0.5 : 1);
+  const cap = visCapNow();
   for (let L = visA; L <= visB; L++){ const s = getStage(L);
     for (let c = 0; c < COLORS.length; c++){ if (!S.colors[c].on) continue; s.acc[c] += colorRate(c) * petRate(L) * dt;
       while (s.acc[c] >= 1){ s.acc[c] -= 1; S.stats.drops++;

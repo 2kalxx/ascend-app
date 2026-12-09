@@ -1,7 +1,7 @@
 {
-  "web": 128,
+  "web": 129,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "🗼 Zen Drop 6.0: the remastered game is now the only Zen Drop – 1000 stages, 49 machines (35 from the old game), 17 stage mechanics, Kingdom, pets, rifts, events, missions, league, campaign and stage editor. Your old progress becomes a starting gift of gems and essence."
+  "notes": "v129: classic settings menu (music modes, FPS/ball limit, power saving, number format, cloud sync, backup) + AUTO buy button"
 }

@@ -4,6 +4,7 @@ let acc = 0, lastF = 0, fpsN = 0, fpsT = 0, uiT = 0, drag = null, vcam = 0;
 function start(){
   setupCanvas();
   document.querySelectorAll("#nav [data-n]").forEach(b => b.onclick = () => { audioInit(); const n = b.dataset.n; if (solo) soloClose(); if (n === "tower"){ closeSheet(); return; } if (n === "kd" && S.best < 20){ toast("🏰 The Kingdom opens at stage 20"); return; } openSheet(n); });
+  $("autoB").onclick = () => autoToggle(); autoSync(); syStart();
   $("unl").onclick = () => { audioInit(); if (unlockNext()) hudTick(); else if (bossBlocks()) followTo(S.unlocked); };
   /* camera: 👁 follows the leading ball, tap again for a random ball (🎲), again to stop · ⤒ top · ⤓ newest stage */
   $("jFol").onclick = () => { S.opt.cam = S.opt.cam === "lead" ? "rand" : S.opt.cam === "rand" ? "free" : "lead"; folB = null; if (S.opt.cam === "free") followTarget = null; toast(S.opt.cam === "lead" ? "👁 Following the leading ball" : S.opt.cam === "rand" ? "🎲 Following a random ball" : "Camera free"); hudTick(); };
@@ -36,17 +37,18 @@ function awayGain(sec, cold){ if (!(sec > 2)) return; const full = !cold && sec 
 function frame(now){
   requestAnimationFrame(frame);
   if (!lastF){ lastF = now; return; }
+  if (frameSkip(now)) return;
   let dt = Math.min(0.25, (now - lastF) / 1000); lastF = now;
   /* frame-rate watch: if the phone struggles, fewer real balls (income stays the same) */
-  fpsN++; fpsT += dt; if (fpsT >= 2){ const fps = fpsN / fpsT; fpsLow = fps < 40 ? fpsLow + 1 : Math.max(0, fpsLow - 1); fpsN = 0; fpsT = 0; }
+  fpsN++; fpsT += dt; if (fpsT >= 2){ const fps = fpsN / fpsT; fpsA = fps; fpsLow = fps < Math.min(40, (fpsCap() || 60) * 0.75) ? fpsLow + 1 : Math.max(0, fpsLow - 1); fpsN = 0; fpsT = 0; }
   S.stats.play += dt;
   acc += dt; let n = 0; while (acc >= SIM_DT && n < 6){ simStep(SIM_DT); acc -= SIM_DT; n++; } if (acc > SIM_DT * 6) { const lost = acc; acc = 0; earnAll(lost); }
   incomeTick(dt);
   if (!drag && Math.abs(vcam) > 0.1){ cam += vcam; vcam *= 0.92; clampCam(); }
   camTick();
   if (followTarget !== null && !drag){ const fol = (S.opt.cam === "lead" || S.opt.cam === "rand") && folB; cam += (followTarget - cam) * Math.min(1, dt * (fol ? 7 : 4)); if (Math.abs(followTarget - cam) < 1){ cam = followTarget; if (S.opt.cam === "free") followTarget = null; } clampCam(); }
-  draw(now); musicTick(dt);
-  uiT += dt; if (uiT > 0.25){ uiT = 0; riftKeys(); leagueTick(); evOn = bl("plaza") > 0; if (evOn) evCheck(); hudTick(); saveState(); }
+  draw(now);
+  uiT += dt; if (uiT > 0.25){ uiT = 0; riftKeys(); leagueTick(); fpsShow(); evOn = bl("plaza") > 0; if (evOn) evCheck(); hudTick(); saveState(); }
 }
 /* follow camera: 👁 rides the leading ball on screen, 🎲 a random one – through the stages until it is collected,
    then the next ball on screen */
@@ -65,5 +67,5 @@ function earnAll(sec){ for (let L = Math.max(1, S.unlocked - 60); L <= S.unlocke
 /* the classic game's launcher keeps a copy of this page; fetch a newer one in the background */
 function checkUpdate(){ const base = "https://raw.githubusercontent.com/2kalxx/ascend-app/main/zen/remaster/";
   fetch(base + "version.json?t=" + Date.now()).then(r => r.json()).then(v => { if (!(v.r > ZDR_VERSION)) return; return fetch(base + "index.html?t=" + Date.now()).then(r => r.text()).then(t => { if (t.indexOf("ZDR_VERSION") < 0) return; localStorage.setItem("zdr_code", t); toast(`⬇️ Remastered R${v.r} downloaded – it starts next time`); }); }).catch(() => {}); }
-window.__zdr = { get S(){ return S; }, get folB(){ return folB; }, get play(){ return play; }, get solo(){ return solo; }, campEnter, editEnter, editAdd, msCheck, lgTable, lgCheck, set S(v){ S = v; }, simStep, balls, getStage, stageIncome, totalIncome, unlockNext, buyVal, buyRate, buyColor, buyBld, buyAsc, ascend, canAscend, essGain, openSheet, closeSheet, hudTick, awayGain, get cam(){ return cam; }, set cam(v){ cam = v; }, get mq(){ return mq; }, stagePrice, followTo, earn };
+window.__zdr = { get S(){ return S; }, get folB(){ return folB; }, get fpsA(){ return fpsA; }, get MUSIC(){ return MUSIC; }, loadCode, saveCode, get play(){ return play; }, get solo(){ return solo; }, campEnter, editEnter, editAdd, msCheck, lgTable, lgCheck, set S(v){ S = v; }, simStep, balls, getStage, stageIncome, totalIncome, unlockNext, buyVal, buyRate, buyColor, buyBld, buyAsc, ascend, canAscend, essGain, openSheet, closeSheet, hudTick, awayGain, get cam(){ return cam; }, set cam(v){ cam = v; }, get mq(){ return mq; }, stagePrice, followTo, earn };
 start();

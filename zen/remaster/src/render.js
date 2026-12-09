@@ -3,7 +3,7 @@ let cv, ctx, DPR = 1, SC = 1, VW = 360, VH = 640, cam = 0, shake = 0;
 const pops = [];                         /* floating "+$" texts, pooled */
 function setupCanvas(){
   cv = $("cv"); ctx = cv.getContext("2d", { alpha: false });
-  const fit = () => { const r = cv.getBoundingClientRect(); DPR = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(r.width * DPR); cv.height = Math.round(r.height * DPR); SC = r.width / W; VW = r.width; VH = r.height; clampCam(); };
+  const fit = () => { const r = cv.getBoundingClientRect(); DPR = S.opt.eco ? 1 : Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(r.width * DPR); cv.height = Math.round(r.height * DPR); SC = r.width / W; VW = r.width; VH = r.height; clampCam(); };
   addEventListener("resize", fit); fit();
 }
 const viewH = () => VH / SC;

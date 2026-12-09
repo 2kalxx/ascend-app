@@ -8,7 +8,7 @@ const essPer = () => (BAL.essIncome + 0.01 * al("cap"));
 const globalMult = () => Math.pow(1.5, al("val")) * BUILDINGS[1].eff(bl("forge")) * (1 + essPer() * S.ess) * riftRecord() * evTroMult() * campMult();
 const stageVal = L => Math.pow(BAL.stageMult, L - 1);
 const colorValue = i => { const lv = S.colors[i].val; return BAL.colorVal[i] * (1 + BAL.valStep * lv) * Math.pow(BAL.valMilestoneMult, Math.floor(lv / BAL.valMilestone)); };
-const colorRate = i => S.colors[i].on ? BAL.rate0 * Math.pow(BAL.rateStep, S.colors[i].rate) * (1 + 0.1 * al("spd")) : 0;
+const colorRate = i => S.colors[i].on ? BAL.rate0 * Math.pow(BAL.rateStep, S.colors[i].rate) * (1 + 0.1 * al("spd")) * (1 + 0.1 * bl("workshop")) : 0;
 const goldMult = () => 1 + al("gold");
 /* what one ball of colour c earns per gate unit on stage L */
 const unitPay = (c, L) => colorValue(c) * stageVal(L) * globalMult() * petPay(L) * riftMul(L);
@@ -53,6 +53,7 @@ function ascend(){ if (!canAscend()) return 0; const g = essGain(); S.ess += g; 
   S.colors.forEach((c, i) => { c.on = i === 0; c.val = 0; c.rate = 0; });
   for (let L = 2; L <= head; L++){ S.unlocked = L; S.runBest = L; }
   S.colors.forEach((c, i) => { if (BAL.colorUnlock[i] <= head) c.on = true; });
+  if (al("auto")) S.colors.forEach(c => { if (c.on) c.val = 10; });
   emit("ascend", { g }); return g; }
 const ascCost = id => { const a = ASC.find(x => x.id === id); return a.cost(al(id)); };
 const ascOpen = a => !a.req || al(a.req) > 0;
@@ -62,11 +63,20 @@ const bldOpen = b => !b.soon && S.best >= b.need && (!b.needBoss || S.bossEver >
 function buyBld(id){ const b = BUILDINGS.find(x => x.id === id); if (!b || !bldOpen(b) || bl(id) >= b.max) return false; const c = Math.ceil(b.cost(bl(id))); if (S.gems < c) return false; S.gems -= c; S.bld[id] = bl(id) + 1; emit("bld", { id }); return true; }
 const offlineH = () => BAL.offlineBase + 2 * bl("mint") + 2 * al("off");
 const offlineShare = () => Math.min(1, BAL.offlineRate + 0.05 * bl("mint"));
-/* ---- automation (Workshop) ---- */
+/* ---- 🤖 AUTO (the classic game's auto-buy, with its three profiles) ---- */
 let autoT = 0;
-function autoTick(dt){ const w = bl("workshop"); if (!w) return; autoT += dt; if (autoT < 0.5) return; autoT = 0;
-  if (w >= 1) while (canUnlock()) unlockNext();
-  if (w >= 2) for (let i = COLORS.length - 1; i >= 0; i--) if (S.colors[i].on) while (S.cash > valPrice(i, S.colors[i].val) * 4 && buyVal(i, 1));
-  if (w >= 3) for (let i = COLORS.length - 1; i >= 0; i--) if (S.colors[i].on && S.colors[i].rate < BAL.rateMax && S.cash > ratePrice(i, S.colors[i].rate) * 4) buyRate(i, 1); }
+const valAt = (i, lv) => BAL.colorVal[i] * (1 + BAL.valStep * lv) * Math.pow(BAL.valMilestoneMult, Math.floor(lv / BAL.valMilestone));
+/* buys the upgrades that add the most income per dollar until `frac` of the cash is spent */
+function autoBuy(frac){ let budget = S.cash * frac, n = 0;
+  while (n++ < 400){ let best = null, be = 0, bp = 0;
+    for (let i = 0; i < COLORS.length; i++){ const c = S.colors[i]; if (!c.on) continue; const r = colorRate(i), pv = valPrice(i, c.val), ev = r * (valAt(i, c.val + 1) - valAt(i, c.val)) / pv;
+      if (ev > be){ be = ev; best = [0, i]; bp = pv; }
+      if (c.rate < BAL.rateMax){ const pr = ratePrice(i, c.rate), er = colorValue(i) * r * (BAL.rateStep - 1) / pr; if (er > be){ be = er; best = [1, i]; bp = pr; } } }
+    if (!best || bp > budget || bp > S.cash) break; budget -= bp; if (best[0]) buyRate(best[1], 1); else buyVal(best[1], 1); } }
+function autoTick(dt){ if (!S.opt.auto) return; autoT += dt; if (autoT < 0.5) return; autoT = 0; const P = S.opt.autoP;
+  for (let i = 0; i < COLORS.length; i++) if (colorCan(i)) buyColor(i);
+  if (P === "stage"){ while (canUnlock()) unlockNext(); autoBuy(0.1); }
+  else if (P === "ball"){ autoBuy(0.8); if (canUnlock()) unlockNext(); }
+  else { if (canUnlock()) unlockNext(); autoBuy(0.35); } }
 /* ---- daily gems ---- */
 function dailyCheck(){ const k = dayKey(); if (S.daily === k) return 0; S.daily = k; const g = gain(BAL.gemDaily); S.gems += g; return g; }

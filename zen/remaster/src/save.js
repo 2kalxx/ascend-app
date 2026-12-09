@@ -11,7 +11,7 @@ function freshState(){
     pets: {}, rift: { k: 2, kt: Date.now(), best: 0, n: 0, run: null }, ev: { id: "", tok: 0, earned: 0, buy: {}, track: 0 }, pals: [], evTro: 0,
     ms: { day: "", list: [], chest: 0, wk: "", wkN: 0, wkDone: 0 }, lg: { wk: "", tier: 0, pace: 0, t0: 0, b: { unl: 0, bk: 0 }, rv: [] }, camp: [], edits: {},
     seen: {}, tut: 0, daily: "",
-    opt: { sound: 1, music: 1, cam: "newest", buy: 1, pal: "" },
+    opt: { sound: 1, music: 1, cam: "newest", buy: 1, pal: "", auto: 0, autoP: "bal", musMode: "mix", haptic: 1, eco: 0, fps: -1, fpsShow: 0, cap: 0, nf: "short" },
     stats: { drops: 0, gates: 0, play: 0, unl: 0, up: 0, rf: 0, tok: 0, bk: 0, cb: 0 },
   };
 }

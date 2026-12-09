@@ -179,3 +179,9 @@ Built so far (newest last). Daily runs: read this first, never repeat an idea, a
 - Every gate and coin ring now pays a ball only once (trampolines could bounce balls back through a gate). 0 of 48,000 test balls lost across all 1000 stages.
 - Stage averages are precomputed (src/ftab.js) so start-up no longer test-drops 60 stages. Prices re-calibrated; pacing unchanged (stage 20 ≈ 9 min, first boss ≈ 84 min).
 - Menu shows the version, "Check for updates" and "Install app update" inside the phone app.
+
+## v129 (Remastered R7) – classic settings + AUTO buy
+- ⚙️ Menu now holds the classic settings: music on/off, seasonal track mode (mix / season only / classic, ⏭ skip), sounds, vibration, AUTO + AUTO profile (Stages / Balanced / Balls), power saving, FPS limit (Auto/Max/30/60/120), FPS counter, ball limit (Auto/200/420/800/1.5k), number format (1.23T / 1.23e12), fullscreen, cloud sync, save backup, how to play.
+- AUTO button (bottom right) + key A: buys colours, value/rate upgrades (best income per $) and stages by profile, every 0.5 s.
+- PC keys: F fullscreen, A AUTO, 1–4 tabs, Q/W/E buy ×1/×10/MAX, ↑↓ scroll.
+- Assumptions: the classic "drop speed limit" is replaced by the ball limit (extra drops ride on drawn balls, same income); Workshop now gives +10% drop rates per level (its old automation job moved to AUTO); the Autopilot ascension node became "Quick start" (colours restart at value level 10); cloud sync uses the same GitHub key as classic but a new gist file (zendrop6-save.json), the save with more play time wins.

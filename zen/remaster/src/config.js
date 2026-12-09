@@ -1,7 +1,7 @@
 /* ============ config.js – every balance number of Zen Drop Remastered lives here ============
    Tuned with tools/sim.mjs (plays the first hours greedily and prints when stages, bosses and ascensions happen). */
-const ZDR_VERSION = 6;
-const ZEN_WEB_VERSION = 128;   /* the apps' update number: zen/version.json "web" (the phone and PC apps look for this line) */
+const ZDR_VERSION = 7;
+const ZEN_WEB_VERSION = 129;   /* the apps' update number: zen/version.json "web" (the phone and PC apps look for this line) */
 const SAVE_KEY = "zdr_save_v1";
 const W = 360;            /* world width in world px (the canvas scales it to the screen) */
 const STAGE_H = 900;      /* every stage is the same height */
@@ -60,7 +60,7 @@ const BUILDINGS = [
   {id:"castle", ic:"🏰", name:"Castle", max:10, cost:l=>10*Math.pow(2,l), need:20, d:l=>`Gems from milestones and bosses +${25*l}%`, eff:l=>1+0.25*l},
   {id:"forge",  ic:"🔨", name:"Forge",  max:20, cost:l=>8*Math.pow(1.6,l), need:20, d:l=>`All ball values +${25*l}%`, eff:l=>1+0.25*l},
   {id:"mint",   ic:"🏦", name:"Mint",   max:10, cost:l=>6*Math.pow(1.7,l), need:20, d:l=>`Offline: ${BAL.offlineBase+2*l} h at ${Math.round(100*Math.min(1,BAL.offlineRate+0.05*l))}% income`},
-  {id:"workshop",ic:"🛠️",name:"Workshop",max:3, cost:l=>[15,60,200][l]||1e9, need:30, d:l=>["Nothing automated yet","Auto-unlocks the next stage when you can afford it","…and auto-buys colour value upgrades","…and auto-buys drop speed upgrades"][l]},
+  {id:"workshop",ic:"🛠️",name:"Workshop",max:3, cost:l=>[15,60,200][l]||1e9, need:30, d:l=>`All drop rates +${10*l}%`},
   {id:"obs",    ic:"🔭", name:"Observatory", max:1, cost:()=>0, need:50, needBoss:1, d:()=>"Opens the Ascension tree", open:"asc"},
   {id:"arena",  ic:"🏟️", name:"Arena",  max:1, cost:()=>0, need:20, d:()=>"The weekly league against 5 rivals, your worlds and bosses", open:"worlds"},
   {id:"kennel", ic:"🐾", name:"Kennel", max:1, cost:()=>0, need:25, d:()=>"Hatch and train pets that work your stages", open:"pets"},
@@ -83,7 +83,7 @@ const ASC = [
   {id:"off", br:2, ic:"🌙", name:"Night shift", max:5,  cost:l=>Math.ceil(5*Math.pow(2,l)), d:l=>`Offline +${2*l} h`, req:"gem"},
   {id:"ess", br:2, ic:"✨", name:"Deep roots",  max:10, cost:l=>Math.ceil(8*Math.pow(1.7,l)), d:l=>`Essence from ascending +${15*l}%`, req:"off"},
   {id:"cap", br:3, ic:"🫧", name:"Bigger tower",max:5,  cost:l=>Math.ceil(6*Math.pow(2,l)), d:l=>`Unspent essence gives +${5+l}% each`},
-  {id:"auto",br:3, ic:"🤖", name:"Autopilot",   max:1,  cost:()=>40, d:()=>"Workshop automation works from the first second of every run", req:"cap"},
+  {id:"auto",br:3, ic:"🤖", name:"Quick start", max:1,  cost:()=>40, d:()=>"After ascending, every colour you have starts at value level 10", req:"cap"},
 ];
 const ASC_BR = ["Power","Progress","Riches","Mastery"];
 

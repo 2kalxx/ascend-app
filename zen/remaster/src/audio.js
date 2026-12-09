@@ -1,6 +1,6 @@
 /* ============ audio.js – small synth sound effects + a calm seasonal music loop (no files) ============ */
 let AC = null, master = null, musGain = null, musT = 0, musStep = 0, sfxT = {};
-function audioInit(){ if (AC) return; try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = 0.5; master.connect(AC.destination); musGain = AC.createGain(); musGain.gain.value = 0.18; musGain.connect(master); } catch (e) { AC = null; } }
+function audioInit(){ if (AC) return; setTimeout(syncMusic, 0); try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = 0.5; master.connect(AC.destination); musGain = AC.createGain(); musGain.gain.value = 0.18; musGain.connect(master); } catch (e) { AC = null; } }
 function tone(f, d, v, type, dest, when){ if (!AC) return; const t0 = when || AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = type || "sine"; o.frequency.value = f;
   g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(v || 0.05, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d); o.connect(g); g.connect(dest || master); o.start(t0); o.stop(t0 + d + 0.05); }
 function sfx(n, x){ if (!AC || !S.opt.sound) return; const now = performance.now(); if (sfxT[n] && now - sfxT[n] < (n === "gate" ? 90 : 40)) return; sfxT[n] = now;

@@ -103,11 +103,9 @@ function worldsHTML(){
 function worldDesc(i){ const fx = WORLDS[i][4]; return Object.keys(fx).length ? Object.entries(fx).map(([k, v]) => ({ drag: "thick air slows the balls", fric: "slippery ramps", bounce: v > 0.5 ? "bouncy" : "soft bounces", lava: "extra gold pegs", grav: v < 1 ? "low gravity" : "", wind: "wind", spin: "fast spinners", gold: "rich gates" }[k])).filter(Boolean).join(" · ") : "calm start"; }
 /* ---------- Menu ---------- */
 function menuHTML(){ const z = SEASONS[seasonNow()];
-  return `<div class="mrow"><span>🔊 Sound</span><button class="tg ${S.opt.sound ? "on" : ""}" data-opt="sound"></button></div>
-  <div class="mrow"><span>🎵 Music <small>${z.ic} ${seasonNow()} theme (changes with the season)</small></span><button class="tg ${S.opt.music ? "on" : ""}" data-opt="music"></button></div>
+  return `${settingsHTML()}
   ${S.pals.length ? `<div class="mrow"><span>🎨 Ball colours</span><span>${["", ...S.pals].map(p => `<button class="pal ${S.opt.pal === p ? "on" : ""}" data-pal="${p}">${p ? EVENTS[p].ic : "Classic"}</button>`).join("")}</span></div>` : ""}
   <div class="stats"><div><b>${money(S.total)}</b><small>earned ever</small></div><div><b>${S.best}</b><small>best stage</small></div><div><b>${S.ascN}</b><small>ascensions</small></div><div><b>${fmt(S.stats.drops)}</b><small>balls dropped</small></div><div><b>${S.bossEver}</b><small>worlds cleared</small></div><div><b>${fmtTime(S.stats.play)}</b><small>played</small></div></div>
-  <button class="btn g" id="mExp">📤 Copy save code</button><button class="btn g" id="mImp">📥 Load save code</button>
   ${window.__zdrLauncher ? `<button class="btn" id="mClassic">↩️ Back to classic Zen Drop</button>` : ""}
   <button class="btn red" id="mReset">🗑️ Start over</button><p class="note">Zen Drop · v${ZEN_WEB_VERSION} (R${ZDR_VERSION})${window.AppNative && AppNative.apkVersion ? " · app " + AppNative.apkVersion() : ""}</p>
   ${window.AppNative && AppNative.checkUpdates ? `<button class="btn g" id="mUpd">🔄 Check for updates</button>` : ""}${window.AppNative && AppNative.installApk && apkNew ? `<button class="btn" id="mApk">📦 Install app update</button>` : ""}`; }
@@ -117,7 +115,7 @@ function apkCheck(){ if (!(window.AppNative && AppNative.apkVersion)) return; fe
 /* ---------- one place for every sheet's buttons ---------- */
 function bindSheet(el){
   el.querySelectorAll("[data-bm]").forEach(b => b.onclick = () => { buyMode = b.dataset.bm === "max" ? "max" : +b.dataset.bm; renderSheet(); });
-  el.querySelector(".sh-body").onclick = e => { const t = e.target.closest("button"); if (!t) return; const d = t.dataset; if (featClick(t, d) || modesClick(t, d)){ hudTick(); return; }
+  el.querySelector(".sh-body").onclick = e => { const t = e.target.closest("button"); if (!t) return; const d = t.dataset; if (settingsClick(t, d) || featClick(t, d) || modesClick(t, d)){ hudTick(); return; }
     if (d.col !== undefined){ if (buyColor(+d.col)){ sfx("unlock"); toast(`🎨 ${COLORS[+d.col][0]} balls are dropping!`); } }
     else if (d.val !== undefined){ if (buyVal(+d.val, buyMode)) sfx("buy"); }
     else if (d.rate !== undefined){ if (buyRate(+d.rate, buyMode)) sfx("buy"); }
@@ -138,7 +136,7 @@ function bindSheet(el){
 /* ---------- events from the economy ---------- */
 EV.on = (n, d) => {
   if (n === "stage"){ sfx("unlock"); if (S.opt.cam === "newest") followTo(d.L); if (d.L === 3) modal(`<div class="big">🎨</div><h2>A new colour</h2><p>Cyan balls can now be bought in ⬆️ Upgrades. Every colour drops on every stage and is worth far more than the last.</p>`);
-    if (d.L === 20 && !S.seen.kdIntro){ S.seen.kdIntro = 1; modal(`<div class="big">🏰</div><h2>Your Kingdom</h2><p>The Kingdom is your hub: every building is a feature. The <b>Forge</b> boosts all values, the <b>Mint</b> works while you're away, the <b>Workshop</b> automates, the <b>Arena</b> shows your journey. Build them with 💎 gems.</p>`, [["Open Kingdom", () => openSheet("kd")], ["Later"]]); } }
+    if (d.L === 20 && !S.seen.kdIntro){ S.seen.kdIntro = 1; modal(`<div class="big">🏰</div><h2>Your Kingdom</h2><p>The Kingdom is your hub: every building is a feature. The <b>Forge</b> boosts all values, the <b>Mint</b> works while you're away, the <b>Workshop</b> speeds up every drop, the <b>Arena</b> shows your journey. Build them with 💎 gems.</p>`, [["Open Kingdom", () => openSheet("kd")], ["Later"]]); } }
   else if (n === "gems"){ sfx("gem"); toast(`💎 +${d.g} gems · ${d.why}`); }
   else if (n === "bossStart"){ const bs = BOSSES[worldOf(d.L)]; shake = 1; sfx("boss"); modal(`<div class="big">${bs[0]}</div><h2>${bs[1]}</h2><p>The world boss blocks the tower. <b>Everything stage ${d.L} earns hits it</b> – make that stage strong.</p>`, [["⚔️ Fight", () => followTo(d.L)]]); }
   else if (n === "boss"){ const bs = BOSSES[d.w]; shake = 1.4; sfx("win");

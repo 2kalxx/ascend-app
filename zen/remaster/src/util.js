@@ -8,6 +8,7 @@ function fmt(n){
   if (!isFinite(n)) return "∞";
   if (n < 0) return "-" + fmt(-n);
   if (n < 1000) return n < 10 && n % 1 ? n.toFixed(1) : Math.floor(n).toString();
+  if (n >= 1e6 && typeof S !== "undefined" && S && S.opt && S.opt.nf === "sci") return n.toExponential(2).replace("e+", "e");
   const e = Math.floor(Math.log10(n) / 3);
   let s;
   if (e < SUFFIX.length) s = SUFFIX[e];
