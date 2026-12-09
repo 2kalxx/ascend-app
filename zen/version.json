@@ -1,7 +1,7 @@
 {
-  "web": 122,
+  "web": 123,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "Rift Dungeons: rift keys open a timed dungeon on your busiest stage – gate passes fight floor guardians for shards, cards, relics, and every record floor gives +1% all gates forever."
+  "notes": "Santa's Workshop (Dec 9–26): Santa's sleigh drops presents with cookies – decorate the Christmas tree for +3% gates per ornament forever. Skill Galaxy header no longer overlaps on small screens."
 }
