@@ -194,3 +194,8 @@ Built so far (newest last). Daily runs: read this first, never repeat an idea, a
 
 ## v131 – app update hooks
 - The Android app reports update results through window.ascendToast / window.ascendApkUpdate; the new game was missing both, so "Check for updates" showed nothing. Added both, plus an instant "Checking for updates…" message.
+
+## v132 – classic Zen Drop is back, with the new look
+- User wanted the game as it was before the remaster, plus the remaster's overlay. zen/web is the classic v126 game again (classic save zen_state_v3 was never touched, so all old progress returns).
+- New phone layout from the remaster: bigger money / green $/s bar, full-screen tower, floating unlock button with an AUTO button next to it, bottom tab bar (🗼 Tower · ⬆️ Upgrades with a red dot when something is affordable · 🎒 Extras · ⚙️ Menu); the upgrades panel opens as a sheet over the tower. PC layout unchanged.
+- Assumptions: progress made in the remaster (v128–v131) stays in its own save (zdr_save_v1) but isn't used; the remaster code stays in zen/remaster and no longer writes zen/web. Everything else the remaster had (Kingdom, pets, rifts, events, campaign, editor, settings) already exists in the classic game.
