@@ -1,7 +1,7 @@
 {
-  "web": 125,
+  "web": 126,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "Auto drop speed limit that adjusts itself, and 16 new seasonal music tracks (winter, spring, summer, autumn) that change automatically with the season."
+  "notes": "Zen Drop 5.0: 🏰 Kingdom city builder (6×6 map, 12 buildings, wood/stone/gold, production keeps running while the app is closed, perks boost ball values & gates), 🐲 Titan raids every 90 min of play, 📅 28-day login calendar, 🎒 menu sorted into tabs."
 }
