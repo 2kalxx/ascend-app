@@ -1,7 +1,7 @@
 {
-  "web": 130,
+  "web": 131,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v130: Zen Drop 6.0 – the overhaul is now the main game and your old progress carries over"
+  "notes": "v131: Check for updates button shows results again"
 }

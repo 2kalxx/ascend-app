@@ -191,3 +191,6 @@ Built so far (newest last). Daily runs: read this first, never repeat an idea, a
 - One-time carry-over from the old save (zen_state_v3): best stage (up to 1000), cleared worlds/bosses, ascension count, total earned, and settings (sound, music, vibration, AUTO, music mode, number format, FPS limit).
 - Assumption: old upgrade levels don't map 1:1 (different economy), so colours, ascension tree, Kingdom buildings and essence are set to where the 60 h balance sim (tools/snap.cjs → src/snaps.js) stands when it first reaches that stage, plus 25 + 2 per 10 stages thank-you gems.
 - If the current save is already further than the old one, it is kept as is (only settings are taken over). Cards, relics, trophies, pets and other classic-only items are not carried over.
+
+## v131 – app update hooks
+- The Android app reports update results through window.ascendToast / window.ascendApkUpdate; the new game was missing both, so "Check for updates" showed nothing. Added both, plus an instant "Checking for updates…" message.
