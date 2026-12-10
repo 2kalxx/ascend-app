@@ -144,7 +144,7 @@ body:not(.desk) #ballCount.open:after{content:"tap to close";display:block;font-
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 139; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 140; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 let NF="short"; /* v87: number format – "short" (K, M, B …) or "sci" (1.23e15) */
@@ -2472,6 +2472,10 @@ $("ballCount").onclick=()=>isDesk()?bcInfo():(S.bcOpen=!S.bcOpen,$("ballCount").
 /* v138: short summary of every status line: its first icon + its last number (e.g. 🌀 3/3 · 🏦 69% · ⚡ 13s) */
 { const bc=$("ballCount"), short=t=>{ t=t.trim(); const ic=(t.match(/^\S+/)||[""])[0], nums=t.match(/[+×−-]?\d[\d.,]*(?:\/\d[\d.,]*)?\s?(?:%|s|d|h|m)?/g); return ic+(nums?" "+nums[nums.length-1].trim():""); };
   new MutationObserver(()=>{ if(bc.querySelector(".bcs")) return; const sm=[...bc.querySelectorAll("small")]; if(!sm.length) return; const d=document.createElement("div"); d.className="bcs"; d.innerHTML=sm.map(x=>`<i>${short(x.textContent)}</i>`).join(""); bc.appendChild(d); }).observe(bc,{childList:true}); }
+/* v140: on phones the status box starts right of the 🎁 🎄 📜 buttons and ends before the mini-map, so it never covers them */
+{ const bc=$("ballCount"), place=()=>{ if(isDesk()){ bc.style.left=bc.style.transform=bc.style.maxWidth=""; return; } const w=$("wrap").getBoundingClientRect(), tl=$("tl").getBoundingClientRect(), left=Math.max(8,(tl.width?tl.right:w.left)-w.left+6), maxW=Math.max(120,w.width-left-26);
+    bc.style.left=left+"px"; bc.style.transform="none"; bc.style.maxWidth=maxW+"px"; };
+  setInterval(place,500); addEventListener("resize",place); place(); }
 const bcInfo=()=>popup(`<div style="font-size:36px">⚡</div><h1>Ball limit</h1><p>The board holds up to <b>${ballCap().toLocaleString("de-DE")}</b> balls – as many as your ${isDesk()?"PC":"phone"} moves smoothly (it adjusts itself). When it's full, most new balls pay their value <b>instantly</b> (⚡) and a slow trickle keeps dropping at the top, so you lose nothing.</p><p style="margin-top:8px">Tip: 🧱 shrinking obstacles in the STAGES tab makes balls flow faster, so more of them fit on the board.</p><button class="btn" id="ok">OK</button>`);
 function openMenu(){ const L=$("layer");
   L.innerHTML=`<div class="menu"><div class="sh"><h2>Zen Drop</h2><p style="color:#9aa0aa;font-size:12px;margin-top:4px">${NST} stages stacked on top of each other. Balls fall through every stage you own – scroll the board to see them all. Unlock the next stage with money.</p>

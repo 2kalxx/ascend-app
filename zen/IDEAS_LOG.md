@@ -233,3 +233,6 @@ Built so far (newest last). Daily runs: read this first, never repeat an idea, a
 - Effects use the existing card system (values / gates / spawns per level), scaled by rarity; each theme has its own mix (e.g. Weather = spawns, Forest & Music = gates, Gems = values + gates).
 - Set bonus for owning all 10 of a set: ×2.5 values or gates (Weather: spawns ×1.5), squared when all 10 are level 10.
 - Assumption on "without duplicates": a card draw now always gives a card you don't own yet while any card of that rarity is still missing; duplicates (which level cards up) only come once a rarity is complete. The card screen shows "found x/137".
+
+## v140 – status box placement
+- Phones: the status box now starts right of the top-left buttons (🎁 🎄 📜) and ends before the mini-map, measured live, so it never covers them (user screenshot: it covered the 🎄 button).
