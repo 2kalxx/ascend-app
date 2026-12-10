@@ -236,3 +236,6 @@ Built so far (newest last). Daily runs: read this first, never repeat an idea, a
 
 ## v140 – status box placement
 - Phones: the status box now starts right of the top-left buttons (🎁 🎄 📜) and ends before the mini-map, measured live, so it never covers them (user screenshot: it covered the 🎄 button).
+
+## v141 – 🐝 Bee pet (2026-12-10, daily)
+- New pet 🐝 Bee (unlocks at stage 40, adopt/level with 🍖 like the others): every 7→3 s (by level) it dusts 2–5 balls on its stage with pollen (yellow dots); their next 3 gates/slots pay ×1.48–2.2. Works with pet skills (Sharp/Quick/Twin +2 balls) and bonds. Pure bonus on pays, no physics change; old saves just don't own it yet.

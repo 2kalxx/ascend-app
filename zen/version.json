@@ -1,7 +1,7 @@
 {
-  "web": 140,
+  "web": 141,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v140: status box no longer covers the 🎁 🎄 buttons"
+  "notes": "v141: new 🐝 Bee pet (stage 40) – pollen balls pay more at their next 3 gates"
 }
