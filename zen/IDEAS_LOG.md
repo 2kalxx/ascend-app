@@ -263,3 +263,12 @@ Built so far (newest last). Daily runs: read this first, never repeat an idea, a
 - Every unlocked stage from 2 up drops 2 balls (two of your unlocked colours, picked per stage) every 4 s, on top of the normal drops.
 - Assumption: 'each stage drops two balls' = extra per-stage droppers; they pause at 85% of the ball limit so fps stays up.
 - Toggle: ☰ → 🏗️ Stage droppers (on by default).
+
+## v146 – Stage droppers (replaces v145)
+- Every stage has 2 fixed droppers (left at x 92, right at x 240, just under the stage name) = 2,000 stage balls. Locked = grey 🔒 nozzle with price; tap to unlock/upgrade.
+- Each dropper: value Lv (+20%/Lv) and speed Lv (same timing as colours, 3.2 s → 0.5 s at Lv 25).
+- Value: a stage ball pays 2% × (1 + stage/100) × (right ×2.5) of a full top run of your best colour; the gate multiplier still ahead of it is measured live per stage, so it pays its share exactly. Deeper = more.
+- Prices: unlock ≈ 150 drops' worth (≈8 min payback) × 1.012 per dropper owned; value ×1.32/Lv, speed ×1.5/Lv.
+- Real balls drop while the board has room (max 40/s); the rest pay instantly (⚡). Reset on rebirth like colours (assumption).
+- Balls tab: STAGE DROPPERS grouped by world (fold open/closed), Buy all per world, Affordable only, 📍 current stage. AUTO buys them too.
+- Status box: line wraps, stays left of the mini-map and right of the fps badge.

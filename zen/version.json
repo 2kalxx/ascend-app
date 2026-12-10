@@ -1,7 +1,7 @@
 {
-  "web": 145,
+  "web": 146,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v145: stage droppers – every unlocked stage drops 2 balls of its own colours"
+  "notes": "v146: stage droppers – every stage has 2 fixed droppers to unlock and upgrade (2,000 stage balls), deeper = more income, grouped ball list"
 }
