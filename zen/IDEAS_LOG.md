@@ -202,3 +202,10 @@ Built so far (newest last). Daily runs: read this first, never repeat an idea, a
 
 ## v133 – mini-map
 - Phone mini-map no longer runs behind the 👁 ⤒ ⤓ buttons: starts under the status chips, ends above the buttons, a bit wider (16 px) with a frame. Your view is a yellow box (min 6 px tall) instead of a thin white line. Assumption: "adjust" meant the overlap/readability, not new content.
+
+## v134 – way more shop upgrades
+- Research Lab caps raised: Long nights 4→10, VIP radar 5→15, Land deals 10→15, Trophy polish 5→15, Siege engines 8→30, Golden touch 5→25, Star charts 5→10, Rain dance 5→10, Overdrive coils 6→12, Lucky charm 5→15, Streak keeper 4→8, Trade routes 5→10, Lab assistants 5→10, Endless engineering 10→40, Remix permits 2→3.
+- 5 new research topics: 💵 Compound interest (values +10%/lv, 50), ⏩ Drop turbines (+5% drop speed/lv, 30), ⚛️ Quantum gates (values ×1.25/lv, 20), 🛡️ Titan armour piercing (boss dmg +10%/lv, 20), 🪙 Alchemy (gold/lava pegs & bins +15%/lv, 20).
+- Research time after level 8 no longer explodes (was ×1.8 per level): 2.6 h base +10% per extra level, still sped up by Lab assistants / galaxy.
+- New 🏭 Factory in the shop: endless money upgrades (reset on rebirth like the workshop, AUTO buys them): ✨ Gate gilding (values ×1.15/lv, no cap), 🌀 Turbo hoppers (+5% drop speed, 60), 🪣 Treasure bins (+20% gold pegs/bins, 100), 🔨 Boss breakers (+20% boss dmg, 100). Prices follow the current stage price like the workshop.
+- Assumption: numbers picked by feel, not simulated.

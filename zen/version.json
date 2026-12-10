@@ -1,7 +1,7 @@
 {
-  "web": 133,
+  "web": 134,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v133: tidier mini-map"
+  "notes": "v134: way more shop upgrades – higher research caps, 5 new research topics, endless Factory upgrades"
 }
