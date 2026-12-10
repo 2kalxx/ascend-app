@@ -209,3 +209,9 @@ Built so far (newest last). Daily runs: read this first, never repeat an idea, a
 - Research time after level 8 no longer explodes (was ×1.8 per level): 2.6 h base +10% per extra level, still sped up by Lab assistants / galaxy.
 - New 🏭 Factory in the shop: endless money upgrades (reset on rebirth like the workshop, AUTO buys them): ✨ Gate gilding (values ×1.15/lv, no cap), 🌀 Turbo hoppers (+5% drop speed, 60), 🪣 Treasure bins (+20% gold pegs/bins, 100), 🔨 Boss breakers (+20% boss dmg, 100). Prices follow the current stage price like the workshop.
 - Assumption: numbers picked by feel, not simulated.
+
+## v135 – auto drop limit guards the frame rate
+- Auto drop limit checks every 2 s (was 4 s) and aims for 50+ fps: under that → each colour drops less often at once (×1.3, ×1.6 under 45 fps), loosens only after 6 s of smooth play (÷1.1); range 0.25–6 s.
+- Under ~48 fps the ball limit drops to 90% of the balls on screen right away (min 150, was only above 800 balls); it only grows again above 55 fps.
+- Auto FPS limit never steps down to 30 any more (120 → 60 → 45).
+- Test: CPU slowed 4× → dips into the 40s settle back to ~58–60 fps within ~30 s; normal speed stays at 60 with 1,200+ balls. Short spikes from other work (saving, menus) can still dip briefly.

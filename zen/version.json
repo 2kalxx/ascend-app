@@ -1,7 +1,7 @@
 {
-  "web": 134,
+  "web": 135,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v134: way more shop upgrades – higher research caps, 5 new research topics, endless Factory upgrades"
+  "notes": "v135: auto drop limit keeps the frame rate at 50+ fps (never under 45)"
 }
