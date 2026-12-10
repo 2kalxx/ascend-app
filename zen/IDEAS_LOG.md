@@ -199,3 +199,6 @@ Built so far (newest last). Daily runs: read this first, never repeat an idea, a
 - User wanted the game as it was before the remaster, plus the remaster's overlay. zen/web is the classic v126 game again (classic save zen_state_v3 was never touched, so all old progress returns).
 - New phone layout from the remaster: bigger money / green $/s bar, full-screen tower, floating unlock button with an AUTO button next to it, bottom tab bar (🗼 Tower · ⬆️ Upgrades with a red dot when something is affordable · 🎒 Extras · ⚙️ Menu); the upgrades panel opens as a sheet over the tower. PC layout unchanged.
 - Assumptions: progress made in the remaster (v128–v131) stays in its own save (zdr_save_v1) but isn't used; the remaster code stays in zen/remaster and no longer writes zen/web. Everything else the remaster had (Kingdom, pets, rifts, events, campaign, editor, settings) already exists in the classic game.
+
+## v133 – mini-map
+- Phone mini-map no longer runs behind the 👁 ⤒ ⤓ buttons: starts under the status chips, ends above the buttons, a bit wider (16 px) with a frame. Your view is a yellow box (min 6 px tall) instead of a thin white line. Assumption: "adjust" meant the overlap/readability, not new content.
