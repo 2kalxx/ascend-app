@@ -258,3 +258,8 @@ Built so far (newest last). Daily runs: read this first, never repeat an idea, a
 
 ## v144
 - 🎵 and 🔔 buttons removed from the top bar on phone and PC (user request) – both switches stay in ☰ settings (🎵 Music, 🔔 Sounds).
+
+## v145 – Stage droppers
+- Every unlocked stage from 2 up drops 2 balls (two of your unlocked colours, picked per stage) every 4 s, on top of the normal drops.
+- Assumption: 'each stage drops two balls' = extra per-stage droppers; they pause at 85% of the ball limit so fps stays up.
+- Toggle: ☰ → 🏗️ Stage droppers (on by default).

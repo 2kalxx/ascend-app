@@ -1,7 +1,7 @@
 {
-  "web": 144,
+  "web": 145,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v144: music & sound buttons removed from the top bar (still in ☰)"
+  "notes": "v145: stage droppers – every unlocked stage drops 2 balls of its own colours"
 }
