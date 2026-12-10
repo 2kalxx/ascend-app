@@ -1,7 +1,7 @@
 {
-  "web": 137,
+  "web": 138,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v137: slim status box (tap to open), ball limit never below 300"
+  "notes": "v138: status box no longer cut off – short icon line, tap for the full list"
 }

@@ -224,3 +224,6 @@ Built so far (newest last). Daily runs: read this first, never repeat an idea, a
 ## v137 – slim status box
 - Phones: the status box at the top of the tower (balls, day/night, rift keys, vault, overdrive, events…) is now 3 lines max – headline + the rest as one flowing line, smaller and more see-through. Tap opens the full list, tap again closes it (remembered). The ball-limit info stays in ☰ and on PC.
 - Ball limit (from the user's screenshot: "Full · 150 balls" at 50 fps): it now reacts only to the real frame rate (shrinks under 48 fps, grows from ~54 fps, relative to the fps cap), never below 300; saves under 300 are lifted to 300.
+
+## v138 – status box not cut off
+- v137 clipped the info lines mid-text (user screenshot). Closed box now shows the headline + one short line built from every status line: its icon + its last number (🌅 · 🌀 3/3 · 🏦 69% · ⚡ 0% …), wrapping instead of clipping. Tap still opens the full list.

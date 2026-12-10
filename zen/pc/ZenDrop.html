@@ -120,13 +120,13 @@ body:not(.desk) #bnav{display:flex;position:fixed;left:0;right:0;bottom:0;height
 #bnav button.on{color:#ffd400}
 #bnav .dot{position:absolute;top:7px;left:calc(50% + 9px);width:9px;height:9px;border-radius:50%;background:#ff4d5e;display:none}
 
-/* v137: slim status box on phones – one headline + up to 2 lines of info; tap to open it fully, tap again to close */
-body:not(.desk) #ballCount{font-size:12px;padding:3px 10px 4px;max-width:64vw;white-space:normal;background:rgba(20,21,24,.66);box-shadow:none;line-height:1.3;top:4px}
+/* v138: slim status box on phones – headline + one short line of icons and numbers (nothing cut off); tap for the full list */
+body:not(.desk) #ballCount{font-size:12px;padding:3px 10px 4px;max-width:70vw;white-space:normal;background:rgba(20,21,24,.66);box-shadow:none;line-height:1.3;top:4px}
 body:not(.desk) #ballCount.full{box-shadow:0 0 0 1px rgba(255,212,0,.55)}
-body:not(.desk) #ballCount:not(.open){max-height:calc(1.3em + 2 * 1.25 * 10px + 6px);overflow:hidden}
-body:not(.desk) #ballCount:not(.open) small{display:inline!important;font-size:10px!important;line-height:1.25}
-body:not(.desk) #ballCount:not(.open) small+small:before{content:" · ";color:#8a8f99}
-body:not(.desk) #ballCount:not(.open) small:first-of-type:before{content:"\A";white-space:pre}
+.bcs{display:none}
+body:not(.desk) #ballCount:not(.open) small{display:none!important}
+body:not(.desk) #ballCount:not(.open) .bcs{display:block;font-size:10.5px;color:#cfd3dc;font-weight:800;line-height:1.35}
+.bcs i{font-style:normal;white-space:nowrap}.bcs i+i:before{content:" · ";color:#777}
 body:not(.desk) #ballCount.open{background:rgba(20,21,24,.9);max-width:84vw}
 body:not(.desk) #ballCount.open:after{content:"tap to close";display:block;font-size:9px;color:#8a8f99;margin-top:2px}
 </style>
@@ -144,7 +144,7 @@ body:not(.desk) #ballCount.open:after{content:"tap to close";display:block;font-
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 137; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 138; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 let NF="short"; /* v87: number format – "short" (K, M, B …) or "sci" (1.23e15) */
@@ -2466,7 +2466,11 @@ async function showBackup(){ save(true); const code=await packSave();
   L.querySelector("#bimp").onclick=async()=>{ const raw=L.querySelector("#bin").value; let st=null; try{ st=await unpackSave(raw); }catch(e){}
     if(!st||typeof st!=="object"||!(st.unlocked>=1)||!(st.rate instanceof Array)){ floatText(raw.replace(/\s/g,"").length>=19990&&!raw.includes("ZD2:")?"❌ The code is cut off – copy a new (short) code":"❌ That is not a valid Zen Drop save",innerWidth/2-130,innerHeight/2); return; }
     popup(`<h1>Restore save?</h1><p>Stage ${st.unlocked} · best ${st.best||st.unlocked} · ${money(st.total||0)} earned. Your current progress will be replaced.</p><button class="btn" id="yes">Restore</button><button class="btn g" id="no">Cancel</button>`,{yes:()=>{ window.__noSave=true; try{ localStorage.setItem(LS,JSON.stringify(st)); }catch(e){} location.reload(); }}); }; }
-$("ballCount").onclick=()=>isDesk()?bcInfo():(S.bcOpen=!S.bcOpen,$("ballCount").classList.toggle("open",!!S.bcOpen),save(true)); $("ballCount").classList.toggle("open",!!S.bcOpen); const bcInfo=()=>popup(`<div style="font-size:36px">⚡</div><h1>Ball limit</h1><p>The board holds up to <b>${ballCap().toLocaleString("de-DE")}</b> balls – as many as your ${isDesk()?"PC":"phone"} moves smoothly (it adjusts itself). When it's full, most new balls pay their value <b>instantly</b> (⚡) and a slow trickle keeps dropping at the top, so you lose nothing.</p><p style="margin-top:8px">Tip: 🧱 shrinking obstacles in the STAGES tab makes balls flow faster, so more of them fit on the board.</p><button class="btn" id="ok">OK</button>`);
+$("ballCount").onclick=()=>isDesk()?bcInfo():(S.bcOpen=!S.bcOpen,$("ballCount").classList.toggle("open",!!S.bcOpen),save(true)); $("ballCount").classList.toggle("open",!!S.bcOpen);
+/* v138: short summary of every status line: its first icon + its last number (e.g. 🌀 3/3 · 🏦 69% · ⚡ 13s) */
+{ const bc=$("ballCount"), short=t=>{ t=t.trim(); const ic=(t.match(/^\S+/)||[""])[0], nums=t.match(/[+×−-]?\d[\d.,]*(?:\/\d[\d.,]*)?\s?(?:%|s|d|h|m)?/g); return ic+(nums?" "+nums[nums.length-1].trim():""); };
+  new MutationObserver(()=>{ if(bc.querySelector(".bcs")) return; const sm=[...bc.querySelectorAll("small")]; if(!sm.length) return; const d=document.createElement("div"); d.className="bcs"; d.innerHTML=sm.map(x=>`<i>${short(x.textContent)}</i>`).join(""); bc.appendChild(d); }).observe(bc,{childList:true}); }
+const bcInfo=()=>popup(`<div style="font-size:36px">⚡</div><h1>Ball limit</h1><p>The board holds up to <b>${ballCap().toLocaleString("de-DE")}</b> balls – as many as your ${isDesk()?"PC":"phone"} moves smoothly (it adjusts itself). When it's full, most new balls pay their value <b>instantly</b> (⚡) and a slow trickle keeps dropping at the top, so you lose nothing.</p><p style="margin-top:8px">Tip: 🧱 shrinking obstacles in the STAGES tab makes balls flow faster, so more of them fit on the board.</p><button class="btn" id="ok">OK</button>`);
 function openMenu(){ const L=$("layer");
   L.innerHTML=`<div class="menu"><div class="sh"><h2>Zen Drop</h2><p style="color:#9aa0aa;font-size:12px;margin-top:4px">${NST} stages stacked on top of each other. Balls fall through every stage you own – scroll the board to see them all. Unlock the next stage with money.</p>
     <div class="srow"><span>🎵 Music${S.music&&MUSIC.track?`<br><small style="color:#9aa0aa;font-size:11px">now: ${MUSIC.track}</small>`:""}</span><button class="tg ${S.music?"on":""}" id="tm">${S.music?"On":"Off"}</button></div>
