@@ -239,3 +239,15 @@ Built so far (newest last). Daily runs: read this first, never repeat an idea, a
 
 ## v141 – 🐝 Bee pet (2026-12-10, daily)
 - New pet 🐝 Bee (unlocks at stage 40, adopt/level with 🍖 like the others): every 7→3 s (by level) it dusts 2–5 balls on its stage with pollen (yellow dots); their next 3 gates/slots pay ×1.48–2.2. Works with pet skills (Sharp/Quick/Twin +2 balls) and bonds. Pure bonus on pays, no physics change; old saves just don't own it yet.
+## v142 – 11 improvements (merged on top of the parallel v141 Bee pet)
+1. zen/tools/layout-check.cjs: opens the game at 6 sizes (360×640 … PC 1366×768) and reports overlapping parts (top bar, buttons, status box, news, mini-map, unlock bar, AUTO, tab bar) – all 6 pass. Run it before every release.
+2. Balance: 3-minute AUTO runs from a fresh save, v133 vs v141: same pace (stage 8 vs 9 at 3 min). Late-game effect of Quantum gates / Factory / 100 cards not simulated (assumption: exponential costs keep them in check).
+3. Card album: filter chips All / Owned / Missing / 🆕 New / each set (x/10) / Other, set bonus shown on top, NEW badge on newly found cards, unknown cards show "???".
+4. Boss help: boss button shows time left (⏱) from the hits of the last ~20 s, or "no hits – tap". Tapping it opens a boss panel: HP, hits/s, balls in the boss stage, the deepest stage any ball reaches (with a jump button if balls stop earlier), your hit multiplier and a shortcut to the shop. (User was stuck at 100% for 13+ min – couldn't reproduce: in tests the boss takes hits normally, so the panel should show why.)
+5. Money line on phones: "$/s · 50/1000 · ♻️×207" (no "stages", never wraps).
+6. Welcome back: also collects the Kingdom and shows the rift keys; button "Collect all".
+7. AUTO also… (☰): 🔬 research (on), 🌀 rift runs when keys are full (off), ✨ card dust → Epic+ cards (off), 🏰 Kingdom collect every 10 min (on).
+8. Drawing: visible balls sorted by colour once per frame (was one full pass per colour, up to 30); glow/sparkles pause above 500 visible balls.
+9. News: long announcements on phones go to a small line under the status box (2 max, fade after 4.5 s) instead of floating over the tower; tap it for the last 40.
+10. Trophies: "🎯 Next goals" – the 3 closest trophies with progress bars at the top of the 🏆 screen.
+11. Daily backup: once a day the save is kept on the device (last 3 days, restore buttons in ☰ → 💾 Save backup) and, with cloud sync on, as zendrop-daily-backup.json in the sync gist.
