@@ -255,3 +255,6 @@ Built so far (newest last). Daily runs: read this first, never repeat an idea, a
 ## v143 – top bar fits
 - User screenshot (360-dp phone, $3.20e128): the 🔔 icon was pushed off the right edge. Money and $/s now shrink with the screen width, icons are 30–36 px, and on phones the $/s line breaks cleanly into "$/s" + "stage · ♻️" when it is too long.
 - layout-check.cjs now uses a big save ($3.2e128) and also reports top-bar icons that are cut off or money text that does not fit – it caught this case at 360×640 and passes now.
+
+## v144
+- 🎵 and 🔔 buttons removed from the top bar on phone and PC (user request) – both switches stay in ☰ settings (🎵 Music, 🔔 Sounds).

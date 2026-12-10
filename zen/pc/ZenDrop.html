@@ -141,6 +141,9 @@ body:not(.desk) .money{min-width:0}
 body:not(.desk) .money b{font-size:clamp(19px,6.6vw,27px);display:block;white-space:nowrap}
 body:not(.desk) .money small{font-size:clamp(10px,3.1vw,12.5px);white-space:normal;overflow:visible;line-height:1.25}
 body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,36px);font-size:clamp(14px,4vw,17px)}
+
+/* v144: music & sound switches live in ☰ settings only */
+#musB,#sndB{display:none!important}
 </style>
 </head>
 <body>
@@ -157,7 +160,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 143; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 144; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 let NF="short"; /* v87: number format – "short" (K, M, B …) or "sci" (1.23e15) */

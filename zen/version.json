@@ -1,7 +1,7 @@
 {
-  "web": 143,
+  "web": 144,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v143: top bar fits on every phone (no icon cut off)"
+  "notes": "v144: music & sound buttons removed from the top bar (still in ☰)"
 }
