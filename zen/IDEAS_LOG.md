@@ -227,3 +227,9 @@ Built so far (newest last). Daily runs: read this first, never repeat an idea, a
 
 ## v138 – status box not cut off
 - v137 clipped the info lines mid-text (user screenshot). Closed box now shows the headline + one short line built from every status line: its icon + its last number (🌅 · 🌀 3/3 · 🏦 69% · ⚡ 0% …), wrapping instead of clipping. Tap still opens the full list.
+
+## v139 – 100 new cards
+- 100 new cards (137 total), every name unique, in 10 themed sets of 10: 🌊 Ocean, 🌲 Forest, 🏜️ Desert, 🚀 Space, 🐲 Legends, ⛅ Weather, 🎵 Music, 🍰 Feast, 💎 Gems, ⚙️ Machines. Each set has one card per rarity tier from Common up to Transcendent/Godly.
+- Effects use the existing card system (values / gates / spawns per level), scaled by rarity; each theme has its own mix (e.g. Weather = spawns, Forest & Music = gates, Gems = values + gates).
+- Set bonus for owning all 10 of a set: ×2.5 values or gates (Weather: spawns ×1.5), squared when all 10 are level 10.
+- Assumption on "without duplicates": a card draw now always gives a card you don't own yet while any card of that rarity is still missing; duplicates (which level cards up) only come once a rarity is complete. The card screen shows "found x/137".
