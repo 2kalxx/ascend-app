@@ -272,3 +272,8 @@ Built so far (newest last). Daily runs: read this first, never repeat an idea, a
 - Real balls drop while the board has room (max 40/s); the rest pay instantly (⚡). Reset on rebirth like colours (assumption).
 - Balls tab: STAGE DROPPERS grouped by world (fold open/closed), Buy all per world, Affordable only, 📍 current stage. AUTO buys them too.
 - Status box: line wraps, stays left of the mini-map and right of the fps badge.
+
+## v147 – Dropper extras (my 3 ideas, user said add all)
+- 🏅 Dropper mastery: own every dropper of a fully unlocked world → that world's gates +25% (lost on rebirth with the droppers). World headers show "Mastered" or "own all → 🏅".
+- ⚡ flash: when the board is full and a dropper pays instantly, a green "⚡+$…" floats above its nozzle (once per 0.9 s, summed).
+- 👁 follow cycle: off → leading → 🎲 random → 🏗️ stage-dropper ball (only when you own a dropper) → off.

@@ -1,7 +1,7 @@
 {
-  "web": 146,
+  "web": 147,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v146: stage droppers – every stage has 2 fixed droppers to unlock and upgrade (2,000 stage balls), deeper = more income, grouped ball list"
+  "notes": "v147: dropper mastery (all droppers of a world → its gates +25%), ⚡ payout flash on droppers, 👁 can follow a stage-dropper ball"
 }

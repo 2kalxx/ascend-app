@@ -162,7 +162,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 146; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 147; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 let NF="short"; /* v87: number format – "short" (K, M, B …) or "sci" (1.23e15) */
@@ -310,7 +310,8 @@ let od={f:0,end:0,inc:1/300}; const odG=()=>gt<od.end?3:1, odDur=()=>20+5*R("od"
 const strkG=()=>1+0.01*Math.min(30+5*R("streak"),2*((S.strk&&S.strk.n)||0));
 let luck={L:0,i:-1,h:-1}; const luckM=()=>25+5*R("lucky");
 function momUp(sim){ if(typeof rivUnlock==='function') rivUnlock(sim); const was=gt<mom.end?mom.n:0; mom.n=Math.min(4,was+1); mom.end=gt+60; if(!sim&&mom.n>was&&typeof floatText==="function") floatText("🚀 Momentum ×"+(1+0.25*mom.n).toFixed(2)+" gates · 60s",innerWidth/2-110,170); }
-const gateBoost=L=>GXS[0][L]*momG()*odG()*strkG()*(L>TOWER2?1+0.05*R("endl"):1)*dnG*festG*seaG()*(MLV[L]||1)*REL.g*(REL.w[WORLDS[worldOf(L)].fx]||1)*(1+0.01*Math.max(0,(S.best||1)-TOWER2))*(L>NOLD?(WORLDS[worldOf(L)].fx==="neon"?1.25:WORLDS[worldOf(L)].fx==="void"?2:1):1)*SETB.g*(AE("ae3")?3:1)*(1+0.05*((S.aby&&S.aby.n)||0))*(1+0.1*mastLv(L))*(L>135?1.5:1)*(SK("gat1")?1.5:1)*(SK("gat2")?2:1)*(wxIn(L)?wx.g:1)*(isHeavy(L)&&heavyOk(L)?1.5:1)*(1+0.25*stOf(L).g)*(1+0.1*P("gates"))*(1+0.1*C("gm"))*(1+0.25*C("gg"))*(1+0.25*C("inf"))*(1+0.5*C("om"))*riftGB(L)*riftPerm()*xmG()*v124GB(L)*kdG(); /* v122 rift, v123 Christmas tree */
+var sbWM=null; /* v147: 🏗️ world dropper mastery (set in sbSync) */
+const gateBoost=L=>(sbWM?sbWM[worldOf(L)]||1:1)*GXS[0][L]*momG()*odG()*strkG()*(L>TOWER2?1+0.05*R("endl"):1)*dnG*festG*seaG()*(MLV[L]||1)*REL.g*(REL.w[WORLDS[worldOf(L)].fx]||1)*(1+0.01*Math.max(0,(S.best||1)-TOWER2))*(L>NOLD?(WORLDS[worldOf(L)].fx==="neon"?1.25:WORLDS[worldOf(L)].fx==="void"?2:1):1)*SETB.g*(AE("ae3")?3:1)*(1+0.05*((S.aby&&S.aby.n)||0))*(1+0.1*mastLv(L))*(L>135?1.5:1)*(SK("gat1")?1.5:1)*(SK("gat2")?2:1)*(wxIn(L)?wx.g:1)*(isHeavy(L)&&heavyOk(L)?1.5:1)*(1+0.25*stOf(L).g)*(1+0.1*P("gates"))*(1+0.1*C("gm"))*(1+0.25*C("gg"))*(1+0.25*C("inf"))*(1+0.5*C("om"))*riftGB(L)*riftPerm()*xmG()*v124GB(L)*kdG(); /* v122 rift, v123 Christmas tree */
 const shrinkOf=L=>(1-0.04*stOf(L).o)*Math.pow(0.97,P("hits"));
 
 /* ================= Zen Drop 2.0: 10 worlds × 15 stages, a boss at the end of every world, the workshop ================= */
@@ -1131,7 +1132,7 @@ const spawnL=k=>spMap[k]||0, spX=k=>spSide[k]?232:128, spY=L=>OY[L]+18;
    They share the ball limit: real balls drop while the board has room, the rest pay instantly (⚡). Reset on rebirth like colours. */
 const SBN=2*NST, SBX=[92,240], mS=new Float64Array(NST+2), mC=new Float64Array(NST+2), sbRm=new Float64Array(NST+3);
 if(!Array.isArray(S.sbV)) S.sbV=[]; if(!Array.isArray(S.sbR)) S.sbR=[];
-let sbOwn=[], sbAcc=new Float32Array(SBN), sbEv=0, sbOwnC=[0];
+let sbOwn=[], sbAcc=new Float32Array(SBN), sbEv=0, sbOwnC=[0], sbFT=new Float32Array(SBN).fill(-9), sbFV=new Float64Array(SBN);
 const sbL=i=>(i>>1)+1, sbSideN=i=>(i&1)?"Right":"Left", sbO=i=>(S.sbV[i]|0)>0, sbCan=i=>i>=0&&i<SBN&&sbL(i)<=S.unlocked;
 const sbBase=i=>0.02*(1+sbL(i)/100)*((i&1)?2.5:1), sbMul=i=>sbBase(i)*Math.pow(1.2,Math.max(1,S.sbV[i]|0)-1), sbTime=i=>spawnTime(Math.max(1,S.sbR[i]|0));
 /* how much gate multiplier (norm) a ball collects in each stage – measured live from every gate pass (sum ÷ balls entering), so a stage ball
@@ -1145,7 +1146,11 @@ function sbE(){ let kb=0; for(let k=0;k<TYPES.length;k++) if(S.rate[k]>0) kb=k; 
 const sbEnow=()=>sbEv>0?sbEv:(sbEv=sbE());
 const sbCostU=i=>sbBase(i)*sbEnow()*150*Math.pow(1.012,sbOwn.length), sbCostV=(i,v)=>sbBase(i)*sbEnow()*90*Math.pow(1.32,v-1), sbCostR=(i,r)=>sbBase(i)*sbEnow()*120*Math.pow(1.5,r-1);
 const sbDrop=i=>sbMul(i)*sbEnow(), sbInc=i=>sbDrop(i)/sbTime(i);
-function sbSync(){ sbOwn=[]; for(let i=0;i<SBN;i++) if((S.sbV[i]|0)>0) sbOwn.push(i); }
+function sbSync(){ sbOwn=[]; for(let i=0;i<SBN;i++) if((S.sbV[i]|0)>0) sbOwn.push(i);
+  /* v147 🏅 world mastery: own every dropper of a fully unlocked world → that world's gates +25% */
+  const m=new Float32Array(WORLDS.length).fill(1), U=Math.min(S.unlocked,NST); let L0=1, nm=0;
+  while(L0<=NST){ let L1=L0; while(L1<NST&&!worldStart(L1+1)) L1++; if(L1<=U){ let all=true; for(let i=2*(L0-1);i<2*L1;i++) if(!((S.sbV[i]|0)>0)){ all=false; break; } if(all){ m[worldOf(L0)]=1.25; nm++; } } L0=L1+1; }
+  sbWM=m; if(nm>(S.sbMast|0)&&typeof news==="function") news("🏅 Dropper mastery: a world with every dropper owned · its gates +25%"); S.sbMast=nm; }
 sbSync();
 const sbK=i=>sbOwnC[(i*7+3)%sbOwnC.length];
 const sbYo=s=>s&&s.mech?24:34;
@@ -1154,7 +1159,7 @@ function sbSpawn(i){ const L=sbL(i), k=sbK(i), n=balls.length; spawn(k,SBX[i&1]+
   const b=balls[balls.length-1], ref=ballVal(k)*worldMult()*sbRem(L); b.norm=Math.max(0,sbTot-sbRem(L)); b.sv=Math.max(1e-300,sbDrop(i)/(ref>0?ref:1)); b.ss=0; return true; }
 let sbTk=0; setInterval(()=>{ if(typeof balls==="undefined") return; if(sbTk%8===0){ sbSync(); const e=sbE(); sbEv=sbEv>0&&e/sbEv<4&&sbEv/e<4?sbEv*0.75+e*0.25:e; } sbTk++; const o=[]; for(let k=0;k<TYPES.length;k++) if(S.rate[k]>0) o.push(k); sbOwnC=o.length?o:[0];
   if(document.hidden||!sbOwn.length) return; const U=S.unlocked, cap=ballCap(); let real=0, inst=0; const stB=stBk[bkI];
-  for(const i of sbOwn){ const L=sbL(i); if(L>U) continue; sbAcc[i]+=0.25/sbTime(i); while(sbAcc[i]>=1){ sbAcc[i]-=1; if(real<10&&balls.length+tankN<cap*0.85&&sbSpawn(i)) real++; else { const v=sbDrop(i); inst+=v; stB[L]+=v; } } }
+  for(const i of sbOwn){ const L=sbL(i); if(L>U) continue; sbAcc[i]+=0.25/sbTime(i); while(sbAcc[i]>=1){ sbAcc[i]-=1; if(real<10&&balls.length+tankN<cap*0.85&&sbSpawn(i)) real++; else { const v=sbDrop(i); inst+=v; stB[L]+=v; if(gt-sbFT[i]>0.9){ sbFT[i]=gt; sbFV[i]=v; } else sbFV[i]+=v; } } }
   if(inst>0) pay(inst,0,"instant"); },250);
 function sbOpts(o){ const U=S.unlocked; let n=0; for(let i=0;i<2*U&&n<3;i++) if(!sbO(i)){ o.push(["s"+i,sbCostU(i)]); n++; }
   const q=[]; for(const i of sbOwn){ if(sbL(i)>U) continue; q.push(["x"+i,sbCostV(i,S.sbV[i]|0)]); if((S.sbR[i]|0)<RMAX) q.push(["y"+i,sbCostR(i,S.sbR[i]|0)]); }
@@ -1164,7 +1169,8 @@ function sbHit(x,y,L){ if(!(L>=1&&L<=NST)||!STG[L]) return -1; const yy=OY[L]+sb
 function sbDraw(L,oy,s,locked){ const y=oy+sbYo(s); ctx.save(); ctx.textBaseline="middle";
   for(let d=0;d<2;d++){ const i=2*(L-1)+d, x=SBX[d], own=sbO(i);
     if(own){ ctx.fillStyle="#141518"; roundBox(x-12,y-8,24,15,6); ctx.fill(); ctx.strokeStyle=TYPES[sbK(i)].col; ctx.lineWidth=1.5; ctx.stroke(); ctx.fillStyle=TYPES[sbK(i)].col; ctx.beginPath(); ctx.moveTo(x-5,y-2); ctx.lineTo(x+5,y-2); ctx.lineTo(x,y+5); ctx.closePath(); ctx.fill();
-      ctx.font="800 8px system-ui"; ctx.textAlign="left"; ctx.fillStyle="#ffd86b"; ctx.fillText("Lv"+(S.sbV[i]|0),x+14,y); }
+      ctx.font="800 8px system-ui"; ctx.textAlign="left"; ctx.fillStyle="#ffd86b"; ctx.fillText("Lv"+(S.sbV[i]|0),x+14,y);
+      const fa=gt-sbFT[i]; if(fa>=0&&fa<0.9&&!S.eco){ ctx.globalAlpha=1-fa/0.9; ctx.font="900 9px system-ui"; ctx.textAlign="center"; ctx.fillStyle="#9dffb0"; ctx.fillText("⚡+"+money(sbFV[i]),x,y-12-fa*14); ctx.globalAlpha=1; } }
     else { ctx.globalAlpha=locked?0.35:0.85; ctx.fillStyle="#26272c"; roundBox(x-12,y-8,24,15,6); ctx.fill(); ctx.strokeStyle="#6b6e76"; ctx.lineWidth=1; ctx.stroke(); ctx.font="9px system-ui"; ctx.textAlign="center"; ctx.fillStyle="#fff"; ctx.fillText("🔒",x,y);
       if(!locked){ const c=sbCostU(i); ctx.font="800 8px system-ui"; ctx.textAlign="left"; ctx.fillStyle=S.coins>=c?"#9dffb0":"#9aa0aa"; ctx.fillText(money(c),x+14,y); } ctx.globalAlpha=1; } }
   ctx.restore(); }
@@ -1184,7 +1190,7 @@ function sbListHTML(){ const U=Math.min(S.unlocked,NST), cw=worldOf(U), open=S.s
   if(!sbOwn.length) h+=`<p style="color:#9aa0aa;font-size:11px;padding:4px 6px">Every stage has two droppers (left & right). Unlock them here or tap the 🔒 nozzles on the tower. Deeper stages pay more. ${tot>0?"":""}</p>`;
   let L0=1; while(L0<=U){ let L1=L0; while(L1<NST&&!worldStart(L1+1)) L1++; const w=worldOf(L0), wd=WORLDS[w], hi=Math.min(L1,U); let own=0, inc=0, aff=false;
     for(let i=2*(L0-1);i<2*hi;i++){ if(sbO(i)){ own++; inc+=sbInc(i); if(S.coins>=sbCostV(i,S.sbV[i]|0)) aff=true; } else if(S.coins>=sbCostU(i)) aff=true; }
-    h+=`<div class="wh sbw" style="border-color:${wd.col}" data-sbw="${w}"><b style="color:${wd.col}">${open===w?"▾":"▸"} ${wd.ic} World ${w+1} · stages ${L0}–${hi}</b><small>${own}/${2*(hi-L0+1)} droppers${inc>0?` · <span style="color:#ffd86b">${money(inc)}/s</span>`:""}</small><button class="sball" data-sball="${w}" ${aff?"":"disabled"}>Buy all</button></div>`;
+    h+=`<div class="wh sbw" style="border-color:${wd.col}" data-sbw="${w}"><b style="color:${wd.col}">${open===w?"▾":"▸"} ${wd.ic} World ${w+1} · stages ${L0}–${hi}</b><small>${sbWM&&sbWM[w]>1?`<span style="color:#ffd400">🏅 Mastered · gates +25%</span> · `:hi===L1?"":"🔒 "}${own}/${2*(hi-L0+1)} droppers${hi===L1&&!(sbWM&&sbWM[w]>1)?" · own all → 🏅 gates +25%":""}${inc>0?` · <span style="color:#ffd86b">${money(inc)}/s</span>`:""}</small><button class="sball" data-sball="${w}" ${aff?"":"disabled"}>Buy all</button></div>`;
     if(open===w) for(let i=2*(L0-1);i<2*hi;i++) h+=sbRow(i);
     L0=L1+1; }
   return h; }
@@ -1350,7 +1356,7 @@ function step(dt,sim){ tankN=tankBalls(); statTick(dt);
   if(!sim){ const L0=stageAt(cam), L1=stageAt(cam+viewH); for(let L=L0;L<=L1;L++){ const s=STG[L]; if(!s) continue; for(const c of s.circ) if(c.lit>0) c.lit-=dt*3; for(const q of s.gates) if(q.lit>0) q.lit-=dt*3; }
     for(const p of pops){ p.t-=dt; p.y-=dt*24; } pops=pops.filter(p=>p.t>0); chimeT=Math.max(0,chimeT-dt);
     camV*=Math.pow(0.02,dt); if(!dragging&&Math.abs(camV)>2){ cam+=camV*dt; clampCam(); }
-    if(S.follow&&!dragging){ /* follow cam: keeps the leading (lowest) ball in view – or (v90) one random ball until it finishes, then the next */ let lb=null; if(S.follow==="rand"){ lb=folB&&balls.includes(folB)?folB:balls.length?balls[(Math.random()*balls.length)|0]:null; } else { let ly=-1; for(const b of (gp.on&&gp.rb.some(r=>r.race)?gp.rb.filter(r=>r.race):balls)) if(b.y>ly){ ly=b.y; lb=b; } } folB=lb; if(lb){ cam+=(lb.y-viewH*0.45-cam)*Math.min(1,dt*4); clampCam(); } } }
+    if(S.follow&&!dragging){ /* follow cam: keeps the leading (lowest) ball in view – or (v90) one random ball until it finishes, then the next */ let lb=null; if(S.follow==="rand"){ lb=folB&&balls.includes(folB)?folB:balls.length?balls[(Math.random()*balls.length)|0]:null; } else if(S.follow==="stage"){ if(folB&&balls.includes(folB)) lb=folB; else { const c=[]; for(const b of balls) if(b.sv) c.push(b); lb=c.length?c[(Math.random()*c.length)|0]:balls.length?balls[(Math.random()*balls.length)|0]:null; } } else { let ly=-1; for(const b of (gp.on&&gp.rb.some(r=>r.race)?gp.rb.filter(r=>r.race):balls)) if(b.y>ly){ ly=b.y; lb=b; } } folB=lb; if(lb){ cam+=(lb.y-viewH*0.45-cam)*Math.min(1,dt*4); clampCam(); } } }
   if(gt-winStart>4){ rateNow=earnWin/(gt-winStart); earnWin=0; winStart=gt; S.avg=rateNow; ihPush(rateNow); }
 }
 let pops=[];
@@ -2483,10 +2489,10 @@ function drawMini(){ const r=mm.getBoundingClientRect(), dpr=Math.min(2,devicePi
 function mmGo(e){ if(S.follow) setFollow(false); const r=mm.getBoundingClientRect(), M=Math.min(NST,S.unlocked+1), f=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height)); cam=f*OY[M+1]-viewH/2; camV=0; clampCam(); }
 let mmDown=false; mm.addEventListener("pointerdown",e=>{ mmDown=true; try{ mm.setPointerCapture(e.pointerId); }catch(_){} mmGo(e); e.stopPropagation(); });
 mm.addEventListener("pointermove",e=>{ if(mmDown) mmGo(e); }); mm.addEventListener("pointerup",()=>{ mmDown=false; }); mm.addEventListener("pointercancel",()=>{ mmDown=false; });
-function setFollow(on){ S.follow=on==="rand"?"rand":!!on; $("jFol").classList.toggle("on",!!S.follow); $("jFol").textContent=S.follow==="rand"?"🎲":"👁"; folB=null; save(true); }
-$("jFol").onclick=()=>{ setFollow(!S.follow?true:S.follow==="rand"?false:"rand"); /* v90: off → leading ball → random ball → off */ floatText(S.follow==="rand"?"🎲 Following a random ball":S.follow?"👁 Following the leading ball":"👁 Follow off",innerWidth/2-90,innerHeight/2); };
+function setFollow(on){ S.follow=on==="rand"||on==="stage"?on:!!on; $("jFol").classList.toggle("on",!!S.follow); $("jFol").textContent=S.follow==="rand"?"🎲":S.follow==="stage"?"🏗️":"👁"; folB=null; save(true); }
+$("jFol").onclick=()=>{ setFollow(!S.follow?true:S.follow==="rand"?(sbOwn.length?"stage":false):S.follow==="stage"?false:"rand"); /* v90: off → leading ball → random ball → (v147) stage-dropper ball → off */ floatText(S.follow==="rand"?"🎲 Following a random ball":S.follow==="stage"?"🏗️ Following a stage-dropper ball":S.follow?"👁 Following the leading ball":"👁 Follow off",innerWidth/2-90,innerHeight/2); };
 $("jTop").onclick=()=>{ setFollow(false); goTo(1); }; $("jEnd").onclick=()=>{ setFollow(false); goTo(Math.min(NST,S.unlocked)); };
-if(S.follow){ $("jFol").classList.add("on"); if(S.follow==="rand") $("jFol").textContent="🎲"; }
+if(S.follow){ $("jFol").classList.add("on"); if(S.follow==="rand") $("jFol").textContent="🎲"; if(S.follow==="stage") $("jFol").textContent="🏗️"; }
 // drag to scroll, tap to drop a ball / unlock
 let pd=null, lastY=0, lastTime=0;
 cv.addEventListener("pointerdown",e=>{ pd={x:e.clientX,y:e.clientY,cam,moved:false}; lastY=e.clientY; lastTime=performance.now(); dragging=true; camV=0; try{ cv.setPointerCapture(e.pointerId); }catch(_){} });
@@ -2794,7 +2800,7 @@ window.__z={v126:{showKingdom,kdInit,kdCollect,kdRates,kdLv,kdCost,kdValM,kdG,kd
   play(seconds){ const dt=1/120; const m=S.mode; S.mode="1"; const times=[]; let last=0;
     for(let t=0;t<seconds;t+=dt){ step(dt,true); if(((t*120)|0)%30===0){ simBuy(); if(unlockNext(true)){ times.push([S.unlocked,Math.round((t-last)/6)/10]); last=t; } } }
     S.mode=m; return times; }};
-window.__z.v146={get S(){return S;},buy,goTo,sbSync,sbOwn:()=>sbOwn,get balls(){return balls;},sbHit,showSB,sbE,sbInc,sbDrop,sbCostU,get rateNow(){return rateNow;},mS,mC,sbRm,get sbTot(){return sbTot;},get avgNorm(){return avgNorm;},sbBuyAll,uiList,get IB(){return IB;}};
+window.__z.v146={get S(){return S;},buy,goTo,sbSync,sbOwn:()=>sbOwn,get balls(){return balls;},sbHit,showSB,sbE,sbInc,sbDrop,sbCostU,get rateNow(){return rateNow;},mS,mC,sbRm,get sbTot(){return sbTot;},get avgNorm(){return avgNorm;},sbBuyAll,uiList,setFollow,get folB(){return folB;},get sbWM(){return sbWM;},get IB(){return IB;}};
 })();
 </script>
 </body>
