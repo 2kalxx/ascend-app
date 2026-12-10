@@ -251,3 +251,7 @@ Built so far (newest last). Daily runs: read this first, never repeat an idea, a
 9. News: long announcements on phones go to a small line under the status box (2 max, fade after 4.5 s) instead of floating over the tower; tap it for the last 40.
 10. Trophies: "🎯 Next goals" – the 3 closest trophies with progress bars at the top of the 🏆 screen.
 11. Daily backup: once a day the save is kept on the device (last 3 days, restore buttons in ☰ → 💾 Save backup) and, with cloud sync on, as zendrop-daily-backup.json in the sync gist.
+
+## v143 – top bar fits
+- User screenshot (360-dp phone, $3.20e128): the 🔔 icon was pushed off the right edge. Money and $/s now shrink with the screen width, icons are 30–36 px, and on phones the $/s line breaks cleanly into "$/s" + "stage · ♻️" when it is too long.
+- layout-check.cjs now uses a big save ($3.2e128) and also reports top-bar icons that are cut off or money text that does not fit – it caught this case at 360×640 and passes now.

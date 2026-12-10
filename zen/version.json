@@ -1,7 +1,7 @@
 {
-  "web": 142,
+  "web": 143,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v142: 🐝 Bee pet + card album, boss help, smarter AUTO, news line, next trophy goals, daily backups, faster drawing"
+  "notes": "v143: top bar fits on every phone (no icon cut off)"
 }

@@ -134,6 +134,13 @@ body:not(.desk) #ballCount.open:after{content:"tap to close";display:block;font-
 #news div{background:rgba(20,21,24,.78);color:#ffe9a0;font:800 11px system-ui;padding:3px 9px;border-radius:9px;transition:opacity .4s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #news div.out{opacity:0}
 body.desk #news{display:none}
+
+/* v143: the top bar fits on every phone – money and $/s shrink with the screen, icons get a bit smaller, nothing is pushed off the edge */
+body:not(.desk) #top{gap:5px}
+body:not(.desk) .money{min-width:0}
+body:not(.desk) .money b{font-size:clamp(19px,6.6vw,27px);display:block;white-space:nowrap}
+body:not(.desk) .money small{font-size:clamp(10px,3.1vw,12.5px);white-space:normal;overflow:visible;line-height:1.25}
+body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,36px);font-size:clamp(14px,4vw,17px)}
 </style>
 </head>
 <body>
@@ -150,7 +157,7 @@ body.desk #news{display:none}
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 142; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 143; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 let NF="short"; /* v87: number format – "short" (K, M, B …) or "sci" (1.23e15) */
@@ -2264,7 +2271,7 @@ const fpsOn=()=>S.showFps===undefined?isDesk():!!S.showFps; /* shown on PC by de
 let fpsUiT=0; function fpsTick(){ try{ fpsTick0(); }catch(e){} /* the fps variables are defined further down; skip until the game loop runs */ }
 function fpsTick0(){ const el=$("fpsB"); if(!el) return; if(!fpsOn()){ el.style.display="none"; return; } el.style.display="block"; const now=performance.now(); if(now-fpsUiT<500) return; fpsUiT=now; const f=Math.round(fpsA), c=fpsCapNow(); el.textContent=f+" fps"+(S.fpsCap===-1&&c?" · auto "+c:""); el.style.color=f>=50?"#7dff9a":f>=30?"#ffd400":"#ff6b6b"; if(isDesk()){ const tl=$("tl"); el.style.left=tl.style.left||""; } else el.style.left=""; } /* v96: live FPS counter (top left) */
 function uiTop(){ if(typeof syncAuto==='function') syncAuto(); etaTick(); fpsTick();
-  $("coinT").textContent=money(S.coins); $("rateT").textContent=money(rateNow)+"/s · "+S.unlocked+"/"+NST+(isDesk()?" stages":"")+(S.pm>1?" · ♻️×"+mx(S.pm):"");
+  $("coinT").textContent=money(S.coins); $("rateT").innerHTML=isDesk()?money(rateNow)+"/s · "+S.unlocked+"/"+NST+" stages"+(S.pm>1?" · ♻️×"+mx(S.pm):""):`<span style="white-space:nowrap">${money(rateNow)}/s</span> <span style="white-space:nowrap">· ${S.unlocked}/${NST}${S.pm>1?" · ♻️×"+mx(S.pm):""}</span>`;
   const rb=$("rebB"); rb.style.display=(S.unlocked>=REB_MIN||S.rebirths)?"block":"none"; rb.textContent=S.unlocked>=REB_MIN?"♻️ ×"+mx(rebGain()):"♻️"; rb.className=S.unlocked>=REB_MIN?(rebAfter()>=1.5*(S.pm||1)?"ok":"ok calm"):""; /* pulses only when a rebirth adds +50% or more */ { const n=balls.length+tankBalls(), cp=ballCap(), bc=$("ballCount"), full=n>=cp; bc.classList.toggle("full",full); bc.innerHTML=(full?"⚡ Full · "+cp.toLocaleString("de-DE")+" balls":"● "+n.toLocaleString("de-DE")+" / "+cp.toLocaleString("de-DE")+" balls")+`<small style="display:block;font-size:10.5px;color:#cfd3dc">${DN[dnP][0]} ${DN[dnP][1]}${dnP===1?" · gates ×1.2":dnP===3?" · VIP ×1.5":""}</small>`+(S.chal?`<small style="display:block;font-size:10.5px;color:#ffd86b">🏁 ${CHAL[S.chal.id][1]} · stage ${S.unlocked}/${S.chal.goal}</small>`:"")+(gpLine()?`<small style="display:block;font-size:10.5px;color:#ffd86b">${gpLine()}</small>`:"")+(riftLine()?`<small style="display:block;font-size:10.5px;color:#c9a3ff">${riftLine()}</small>`:"")+(rushLine()?`<small style="display:block;font-size:10.5px;color:#ff9a8a">${rushLine()}</small>`:"")+(dimR&&S.dim?`<small style="display:block;font-size:10.5px;color:#9fe0ff">🌍 ${DIMS[S.dim.cur%DIMS.length][0]} ${DIMS[S.dim.cur%DIMS.length][1]}</small>`:"")+(xmLine()?`<small style="display:block;font-size:10.5px;color:#ff8a8a">${xmLine()}</small>`:"")+(raidLine()?`<small style="display:block;font-size:10.5px;color:#ff7a5a">${raidLine()}</small>`:"")+`<small style="display:block;font-size:10.5px;color:#ffcf6b">🏦 Vault ${Math.min(99,Math.floor(100*S.vault.f/S.vault.need))}%</small>`+(gt<od.end?`<small style="display:block;font-size:10.5px;color:#fff06b">⚡ OVERDRIVE ×3 gates · ${Math.ceil(od.end-gt)}s</small>`:`<small style="display:block;font-size:10.5px;color:#d8d27a">⚡ Overdrive ${Math.min(99,Math.floor(od.f*100))}%</small>`)+(luck.L||(S.strk&&S.strk.n)?`<small style="display:block;font-size:10.5px;color:#fff6c8">${luck.L?`🎰 St ${luck.L} ×${luckM()}`:""}${luck.L&&S.strk&&S.strk.n?" · ":""}${S.strk&&S.strk.n?`🔥 ${S.strk.n}d +${Math.round((strkG()-1)*100)}%`:""}</small>`:"")+(rmx?`<small style="display:block;font-size:10.5px;color:#9fd8ff">🎲 Remix test stage ${rmx.L} · ${Math.ceil(rmx.end-gt)}s</small>`:"")+(gt<mom.end?`<small style="display:block;font-size:10.5px;color:#ffb86b">🚀 Momentum ×${(1+0.25*mom.n).toFixed(2)} gates · ${Math.ceil(mom.end-gt)}s</small>`:"")+(fever>0?`<small style="display:block;font-size:10.5px;color:#9fd8ff">🌧️ Ball rain · ${Math.ceil(fever)}s · spawns ×2</small>`:"")+(sale&&gt<sale.end?`<small style="display:block;font-size:10.5px;color:#ffb020">🏷️ ${WSHOP[sale.i].name} −40% · ${fmtT(sale.end-gt)}</small>`:"")+(wx?`<small style="display:block;font-size:10.5px;color:${WORLDS[wx.w].col}">${wx.ic} ${wx.name} · ${WORLDS[wx.w].ic} ${WORLDS[wx.w].name} · ${Math.max(0,Math.ceil(wx.end-gt))}s · gates ×${wx.g}</small>`:""); }
   const L=S.unlocked+1, u=$("unlockB"); u.style.background=u.style.color="";
   if(L>NST){ u.textContent="🏆 All "+NST+" stages unlocked"; u.className=""; u.style.background=u.style.color=""; }
