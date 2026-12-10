@@ -215,3 +215,8 @@ Built so far (newest last). Daily runs: read this first, never repeat an idea, a
 - Under ~48 fps the ball limit drops to 90% of the balls on screen right away (min 150, was only above 800 balls); it only grows again above 55 fps.
 - Auto FPS limit never steps down to 30 any more (120 → 60 → 45).
 - Test: CPU slowed 4× → dips into the 40s settle back to ~58–60 fps within ~30 s; normal speed stays at 60 with 1,200+ balls. Short spikes from other work (saving, menus) can still dip briefly.
+
+## v136 – ball limit no longer stuck at 800
+- Cause: the Auto ball limit measured physics time against the screen's refresh rate (120 Hz phones → only ~6.6 ms budget) and never went below/above an 800 floor, so it sat at 800.
+- Now it follows the real frame rate: +10% every 1.5 s while the game runs at 54+ fps with physics under 10 ms, −10% under 48 fps (or physics over 15 ms); floor 150, max 100,000 (also capped by your stages as before).
+- Test: saved limit 800 → 1,888 after 50 s at steady 60 fps; with the CPU slowed 4× it went down to ~350–470 to keep fps up.

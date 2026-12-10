@@ -1,7 +1,7 @@
 {
-  "web": 135,
+  "web": 136,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v135: auto drop limit keeps the frame rate at 50+ fps (never under 45)"
+  "notes": "v136: ball limit grows past 800 again – it follows the real frame rate"
 }
