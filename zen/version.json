@@ -1,7 +1,7 @@
 {
-  "web": 136,
+  "web": 137,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v136: ball limit grows past 800 again – it follows the real frame rate"
+  "notes": "v137: slim status box (tap to open), ball limit never below 300"
 }

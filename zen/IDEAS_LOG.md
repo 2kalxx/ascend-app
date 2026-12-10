@@ -220,3 +220,7 @@ Built so far (newest last). Daily runs: read this first, never repeat an idea, a
 - Cause: the Auto ball limit measured physics time against the screen's refresh rate (120 Hz phones → only ~6.6 ms budget) and never went below/above an 800 floor, so it sat at 800.
 - Now it follows the real frame rate: +10% every 1.5 s while the game runs at 54+ fps with physics under 10 ms, −10% under 48 fps (or physics over 15 ms); floor 150, max 100,000 (also capped by your stages as before).
 - Test: saved limit 800 → 1,888 after 50 s at steady 60 fps; with the CPU slowed 4× it went down to ~350–470 to keep fps up.
+
+## v137 – slim status box
+- Phones: the status box at the top of the tower (balls, day/night, rift keys, vault, overdrive, events…) is now 3 lines max – headline + the rest as one flowing line, smaller and more see-through. Tap opens the full list, tap again closes it (remembered). The ball-limit info stays in ☰ and on PC.
+- Ball limit (from the user's screenshot: "Full · 150 balls" at 50 fps): it now reacts only to the real frame rate (shrinks under 48 fps, grows from ~54 fps, relative to the fps cap), never below 300; saves under 300 are lifted to 300.
