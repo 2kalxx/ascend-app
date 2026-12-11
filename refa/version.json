@@ -1,7 +1,7 @@
 {
-  "web": 2,
+  "web": 3,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/ReFaTrainer.apk",
-  "notes": "Erste App-Version"
+  "notes": "Alle 122 Themen (GL, WiSo, RAW, VK) mit 460 Fragen"
 }
