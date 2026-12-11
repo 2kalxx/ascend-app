@@ -1,7 +1,7 @@
 {
-  "web": 161,
+  "web": 162,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v161: ball upgrades much harder (×15 per colour, scale with kept bonuses), prestige every Lv 1000 (max 5, ×10 each), AUTO prestiges"
+  "notes": "v162: ball prestige removed (caused ∞ money), colour balls listed in World 1 with the droppers, money never becomes ∞/NaN"
 }

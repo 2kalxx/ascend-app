@@ -367,3 +367,10 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 - Ball prestige needs value Lv 1000 every time (max 5 prestiges) and gives ×10 (was ×3) because Lv 1000 is a long way.
 - AUTO also prestiges balls when they reach Lv 1000 (☰ "AUTO also… ✨ Ball prestige", on by default). Evolution stays manual.
 - Assumption: prestiges already done stay; existing levels stay until the next rebirth.
+
+## v162 – Ball prestige removed, colour balls in World 1
+- User: ball prestige caused ∞ money again (prestige at Lv 1000 repeated with AUTO). Ball prestige is removed completely (button, AUTO switch, popup). Prestige stars no longer raise upgrade costs. Old prestige bonuses stay but are capped once at ×243 (the old maximum).
+- The 30 colour balls are listed at the top of World 1 in the ball list ("COLOUR BALLS · drop at the top"), above World 1's stage droppers; World 1's colour block is always shown. Costs keep ×15 per colour.
+- Evolution (manual) now opens at value Lv 300, since prestige stars are gone (balls with 2+ old stars or an existing evolution keep it).
+- Safety: every payout is clamped – no ∞/NaN money.
+- Money still tops out at 1e300: the game uses normal JavaScript numbers, whose hard limit is ~1.8e308. Holding more needs a big-number rewrite of all game maths (open, user asked for no cap).
