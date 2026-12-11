@@ -1,7 +1,7 @@
 {
-  "web": 154,
+  "web": 155,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v154: stage layout audit – teleporters placed where balls actually pass, drums and ferris wheels no longer trap balls, vortex lets balls go, paddle mill gaps widened, guard bars no longer clip; toll counts stage-dropper balls of the toll colour"
+  "notes": "v155: 2,000 unique dropper balls (shapes, colour mixes), toll fps fix, AUTO buys star perks, 250 Workshop+ upgrades"
 }

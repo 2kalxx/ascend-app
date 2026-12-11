@@ -69,7 +69,7 @@ canvas{display:block;touch-action:none}
 #showB{display:none;position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:3;padding:9px 18px;border-radius:12px;border:0;background:#ffd400;color:#222;font:inherit;font-weight:900;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.5)}
 #unlockBar{display:flex;align-items:center;gap:8px;padding:6px 10px 2px}
 #unlockB{flex:1;padding:9px 10px;border-radius:10px;border:0;font:inherit;font-weight:900;font-size:14px;background:#3a3c43;color:#888}
-#unlockB.boss{background:#5a1f24;color:#ffb3a8;animation:bossGlow 1.4s ease-in-out infinite}@keyframes bossGlow{0%,100%{box-shadow:0 0 0 0 rgba(232,65,58,.0)}50%{box-shadow:0 0 0 3px rgba(232,65,58,.75)}}
+#unlockB.boss{background:#5a1f24;color:#ffb3a8;box-shadow:0 0 0 2px rgba(232,65,58,.6)} /* v155: static glow – the animated box-shadow repainted every frame and cost fps during tolls and bosses */@keyframes bossGlow{0%,100%{box-shadow:0 0 0 0 rgba(232,65,58,.0)}50%{box-shadow:0 0 0 3px rgba(232,65,58,.75)}}
 #rebB{padding:9px 10px;border-radius:10px;border:0;font:inherit;font-weight:900;font-size:13px;background:#3a3c43;color:#c9b6ff;flex:none}#rebB.ok{background:#b86bff;color:#fff;animation:pulse 1.1s ease-in-out infinite}#rebB.ok.calm{animation:none;background:#7d4fb3}
 .bp{display:inline-block;margin-top:2px;padding:2px 7px;border-radius:6px;border:0;font:inherit;font-weight:900;font-size:10px;background:#b86bff;color:#fff}
 #unlockB.ok{background:#ffd400;color:#222;animation:pulse 1.1s ease-in-out infinite}
@@ -162,7 +162,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 154; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 155; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 let NF="short"; /* v87: number format – "short" (K, M, B …) or "sci" (1.23e15) */
@@ -281,7 +281,7 @@ const EVOS={fire:["🔥","Fire","Every obstacle hit can pay cash (like a gold pe
   magnet:["🧲","Magnet","Pulls coins: everything this ball earns ×1.5"],split:["✂️","Splitter","5% chance at every gate to split into two"]}, EVO_COST=5, EVO_SWAP=2, EVO_STARS=2;
 let EVK=[]; function calcEvo(){ EVK=TYPES.map((_,k)=>S.evo&&S.evo[k]||""); }
 const evM=k=>EVK[k]==="magnet"?1.5:1;
-const ballVal=k=>Math.pow(6,k)*Math.pow(1.2,S.val[k]-1)*valueMult()*(S.chal&&S.chal.id==="nobp"?1:(S.bpm[k]||1))*msMult(k)*(k===0?1+C("wp"):1)*spOv[k];
+const ballVal=k=>Math.pow(6,k)*Math.pow(1.2,S.val[k]-1)*valueMult()*(S.chal&&S.chal.id==="nobp"?1:(S.bpm[k]||1))*msMult(k)*(k===0?1+C("wp"):1)*spOv[k]*(WXC?WXC[k]:1);
 /* prestige: REBIRTH resets stages + ball upgrades for a permanent profit multiplier based on how far you got;
    BALL PRESTIGE resets one ball's value level for a permanent multiplier on that ball */
 const REB_MIN=10;
@@ -314,7 +314,7 @@ var sbWM=null; /* v147: 🏗️ world dropper mastery (set in sbSync) */
 /* v152 (user: "rebalance the multipliers to be smaller"): the gate bonus is split into the gate's OWN multiplier (stage upgrades, mastery, gems, managers,
    galaxy stars of that stage …) – shown on the gate – and GATE POWER, the global part (skills, relics, cards, momentum, potions …), shown once in the Stages tab.
    A gate still pays gbLoc × gbGlob, so income is unchanged. */
-const gbLoc=L=>(sbWM?sbWM[worldOf(L)]||1:1)*(nxGB?nxGB[L]||1:1)*GXS[0][L]*(L>TOWER2?1+0.05*R("endl"):1)*(MLV[L]||1)*(REL.w[WORLDS[worldOf(L)].fx]||1)*(L>NOLD?(WORLDS[worldOf(L)].fx==="neon"?1.25:WORLDS[worldOf(L)].fx==="void"?2:1):1)*(1+0.1*mastLv(L))*(L>135?1.5:1)*(wxIn(L)?wx.g:1)*(isHeavy(L)&&heavyOk(L)?1.5:1)*(1+0.25*stOf(L).g)*riftGB(L)*v124GB(L);
+const gbLoc=L=>(WXS&&WXS[L]||1)*(sbWM?sbWM[worldOf(L)]||1:1)*(nxGB?nxGB[L]||1:1)*GXS[0][L]*(L>TOWER2?1+0.05*R("endl"):1)*(MLV[L]||1)*(REL.w[WORLDS[worldOf(L)].fx]||1)*(L>NOLD?(WORLDS[worldOf(L)].fx==="neon"?1.25:WORLDS[worldOf(L)].fx==="void"?2:1):1)*(1+0.1*mastLv(L))*(L>135?1.5:1)*(wxIn(L)?wx.g:1)*(isHeavy(L)&&heavyOk(L)?1.5:1)*(1+0.25*stOf(L).g)*riftGB(L)*v124GB(L);
 const gbGlob=()=>(nxG||1)*momG()*odG()*strkG()*dnG*festG*seaG()*REL.g*(1+0.01*Math.max(0,(S.best||1)-TOWER2))*SETB.g*(AE("ae3")?3:1)*(1+0.05*((S.aby&&S.aby.n)||0))*(SK("gat1")?1.5:1)*(SK("gat2")?2:1)*(1+0.1*P("gates"))*(1+0.1*C("gm"))*(1+0.25*C("gg"))*(1+0.25*C("inf"))*(1+0.5*C("om"))*riftPerm()*xmG()*kdG();
 const gateBoost=L=>gbLoc(L)*gbGlob(); /* v122 rift, v123 Christmas tree */
 const shrinkOf=L=>(1-0.04*stOf(L).o)*Math.pow(0.97,P("hits"));
@@ -358,7 +358,7 @@ const WSHOP=[
  {id:"gate",ic:"🎯",name:"Wide sweet spot",max:10,d:l=>`Middle gate section +${5*l}% wider`}];
 const WS=id=>(S.ws&&S.ws[id])||0;
 let sale=null, saleNext=420; /* v87 workshop sale: every 12-18 min one workshop upgrade is 40% off for 3 min */
-const costWs=(i,l)=>basis(S.unlocked)*0.6*Math.pow(2.2,l)*(i===2?0.8:1)*perkCost("stageCost")*(sale&&sale.i===i&&gt<sale.end?0.6:1);
+const costWs=(i,l)=>basis(S.unlocked)*0.6*Math.pow(2.2,l)*(i===2?0.8:1)*((WSHOP[i]&&WSHOP[i].cm)||1)*perkCost("stageCost")*(sale&&sale.i===i&&gt<sale.end?0.6:1);
 let SPM=1, SLK=0; // workshop: spinner speed multiplier, slick-ramp push
 /* research lab: pick one research, it finishes on a real-time timer (offline too); levels are permanent */
 const RES=[
@@ -537,6 +537,35 @@ const NEWM=["plinko","merge","seesaw","sorter","vortex","spiral","flipper","pate
 const NEW3=["tulip","wheel","tramp"], NOLD=150, NEW8=["bumpers","catapult","magrail","waterfall","domino","tube","jelly","iceslide"];
 function isContra(L){ return L>10&&(L<=TOWER2?L%50===0&&L%15!==0:L%50===20); } /* v104 placement kept in v111 (machines don't move when bosses moved to every 50th stage) */ /* v104 */
 const sigOf=L=>isContra(L)?"contra":L>TOWER2&&L%10===0?"harp":L>TOWER2&&L%10===3?"bell":L>TOWER2&&L%10===9?"mills":L>TOWER2&&L%10===6?"snowman":L>TOWER2&&L%10===4?"lantern":L>TOWER2&&L%10===1?"pinwheel":L>TOWER2&&L%10===2?"bowling":L>TOWER2&&L%10===7?"honey":L>TOWER2&&L%10===8?"geyser":L>TOWER2&&L%10===5?"candycane":L>NOLD&&[1,4,7].includes(L%10)?NEW8[(Math.floor((L-151)/10)*3+[1,4,7].indexOf(L%10))%NEW8.length]:L>10&&L%10===0?NEW3[(L/10-2)%3]:L>10&&L%10===5?"ferris":L>10&&(L%10===2||L%10===8)?NEWM[(Math.floor((L-11)/10)*2+(L%10===8?1:0))%NEWM.length]:MODLIST[(L-11)%MODLIST.length], roundOf=L=>Math.floor((L-11)/MODLIST.length);
+/* v155 🛠️ Workshop+ : 250 extra workshop upgrades, every one with its own target – 30 ball colours, 20 world gate forges, 20 boss siege kits,
+   20 dropper nozzle sets, 20 turbo feeders, 7 cash types, 19 stage mechanics, 50 machines, 64 stage crews. 10 levels each, reset by rebirth like the workshop. */
+const WX_KINDS=[["col","🎨 Colour lacquers"],["wg","🚪 World gate forges"],["boss","⚔️ Siege kits"],["sbv","🏗️ Dropper nozzles"],["sbr","💨 Turbo feeders"],["cat","💵 Cash tuning"],["mech","🧪 Mechanic tuning"],["mod","⚙️ Machine tuning"],["band","🧱 Stage crews"]];
+const WX_ICONS=["⚙️","🔧","🔩","🛠️","🧰","🪛","🪚","⛓️","🧲","🔗"];
+(function(){ const add=(kind,t,ic,name,per,cm,txt)=>WSHOP.push({id:"x"+(WSHOP.length-6),ic,name,max:10,cm,wx:{kind,t,per},d:l=>txt.replace("#",Math.round(per*100*l))});
+  TYPES.forEach((ty,k)=>add("col",k,"🎨",ty.name+" lacquer",0.06,1,ty.name+" balls are worth +#%"));
+  WORLDS.forEach((w,i)=>add("wg",i,w.ic,w.name+" gate forge",0.06,2,"Every gate in "+w.name+" pays +#%"));
+  WORLDS.forEach((w,i)=>add("boss",i,"⚔️",w.name+" siege kit",0.1,1.5,"Damage to the "+w.name+" boss +#%"));
+  WORLDS.forEach((w,i)=>add("sbv",i,"🏗️",w.name+" nozzles",0.06,1.2,"Stage droppers in "+w.name+" pay +#%"));
+  WORLDS.forEach((w,i)=>add("sbr",i,"💨",w.name+" turbo feeders",0.05,1.2,"Stage droppers in "+w.name+" drop +#% faster"));
+  [["pegs","📌","Peg plating","Gold, lava & bell pegs pay +#%"],["rings","💍","Ring polish","Coin rings pay +#%"],["slots","🎰","Slot tuning","Bins & slots pay +#%"],["lucky","🍀","Lucky charms","The lucky gate pays +#%"],["special","👑","Royal welcome","VIP, shiny & mega balls pay +#% at gates"],["instant","⚡","Quick cash-out","Instant (full board) payouts +#%"],["gates","🪙","Gate brass","Normal gate passes pay +#%"]].forEach(([c,ic,n,t])=>add("cat",c,ic,n,0.05,3,t));
+  Object.keys(MECH).forEach(m=>add("mech",m,MECH[m][0],MECH[m][1]+" tuning",0.06,1.5,MECH[m][1]+" stages pay +#%"));
+  Object.keys(MODNAME).forEach((m,j)=>add("mod",m,WX_ICONS[j%WX_ICONS.length],MODNAME[m]+" tune-up",0.06,1.5,MODNAME[m]+" stages pay +#%"));
+  for(let b=0;b<64;b++){ const a=b*16+1, z=Math.min(NST,b*16+16); add("band",[a,z],"🧱","Stage "+a+"–"+z+" crew",0.05,0.8,"Stages "+a+"–"+z+" pay +#%"); } })();
+var WXC=new Float64Array(TYPES.length).fill(1), WXS=new Float64Array(NST+3).fill(1), WXB=new Float64Array(WORLDS.length).fill(1), WXV=new Float64Array(WORLDS.length).fill(1), WXR=new Float64Array(WORLDS.length).fill(1), WXP={};
+const WX_ST=new Map(); function wxStages(e){ let a=WX_ST.get(e); if(a) return a; a=[];
+  for(let L=1;L<=NST;L++){ if(e.kind==="wg"?worldOf(L)===e.t:e.kind==="mech"?mechOf(L)===e.t:e.kind==="mod"?L>10&&sigOf(L)===e.t:e.kind==="band"?L>=e.t[0]&&L<=e.t[1]:false) a.push(L); } WX_ST.set(e,a); return a; }
+function wxCalc(){ if(typeof S==="undefined"||!S) return; WXC.fill(1); WXS.fill(1); WXB.fill(1); WXV.fill(1); WXR.fill(1); WXP={};
+  for(let i=6;i<WSHOP.length;i++){ const u=WSHOP[i], l=WS(u.id); if(!l) continue; const e=u.wx, f=1+e.per*l;
+    if(e.kind==="col") WXC[e.t]*=f; else if(e.kind==="boss") WXB[e.t]*=f; else if(e.kind==="sbv") WXV[e.t]*=f; else if(e.kind==="sbr") WXR[e.t]*=f; else if(e.kind==="cat") WXP[e.t]=(WXP[e.t]||1)*f;
+    else for(const L of wxStages(e)) WXS[L]*=f; } }
+function wxGain(i,sh){ const u=WSHOP[i], e=u.wx, l=WS(u.id), g=e.per/(1+e.per*l); let s=0;
+  if(e.kind==="col") s=sh.ty[e.t]||0;
+  else if(e.kind==="cat"){ let tot=0; for(const k in IB) if(k!=="bonus") tot+=IB[k]; s=tot>0?(IB[e.t]||0)/tot:0; }
+  else if(e.kind==="boss") s=isBoss(S.unlocked)&&!bossDone(S.unlocked)&&worldOf(S.unlocked)===e.t?0.4:0;
+  else if(e.kind==="sbv"||e.kind==="sbr"){ let t=0; for(const j of sbOwn) if(worldOf(sbL(j))===e.t) t+=sbInc(j); s=t/Math.max(rateNow||0,1e-300); }
+  else for(const L of wxStages(e)) s+=sh.st[L]||0;
+  return Math.max(1e-6,Math.min(1,s)*g); }
+setInterval(()=>{ try{ wxCalc(); }catch(e){} },1000);
 // stages 1-5: zig-zag ramps, bottlenecks and one gentle mechanic each
 const EARLY_MECH=[null,"gold","belt","wind","flip","boost"], EARLY_NAME=[null,"Turbo Chutes","Mangle Rollers","Tilt Trays","Revolving Doors","Pop-up Pins"]; /* v88: five brand-new machines */
 const nmIdx=L=>Math.floor((L-11)/10)*2+(L%10===8?1:0), isNewM=L=>L>10&&(L%10===2||L%10===8);
@@ -872,7 +901,7 @@ const ballCap=()=>Math.min(capOf(S.unlocked),S.capMode>0?S.capMode:(S.perfCap||4
 const radius=k=>6.5+Math.min(k,8)*0.3;
 const exitY=()=>OY[S.unlocked+1];
 const OFFS=[25,50,100,150,200,250,300], offCap=()=>4+OFFS.filter(x=>(S.best||1)>=x).length+R("off")+kdOffH(); // offline hours: 4, +1 at stages 25, 50, 100 and 150
-function bossHit(L,d,sim){ const bw=WORLDS[worldOf(L)].boss, hp=bossHp(L), half=hp/2, q3=hp*0.75, was=S.bossDmg[L]||0; S.bossDmg[L]=was+d*(1+0.25*R("siege"))*(1+0.1*R("sh2"))*(1+0.2*FC("brk"))*REL.boss*(bw[3]&&was>=q3?0.33:bw[2]&&was>=half?0.5:1); /* second form: hits count half, Titans' third form a third */ if(bw[2]&&was<half&&S.bossDmg[L]>=half&&!sim&&typeof floatText==="function"){ floatText(bw[2]+" "+bw[1]+" changes form! Phase 2",innerWidth/2-120,150); buzz(60); } if(bw[3]&&was<q3&&S.bossDmg[L]>=q3&&!sim&&typeof floatText==="function"){ floatText(bw[3]+" "+bw[1]+" – final form! Phase 3",innerWidth/2-120,150); buzz(90); } bossFx=0.25; if(S.bossDmg[L]>=bossHp(L)&&!bossDone(L)) bossWin(L,sim); }
+function bossHit(L,d,sim){ if(WXB) d*=WXB[worldOf(L)]||1; const bw=WORLDS[worldOf(L)].boss, hp=bossHp(L), half=hp/2, q3=hp*0.75, was=S.bossDmg[L]||0; S.bossDmg[L]=was+d*(1+0.25*R("siege"))*(1+0.1*R("sh2"))*(1+0.2*FC("brk"))*REL.boss*(bw[3]&&was>=q3?0.33:bw[2]&&was>=half?0.5:1); /* second form: hits count half, Titans' third form a third */ if(bw[2]&&was<half&&S.bossDmg[L]>=half&&!sim&&typeof floatText==="function"){ floatText(bw[2]+" "+bw[1]+" changes form! Phase 2",innerWidth/2-120,150); buzz(60); } if(bw[3]&&was<q3&&S.bossDmg[L]>=q3&&!sim&&typeof floatText==="function"){ floatText(bw[3]+" "+bw[1]+" – final form! Phase 3",innerWidth/2-120,150); buzz(90); } bossFx=0.25; if(S.bossDmg[L]>=bossHp(L)&&!bossDone(L)) bossWin(L,sim); }
 function bossWin(L,sim){ /* v112: bosses only every 50 stages → rewards ×2.5 */ S.bossDone[L]=1; gxGain(10); if(S.rift) S.rift.k++; /* v122: every boss win gives a rift key (may go over the cap) */ if(S.wk) S.wk.bo=(S.wk.bo||0)+1; seaXP(375); const w=WORLDS[worldOf(L)], gain=Math.max(S.avg||0,rateNow||0,1)*150; pay(gain,1); let card=null, up=false, card2=null;
   const first=!S.bossFirst[L], ess=first?8:3, food=first?12:5, rd=first?15:10; addEss(ess); let relic=dropRelic(L>TOWER2?3:first?2:1), relic2=first?dropRelic(L>TOWER2?3:1):null; S.food=(S.food||0)+food; S.rdust=(S.rdust||0)+rd;
   if(first){ S.bossFirst[L]=1; [card,up]=drawCard(4); } else { [card2]=drawCard(3); S.newCards++; }
@@ -979,7 +1008,7 @@ function wkHtml(d,title){ const rows=[["💵 Earned",money(d.e)],["🔓 Stages u
 function showWeek(){ wkTick(); const cur=wkDiff(S.wk), left=7-((dayN()+3)%7); popup(wkHtml(cur,"This week")+`<p style="font-size:11px;color:#9aa0aa;margin-top:6px">New week in ${left} day${left===1?"":"s"} – you get a recap then.</p>`+(S.wkPrev?`<p style="margin-top:12px;text-align:left;font-weight:800;color:#fff">Last week</p>`+wkHtml(S.wkPrev,"").replace(/<div style="font-size:40px">📅<\/div><h1><\/h1>/,""):"")+`<button class="btn" id="ok">Close</button>`); }
 function aName(id){ const t=id[0], k=+id.slice(1), ty=TYPES[k];
   if(id==="next") return "🔓 Stage "+S.unlocked+" unlocked"; if(t==="v") return "💰 "+ty.name+" value → Lv "+S.val[k]; if(t==="r") return "⏱️ "+ty.name+" speed → Lv "+S.rate[k]; if(t==="u") return "🎨 New ball: "+ty.name;
-  if(t==="o") return "🔧 Stage "+k+" smaller obstacles → Lv "+((S.st[k]||{}).o||0); if(t==="g") return "🚪 Stage "+k+" gates → Lv "+((S.st[k]||{}).g||0); if(t==="w"&&WSHOP[k]) return WSHOP[k].ic+" "+WSHOP[k].name+" → Lv "+WS(WSHOP[k].id); if(t==="f"&&FAC[k]) return FAC[k].ic+" "+FAC[k].name+" → Lv "+FC(FAC[k].id); if(t==="R") return "🔬 Research: "+id.slice(1); return id; }
+  if(t==="o") return "🔧 Stage "+k+" smaller obstacles → Lv "+((S.st[k]||{}).o||0); if(t==="g") return "🚪 Stage "+k+" gates → Lv "+((S.st[k]||{}).g||0); if(t==="w"&&WSHOP[k]) return WSHOP[k].ic+" "+WSHOP[k].name+" → Lv "+WS(WSHOP[k].id); if(t==="f"&&FAC[k]) return FAC[k].ic+" "+FAC[k].name+" → Lv "+FC(FAC[k].id); if(t==="R") return "🔬 Research: "+id.slice(1); if(t==="P") return id.slice(1); return id; }
 function alogAdd(id){ S.alog=S.alog||[]; const now=Date.now(), last=S.alog[0], txt=aName(id); if(S.wk) S.wk.au=(S.wk.au||0)+1; if(last&&last.id===id&&now-last.t<600000){ last.t=now; last.n++; last.txt=txt; } else { S.alog.unshift({t:now,id,txt,n:1}); if(S.alog.length>60) S.alog.length=60; } }
 const ago=t=>{ const s_=(Date.now()-t)/1000; return s_<60?"now":s_<3600?Math.floor(s_/60)+" min ago":s_<86400?Math.floor(s_/3600)+" h ago":Math.floor(s_/86400)+" d ago"; };
 function showAlog(){ const a=S.alog||[]; popup(`<h1>🤖 AUTO log</h1><p>What AUTO bought for you lately${S.auto?"":" · AUTO is off"}.</p><div class="tros" style="max-height:52vh">${a.length?a.map(x=>`<div class="tro ok" style="align-items:center"><span style="flex:1"><b style="font-size:13px">${x.txt}${x.n>1?` <small style="display:inline;color:#ffd400">×${x.n}</small>`:""}</b></span><small style="white-space:nowrap">${ago(x.t)}</small></div>`).join(""):`<p style="font-size:12px;color:#9aa0aa">Nothing yet – turn on AUTO and it will show up here.</p>`}</div><button class="btn" id="ok">Close</button>`); }
@@ -1088,7 +1117,7 @@ function showTree(){ const rows=TYPES.map((t,k)=>{ const own=S.rate[k]>0, can=ca
   popup(`<h1>🌳 Family tree</h1><p>Every new colour is worth ×6 the one before. Colours 21–30 open with Transcends.</p><div class="tros">${rows}</div><button class="btn" id="ok">Close</button>`); }
 function chromaK(){ const own=[]; for(let k=0;k<TYPES.length;k++) if(S.rate[k]) own.push(k); return own.length?own[Math.floor(gt/10)%own.length]:0; }
 const IB={}, IB0=Date.now(); /* v109 income breakdown (since the game was opened) */
-function pay(v,nq,c){ S.coins=Math.min(1e300,S.coins+v); S.total=Math.min(1e300,S.total+v); if(!nq){ earnWin+=v; dqE+=v; } /* v153: bonuses no longer raise the income rate that sizes the next bonus */ const k=c||(nq?"bonus":"other"); IB[k]=(IB[k]||0)+v; }
+function pay(v,nq,c){ if(c&&WXP&&WXP[c]) v*=WXP[c]; S.coins=Math.min(1e300,S.coins+v); S.total=Math.min(1e300,S.total+v); if(!nq){ earnWin+=v; dqE+=v; } /* v153: bonuses no longer raise the income rate that sizes the next bonus */ const k=c||(nq?"bonus":"other"); IB[k]=(IB[k]||0)+v; }
 /* daily quests 📜: 3 goals a day, tracked automatically; each pays 10 min of income, all 3 open the daily chest (30 min income + Epic+ card, Legendary+ from a 3-day streak) */
 let dqG=0, dqM=0, dqE=0, dqU=0, dqUn=0, dqLT=0, dqS=0, dqW=0;
 const DQ={gates:["🚪","Gatekeeper",g=>"Pass "+fmt(g)+" gates"],mid:["🎯","Bullseye",g=>"Pass "+fmt(g)+" gates through the middle"],earn:["💵","Payday",g=>"Earn "+money(g)],vip:["👑","Royal Visit",g=>"Drop "+g+" VIP balls"],upg:["🛠️","Handyman",g=>"Buy "+g+" upgrades"],unl:["🔓","Explorer",g=>"Unlock "+g+" stages"],stars:["🌠","Stargazer",g=>"Catch "+g+" shooting stars (at night)"],ws:["🔧","Tinkerer",g=>"Buy "+g+" workshop levels"]};
@@ -1146,7 +1175,7 @@ const SBN=2*NST, SBX=[92,240], mS=new Float64Array(NST+2), mC=new Float64Array(N
 if(!Array.isArray(S.sbV)) S.sbV=[]; if(!Array.isArray(S.sbR)) S.sbR=[];
 let sbOwn=[], sbAcc=new Float32Array(SBN), sbEv=0, sbOwnC=[0], sbFT=new Float32Array(SBN).fill(-9), sbFV=new Float64Array(SBN);
 const sbL=i=>(i>>1)+1, sbSideN=i=>(i&1)?"Right":"Left", sbO=i=>(S.sbV[i]|0)>0, sbCan=i=>i>=0&&i<SBN&&sbL(i)<=S.unlocked;
-const sbBase=i=>0.02*(1+sbL(i)/100)*((i&1)?2.5:1), sbMul=i=>sbBase(i)*Math.pow(1.2,Math.max(1,S.sbV[i]|0)-1)*nxDropV(i), sbTime=i=>spawnTime(Math.max(1,S.sbR[i]|0))/nxDropR(i);
+const sbBase=i=>0.02*(1+sbL(i)/100)*((i&1)?2.5:1), sbMul=i=>sbBase(i)*Math.pow(1.2,Math.max(1,S.sbV[i]|0)-1)*nxDropV(i)*(WXV&&WXV[worldOf(sbL(i))]||1), sbTime=i=>spawnTime(Math.max(1,S.sbR[i]|0))/nxDropR(i)/(WXR&&WXR[worldOf(sbL(i))]||1);
 /* how much gate multiplier (norm) a ball collects in each stage – measured live from every gate pass (sum ÷ balls entering), so a stage ball
    can be paid exactly its share: sbRm[L] = norm still ahead of a ball that starts at stage L, sbRm[1] = a full top run */
 let sbTot=1, sbMT=0;
@@ -1162,9 +1191,30 @@ function sbSync(){ sbOwn=[]; for(let i=0;i<SBN;i++) if((S.sbV[i]|0)>0) sbOwn.pus
   /* v147 🏅 world mastery: own every dropper of a fully unlocked world → that world's gates +25% */
   const m=new Float32Array(WORLDS.length).fill(1), U=Math.min(S.unlocked,NST); let L0=1, nm=0;
   while(L0<=NST){ let L1=L0; while(L1<NST&&!worldStart(L1+1)) L1++; if(L1<=U){ let all=true; for(let i=2*(L0-1);i<2*L1;i++) if(!((S.sbV[i]|0)>0)){ all=false; break; } if(all){ m[worldOf(L0)]=1.25; nm++; } } L0=L1+1; }
-  sbWM=m; if(nm>(S.sbMast|0)&&typeof news==="function") news("🏅 Dropper mastery: a world with every dropper owned · its gates +25%"); S.sbMast=nm; }
+  sbWM=m; if(nm>(S.sbMast|0)&&typeof news==="function") try{ news("🏅 Dropper mastery: a world with every dropper owned · its gates +25%"); }catch(e){} /* v155: news() is not ready during the first sync at load */ S.sbMast=nm; }
 sbSync();
 const sbK=i=>sbOwnC[(i*7+3)%sbOwnC.length];
+/* v155 🎨 every one of the 2000 stage droppers has its own ball: own colour mix (golden-angle hues, never the same twice), pattern and shape.
+   Physics stays round; a thin rim in the colour the ball pays as (TYPES[k]) keeps tolls readable. */
+const SB_SHAPES=["circle","triangle","square","diamond","hexagon","star","pentagon","drop"], SB_PATS=["solid","split","ring","stripe","tri","dot"];
+function sbSkin(i){ const h1=(i*137.508)%360, s1=62+(i*13)%30, l1=48+(i*7)%18, h2=(h1+70+(i%7)*31)%360, h3=(h1+180+(i%5)*17)%360;
+  return {c1:`hsl(${h1.toFixed(0)},${s1}%,${l1}%)`,c2:`hsl(${h2.toFixed(0)},${78-(i%4)*6}%,${58+(i%3)*8}%)`,c3:`hsl(${h3.toFixed(0)},70%,${40+(i%4)*7}%)`,pat:SB_PATS[(i+Math.floor(i/6))%6],shape:SB_SHAPES[(i*5+Math.floor(i/48))%8]}; }
+function sbShapePath(c,sh,R){ c.beginPath(); const poly=(n,a0,rr)=>{ for(let j=0;j<n;j++){ const a=a0+j*2*Math.PI/n; j?c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr):c.moveTo(Math.cos(a)*rr,Math.sin(a)*rr); } c.closePath(); };
+  if(sh==="circle") c.arc(0,0,R,0,Math.PI*2); else if(sh==="triangle") poly(3,-Math.PI/2,R*1.12); else if(sh==="square") poly(4,Math.PI/4,R*1.08); else if(sh==="diamond") poly(4,0,R*1.1);
+  else if(sh==="hexagon") poly(6,0,R*1.02); else if(sh==="pentagon") poly(5,-Math.PI/2,R*1.05);
+  else if(sh==="star"){ for(let j=0;j<10;j++){ const a=-Math.PI/2+j*Math.PI/5, rr=j%2?R*0.55:R*1.12; j?c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr):c.moveTo(Math.cos(a)*rr,Math.sin(a)*rr); } c.closePath(); }
+  else { c.moveTo(0,-R*1.15); c.quadraticCurveTo(R*1.05,-R*0.05,R*0.8,R*0.45); c.arc(0,R*0.2,R*0.82,0.3,Math.PI-0.3); c.quadraticCurveTo(-R*1.05,-R*0.05,0,-R*1.15); c.closePath(); } }
+const SB_SPR=new Map();
+function sbSpr(i){ let cv=SB_SPR.get(i); if(cv) return cv; const Z=40, R=15, k=sbSkin(i); cv=document.createElement("canvas"); cv.width=cv.height=Z; const c=cv.getContext("2d"); c.translate(Z/2,Z/2);
+  sbShapePath(c,k.shape,R); c.save(); c.clip(); c.fillStyle=k.c1; c.fillRect(-Z,-Z,2*Z,2*Z);
+  if(k.pat==="split"){ c.fillStyle=k.c2; c.fillRect(0,-Z,Z,2*Z); } else if(k.pat==="ring"){ c.fillStyle=k.c2; c.beginPath(); c.arc(0,0,R*0.55,0,Math.PI*2); c.fill(); }
+  else if(k.pat==="stripe"){ c.fillStyle=k.c2; c.save(); c.rotate(-0.6); c.fillRect(-Z,-R*0.28,2*Z,R*0.56); c.restore(); }
+  else if(k.pat==="tri"){ [k.c1,k.c2,k.c3].forEach((col,j)=>{ c.fillStyle=col; c.beginPath(); c.moveTo(0,0); c.arc(0,0,Z,-Math.PI/2+j*2*Math.PI/3,-Math.PI/2+(j+1)*2*Math.PI/3); c.closePath(); c.fill(); }); }
+  else if(k.pat==="dot"){ c.fillStyle=k.c3; c.beginPath(); c.arc(0,0,R*0.62,0,Math.PI*2); c.fill(); c.fillStyle=k.c2; c.beginPath(); c.arc(0,0,R*0.3,0,Math.PI*2); c.fill(); }
+  c.fillStyle="rgba(255,255,255,.28)"; c.beginPath(); c.arc(-R*0.35,-R*0.4,R*0.32,0,Math.PI*2); c.fill(); c.restore();
+  sbShapePath(c,k.shape,R); c.strokeStyle="rgba(15,12,10,.7)"; c.lineWidth=2.2; c.stroke(); SB_SPR.set(i,cv); return cv; }
+const SB_URL=new Map(), sbURL=i=>{ let u=SB_URL.get(i); if(!u){ u=sbSpr(i).toDataURL(); SB_URL.set(i,u); } return u; };
+
 /* v148 🌟 golden dropper: every 15 min (wall clock) one of your droppers turns gold – its balls pay ×5 and it drops twice as fast. Pure bonus. */
 const SBG_V=5, SBG_R=2, SBG_MS=900000;
 function sbGold(){ if(!sbOwn.length) return -1; const w=Math.floor(Date.now()/SBG_MS), U=S.unlocked, g=S.sbG;
@@ -1176,7 +1226,7 @@ let sbGI=-1;
 const sbYo=s=>s&&s.mech?24:34;
 function sbRem(L){ return Math.max(1e-300,sbRm[L]||sbTot); }
 function sbSpawn(i){ const L=sbL(i), k=sbK(i), n=balls.length; spawn(k,SBX[i&1]+(Math.random()-.5)*4,OY[L]+sbYo(STG[L])+7); if(balls.length===n) return false;
-  const b=balls[balls.length-1], ref=ballVal(k)*worldMult()*sbRem(L); b.norm=Math.max(0,sbTot-sbRem(L)); b.sv=Math.max(1e-300,sbDrop(i)*sbGM(i)/(ref>0?ref:1)); b.ss=0; return true; }
+  const b=balls[balls.length-1], ref=ballVal(k)*worldMult()*sbRem(L); b.norm=Math.max(0,sbTot-sbRem(L)); b.sv=Math.max(1e-300,sbDrop(i)*sbGM(i)/(ref>0?ref:1)); b.ss=0; b.sk=i; return true; }
 let sbTk=0; setInterval(()=>{ if(typeof balls==="undefined") return; if(sbTk%8===0){ sbSync(); const e=sbE(); sbEv=sbEv>0&&e/sbEv<4&&sbEv/e<4?sbEv*0.75+e*0.25:e; } sbTk++; const o=[]; for(let k=0;k<TYPES.length;k++) if(S.rate[k]>0) o.push(k); sbOwnC=o.length?o:[0];
   sbGI=sbGold(); if(document.hidden||!sbOwn.length) return; const U=S.unlocked, cap=ballCap(); let real=0, inst=0; const stB=stBk[bkI];
   for(const i of sbOwn){ const L=sbL(i); if(L>U) continue; sbAcc[i]+=0.25*(i===sbGI?SBG_R:1)/sbTime(i); while(sbAcc[i]>=1){ sbAcc[i]-=1; if(real<10&&balls.length+tankN<cap*0.85&&sbSpawn(i)) real++; else { const v=sbDrop(i)*sbGM(i); inst+=v; stB[L]+=v; if(gt-sbFT[i]>0.9){ sbFT[i]=gt; sbFV[i]=v; } else sbFV[i]+=v; } } }
@@ -1190,7 +1240,7 @@ function sbDraw(L,oy,s,locked){ const y=oy+sbYo(s); ctx.save(); ctx.textBaseline
   for(let d=0;d<2;d++){ const i=2*(L-1)+d, x=SBX[d], own=sbO(i);
     if(own){ const gd=i===sbGI; if(gd&&!S.eco){ ctx.globalAlpha=0.25+0.2*Math.sin(gt*5); ctx.fillStyle="#ffd400"; roundBox(x-16,y-12,32,23,9); ctx.fill(); ctx.globalAlpha=1; }
       ctx.fillStyle=gd?"#3a2c05":"#141518"; roundBox(x-12,y-8,24,15,6); ctx.fill(); ctx.strokeStyle=gd?"#ffd400":TYPES[sbK(i)].col; ctx.lineWidth=gd?2.5:1.5; ctx.stroke();
-      if(gd){ ctx.font="900 8px system-ui"; ctx.textAlign="right"; ctx.fillStyle="#ffd400"; ctx.fillText("🌟×"+SBG_V,x-15,y); } ctx.fillStyle=TYPES[sbK(i)].col; ctx.beginPath(); ctx.moveTo(x-5,y-2); ctx.lineTo(x+5,y-2); ctx.lineTo(x,y+5); ctx.closePath(); ctx.fill();
+      if(gd){ ctx.font="900 8px system-ui"; ctx.textAlign="right"; ctx.fillStyle="#ffd400"; ctx.fillText("🌟×"+SBG_V,x-15,y); } ctx.drawImage(sbSpr(i),x-7,y-7,14,14);
       ctx.font="800 8px system-ui"; ctx.textAlign="left"; ctx.fillStyle="#ffd86b"; ctx.fillText("Lv"+(S.sbV[i]|0),x+14,y);
       const fa=gt-sbFT[i]; if(fa>=0&&fa<0.9&&!S.eco){ ctx.globalAlpha=1-fa/0.9; ctx.font="900 9px system-ui"; ctx.textAlign="center"; ctx.fillStyle="#9dffb0"; ctx.fillText("⚡+"+money(sbFV[i]),x,y-12-fa*14); ctx.globalAlpha=1; } }
     else { ctx.globalAlpha=locked?0.35:0.85; ctx.fillStyle="#26272c"; roundBox(x-12,y-8,24,15,6); ctx.fill(); ctx.strokeStyle="#6b6e76"; ctx.lineWidth=1; ctx.stroke(); ctx.font="9px system-ui"; ctx.textAlign="center"; ctx.fillStyle="#fff"; ctx.fillText("🔒",x,y);
@@ -1206,7 +1256,7 @@ function showSB(i){ const L=sbL(i), own=sbO(i), side=sbSideN(i);
 function sbRow(i){ const L=sbL(i), side=sbSideN(i);
   if(!sbO(i)){ const c=sbCostU(i); if(S.sbAff&&S.coins<c) return ""; return `<div class="row" id="sbr${i}"><div class="dot" style="background:#26272c;display:grid;place-items:center;font-size:11px">🔒</div><div class="rt" data-go="${L}"><b>Stage ${L} · ${side}</b><small>+${money(sbBase(i)*sbEnow()/spawnTime(1))}/s</small></div><button class="buy ${S.coins>=c?"ok":""}" data-b="s${i}" style="width:172px"><span>${money(c)}</span><em>UNLOCK</em></button></div>`; }
   const v=S.sbV[i]|0, r=S.sbR[i]|0; if(S.sbAff&&S.coins<sbCostV(i,v)&&(r>=RMAX||S.coins<sbCostR(i,r))) return "";
-  return `<div class="row" id="sbr${i}"><div class="dot" style="background:${TYPES[sbK(i)].col}"></div><div class="rt" data-go="${L}"><b>${money(sbDrop(i))}</b><small>Stage ${L} · ${side} · ${money(sbInc(i))}/s</small></div>${btn("x"+i,v,1e9,l=>sbCostV(i,l))}${btn("y"+i,r,RMAX,l=>sbCostR(i,l))}</div>`; }
+  return `<div class="row" id="sbr${i}"><div class="dot" style="background:url(${sbURL(i)}) center/contain no-repeat;box-shadow:0 0 0 2px ${TYPES[sbK(i)].col}"></div><div class="rt" data-go="${L}"><b>${money(sbDrop(i))}</b><small>Stage ${L} · ${side} · ${money(sbInc(i))}/s</small></div>${btn("x"+i,v,1e9,l=>sbCostV(i,l))}${btn("y"+i,r,RMAX,l=>sbCostR(i,l))}</div>`; }
 function sbListHTML(){ const U=Math.min(S.unlocked,NST), cw=worldOf(U), open=S.sbOpen===undefined?cw:S.sbOpen; let tot=0; for(const i of sbOwn) if(sbL(i)<=U) tot+=sbInc(i);
   let h=`<div class="hd"><span>🏗️ STAGE DROPPERS · ${sbOwn.filter(i=>sbL(i)<=U).length}/${2*U}</span><span>VALUE</span><span>TIME</span></div><div class="sbbar"><button data-sbaff>${S.sbAff?"✅":"⬜"} Affordable only</button><button data-sbcur>📍 Stage ${U}</button></div>`;
   if(sbGI>=0&&sbO(sbGI)) h+=`<div class="row" style="border:1px solid #ffd400"><div class="dot" style="background:#ffd400;display:grid;place-items:center;font-size:11px">🌟</div><div class="rt" data-go="${sbL(sbGI)}"><b style="color:#ffd400">Golden dropper · stage ${sbL(sbGI)} ${sbSideN(sbGI).toLowerCase()}</b><small>×${SBG_V} value · ×${SBG_R} speed · ${sbGLeft()} min left · moves every 15 min</small></div></div>`;
@@ -2457,8 +2507,10 @@ function render(){
   { const y0=cam-10, y1=cam+viewH+10;
     ctx.lineCap="round"; for(const b of balls){ if(!(b.cmb>=2)||b.y<y0||b.y>y1) continue; /* gate combo trail */ ctx.strokeStyle="rgba(255,212,0,"+Math.min(0.8,0.25+0.1*b.cmb)+")"; ctx.lineWidth=Math.min(9,2+b.cmb); ctx.beginPath(); ctx.moveTo(b.x-b.vx*0.07,b.y-b.vy*0.07); ctx.lineTo(b.x,b.y); ctx.stroke(); }
     if(S.trail&&TRAILS[S.trail]&&!S.eco){ ctx.strokeStyle=S.trail==="rainbow"?`hsla(${(gt*120)%360},90%,65%,.45)`:TRAILS[S.trail][1]; ctx.globalAlpha=S.trail==="rainbow"?1:0.45; ctx.lineWidth=5; ctx.lineCap="round"; ctx.beginPath(); for(const b of balls){ if(b.y<y0||b.y>y1) continue; ctx.moveTo(b.x-b.vx*0.06,b.y-b.vy*0.06); ctx.lineTo(b.x,b.y); } ctx.stroke(); ctx.globalAlpha=1; }
-    const VB=[]; for(let k=0;k<TYPES.length;k++) VB.push([]); let nVis=0; for(const b of balls){ if(b.y<y0||b.y>y1) continue; (VB[b.k]||VB[0]).push(b); nVis++; } /* v141: visible balls sorted by colour once (was one full pass per colour) */
+    const VB=[]; for(let k=0;k<TYPES.length;k++) VB.push([]); let nVis=0; const SKB=[]; for(const b of balls){ if(b.y<y0||b.y>y1) continue; nVis++; if(b.sk!=null&&!b.mega){ SKB.push(b); continue; } (VB[b.k]||VB[0]).push(b); } /* v141: visible balls sorted by colour once (was one full pass per colour) */
     for(let k=0;k<TYPES.length;k++){ if(!VB[k].length) continue; ctx.beginPath(); let any=false; for(const b of VB[k]){ ctx.moveTo(b.x+(b.r0||b.r),b.y); ctx.arc(b.x,b.y,b.r0||b.r,0,Math.PI*2); any=true; } if(any){ ctx.fillStyle=TYPES[k].rainbow?`hsl(${(gt*120)%360},90%,65%)`:TYPES[k].col; ctx.fill(); } }
+    if(SKB.length){ const rot=SKB.length<350&&!S.eco; for(const b of SKB){ const rr=(b.r0||b.r)*1.25, im=sbSpr(b.sk); if(rot){ ctx.save(); ctx.translate(b.x,b.y); ctx.rotate(b.x/(b.r||7)); ctx.drawImage(im,-rr*1.33,-rr*1.33,rr*2.67,rr*2.67); ctx.restore(); } else ctx.drawImage(im,b.x-rr*1.33,b.y-rr*1.33,rr*2.67,rr*2.67); }
+      ctx.lineWidth=1.6; for(let k=0;k<TYPES.length;k++){ let any=false; ctx.beginPath(); for(const b of SKB){ if(b.k!==k) continue; const rr=(b.r0||b.r)+2; ctx.moveTo(b.x+rr,b.y); ctx.arc(b.x,b.y,rr,0,Math.PI*2); any=true; } if(any){ ctx.globalAlpha=0.55; ctx.strokeStyle=TYPES[k].col; ctx.stroke(); ctx.globalAlpha=1; } } } /* v155 unique dropper balls (rim = colour it pays as) */
     if(!S.eco) for(let k=0;k<TYPES.length;k++){ const lv=S.val[k]; if(!S.rate[k]||lv<50||!VB[k].length) continue; const busy=nVis>500; /* v141: glow & sparkles pause while the board is busy */ const col=TYPES[k].rainbow?`hsl(${(gt*120)%360},90%,65%)`:TYPES[k].col; /* ball glow: ring at value Lv 50, glow at 150, sparkles at 300 */
       if(lv>=150&&!busy){ ctx.globalAlpha=0.22; ctx.fillStyle=col; ctx.beginPath(); for(const b of VB[k]){ const rr=(b.r0||b.r)+5; ctx.moveTo(b.x+rr,b.y); ctx.arc(b.x,b.y,rr,0,Math.PI*2); } ctx.fill(); }
       ctx.globalAlpha=0.75; ctx.strokeStyle=col; ctx.lineWidth=1.5; ctx.beginPath(); for(const b of VB[k]){ const rr=(b.r0||b.r)+2.5; ctx.moveTo(b.x+rr,b.y); ctx.arc(b.x,b.y,rr,0,Math.PI*2); } ctx.stroke();
@@ -2512,7 +2564,11 @@ function uiList(force){
       const c=costUnlock(k); h+=`<div class="row"><div class="dot" style="background:${t.col};opacity:.5"></div><div class="rt"><b>${t.name} ball</b><small>New ball · 6× value</small></div><button class="buy ${S.coins>=c?"ok":""}" data-b="u${k}" style="width:172px"><span>${money(c)}</span><em data-eta="${c}">UNLOCK</em></button></div>`; break; } h+=sbListHTML(); }
   else if(S.tab==="shop"){ h+=`<div class="hd"><span>WORKSHOP · machine upgrades</span><span></span><span></span></div>`;
     if(sale&&gt<sale.end) h+=`<div class="rlab" style="border:1px solid #ffb020"><b>🏷️ SALE · ${WSHOP[sale.i].ic} ${WSHOP[sale.i].name} −40%</b><small>ends in ${fmtT(sale.end-gt)} · a new sale every 12–18 min</small></div>`;
-    WSHOP.forEach((u,i)=>{ const l=WS(u.id); h+=`<div class="row ws"><div class="dot wsi">${u.ic}</div><div class="rt"><b>${sale&&sale.i===i&&gt<sale.end?"🏷️ ":""}${u.name}${l?` <small style="display:inline;color:#ffd400">Lv ${l}</small>`:""}</b><small>${l?u.d(l):"Next: "+u.d(1)}</small></div>${btn("w"+i,l,u.max,ll=>costWs(i,ll))}</div>`; });
+    WSHOP.forEach((u,i)=>{ if(i>=6) return; const l=WS(u.id); h+=`<div class="row ws"><div class="dot wsi">${u.ic}</div><div class="rt"><b>${sale&&sale.i===i&&gt<sale.end?"🏷️ ":""}${u.name}${l?` <small style="display:inline;color:#ffd400">Lv ${l}</small>`:""}</b><small>${l?u.d(l):"Next: "+u.d(1)}</small></div>${btn("w"+i,l,u.max,ll=>costWs(i,ll))}</div>`; });
+    { S.wxOpen=S.wxOpen||{}; let tl=0; for(let i=6;i<WSHOP.length;i++) tl+=WS(WSHOP[i].id); h+=`<div class="hd"><span>WORKSHOP+ · ${WSHOP.length-6} upgrades · ${tl}/${(WSHOP.length-6)*10} levels</span></div>`; /* v155 */
+      for(const [kd,kn] of WX_KINDS){ const ids=[]; for(let i=6;i<WSHOP.length;i++) if(WSHOP[i].wx.kind===kd) ids.push(i); let lv=0, can=0; for(const i of ids){ const l=WS(WSHOP[i].id); lv+=l; if(l<10&&S.coins>=costWs(i,l)) can++; } const op=!!S.wxOpen[kd];
+        h+=`<div class="row" data-wxg="${kd}" style="cursor:pointer"><div class="rt"><b>${op?"▾":"▸"} ${kn}</b><small>${ids.length} upgrades · ${lv}/${ids.length*10} levels${can?` · <span style="color:#7dff9a">${can} affordable</span>`:""}</small></div></div>`;
+        if(op) for(const i of ids){ const u=WSHOP[i], l=WS(u.id); h+=`<div class="row ws"><div class="dot wsi">${u.ic}</div><div class="rt"><b>${sale&&sale.i===i&&gt<sale.end?"🏷️ ":""}${u.name}${l?` <small style="display:inline;color:#ffd400">Lv ${l}</small>`:""}</b><small>${l?u.d(l):"Next: "+u.d(1)}</small></div>${btn("w"+i,l,u.max,ll=>costWs(i,ll))}</div>`; } } }
     h+=`<p style="color:#9aa0aa;font-size:11px;padding:8px 6px">Workshop upgrades make balls flow faster and pay better. They reset on rebirth, like stage upgrades. AUTO buys them too.</p>`;
     h+=`<div class="hd"><span>🏭 FACTORY · no limits</span><span></span><span></span></div>`;
     FAC.forEach((u,i)=>{ const l=FC(u.id); h+=`<div class="row ws"><div class="dot wsi">${u.ic}</div><div class="rt"><b>${u.name}${l?` <small style="display:inline;color:#ffd400">Lv ${l}</small>`:""}</b><small>${l?u.d(l)+" · next: ":"Next: "}${u.d(l+1)}</small></div>${btn("f"+i,l,u.max,ll=>costFac(i,ll))}</div>`; });
@@ -2526,7 +2582,7 @@ function uiList(force){
       if(worldStart(L)){ const wd=WORLDS[worldOf(L)]; h+=`<div class="wh" style="border-color:${wd.col}" data-go="${L}"><b style="color:${wd.col}">${wd.ic} WORLD ${worldOf(L)+1} · ${wd.name.toUpperCase()}</b><small>${wd.d}</small></div>`; }
       h+=`<div class="srow2"><div class="num"${isBoss(L)?' style="background:#5a1f24;color:#ffb3a8"':""}>${L}</div><div class="rt" data-go="${L}"><b>${isBoss(L)?WORLDS[worldOf(L)].boss[0]+(bossDone(L)||L<S.unlocked?"✔ ":" "):""}${isToll(L)?"🎟️ ":""}${isHeavy(L)?(heavyOk(L)?"⚙️ ":"⛓️ "):""}${L===hotL?`<span style="color:#ff8a3a">🔥×${HOT_MULT}</span> `:""}${stageName(L)}${mastLv(L)?` <span style="color:${MCOL[mastLv(L)]}">🎖️${mastLv(L)}</span>`:""}</b><small>${sps[L]>0?`<span style="color:#ffd86b">${money(sps[L])}/s</span> · `:""}size ${Math.round(shrinkOf(L)*100)}% · gates ×${mx(gbLoc(L))} · 🎖️${mastLv(L)<5?10*Math.floor(10*mastN(L)/MAST[mastLv(L)])+"%":"max"}</small></div>${btn("o"+L,st.o,OMAX,l=>costObs(L,l))}${btn("g"+L,st.g,GMAX,l=>costGate(L,l))}</div>`; } }
   if(!force&&h===listSig) return; const sc_=$("list").scrollTop; listSig=h; $("list").innerHTML=h; $("list").scrollTop=sc_; }
-$("list").addEventListener("click",e=>{ if(sbClick(e)) return; const rs=e.target.closest("[data-res]"); if(rs) return startRes(+rs.dataset.res); const ev=e.target.closest("[data-ev]"); if(ev) return showEvo(+ev.dataset.ev); const bp=e.target.closest("[data-bp]"); if(bp) return ballPrestige(+bp.dataset.bp); const b=e.target.closest("[data-b]"); if(b) return buy(b.dataset.b); const g=e.target.closest("[data-go]"); if(g) goTo(+g.dataset.go); });
+$("list").addEventListener("click",e=>{ if(sbClick(e)) return; const wg=e.target.closest("[data-wxg]"); if(wg){ S.wxOpen=S.wxOpen||{}; S.wxOpen[wg.dataset.wxg]=!S.wxOpen[wg.dataset.wxg]; uiList(true); return; } const rs=e.target.closest("[data-res]"); if(rs) return startRes(+rs.dataset.res); const ev=e.target.closest("[data-ev]"); if(ev) return showEvo(+ev.dataset.ev); const bp=e.target.closest("[data-bp]"); if(bp) return ballPrestige(+bp.dataset.bp); const b=e.target.closest("[data-b]"); if(b) return buy(b.dataset.b); const g=e.target.closest("[data-go]"); if(g) goTo(+g.dataset.go); });
 function buy(id,quiet,one){
   const t=id[0], k=+id.slice(1); let n=0;
   const run=(get,set,max,cf)=>{ const [cnt,tot]=bulk(cf,get(),max,one||null); if(S.coins<tot) return; /* x10 only buys when all 10 are affordable */ for(let i=0;i<cnt;i++){ const l=get(); if(l>=max) break; const c=cf(l); if(S.coins<c) break; S.coins-=c; set(l+1); n++; } };
@@ -2539,7 +2595,7 @@ function buy(id,quiet,one){
   if(t==="x"&&sbO(k)) run(()=>S.sbV[k],v=>S.sbV[k]=v,1e9,l=>sbCostV(k,l));
   if(t==="y"&&sbO(k)) run(()=>S.sbR[k],v=>S.sbR[k]=v,RMAX,l=>sbCostR(k,l));
   if(t==="f"&&FAC[k]){ const u=FAC[k]; if(!S.fac) S.fac={}; run(()=>FC(u.id),v=>S.fac[u.id]=v,u.max,l=>costFac(k,l)); }
-  if(t==="w"&&WSHOP[k]){ const u=WSHOP[k], n0=n; run(()=>WS(u.id),v=>S.ws[u.id]=v,u.max,l=>costWs(k,l)); dqW+=n-n0; if(n>n0&&sale&&sale.i===k&&gt<sale.end) S.saleN+=n-n0; }
+  if(t==="w"&&WSHOP[k]){ const u=WSHOP[k], n0=n; run(()=>WS(u.id),v=>S.ws[u.id]=v,u.max,l=>costWs(k,l)); if(k>=6) wxCalc(); dqW+=n-n0; if(n>n0&&sale&&sale.i===k&&gt<sale.end) S.saleN+=n-n0; }
   if(t==="g"&&k<=S.unlocked){ const st=stOf(k); run(()=>st.g,v=>st.g=v,GMAX,l=>costGate(k,l)); }
   dqU+=n;
   if(!quiet){ if(n){ if(S.sound){ tone(660,0.04,0.035); setTimeout(()=>tone(990,0.05,0.035),60); } buzz(12); save(true); } else if(S.sound) tone(160,0.05,0.03); uiList(true); uiTop(); }
@@ -2574,7 +2630,7 @@ function uiTop(){ if(typeof syncAuto==='function') syncAuto(); etaTick(); fpsTic
   const rb=$("rebB"); rb.style.display=(S.unlocked>=REB_MIN||S.rebirths)?"block":"none"; rb.textContent=S.unlocked>=REB_MIN?"♻️ ×"+mx(rebGain()):"♻️"; rb.className=S.unlocked>=REB_MIN?(rebAfter()>=1.5*(S.pm||1)?"ok":"ok calm"):""; /* pulses only when a rebirth adds +50% or more */ { const n=balls.length+tankBalls(), cp=ballCap(), bc=$("ballCount"), full=n>=cp; bc.classList.toggle("full",full); bc.innerHTML=(full?"⚡ Full · "+cp.toLocaleString("de-DE")+" balls":"● "+n.toLocaleString("de-DE")+" / "+cp.toLocaleString("de-DE")+" balls")+`<small style="display:block;font-size:10.5px;color:#cfd3dc">${DN[dnP][0]} ${DN[dnP][1]}${dnP===1?" · gates ×1.2":dnP===3?" · VIP ×1.5":""}</small>`+(S.chal?`<small style="display:block;font-size:10.5px;color:#ffd86b">🏁 ${CHAL[S.chal.id][1]} · stage ${S.unlocked}/${S.chal.goal}</small>`:"")+(gpLine()?`<small style="display:block;font-size:10.5px;color:#ffd86b">${gpLine()}</small>`:"")+(riftLine()?`<small style="display:block;font-size:10.5px;color:#c9a3ff">${riftLine()}</small>`:"")+(rushLine()?`<small style="display:block;font-size:10.5px;color:#ff9a8a">${rushLine()}</small>`:"")+(dimR&&S.dim?`<small style="display:block;font-size:10.5px;color:#9fe0ff">🌍 ${DIMS[S.dim.cur%DIMS.length][0]} ${DIMS[S.dim.cur%DIMS.length][1]}</small>`:"")+(xmLine()?`<small style="display:block;font-size:10.5px;color:#ff8a8a">${xmLine()}</small>`:"")+(nxLine()?`<small style="display:block;font-size:10.5px;color:#b8f5c8">${nxLine()}</small>`:"")+(raidLine()?`<small style="display:block;font-size:10.5px;color:#ff7a5a">${raidLine()}</small>`:"")+`<small style="display:block;font-size:10.5px;color:#ffcf6b">🏦 Vault ${Math.min(99,Math.floor(100*S.vault.f/S.vault.need))}%</small>`+(gt<od.end?`<small style="display:block;font-size:10.5px;color:#fff06b">⚡ OVERDRIVE ×3 gates · ${Math.ceil(od.end-gt)}s</small>`:`<small style="display:block;font-size:10.5px;color:#d8d27a">⚡ Overdrive ${Math.min(99,Math.floor(od.f*100))}%</small>`)+(luck.L||(S.strk&&S.strk.n)?`<small style="display:block;font-size:10.5px;color:#fff6c8">${luck.L?`🎰 St ${luck.L} ×${luckM()}`:""}${luck.L&&S.strk&&S.strk.n?" · ":""}${S.strk&&S.strk.n?`🔥 ${S.strk.n}d +${Math.round((strkG()-1)*100)}%`:""}</small>`:"")+(rmx?`<small style="display:block;font-size:10.5px;color:#9fd8ff">🎲 Remix test stage ${rmx.L} · ${Math.ceil(rmx.end-gt)}s</small>`:"")+(gt<mom.end?`<small style="display:block;font-size:10.5px;color:#ffb86b">🚀 Momentum ×${(1+0.25*mom.n).toFixed(2)} gates · ${Math.ceil(mom.end-gt)}s</small>`:"")+(fever>0?`<small style="display:block;font-size:10.5px;color:#9fd8ff">🌧️ Ball rain · ${Math.ceil(fever)}s · spawns ×2</small>`:"")+(sale&&gt<sale.end?`<small style="display:block;font-size:10.5px;color:#ffb020">🏷️ ${WSHOP[sale.i].name} −40% · ${fmtT(sale.end-gt)}</small>`:"")+(wx?`<small style="display:block;font-size:10.5px;color:${WORLDS[wx.w].col}">${wx.ic} ${wx.name} · ${WORLDS[wx.w].ic} ${WORLDS[wx.w].name} · ${Math.max(0,Math.ceil(wx.end-gt))}s · gates ×${wx.g}</small>`:""); }
   const L=S.unlocked+1, u=$("unlockB"); u.style.background=u.style.color="";
   if(L>NST){ u.textContent="🏆 All "+NST+" stages unlocked"; u.className=""; u.style.background=u.style.color=""; }
-  else if(tollBlock()){ const t=S.toll[S.unlocked]||{k:0,n:0}; u.textContent="🎟️ Toll: "+t.n+"/"+tollNeed(S.unlocked)+" "+TYPES[t.k].name+" balls to the end"; u.className="boss"; }
+  else if(tollBlock()){ const t=S.toll[S.unlocked]||{k:0,n:0}, tx="🎟️ Toll: "+t.n+"/"+tollNeed(S.unlocked)+" "+TYPES[t.k].name+" balls to the end"; if(u.textContent!==tx) u.textContent=tx; if(u.className!=="boss") u.className="boss"; }
   else if(bossBlock()){ const bw=WORLDS[worldOf(S.unlocked)].boss, left=Math.max(0,1-(S.bossDmg[S.unlocked]||0)/bossHp(S.unlocked)), eta=bossEta(); u.textContent="⚔️ "+bw[0]+" "+bw[1]+" · "+Math.ceil(left*100)+"% HP"+(eta>0&&eta<36000?" · ⏱ "+fmtT(eta):bossQuiet()>45?" · no hits – tap":""); u.className="boss"; } else { const pr=priceOf(L), can=S.coins>=pr, f=Math.max(0,Math.min(1,S.coins/pr))||0, eta=rateNow>0?(pr-S.coins)/rateNow:1/0; /* v86: button fills up like a progress bar + time-to-afford at the current $/s */ u.textContent="🔓 Unlock stage "+L+" · "+money(pr)+(!can&&eta<360000?" · ⏱ "+fmtT(eta):"")+((S.unlocked>=REB_MIN||S.rebirths)?"":" · gates ×1.35"); u.className=can?"ok":""; u.style.background=can?"":`linear-gradient(90deg,#5c5230 ${(f*100).toFixed(1)}%,#3a3c43 ${(f*100).toFixed(1)}%)`; u.style.color=can?"":f>0.5?"#e8dcae":""; }
   $("musB").classList.toggle("off",!S.music); $("sndB").classList.toggle("off",!S.sound);
   { const qb=$("questB"), q=S.dq; if(q&&q.q){ const k=q.q.filter(x=>x.ok).length; qb.firstChild.textContent=q.all?"🎁✓":"📜 "+k+"/"+q.q.length; qb.classList.toggle("done",!!q.all); } $("questN").style.display=S.newQ?"block":"none"; $("questN").textContent=S.newQ; } { const fb=$("festB"); fb.style.display=festNow?"block":"none"; const n=festNow?advCount():0; $("festN").style.display=n?"block":"none"; $("festN").textContent=n; } $("troN").style.display=S.newTro?"block":"none"; $("troN").textContent=S.newTro; $("cardN").style.display=S.newCards?"block":"none"; $("cardN").textContent=S.newCards; $("perkB").style.boxShadow=S.pendPerk?"0 0 0 2px #ffd400":"none"; }
@@ -2676,10 +2732,17 @@ function autoGain(id,sh){ const g0=autoGain0(id,sh), t=id[0], P_=S.autoP; return
 function autoGain0(id,sh){ if(id==="next") return 1; const t=id[0], k=+id.slice(1);
   if(t==="u") return 1; if(t==="v"){ const l=S.val[k]; return (sh.ty[k]||0.001)*(0.2+((l+1)%MS_STEP===0&&msN(k)<MS_MAX?0.5:0)); }
   if(t==="r"){ const r=S.rate[k]; return (sh.ty[k]||0.001)*(spawnTime(r)/spawnTime(r+1)-1); }
-  if(t==="s"||t==="x"||t==="y") return sbGain(t,k); if(t==="f") return k===0?0.15:k===1?0.05/(1+0.05*FC("hop")):0.004; if(t==="g") return (sh.st[k]||0.0005)*0.25/(1+0.25*stOf(k).g); if(t==="o") return (sh.st[k]||0.0005)*0.03+0.0005; return 0.005; }
-const autoX=k=>{ const o=S.autoX||{}; return o[k]===undefined?(k==="res"||k==="kd"):!!o[k]; }; let autoXT=0;
+  if(t==="s"||t==="x"||t==="y") return sbGain(t,k); if(t==="f") return k===0?0.15:k===1?0.05/(1+0.05*FC("hop")):0.004; if(t==="w"&&k>=6&&WSHOP[k]&&WSHOP[k].wx) return wxGain(k,sh); if(t==="g") return (sh.st[k]||0.0005)*0.25/(1+0.25*stOf(k).g); if(t==="o") return (sh.st[k]||0.0005)*0.03+0.0005; return 0.005; }
+const autoX=k=>{ const o=S.autoX||{}; return o[k]===undefined?(k==="res"||k==="kd"||k==="perk"):!!o[k]; }; let autoXT=0;
 /* v141 smarter AUTO: research, rift runs (when the keys are full), card dust and the Kingdom – each can be switched off in ☰ */
-function autoExtras(){ try{ if(autoX("rift")&&S.rift&&!S.rift.run&&typeof riftOn==="function"&&riftOn()&&S.rift.k>=riftCap()&&riftStart()){ alogAdd("R🌀 Rift run started"); news("🤖 AUTO started a 🌀 rift run"); }
+/* v155: AUTO picks ⭐ Level Up perks (best of the 3 offered) and buys star upgrades with spare money (≤20 % of cash, best perk first) */
+const AUTO_PRI={value:7,rate:6,gates:5,ballCost:4,stageCost:3,tap:2,offline:1,hits:0};
+function autoPerks(){ const bs=[...document.querySelectorAll("button.perk[data-p]")];
+  if(bs.length){ bs.sort((a,b)=>(AUTO_PRI[b.dataset.p]||0)-(AUTO_PRI[a.dataset.p]||0)); const p=PERKS.find(x=>x.id===bs[0].dataset.p); bs[0].click(); if(p){ alogAdd("P⭐ Perk: "+p.name); news("🤖 AUTO picked the perk "+p.ic+" "+p.name); } return; }
+  if(S.pendPerk>0&&!document.querySelector("#layer .pop")){ const pool=[...PERKS].sort(()=>Math.random()-.5).slice(0,3).sort((a,b)=>(AUTO_PRI[b.id]||0)-(AUTO_PRI[a.id]||0)), p=pool[0]; S.perks[p.id]=P(p.id)+1; if(p.id==="hits") for(let i=1;i<STG.length;i++) rebuildStage(i); S.pendPerk--; alogAdd("P⭐ Perk: "+p.name); news("🤖 AUTO picked the perk "+p.ic+" "+p.name+" (best of 3)"); save(true); uiTop(); return; }
+  S.pbuy=S.pbuy||{}; let best=null; for(const p of PERKS){ if(p.id==="hits") continue; const c=perkUpCost(p.id); if(!(c>0)||c>S.coins*0.2) continue; if(!best||(AUTO_PRI[p.id]||0)>(AUTO_PRI[best.id]||0)) best=p; }
+  if(best){ const c=perkUpCost(best.id); S.coins-=c; S.perks[best.id]=P(best.id)+1; S.pbuy[best.id]=(S.pbuy[best.id]||0)+1; alogAdd("P⭐ "+best.name+" ×"+P(best.id)); news("🤖 AUTO bought ⭐ "+best.ic+" "+best.name+" (×"+P(best.id)+") for "+money(c)); uiTop(); } }
+function autoExtras(){ try{ if(autoX("perk")) autoPerks(); if(autoX("rift")&&S.rift&&!S.rift.run&&typeof riftOn==="function"&&riftOn()&&S.rift.k>=riftCap()&&riftStart()){ alogAdd("P🌀 Rift run started"); news("🤖 AUTO started a 🌀 rift run"); }
   if(autoX("dust")&&(S.dust||0)>=DUST_COST){ S.dust-=DUST_COST; const [c,up]=drawCard(3); news("🤖 AUTO: card dust → "+c.ic+" "+c.name+(up?" · level "+C(c.id):"")); }
   if(autoX("kd")&&S.kd&&Date.now()-(S.kd.t||0)>10*60000){ const g=kdCollect(), t=Object.keys(g).filter(k=>g[k]>=1).map(k=>(KR[k]||k)+" "+fmt(g[k])).join(" "); if(t) news("🤖 AUTO collected 🏰 "+t); } }catch(e){} }
 function autoBuy(dt){ if(!S.auto) return; autoXT+=dt; if(autoXT>=3){ autoXT=0; autoExtras(); } autoT+=dt; if(autoT<0.5) return; autoT=0;
@@ -2842,7 +2905,7 @@ function openMenu(){ const L=$("layer");
     <div class="srow"><span>🏗️ Stage builder<br><small style="color:#9aa0aa;font-size:11px">build your own stage from your machines</small></span><button class="tg on" id="bld">Open</button></div>
     <div class="srow"><span>⚡ Ball limit<br><small style="color:#9aa0aa;font-size:11px">${S.capMode>0?"fixed – may stutter on slow phones":"Auto: adjusts to your "+(isDesk()?"PC":"phone")+" · now "+ballCap().toLocaleString("de-DE")}</small></span><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${[[0,"Auto"],[1500,"1.5k"],[3000,"3k"],[5000,"5k"]].map(([k,n])=>`<button class="tg ${(S.capMode||0)===k?"on":""}" data-cm="${k}">${n}</button>`).join("")}</span></div>
     <div class="srow"><span>🔢 Numbers<br><small style="color:#9aa0aa;font-size:11px">${fmt(1234567890123)}</small></span><span style="display:flex;gap:4px">${[["short","1.2T"],["sci","1.2e12"]].map(([k,n])=>`<button class="tg ${S.nf===k?"on":""}" data-nf="${k}">${n}</button>`).join("")}</span></div>
-    <div class="srow"><span>🤖 AUTO also…<br><small style="color:#9aa0aa;font-size:11px">extra jobs while AUTO is on</small></span><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${[["res","🔬 Research"],["rift","🌀 Rifts"],["dust","✨ Dust cards"],["kd","🏰 Kingdom"]].map(([k,n])=>`<button class="tg ${autoX(k)?"on":""}" data-ax="${k}">${n}</button>`).join("")}</span></div>
+    <div class="srow"><span>🤖 AUTO also…<br><small style="color:#9aa0aa;font-size:11px">extra jobs while AUTO is on</small></span><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${[["res","🔬 Research"],["perk","⭐ Perks"],["rift","🌀 Rifts"],["dust","✨ Dust cards"],["kd","🏰 Kingdom"]].map(([k,n])=>`<button class="tg ${autoX(k)?"on":""}" data-ax="${k}">${n}</button>`).join("")}</span></div>
     <div class="srow"><span>🤖 AUTO profile<br><small style="color:#9aa0aa;font-size:11px">what AUTO prefers to buy</small></span><span style="display:flex;gap:4px">${[["stage","Stages"],["bal","Balanced"],["ball","Balls"]].map(([k,n])=>`<button class="tg ${S.autoP===k?"on":""}" data-ap="${k}">${n}</button>`).join("")}</span></div>
     <div class="srow"><span>🌟 Ascension &amp; skill tree<br><small style="color:#9aa0aa;font-size:11px">${(S.pm||1)>=ASC_MIN?"ready: +⭐"+ascGain():"needs ♻️×"+ASC_MIN} · ⭐ ${S.stars||0} to spend</small></span><button class="tg ${(S.pm||1)>=ASC_MIN||S.stars?"on":""}" id="ascB">Open</button></div>
     <div class="srow"><span>🌙 Offline earnings<br><small style="color:#9aa0aa;font-size:11px">${OFFS.some(x=>(S.best||1)<x)?"+1h at stage "+OFFS.find(x=>(S.best||1)<x):"maximum reached"}</small></span><b>up to ${offCap()}h</b></div>
