@@ -162,7 +162,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 158; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 159; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 let NF="short"; /* v87: number format – "short" (K, M, B …) or "sci" (1.23e15) */
@@ -1320,7 +1320,10 @@ function nxS(){ let n=S.nx; if(!n||typeof n!=="object") n=S.nx={};
   if(!n.ex||!Array.isArray(n.ex.p)){ n.ex={p:[100,100,100,100,100,100],h:[[],[],[],[],[],[]],sh:[0,0,0,0,0,0],inv:[0,0,0,0,0,0],t:Date.now()}; } return n; }
 nxS();
 const nxInc=m=>Math.max(rateNow||0,1)*60*m; // "m minutes of income"
-const nxPay=(m,why)=>{ const v=nxInc(m); pay(v,1,"bonus"); return v; };
+/* v159: income bonuses are capped by your current progress (after a rebirth the old income no longer pays e124 at stage 1) and vary ±40%:
+   at most m/30 × the price of the next stage (15 min → ½ stage, 1 h → 2 stages, 4 h jackpot → 8 stages) */
+const nxCap=m=>basis(Math.min(NST,(S.unlocked||1)+1))*m/30;
+const nxPay=(m,why)=>{ const v=Math.min(nxInc(m),nxCap(m))*(0.6+0.8*Math.random()); pay(v,1,"bonus"); return v; };
 /* ---------- 🌻 GARDEN ---------- */
 const SEEDS=[{id:"herb",ic:"🌿",n:"Herb",min:5,y:3,inc:1},{id:"mush",ic:"🍄",n:"Mushroom",min:20,y:2,inc:3},{id:"moon",ic:"🌸",n:"Moonflower",min:60,y:2,inc:8},{id:"berry",ic:"🍓",n:"Starberry",min:180,y:1,inc:20}];
 const GD_MAX=8, gdGrow=sd=>sd.min*60000*(nxWing("bot")?0.75:1), gdCost=n=>nxInc(10*Math.pow(2,n-2));
@@ -1466,7 +1469,7 @@ function showMuseum(){ const n=nxS(); const L=popup(`<div style="font-size:40px"
   L.querySelectorAll("[data-mu]").forEach(b=>b.onclick=()=>{ const id=b.dataset.mu, w=MUS.find(x=>x.id===id.slice(0,3)), j=+id.slice(3), e=w.ex[j]; if(musDone(w.id,j)||musHave(e[0],e[1])<e[2]) return; musTake(e[0],e[1],e[2]); n.mus[w.id+j]=1; nxCalc();
     news("🏛️ New exhibit · values +2%"+(nxWing(w.id)?" · "+w.ic+" "+w.n+" wing complete: "+w.sp+"!":"")); if(S.sound) [660,880].forEach((f,i)=>setTimeout(()=>tone(f,0.06,0.04),i*90)); save(true); showMuseum(); }); }
 /* ---------- 🎡 PRIZE WHEEL ---------- */
-const WHL=[["💰","15 min income",20],["🌿","Ingredient pack",14],["⭐","5 stardust",12],["💎","A gem",10],["💰","1 h income",8],["🗺️","Map piece",8],["🎟️","+2 spins",6],["👑","JACKPOT · 4 h income",2]];
+const WHL=[["💰","Cash drop",20],["🌿","Ingredient pack",14],["⭐","5 stardust",12],["💎","A gem",10],["💰","Big cash drop",8],["🗺️","Map piece",8],["🎟️","+2 spins",6],["👑","JACKPOT cash",2]];
 const WH_FREE=4*3600000, whFree=()=>Date.now()-(nxS().wh.t||0)>=WH_FREE;
 function whGive(i){ const n=nxS(); switch(i){ case 0: return "💰 "+money(nxPay(15)); case 1: { for(const sd of SEEDS) n.ing[sd.id]+=sd.id==="berry"?1:sd.id==="moon"?2:4; return "🌿×4 🍄×4 🌸×2 🍓×1"; } case 2: n.sd+=5; return "⭐ +5 stardust"; case 3: return "💎 "+gemName(gemRoll(3));
   case 4: return "💰 "+money(nxPay(60)); case 5: { n.frag++; return "🗺️ map piece ("+n.frag+"/8 – open a chest to claim 8)"; } case 6: n.wh.tok+=2; return "🎟️ +2 spins"; default: return "👑 JACKPOT "+money(nxPay(240)); } }

@@ -1,7 +1,7 @@
 {
-  "web": 158,
+  "web": 159,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v158: Factory+ – 100 new endless factory upgrades (×5 per level, +10% per level owned)"
+  "notes": "v159: prize wheel & income bonuses capped by your stage – no more e124 cash drops right after a restart"
 }

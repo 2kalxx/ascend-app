@@ -345,3 +345,9 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 - Each level ×1.1 on its target, stacking multiplicatively (endless). Cost: unlock price × group factor (1.5–4) × 5^level × 1.1^(all Factory+ levels owned), counted separately from Workshop+.
 - Test at stage 38: 1,000× the next unlock price bought 47 levels.
 - Reset on rebirth like the factory; AUTO buys them when the payback is good.
+
+## v159 – Prize wheel cash capped
+- The wheel's money prizes paid minutes of income; right after a rebirth your permanent multipliers already give huge income at stage 1, so a "15 min" prize skipped dozens of stages (user saw 1.98e124 at the start).
+- Now every "minutes of income" bonus that goes through the shared payout (prize wheel, chests, meteors and the other nxPay rewards) is capped at m/30 × the next stage's price and varies ±40%: Cash drop ≈ ½ stage, Big cash drop ≈ 2 stages, Jackpot ≈ 8 stage prices.
+- Wheel labels renamed to Cash drop / Big cash drop / JACKPOT cash.
+- Assumption: other bonuses that pay from average income (season pass, quests, rift floors) are left unchanged.
