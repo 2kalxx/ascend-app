@@ -1,7 +1,7 @@
 {
-  "web": 153,
+  "web": 154,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v153: fixed runaway income on a fresh game (bonus rewards no longer inflate the income rate that sizes the next bonus); toll gates only count real exits of the toll colour"
+  "notes": "v154: stage layout audit – teleporters placed where balls actually pass, drums and ferris wheels no longer trap balls, vortex lets balls go, paddle mill gaps widened, guard bars no longer clip; toll counts stage-dropper balls of the toll colour"
 }

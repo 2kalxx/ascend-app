@@ -162,7 +162,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 153; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 154; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 let NF="short"; /* v87: number format – "short" (K, M, B …) or "sci" (1.23e15) */
@@ -572,6 +572,7 @@ function moveGate(q,t){ const d=q.xb-q.xa, run=d/q.sp, per=2*run+1; let u=(t+q.p
   q.x1=x; q.x2=Math.min(W-4,x+q.w*(1+0.05*WS("gate"))); }
 
 const STG=[null];
+const PORTFIX={17:[[280,776,108,1086],[72,1688,284,1886],[280,1976,100,2190],[264,3112,84,3406]],42:[[152,1544,308,1750],[168,1384,316,1558],[168,216,316,766],[200,936,60,1086]],53:[[280,1768,68,1950],[280,632,100,798],[184,2056,60,2366],[184,920,84,1118]],67:[[248,1912,84,2350],[56,1752,236,2318],[248,840,76,1118],[200,344,44,942]],68:[[88,456,276,966],[184,1320,44,1678]],71:[[72,520,308,1054],[72,2744,236,2990],[88,1544,308,2238]],75:[[280,3368,92,3598],[72,504,244,654],[72,904,284,1062],[72,1656,236,1822]],89:[[264,760,52,982],[168,1320,316,1470],[72,1576,236,1726]],92:[[280,2072,124,2358],[280,824,44,1110],[72,1800,260,1982],[72,632,236,782]],103:[[296,920,92,1118],[72,1624,236,2110],[120,424,284,766]],107:[[200,184,44,910]],121:[[264,824,60,974],[120,1256,284,1886]],139:[[296,1336,132,2158],[136,264,284,750]],153:[[72,792,284,942],[280,3192,76,3510],[72,1944,284,2094],[280,728,68,942]],178:[[168,472,316,910],[184,1656,308,1918],[248,2008,84,2286],[136,2808,300,2958]],203:[[232,3384,44,3534],[232,4632,44,4782],[296,1992,44,2150]],209:[[264,792,52,1054],[264,1960,100,2318],[88,376,236,734],[88,1544,220,1918]],234:[[216,1928,44,2318],[152,1576,316,1958],[216,728,68,1062],[152,2808,292,2990]],259:[[72,536,260,782],[312,920,132,1110],[72,1704,292,1966],[168,2168,252,2350]],265:[[280,1304,60,1534],[72,488,236,942]],290:[[296,2008,116,2318],[88,1560,268,1918],[280,824,76,1102],[88,392,236,766]],315:[[88,424,268,590],[56,904,276,1102]],340:[[248,888,60,1062],[88,1304,300,2214],[136,440,300,782]],346:[[152,1576,316,2222],[152,4056,316,4206],[184,2760,44,3086]],371:[[72,424,316,886],[184,1512,76,1662],[136,1368,316,1590]],396:[[152,1592,308,2062],[152,408,316,878],[248,2136,68,2350],[264,936,44,1118]],402:[[152,1608,316,2094],[200,872,308,1022],[168,408,316,942],[280,2168,68,2334]],427:[[120,424,292,878],[184,1544,68,1742],[248,936,132,1118],[136,1320,308,1646]],452:[[104,1592,268,1966],[232,856,68,1006],[232,2072,68,2318],[136,2536,284,2686]],458:[[88,424,276,942],[184,1528,76,1678],[200,1272,44,1606],[152,360,316,1094]],483:[[72,936,284,1110],[248,1288,60,2102],[152,2600,308,2862],[280,920,44,1094]],508:[[168,504,316,998],[136,1608,276,2118],[184,2776,44,2950]],514:[[168,1672,316,2238],[184,1272,44,1862],[152,408,316,694]],539:[[104,2792,268,2974],[72,1704,292,1982],[88,392,236,862]],564:[[152,424,316,822],[248,1960,60,2206],[280,936,140,1118],[184,1528,316,1870]],570:[[152,1608,316,2062],[152,440,316,894],[296,2152,148,2366],[120,184,284,1022]],595:[[72,2952,252,3182],[280,3320,124,3606],[72,536,316,846],[72,1704,236,1934]],620:[[264,1976,84,2302],[264,808,76,1014],[72,584,220,758],[56,1736,220,1934]],626:[[264,872,92,1118],[280,2120,148,2366],[168,376,316,910],[168,1528,316,2174]],651:[[280,856,44,1006],[280,2024,116,2334],[232,1544,60,2030],[72,424,260,574]],676:[[152,1576,308,2094],[248,2184,108,2358],[184,520,316,1030],[72,2536,260,2878]],701:[[88,1592,316,2174],[72,424,268,798],[264,872,44,1062]],707:[[152,408,316,974],[280,1288,116,1550]],732:[[152,1608,308,1982],[232,2056,76,2206],[232,2536,60,2926],[152,440,316,790]],757:[[72,536,260,702],[280,824,132,1118]],763:[[296,2184,100,2358],[56,536,252,846],[168,1240,316,2046],[120,440,308,1038]],788:[[104,2824,316,3158],[88,1592,260,2046]],813:[[88,808,252,1118],[72,472,292,1022],[168,1272,300,1614],[216,1352,52,1614]],819:[[72,2040,252,2350],[280,840,100,1118],[296,1576,100,1982],[120,360,268,542]],844:[[168,1672,300,2158],[152,408,308,1038]],869:[[264,856,100,1038],[72,536,220,814],[88,1576,252,1742],[152,1384,316,1574]],875:[[104,1592,276,1854],[88,600,308,846],[88,2840,284,3246]],900:[[152,440,308,1070],[168,1544,68,1742],[280,1304,52,1646]],925:[[280,2040,100,2302],[248,760,84,1118],[56,1736,268,1926],[40,536,196,726]],931:[[280,3256,116,3518],[72,3752,260,4574],[56,2952,212,3118],[312,4648,148,4814]],956:[[280,2136,116,2350],[72,424,300,950],[72,1592,204,2078],[168,376,316,1118]],981:[[264,2808,60,2958],[88,2536,252,2990],[168,1512,316,1918]],987:[[280,1608,92,1758],[280,440,60,1054],[88,424,300,1030],[216,2792,60,2982]]}; /* v154: measured portal spots [x,y,exitX,exitY] (y from the stage top) */
 function getStage(L){ if(!STG[L]) STG[L]=buildStage(L); return STG[L]; }
 function rebuildStage(L){ if(STG[L]){ for(const c of STG[L].cups) dumpCup(c,0); STG[L]=buildStage(L); } }
 function buildStage(L){
@@ -664,7 +665,7 @@ function buildStage(L){
         else if(t===1){ S_(0,y+10,76,y+76,14); S_(144,y+76,180,y+40,14); S_(180,y+40,216,y+76,14); S_(W,y+10,W-76,y+76,14); CUP(110,y+118,{spd}); CUP(250,y+118,{spd,dir:-1}); }
         else { for(const x of [60,180,300]) CUP(x,y+60,{spd,fix:x<180?-1:x>180?1:0}); } }}; },
     bucket:q=>{ const w=62+q()*22, rows=5+Math.floor(q()*3), hh=(rows*12+8)/2, cols=Math.floor((2*w-10)/13.6); return {h:100+30+2*hh+110,f:y=>{ S_(0,y,180-w+8,y+100,14); S_(W,y,180+w-8,y+100,14); CUP(180,y+130+hh,{w,h:hh,cols,rows,spd:2.2+q()}); }}; },
-    paddles:q=>{ const n=q()<0.5?2:3, rows=2+Math.floor(q()*2), lw=W/n, w=1.4+q()*0.8; return {h:rows*110+50,f:y=>{ for(let j=1;j<n;j++) S_(j*lw,y,j*lw,y+rows*110,14); for(let i=0;i<rows;i++) for(let j=0;j<n;j++) BAR(lw/2+j*lw,y+60+i*110,lw/2-12,((i+j)%2?-w:w),i*0.8); }}; },
+    paddles:q=>{ const n=q()<0.5?2:3, rows=2+Math.floor(q()*2), lw=W/n, w=1.4+q()*0.8; return {h:rows*110+50,f:y=>{ for(let j=1;j<n;j++) S_(j*lw,y,j*lw,y+rows*110,14); for(let i=0;i<rows;i++) for(let j=0;j<n;j++) BAR(lw/2+j*lw,y+60+i*110,lw/2-26,((i+j)%2?-w:w),i*0.8); /* v154: paddles end 19 px from the dividers (was 5 px – balls got pinched) */ }}; },
     ferris:q=>{ const R=80+q()*14, n=5+Math.floor(q()*3), w=(q()<.5?-1:1)*(0.55+q()*0.4), bd=24, bw=17; return {h:2*(R+bd)+60,f:y=>{ b.spins.push({x:180,y:oy+y+R+bd+30,len:R,a:q()*6,w,kind:"ferris",n,bw,bd,br:bd,hub:1}); C_(180,y+R+bd+30,15); }}; },
     // ===== 2.0 machines =====
     plinko:q=>({h:340,f:y=>{ for(let i=0;i<6;i++){ const yy=y+24+i*38; for(let x=i%2?46:23;x<=W-20;x+=46) C_(x,yy,7); }
@@ -760,7 +761,7 @@ function buildStage(L){
         split:[90,y=>{ S_(105,y+70,180,y+15,14); S_(180,y+15,255,y+70,14); }],
         belts:[90,(y,j)=>{ if(j%2) S_(W,y+10,120,y+70,12); else S_(0,y+10,W-120,y+70,12); BELT(); }],
         steps:[125,(y,j)=>{ for(let t=0;t<3;t++){ const x0=40+t*100; if(j%2) S_(W-x0,y+10+t*38,W-x0-80,y+28+t*38,12); else S_(x0,y+10+t*38,x0+80,y+28+t*38,12); } }],
-        spinfun:[150,(y,j)=>{ const c=j%2?130:230; S_(0,y+5,c-45,y+70,14); S_(W,y+5,c+45,y+70,14); BAR(c,y+112,32,(j%2?1:-1)*2.4); }]};
+        spinfun:[150,(y,j)=>{ const c=j%2?130:230; S_(0,y+5,c-45,y+70,14); S_(W,y+5,c+45,y+70,14); BAR(c,y+112,27,(j%2?1:-1)*2.4); /* v154: 27 (was 32) – no longer clips the next machine's first bar */ }]};
       const con=CON[cust&&CON[cust.conn]?cust.conn:b.sty.conn];
       while(true){ const isMain=n%2===0, m=cust?MODS[MODS[cust.rows[n%cust.rows.length]]?cust.rows[n%cust.rows.length]:sig](q):isMain?main:MODS[extras[(n>>1)%3]](q); if(y+m.h>y1) { if(!cust&&!isMain&&y+main.h<=y1){ main.f(y); y+=main.h; } break; } m.f(y); y+=m.h; n++;
         if(con[0]&&y+con[0]+60<=y1){ con[1](y,n); y+=con[0]; }
@@ -827,12 +828,13 @@ function buildStage(L){
   // mechanics (stages 11+): extra pieces placed in free spots
   if(b.mech){ const q=rng(L*31337+5+(L>5&&S&&S.remix&&S.remix[L]?S.remix[L]*7777:0)), gys=gy.map(g=>oy+g);
     const free=(x,y,rad)=>y>oy+60&&y<oy+h-80&&!gys.some(g=>Math.abs(g-y)<60)&&!b.circ.some(c=>Math.hypot(c.x-x,c.y-y)<c.r+rad)&&!b.segs.some(g=>ptSeg(x,y,g)<g.w/2+rad)&&!b.spins.some(p=>Math.hypot(p.x-x,p.y-y)<spR(p)+rad)
-      &&!b.cups.some(c=>Math.hypot(c.x-x,c.y-y)<c.w+c.h+rad)&&!b.movs.some(m=>y>Math.min(m.y1,m.y2)-rad-10&&y<Math.max(m.y1,m.y2)+rad+10)&&!b.ports.some(p=>Math.hypot(p.x-x,p.y-y)<rad+30||Math.hypot(p.bx-x,p.by-y)<rad+30)&&!b.mags.some(m=>Math.hypot(m.x-x,m.y-y)<rad+60);
+      &&!b.cups.some(c=>Math.hypot(c.x-x,c.y-y)<c.w+c.h+rad)&&!b.movs.some(m=>y>Math.min(m.y1,m.y2)-rad-10&&y<Math.max(m.y1,m.y2)+rad+10)&&!b.ports.some(p=>Math.hypot(p.x-x,p.y-y)<rad+30||Math.hypot(p.bx-x,p.by-y)<rad+30)&&!b.mags.some(m=>Math.hypot(m.x-x,m.y-y)<rad+60)&&!(b.rings||[]).some(o=>Math.hypot(o.x-x,o.y-y)<rad+16)&&!(b.pads||[]).some(o=>Math.hypot(o.x-x,o.y-y)<rad+16)&&!b.bins.some(bn=>y>bn.y-60&&y<bn.y+20); /* v154: decorations never sit on rings, pads or bins */
     const spot=(rad,y0,y1)=>{ for(let t=0;t<300;t++){ const x=30+q()*300, y=y0+q()*(y1-y0); if(free(x,y,rad)) return [x,y]; } return null; };
     const zoneOf=y=>{ let a=oy, z=oy+h; for(const g of gys){ if(g<y) a=g; else { z=g; break; } } return [a,z]; };
     if((b.mech==="gold"&&L>5)||b.mech==="split"){ for(let n=0;n<10;n++){ const p=spot(30,oy,oy+h); if(p) b.circ.push({x:p[0],y:p[1],r:11,lit:0,[b.mech]:1}); } }
     if(b.mech==="magnet"){ for(let n=0;n<4;n++){ const p=spot(45,oy,oy+h); if(p) b.mags.push({x:p[0],y:p[1],ph:q()*6}); } }
-    if(b.mech==="portal"){ for(let n=0;n<16&&b.ports.length<4;n++){ const a=spot(24,oy,oy+h-300); if(!a) continue; const [z0,z1]=zoneOf(a[1]); const c=spot(24,a[1]+(n<8?200:110),z1-30); if(c) b.ports.push({x:a[0],y:a[1],bx:c[0],by:c[1]}); } }
+    const PF_=PORTFIX[L]; if(b.mech==="portal"&&PF_&&!(S&&S.remix&&S.remix[L])){ for(const p of PF_) b.ports.push({x:p[0],y:oy+p[1],bx:p[2],by:oy+p[3]}); } /* v154: portals placed from measured ball traffic – the entrance sits in a busy lane, the exit in open space lower down in the same section */
+    else if(b.mech==="portal"){ for(let n=0;n<16&&b.ports.length<4;n++){ const a=spot(24,oy,oy+h-300); if(!a) continue; const [z0,z1]=zoneOf(a[1]); const c=spot(24,a[1]+(n<8?200:110),z1-30); if(c) b.ports.push({x:a[0],y:a[1],bx:c[0],by:c[1]}); } }
     if(b.mech==="flip"||b.mech==="pulse"){ for(let n=0;n<8;n++){ const p=spot(40,oy,oy+h); if(p) b.spins.push({x:p[0],y:p[1],len:24,a:q()*6,w:(q()<.5?-1:1)*(2+q()*1.5),kind:"bar",hub:1}); } }
     if(b.mech==="belt"){ for(let n=0,t_=0;n<7&&t_<60;t_++){ const p=spot(72,oy,oy+h); if(p&&p[0]>=108&&p[0]<=252){ n++; /* both belt ends stay ≥60 px from the walls: no slit a ball could wedge in */ const t=(p[0]<180?1:-1)*(8+q()*10); /* the low end (where the belt carries balls) always points away from the walls */ b.segs.push({x1:p[0]-48,y1:p[1]-t,x2:p[0]+48,y2:p[1]+t,w:12,lit:0}); } }
       let i=0; for(const g of b.segs){ if(g.poly) continue; const dx=g.x2-g.x1, dy=g.y2-g.y1, l=Math.hypot(dx,dy)||1; let d=dy>4?1:dy<-4?-1:(i++%2?1:-1); g.belt=[dx/l*d,dy/l*d]; } }
@@ -854,6 +856,8 @@ function buildStage(L){
   for(const y of gy){ const pat=GPAT[Math.floor(r()*GPAT.length)], w=Math.max(70,120-v*4); b.gates.push({y:oy+y,pat,w,xa:16,xb:W-16-w,sp:40+r()*30,ph:r()*20,x1:16,x2:16+w,lit:0}); }
   for(const t of TIPS) if(t[0]===L) b.tips.push({y:oy+h*t[1],txt:t[2]});
   b.spawn=[W/2-5,W/2+5]; // every ball starts in the middle at the top of stage 1
+  /* v154: teleport ends stay clear – filler pegs and wall wedges placed later are removed around tube and portal mouths */
+  for(const p of [...(b.tubes||[]),...b.ports]) for(const [X,Y] of [[p.x,p.y],[p.bx,p.by]]){ b.circ=b.circ.filter(c=>c.snow||Math.hypot(c.x-X,c.y-Y)>=c.r+18); const bad=new Set(); for(const g of b.segs) if(g.poly&&ptSeg(X,Y,g)<g.w/2+18){ const P=b.polys.find(q=>q.id===g.poly); if(P&&P.pts.length===3&&P.pts.some(([x])=>x<=0||x>=W)) bad.add(g.poly); } if(bad.size){ b.segs=b.segs.filter(g=>!bad.has(g.poly)); b.polys=b.polys.filter(q=>!bad.has(q.id)); } }
   if(typeof edApply==='function') edApply(b,L); buildObsGrid(b);
   return b;
 }
@@ -880,7 +884,7 @@ let popQ=[]; function bigPop(h){ if(document.querySelector(".pop")) popQ.push(h)
 function tollStart(L){ let k=0; for(let i=0;i<TYPES.length;i++) if(S.rate[i]&&S.rate[i]>=S.rate[k]) k=i; S.toll[L]={k,n:0}; } // the colour you drop fastest
 /* v153 (user: the toll counter climbed while other colours fell): only real balls of the toll colour that reach the end count – instant (⚡) payouts no longer do.
    So the toll can still be paid on a full board, the toll colour keeps dropping for real (about 3 per second, up to 10% over the ball limit). */
-let tollPT=0; function tollPrio(k){ if(!tollBlock()) return false; const t=S.toll[S.unlocked]; if(!t||k!==t.k||gt<tollPT||balls.length+tankN>=ballCap()*1.1) return false; tollPT=gt+0.33; return true; }
+let tollPT=0; function tollPrio(k){ if(!tollBlock()) return false; const t=S.toll[S.unlocked]; if(!t||k!==t.k||gt<tollPT) return false; /* v154: even an over-full board (stage droppers) lets ~3 toll balls/s drop */ tollPT=gt+0.33; return true; }
 function tollHit(L,sim){ const t=S.toll[L]; t.n++; if(t.n>=tollNeed(L)){ S.tollDone[L]=1; if(!sim){ floatText("🎟️ Toll paid! Stage "+(L+1)+" can be unlocked",innerWidth/2-110,150); if(S.sound) [523,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,0.08,0.05),i*90)); save(true); uiTop(); } } }
 function startRes(i,quiet){ const r=RES[i]; if(!r||S.resCur||R(r.id)>=r.max) return false; const tot=resTime(R(r.id)); S.resCur={id:r.id,end:Date.now()+tot*1000,tot}; save(true); if(!quiet){ uiList(true); if(S.sound) tone(880,0.05,0.03); } return true; }
 function checkRes(){ const c=S.resCur; if(!c||Date.now()<c.end) return; S.res[c.id]=R(c.id)+1; S.resCur=null; const r=RES.find(x=>x.id===c.id); floatText("🔬 "+r.name+" Lv "+R(c.id)+" done!",innerWidth/2-90,190); if(S.sound) [659,988].forEach((f,i)=>setTimeout(()=>tone(f,0.07,0.04),i*90)); save(true); uiList(true); uiTop(); }
@@ -1494,7 +1498,7 @@ function step(dt,sim){ tankN=tankBalls(); statTick(dt);
   gt+=dt; if(fever>0) fever-=dt; petTick(dt,sim); ev87(dt,sim); v104Tick(dt,sim);
   const rm=rateMult()*(fever>0?2:1);
   for(let k=0;k<TYPES.length;k++){ const r=S.rate[k]; if(!r) continue; let e=rm/spawnTime(r); const ecap=1/spMinT(); if(e>ecap){ spOv[k]=e/ecap; e=ecap; } else spOv[k]=1; acc[k]+=dt*e; while(acc[k]>=1){ acc[k]-=1; spawn(k); if(C("td")&&Math.random()<0.04*C("td")) spawn(k); if(C("hy")&&Math.random()<0.05*C("hy")){ spawn(k); spawn(k); } } }
-  const doorStages=[]; for(let L=1;L<=S.unlocked;L++){ const s=STG[L]; if(!s) continue; if(s.cts) ctTick(s,dt,sim); s.hv=(isHeavy(L)&&!heavyOk(L)?0.15:1)*(wxIn(L)&&wx.spin?wx.spin:1); if(evRule==="spin"&&worldOf(L)===evW) s.hv*=2; if(s.wfx==="clock") s.hv*=Math.floor(gt*1.5+s.ph)%2?1.7:0.25; if(s.mech==="flip"||s.wfx==="haunt"){ const sg=Math.floor((gt+s.ph)/(s.mech==="flip"?4:6))%2?-1:1; if(sg!==s.fs){ if(s.fs) for(const sp of s.spins) if(sp.kind!=="wiper"&&!sp.ctl) sp.w=-sp.w; s.fs=sg; } }
+  const doorStages=[]; for(let L=1;L<=S.unlocked;L++){ const s=STG[L]; if(!s) continue; if(s.cts) ctTick(s,dt,sim); s.hv=(isHeavy(L)&&!heavyOk(L)?0.15:1)*(wxIn(L)&&wx.spin?wx.spin:1); if(evRule==="spin"&&worldOf(L)===evW) s.hv*=2; if(s.wfx==="clock") s.hv*=Math.floor(gt*1.5+s.ph)%2?1.7:0.25; if(s.mech==="flip"||s.wfx==="haunt"){ const sg=Math.floor((gt+s.ph)/(s.mech==="flip"?4:6))%2?-1:1; if(sg!==s.fs){ if(s.fs) for(const sp of s.spins) if(sp.kind!=="wiper"&&sp.kind!=="drum"&&sp.kind!=="ferris"&&!sp.ctl) sp.w=-sp.w; /* v154: drums and ferris wheels keep turning one way – a rocking drum never brings its opening to the bottom and traps balls */ s.fs=sg; } }
     if(s.mech==="pulse") for(const sp of s.spins){ if(sp.kind==="wiper"||sp.ctl) continue; if(sp.w0==null) sp.w0=sp.w; sp.w=sp.w0*(1+0.95*Math.sin(gt*2.2+s.ph)); }
     for(const sp of s.spins){ if(sp.kind==="wiper"){ sp.t+=dt*(s.hv||1); sp.a=sp.a0+sp.amp*Math.sin(sp.t*sp.f); sp.w=sp.amp*sp.f*Math.cos(sp.t*sp.f); }
       else if(sp.kind==="seesaw"){ /* tips towards the heavier side, never rests flat */ if(sp.cl>sp.cr+1) sp.tg=-0.42; else if(sp.cr>sp.cl+1) sp.tg=0.42; sp.cl=0; sp.cr=0; sp.w=Math.max(-1.4,Math.min(1.4,(sp.tg-sp.a)*3)); sp.a+=sp.w*dt; }
@@ -1527,7 +1531,7 @@ function step(dt,sim){ tankN=tankBalls(); statTick(dt);
     if(dimR){ if(dimR.wind) b.vx+=Math.sin(gt*1.1+b.y*0.003)*dimR.wind*dt; if(dimR.drag){ const f_=Math.pow(dimR.drag,dt); b.vx*=f_; b.vy*=f_; } } /* v124 dimensions */
     b.mz=0; if(s.merges.length) for(const z of s.merges) if(b.x>z.x1&&b.x<z.x2&&b.y>z.y1&&b.y<z.y2){ b.mz=1; break; }
     for(const z of s.sorts) if(b.y>z.y1&&b.y<z.y2){ const tx=60+120*(b.k%3); b.vx+=Math.max(-420,Math.min(420,(tx-b.x)*7))*dt; b.vx*=Math.pow(0.3,dt); }
-    for(const v of s.vorts){ const dx=b.x-v.x, dy=b.y-v.y, d=Math.hypot(dx,dy); if(d<v.R&&d>4){ b.vx+=(-dy/d*v.dir*240-dx/d*30)*dt; b.vy+=(dx/d*v.dir*240-dy/d*30)*dt; } }
+    let inV=0; for(const v of s.vorts){ const dx=b.x-v.x, dy=b.y-v.y, d=Math.hypot(dx,dy); if(d<v.R&&d>4){ inV=1; if((b.vT=(b.vT||0)+dt)>3) continue; /* v154: a ball that has circled 3 s is let go */ b.vx+=(-dy/d*v.dir*240-dx/d*30)*dt; b.vy+=(dx/d*v.dir*240-dy/d*30)*dt; } } if(!inV&&b.vT) b.vT=0;
     if(s.mech){ if(s.gmul) b.vy-=g*(1-s.gmul)*dt;
       if(s.mech==="sticky"){ const f=Math.pow(0.35,dt); b.vx*=f; b.vy*=Math.pow(0.6,dt); } else if(s.wfx==="sand"){ const f=Math.pow(0.8,dt); b.vx*=f; b.vy*=f; }
       if(s.wfx==="storm"&&s.mech!=="wind") b.vx+=Math.sin(gt*0.7+s.ph)*55*dt;
@@ -1559,7 +1563,7 @@ function step(dt,sim){ tankN=tankBalls(); statTick(dt);
       if(!d.open&&(b.race||b.mega)&&b.x>d.x1&&b.x<d.x2&&b.y>d.top&&b.y<d.y+4) d.sp=gt; /* v104 */
       if(!d.open&&!b.race&&!b.mega&&b.x>d.x1+4&&b.x<d.x2-4&&b.y>d.top&&b.y>=tankSurface(d)-b.r){ d.pile.push(b.k); d.pileN.push(packN(b)); if(b.sv) (d.pileS||(d.pileS=[]))[d.pile.length-1]=b.sv; gone=true; break; } }
     if(gone){ balls.splice(i,1); continue; }
-    if(b.y>EY){ if(b.gift) openGift(b.x,b.y); if(b.xm) xmCookie(b.x,b.y); if(b.race) gpFin(b); vaultExit(); if(!b.sv&&!b.ss) avgNorm=avgNorm*0.98+0.02*b.norm; if(S.unlocked>=NST) abyHit(sim); if(tollL&&S.toll[tollL]&&!b.sv&&b.k===S.toll[tollL].k) tollHit(tollL,sim); balls.splice(i,1); }
+    if(b.y>EY){ if(b.gift) openGift(b.x,b.y); if(b.xm) xmCookie(b.x,b.y); if(b.race) gpFin(b); vaultExit(); if(!b.sv&&!b.ss) avgNorm=avgNorm*0.98+0.02*b.norm; if(S.unlocked>=NST) abyHit(sim); if(tollL&&S.toll[tollL]&&b.k===S.toll[tollL].k) tollHit(tollL,sim); /* v154: stage-dropper balls of the toll colour count too */ balls.splice(i,1); }
   }
   for(const s of doorStages) for(const d of s.doors){ if(d.open){ d.openT+=dt; if((d.cnt<=3&&d.openT>1.5)||d.openT>6){ d.open=false; d.closedT=0; d.openT=0; } } /* empty again → close */
     else { d.closedT+=dt; if(d.pile.length>=tankCap(d)||(d.closedT>180&&d.pile.length>0)||(d.sp>gt-1&&d.closedT>8)) releaseTank(d,sim); } }
