@@ -162,7 +162,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 151; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 152; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 let NF="short"; /* v87: number format – "short" (K, M, B …) or "sci" (1.23e15) */
@@ -311,7 +311,12 @@ const strkG=()=>1+0.01*Math.min(30+5*R("streak"),2*((S.strk&&S.strk.n)||0));
 let luck={L:0,i:-1,h:-1}; const luckM=()=>25+5*R("lucky");
 function momUp(sim){ if(typeof rivUnlock==='function') rivUnlock(sim); const was=gt<mom.end?mom.n:0; mom.n=Math.min(4,was+1); mom.end=gt+60; if(!sim&&mom.n>was&&typeof floatText==="function") floatText("🚀 Momentum ×"+(1+0.25*mom.n).toFixed(2)+" gates · 60s",innerWidth/2-110,170); }
 var sbWM=null; /* v147: 🏗️ world dropper mastery (set in sbSync) */
-const gateBoost=L=>(sbWM?sbWM[worldOf(L)]||1:1)*(nxGB?nxGB[L]||1:1)*(nxG||1)*GXS[0][L]*momG()*odG()*strkG()*(L>TOWER2?1+0.05*R("endl"):1)*dnG*festG*seaG()*(MLV[L]||1)*REL.g*(REL.w[WORLDS[worldOf(L)].fx]||1)*(1+0.01*Math.max(0,(S.best||1)-TOWER2))*(L>NOLD?(WORLDS[worldOf(L)].fx==="neon"?1.25:WORLDS[worldOf(L)].fx==="void"?2:1):1)*SETB.g*(AE("ae3")?3:1)*(1+0.05*((S.aby&&S.aby.n)||0))*(1+0.1*mastLv(L))*(L>135?1.5:1)*(SK("gat1")?1.5:1)*(SK("gat2")?2:1)*(wxIn(L)?wx.g:1)*(isHeavy(L)&&heavyOk(L)?1.5:1)*(1+0.25*stOf(L).g)*(1+0.1*P("gates"))*(1+0.1*C("gm"))*(1+0.25*C("gg"))*(1+0.25*C("inf"))*(1+0.5*C("om"))*riftGB(L)*riftPerm()*xmG()*v124GB(L)*kdG(); /* v122 rift, v123 Christmas tree */
+/* v152 (user: "rebalance the multipliers to be smaller"): the gate bonus is split into the gate's OWN multiplier (stage upgrades, mastery, gems, managers,
+   galaxy stars of that stage …) – shown on the gate – and GATE POWER, the global part (skills, relics, cards, momentum, potions …), shown once in the Stages tab.
+   A gate still pays gbLoc × gbGlob, so income is unchanged. */
+const gbLoc=L=>(sbWM?sbWM[worldOf(L)]||1:1)*(nxGB?nxGB[L]||1:1)*GXS[0][L]*(L>TOWER2?1+0.05*R("endl"):1)*(MLV[L]||1)*(REL.w[WORLDS[worldOf(L)].fx]||1)*(L>NOLD?(WORLDS[worldOf(L)].fx==="neon"?1.25:WORLDS[worldOf(L)].fx==="void"?2:1):1)*(1+0.1*mastLv(L))*(L>135?1.5:1)*(wxIn(L)?wx.g:1)*(isHeavy(L)&&heavyOk(L)?1.5:1)*(1+0.25*stOf(L).g)*riftGB(L)*v124GB(L);
+const gbGlob=()=>(nxG||1)*momG()*odG()*strkG()*dnG*festG*seaG()*REL.g*(1+0.01*Math.max(0,(S.best||1)-TOWER2))*SETB.g*(AE("ae3")?3:1)*(1+0.05*((S.aby&&S.aby.n)||0))*(SK("gat1")?1.5:1)*(SK("gat2")?2:1)*(1+0.1*P("gates"))*(1+0.1*C("gm"))*(1+0.25*C("gg"))*(1+0.25*C("inf"))*(1+0.5*C("om"))*riftPerm()*xmG()*kdG();
+const gateBoost=L=>gbLoc(L)*gbGlob(); /* v122 rift, v123 Christmas tree */
 const shrinkOf=L=>(1-0.04*stOf(L).o)*Math.pow(0.97,P("hits"));
 
 /* ================= Zen Drop 2.0: 10 worlds × 15 stages, a boss at the end of every world, the workshop ================= */
@@ -2408,7 +2413,7 @@ function render(){
       if(!d.open){ ctx.fillStyle="#141518"; ctx.fillRect(d.x1,d.y-7,d.x2-d.x1,14); }
       else { ctx.fillStyle="rgba(255,212,0,.35)"; ctx.fillRect(d.x1,d.y-2,d.x2-d.x1,4); } }
     // red gates with three sections like in the video; the middle one slides
-    const gb=gateBoost(L), lucky=1+0.1*C("hh");
+    const gb=gbLoc(L), lucky=1+0.1*C("hh");
     for(const q of s.gates){ if(locked) moveGate(q,0); const hgt=22, y0=q.y-hgt/2, xs=[[0,q.x1],[q.x1,q.x2],[q.x2,W]];
       ctx.font="800 11px system-ui"; ctx.textAlign="center";
       for(let i=0;i<3;i++){ const [a,c]=xs[i]; if(c-a<4) continue; const lit=q.lit>0&&q.hit===i; const jp=s.mech==="jackpot", fr=s.fire>gt; ctx.fillStyle=fr?(Math.sin(gt*20+i)>0?"#ff9a2a":"#ffcf3a"):jp?(lit?"#fff3a0":"#e0a800"):lit?"#ff7a63":"#d4483a"; ctx.fillRect(a,y0,c-a,hgt);
@@ -2509,10 +2514,10 @@ function uiList(force){
     if(cur){ const r=RES.find(x=>x.id===cur.id), left=(cur.end-Date.now())/1000, tot=resTime(R(cur.id)), f=Math.max(0,Math.min(1,1-left/Math.max(1,cur.tot||tot))); h+=`<div class="rlab"><b>${r.ic} ${r.name} → Lv ${R(cur.id)+1}</b><small>${r.d(R(cur.id)+1)} · ${fmtT(left)} left</small><i><u style="width:${Math.round(f*100)}%"></u></i></div>`; }
     RES.forEach((r,i)=>{ const l=R(r.id), busy=!!cur; h+=`<div class="row ws"><div class="dot wsi">${r.ic}</div><div class="rt"><b>${r.name}${l?` <small style="display:inline;color:#ffd400">Lv ${l}</small>`:""}</b><small>${l?r.d(l)+" · next: ":"Next: "}${r.d(l+1)}</small></div>${l>=r.max?`<button class="buy max" disabled><span>MAX</span><em>Lv ${l}</em></button>`:`<button class="buy ${busy?"":"ok"}" data-res="${i}" ${busy?"disabled":""}><span>⏱ ${fmtT(resTime(l))}</span><em>${busy?"lab busy":"RESEARCH"}</em></button>`}</div>`; });
     h+=`<p style="color:#9aa0aa;font-size:11px;padding:8px 6px">One research at a time. It keeps running while the app is closed. AUTO starts the quickest one when the lab is free.</p>`; }
-  else { h+=`<div class="hd"><span>STAGES</span><span>SHRINK</span><span>GATES</span></div>`; const sps=new Float64Array(S.unlocked+2), sT=Math.max(1,statT); for(const a of stBk) for(let L=1;L<=S.unlocked;L++) sps[L]+=a[L]/sT;
+  else { h+=`<div class="hd"><span>STAGES</span><span>SHRINK</span><span>GATES</span></div><div class="rlab"><b>🚪 Gate power ×${mx(gbGlob())}</b><small>applies to every gate on top of the number shown on it – from skills, relics, cards, momentum, potions and more</small></div>`; const sps=new Float64Array(S.unlocked+2), sT=Math.max(1,statT); for(const a of stBk) for(let L=1;L<=S.unlocked;L++) sps[L]+=a[L]/sT;
     for(let L=1;L<=S.unlocked;L++){ const st=stOf(L);
       if(worldStart(L)){ const wd=WORLDS[worldOf(L)]; h+=`<div class="wh" style="border-color:${wd.col}" data-go="${L}"><b style="color:${wd.col}">${wd.ic} WORLD ${worldOf(L)+1} · ${wd.name.toUpperCase()}</b><small>${wd.d}</small></div>`; }
-      h+=`<div class="srow2"><div class="num"${isBoss(L)?' style="background:#5a1f24;color:#ffb3a8"':""}>${L}</div><div class="rt" data-go="${L}"><b>${isBoss(L)?WORLDS[worldOf(L)].boss[0]+(bossDone(L)||L<S.unlocked?"✔ ":" "):""}${isToll(L)?"🎟️ ":""}${isHeavy(L)?(heavyOk(L)?"⚙️ ":"⛓️ "):""}${L===hotL?`<span style="color:#ff8a3a">🔥×${HOT_MULT}</span> `:""}${stageName(L)}${mastLv(L)?` <span style="color:${MCOL[mastLv(L)]}">🎖️${mastLv(L)}</span>`:""}</b><small>${sps[L]>0?`<span style="color:#ffd86b">${money(sps[L])}/s</span> · `:""}size ${Math.round(shrinkOf(L)*100)}% · gates ×${gateBoost(L).toFixed(2)} · 🎖️${mastLv(L)<5?10*Math.floor(10*mastN(L)/MAST[mastLv(L)])+"%":"max"}</small></div>${btn("o"+L,st.o,OMAX,l=>costObs(L,l))}${btn("g"+L,st.g,GMAX,l=>costGate(L,l))}</div>`; } }
+      h+=`<div class="srow2"><div class="num"${isBoss(L)?' style="background:#5a1f24;color:#ffb3a8"':""}>${L}</div><div class="rt" data-go="${L}"><b>${isBoss(L)?WORLDS[worldOf(L)].boss[0]+(bossDone(L)||L<S.unlocked?"✔ ":" "):""}${isToll(L)?"🎟️ ":""}${isHeavy(L)?(heavyOk(L)?"⚙️ ":"⛓️ "):""}${L===hotL?`<span style="color:#ff8a3a">🔥×${HOT_MULT}</span> `:""}${stageName(L)}${mastLv(L)?` <span style="color:${MCOL[mastLv(L)]}">🎖️${mastLv(L)}</span>`:""}</b><small>${sps[L]>0?`<span style="color:#ffd86b">${money(sps[L])}/s</span> · `:""}size ${Math.round(shrinkOf(L)*100)}% · gates ×${mx(gbLoc(L))} · 🎖️${mastLv(L)<5?10*Math.floor(10*mastN(L)/MAST[mastLv(L)])+"%":"max"}</small></div>${btn("o"+L,st.o,OMAX,l=>costObs(L,l))}${btn("g"+L,st.g,GMAX,l=>costGate(L,l))}</div>`; } }
   if(!force&&h===listSig) return; const sc_=$("list").scrollTop; listSig=h; $("list").innerHTML=h; $("list").scrollTop=sc_; }
 $("list").addEventListener("click",e=>{ if(sbClick(e)) return; const rs=e.target.closest("[data-res]"); if(rs) return startRes(+rs.dataset.res); const ev=e.target.closest("[data-ev]"); if(ev) return showEvo(+ev.dataset.ev); const bp=e.target.closest("[data-bp]"); if(bp) return ballPrestige(+bp.dataset.bp); const b=e.target.closest("[data-b]"); if(b) return buy(b.dataset.b); const g=e.target.closest("[data-go]"); if(g) goTo(+g.dataset.go); });
 function buy(id,quiet,one){

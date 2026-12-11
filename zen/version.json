@@ -1,7 +1,7 @@
 {
-  "web": 151,
+  "web": 152,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v151: gate labels short and readable (×229B instead of x229499207928.38)"
+  "notes": "v152: smaller gate multipliers – gates show only their own bonus, the global part is shown once as Gate power (income unchanged)"
 }

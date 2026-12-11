@@ -301,3 +301,8 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 ## v151 – readable gate multipliers (user screenshot: x229499207928.38 cut off)
 - Gate labels use the game's short number format: below 10 up to 2 decimals (×1.05), from 10 one decimal (×64.6), from 1000 units (×229B, ×1.2T). Falls to 9 px if a section is still too narrow.
 - Assumption: 'realistic' = readable labels; the actual multipliers (and income) are unchanged.
+
+## v152 – smaller gate multipliers (user: "rebalance the multipliers to be smaller")
+- gateBoost(L) split into gbLoc(L) (stage gate level, mastery, galaxy stars of that stage, gems, managers, dropper mastery, world fx, heavy, rift run, weather …) and gbGlob() (skills, relics, cards, momentum, overdrive, streak, day/night, potions, star forge, kingdom …). All 36 factors kept (checked token by token).
+- Gates now show pattern × gbLoc (e.g. ×4.7 instead of ×38 in the test save; the user's ×229B gates should drop to a small number). The global part is one line in the Stages tab: "🚪 Gate power ×…".
+- Payouts still use gbLoc × gbGlob → income, prices and saves unchanged. Assumption: a real cut of the multipliers would have cut income by the same factor and stalled progress, so the big global part moved out of the gate labels instead.
