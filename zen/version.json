@@ -1,7 +1,7 @@
 {
-  "web": 150,
+  "web": 151,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v150: Gold elixir weaker – values ×1.5 (was ×2), costs 3 🌿 + 3 🍄 (was 2 + 2)"
+  "notes": "v151: gate labels short and readable (×229B instead of x229499207928.38)"
 }

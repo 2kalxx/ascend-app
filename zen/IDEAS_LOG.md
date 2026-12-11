@@ -297,3 +297,7 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 
 ## v150 – Gold elixir nerf (user request)
 - 💰 Gold elixir: values ×1.5 (was ×2), recipe 3 🌿 + 3 🍄 (was 2 + 2), still 10 min. Keeping it up all the time now needs about 50% more garden.
+
+## v151 – readable gate multipliers (user screenshot: x229499207928.38 cut off)
+- Gate labels use the game's short number format: below 10 up to 2 decimals (×1.05), from 10 one decimal (×64.6), from 1000 units (×229B, ×1.2T). Falls to 9 px if a section is still too narrow.
+- Assumption: 'realistic' = readable labels; the actual multipliers (and income) are unchanged.

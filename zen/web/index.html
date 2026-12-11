@@ -162,7 +162,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 150; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 151; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 let NF="short"; /* v87: number format – "short" (K, M, B …) or "sci" (1.23e15) */
@@ -2412,7 +2412,7 @@ function render(){
     for(const q of s.gates){ if(locked) moveGate(q,0); const hgt=22, y0=q.y-hgt/2, xs=[[0,q.x1],[q.x1,q.x2],[q.x2,W]];
       ctx.font="800 11px system-ui"; ctx.textAlign="center";
       for(let i=0;i<3;i++){ const [a,c]=xs[i]; if(c-a<4) continue; const lit=q.lit>0&&q.hit===i; const jp=s.mech==="jackpot", fr=s.fire>gt; ctx.fillStyle=fr?(Math.sin(gt*20+i)>0?"#ff9a2a":"#ffcf3a"):jp?(lit?"#fff3a0":"#e0a800"):lit?"#ff7a63":"#d4483a"; ctx.fillRect(a,y0,c-a,hgt);
-        if(c-a>40){ ctx.fillStyle=jp?"#2a1d00":"#fff"; ctx.fillText("x"+(q.pat[i]*(i===1?lucky:1)*gb*(jp?2:1)*(L===hotL?HOT_MULT:1)).toFixed(2),(a+c)/2,q.y+4); } }
+        if(c-a>40){ ctx.fillStyle=jp?"#2a1d00":"#fff"; const gv=q.pat[i]*(i===1?lucky:1)*gb*(jp?2:1)*(L===hotL?HOT_MULT:1), gtx="×"+(gv<10?String(+gv.toFixed(2)):mx(gv)); /* v151: short labels (×229B instead of x229499207928.38) */ if(ctx.measureText(gtx).width>c-a-8){ ctx.font="800 9px system-ui"; } ctx.fillText(gtx,(a+c)/2,q.y+4); ctx.font="800 11px system-ui"; } }
       if(q.lit>0&&!S.eco){ ctx.save(); ctx.globalAlpha=Math.min(0.5,q.lit*0.5); ctx.fillStyle=s.fire>gt?"#ffb020":"#ffd0a0"; ctx.fillRect(0,y0-6,W,hgt+12); ctx.restore(); }
       if(S.st[L]&&S.st[L].g>=GMAX&&!S.eco){ ctx.save(); ctx.strokeStyle="#ffd400"; ctx.globalAlpha=0.45+0.3*Math.sin(gt*3+q.y*0.01); ctx.lineWidth=3; ctx.strokeRect(1.5,y0-1.5,W-3,hgt+3); ctx.restore(); } /* v87: maxed gates glow gold */
       if(q.lucky){ ctx.save(); ctx.strokeStyle=`hsl(${(gt*160)%360},95%,62%)`; ctx.lineWidth=4; ctx.strokeRect(2,y0-3,W-4,hgt+6); ctx.font="900 12px system-ui"; ctx.fillStyle="#fff6c8"; ctx.textAlign="center"; ctx.fillText("🎰 LUCKY GATE ×"+luckM(),W/2,y0-8); ctx.restore(); }
