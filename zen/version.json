@@ -1,7 +1,7 @@
 {
-  "web": 147,
+  "web": 148,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v147: dropper mastery (all droppers of a world → its gates +25%), ⚡ payout flash on droppers, 👁 can follow a stage-dropper ball"
+  "notes": "v148: 🌟 golden dropper – every 15 min one of your stage droppers turns gold: ×5 value, ×2 speed"
 }

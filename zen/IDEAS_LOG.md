@@ -277,3 +277,6 @@ Built so far (newest last). Daily runs: read this first, never repeat an idea, a
 - 🏅 Dropper mastery: own every dropper of a fully unlocked world → that world's gates +25% (lost on rebirth with the droppers). World headers show "Mastered" or "own all → 🏅".
 - ⚡ flash: when the board is full and a dropper pays instantly, a green "⚡+$…" floats above its nozzle (once per 0.9 s, summed).
 - 👁 follow cycle: off → leading → 🎲 random → 🏗️ stage-dropper ball (only when you own a dropper) → off.
+
+## v148 – 🌟 Golden dropper (2026-12-11, daily)
+- Every 15 min (wall clock) one of your owned stage droppers turns gold: its balls (real and ⚡ instant) pay ×5 and it drops twice as fast. Gold glowing nozzle with "🌟×5" on the tower, a gold row on top of the dropper list (tap = jump there), note in the dropper popup, news when it moves. Pure bonus, no physics change; old saves get it on load (S.sbG).
