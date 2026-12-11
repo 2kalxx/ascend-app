@@ -162,7 +162,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 160; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 161; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 let NF="short"; /* v87: number format – "short" (K, M, B …) or "sci" (1.23e15) */
@@ -182,9 +182,12 @@ const RMAX=25;
 const spawnTime=r=>3.2/(1+0.22*(r-1)); /* v119 (user request: no more 0.00 s instant drops): every colour drops at most once per S.spMin seconds (default 0.5 s); any faster speed turns into ball value (spOv) so income stays the same */ const spOv=new Float64Array(64).fill(1), spMinT=()=>S.spMin>0?S.spMin:(S.spAuto>=0.25?S.spAuto:0.5) /* v125: Auto (S.spMin -1 or unset) adjusts itself */, spRaw=k=>spawnTime(S.rate[k])/rateMult(), spShow=k=>Math.max(spMinT(),spRaw(k)).toFixed(2)+" s"+(spRaw(k)<spMinT()?" · ⚡×"+fmt(spMinT()/spRaw(k)):"");
 /* v69: every ball type gets pricier upgrades than the one before (base ×8 per type, steeper growth per level), and value levels get harder and harder (quadratic term) */
 /* every prestige star makes that ball's upgrades ×5 pricier and grow faster */
-const bst=k=>Math.min(5,(S.bstar&&S.bstar[k])||0), valGrow=k=>1.3+0.02*k+0.06*bst(k), rateGrow=k=>1.5+0.02*k+0.05*bst(k), hardV=(v,k)=>{ const h=Math.max(40,100-15*(k===undefined?0:bst(k))); return v>h?Math.pow(1.001,(v-h)*(v-h)):1; }; /* v79: every prestige star: upgrades ×1000 base, steeper growth, and the extra-hard zone starts 15 levels earlier */
-const costRate=(k,r)=>8*Math.pow(7.6,k)*Math.pow(100,bst(k))*Math.pow(rateGrow(k),r-1)*perkCost("ballCost");
-const costVal=(k,v)=>10*Math.pow(7.6,k)*Math.pow(1000,bst(k))*Math.pow(valGrow(k),v-1)*hardV(v,k)*perkCost("ballCost");
+const bst=k=>Math.min(5,(S.bstar&&S.bstar[k])||0), valGrow=k=>1.25+0.01*bst(k), rateGrow=k=>1.5+0.02*k+0.05*bst(k), hardV=(v,k)=>{ const h=100; return v>h?Math.pow(10,50*((v-h)/900)*((v-h)/900)):1; };
+/* v161 ball upgrade calibration: each colour's upgrades cost ×15 the colour before; value levels climb ×1.25 per level plus a curve that adds ×1e50 by Lv 1000;
+   and they scale with your permanent value bonuses (rebirths, cards, relics, skills …) at power 0.75 (max ×1e90), so kept bonuses no longer buy hundreds of levels in seconds */
+const bcScale=()=>{ const t=Math.floor(gt/2); if(bcScale.t===t) return bcScale.v; let v=1; try{ v=Math.min(1e90,Math.pow(Math.max(1,valueMult()/Math.max(1,facV())),0.75)); }catch(e){} if(!isFinite(v)) v=1e90; bcScale.t=t; bcScale.v=v; return v; }; /* v79: every prestige star: upgrades ×1000 base, steeper growth, and the extra-hard zone starts 15 levels earlier */
+const costRate=(k,r)=>Math.min(1e305,8*Math.pow(15,k)*Math.pow(100,bst(k))*Math.pow(rateGrow(k),r-1)*perkCost("ballCost")*bcScale());
+const costVal=(k,v)=>Math.min(1e305,10*Math.pow(15,k)*Math.pow(1000,bst(k))*Math.pow(valGrow(k),v-1)*hardV(v,k)*perkCost("ballCost")*bcScale());
 const costUnlock=k=>60*Math.pow(9,k);
 let PRICES=[0,149,1.92e+05,5.47e+08,2.62e+10,4.59e+11,6.23e+12,7.25e+13,2.1e+15,3.07e+16,3.3e+17,3.03e+18,2.47e+19,2.01e+20,1.53e+21,2.71e+22,2.94e+23,2.56e+24,1.96e+25,1.39e+26,9.67e+26,6.7e+27,4.56e+28,3.05e+29,1.98e+30,2.74e+31,2.47e+32,1.86e+33,1.28e+34,8.29e+34,5.33e+35,3.35e+36,2.04e+37,1.25e+38,7.74e+38,4.64e+39,2.82e+40,1.73e+41,1.04e+42,6.21e+42,7.77e+43,6.36e+44,4.49e+45,2.85e+46,1.74e+47,1.02e+48,5.97e+48,3.56e+49,2.11e+50,1.21e+51,7e+51,4.08e+52,2.3e+53,1.34e+54,7.73e+54,4.49e+55,2.59e+56,1.49e+57,8.57e+57,4.94e+58,5.58e+59,4.24e+60,2.84e+61,1.76e+62,1.03e+63,5.78e+63,3.33e+64,1.88e+65,1.05e+66,5.91e+66,3.32e+67,1.88e+68,1.04e+69,5.86e+69,3.26e+70,1.84e+71,1.02e+72,5.72e+72,3.2e+73,1.78e+74,9.86e+74,5.44e+75,2.99e+76,1.67e+77,9.18e+77,9.99e+78,7.38e+79,4.8e+80,2.88e+81,1.64e+82,1.85e+83,1.36e+84,8.62e+84,5.22e+85,3e+86,3.32e+87,2.4e+88,1.54e+89,9.24e+89,5.18e+90,5.79e+91,4.23e+92,2.71e+93,1.61e+94,9.06e+94,5.09e+95,5.61e+96,4.09e+97,2.62e+98,1.53e+99,8.6e+99,4.79e+100,5.33e+101,3.82e+102,2.43e+103,1.44e+104,8.13e+104,4.49e+105,5e+106,3.58e+107,2.28e+108,1.36e+109,7.68e+109,4.25e+110,4.69e+111,3.39e+112,2.12e+113,1.25e+114,7.03e+114,3.87e+115,4.33e+116,3.09e+117,1.93e+118,1.14e+119,6.38e+119,3.53e+120,3.96e+121,2.81e+122,1.76e+123,1.03e+124,5.8e+124,3.2e+125,3.59e+126,2.54e+127,1.6e+128,9.31e+128,5.24e+129,2.89e+130,3.26e+131,2.32e+132]; // price to unlock stage L (index L-1)
 while(PRICES.length<NST) PRICES.push(PRICES[PRICES.length-1]*1.4); // stages 151-300: ×1.4 per stage
@@ -289,9 +292,9 @@ const rebGain=()=>(1+0.5*Math.max(0,S.unlocked-REB_MIN))*(SK("reb1")?1.5:1)*(SK(
 const mx=n=>n<1000?String(+n.toFixed(1)):fmt(n); // multiplier display: 17.8, not 17
 const rebAfter=()=>(S.pm||1)+rebGain();
 /* v67 fix: the old rule (need 50+25n, gain 1+level/25) could be repeated forever with MAX. Now the need grows steeply (50, 200, 450, 800 …) and every prestige gives a flat ×3 */
-const BP_REQ=[100,150,200,250,300], BP_MAX=BP_REQ.length; /* v68: at most 5 prestiges per ball – a rare, unique upgrade */
+const BP_REQ=[1000,1000,1000,1000,1000], BP_MAX=BP_REQ.length; /* v161: every prestige needs value Lv 1000 again (max 5) */ /* v68: at most 5 prestiges per ball – a rare, unique upgrade */
 const bpNeed=k=>(S.bstar[k]||0)<BP_MAX?BP_REQ[S.bstar[k]||0]:Infinity;          // value level needed for the next ball prestige
-const bpGain=k=>3;
+const bpGain=k=>10; /* v161: ×10 per prestige (was ×3) – Lv 1000 is a long way */
 const stOf=L=>{ S.st[L]=S.st[L]||{o:0,g:0}; return S.st[L]; };
 // money is paid every time a ball passes a gate: ball value × section × stage gate level × (1.35 per unlocked stage)
 const STAGE_MULT=1.35;
@@ -2786,7 +2789,7 @@ function autoGain0(id,sh){ if(id==="next") return 1; const t=id[0], k=+id.slice(
   if(t==="u") return 1; if(t==="v"){ const l=S.val[k]; return (sh.ty[k]||0.001)*(0.2+((l+1)%MS_STEP===0&&msN(k)<MS_MAX?0.5:0)); }
   if(t==="r"){ const r=S.rate[k]; return (sh.ty[k]||0.001)*(spawnTime(r)/spawnTime(r+1)-1); }
   if(t==="s"||t==="x"||t==="y") return sbGain(t,k); if(t==="f"&&FAC[k]&&FAC[k].fx) return wxGain(k,sh,1); if(t==="f") return k===0?0.15:k===1?0.05/(1+0.05*FC("hop")):0.004; if(t==="w"&&k>=6&&WSHOP[k]&&WSHOP[k].wx) return wxGain(k,sh); if(t==="g") return (sh.st[k]||0.0005)*0.25/(1+0.25*stOf(k).g); if(t==="o") return (sh.st[k]||0.0005)*0.03+0.0005; return 0.005; }
-const autoX=k=>{ const o=S.autoX||{}; return o[k]===undefined?(k==="res"||k==="kd"||k==="perk"):!!o[k]; }; let autoXT=0;
+const autoX=k=>{ const o=S.autoX||{}; return o[k]===undefined?(k==="res"||k==="kd"||k==="perk"||k==="bp"):!!o[k]; }; let autoXT=0;
 /* v141 smarter AUTO: research, rift runs (when the keys are full), card dust and the Kingdom – each can be switched off in ☰ */
 /* v155: AUTO picks ⭐ Level Up perks (best of the 3 offered) and buys star upgrades with spare money (≤20 % of cash, best perk first) */
 const AUTO_PRI={value:7,rate:6,gates:5,ballCost:4,stageCost:3,tap:2,offline:1,hits:0};
@@ -2795,7 +2798,9 @@ function autoPerks(){ const bs=[...document.querySelectorAll("button.perk[data-p
   if(S.pendPerk>0&&!document.querySelector("#layer .pop")){ const pool=[...PERKS].sort(()=>Math.random()-.5).slice(0,3).sort((a,b)=>(AUTO_PRI[b.id]||0)-(AUTO_PRI[a.id]||0)), p=pool[0]; S.perks[p.id]=P(p.id)+1; if(p.id==="hits") for(let i=1;i<STG.length;i++) rebuildStage(i); S.pendPerk--; alogAdd("P⭐ Perk: "+p.name); news("🤖 AUTO picked the perk "+p.ic+" "+p.name+" (best of 3)"); save(true); uiTop(); return; }
   S.pbuy=S.pbuy||{}; let best=null; for(const p of PERKS){ if(p.id==="hits") continue; const c=perkUpCost(p.id); if(!(c>0)||c>S.coins*0.2) continue; if(!best||(AUTO_PRI[p.id]||0)>(AUTO_PRI[best.id]||0)) best=p; }
   if(best){ const c=perkUpCost(best.id); S.coins-=c; S.perks[best.id]=P(best.id)+1; S.pbuy[best.id]=(S.pbuy[best.id]||0)+1; alogAdd("P⭐ "+best.name+" ×"+P(best.id)); news("🤖 AUTO bought ⭐ "+best.ic+" "+best.name+" (×"+P(best.id)+") for "+money(c)); uiTop(); } }
-function autoExtras(){ try{ if(autoX("perk")) autoPerks(); if(autoX("rift")&&S.rift&&!S.rift.run&&typeof riftOn==="function"&&riftOn()&&S.rift.k>=riftCap()&&riftStart()){ alogAdd("P🌀 Rift run started"); news("🤖 AUTO started a 🌀 rift run"); }
+function bpDo(k){ const g=bpGain(k), t=TYPES[k]; S.bpm[k]*=g; S.bstar[k]=(S.bstar[k]||0)+1; S.val[k]=1; S.rate[k]=1; save(true); uiList(true); uiTop(); floatText("✨ "+t.name+" ×"+fmt(S.bpm[k]),innerWidth/2-60,innerHeight-260); }
+function autoExtras(){ try{ if(autoX("bp")) for(let k=0;k<TYPES.length;k++) if(S.rate[k]>0&&S.val[k]>=bpNeed(k)){ bpDo(k); alogAdd("P✨ "+TYPES[k].name+" ball prestige "+S.bstar[k]+"/"+BP_MAX); try{ news("🤖 AUTO prestiged "+TYPES[k].name+" · ×"+fmt(S.bpm[k])); }catch(e){} break; } }catch(e){}
+  try{ if(autoX("perk")) autoPerks(); if(autoX("rift")&&S.rift&&!S.rift.run&&typeof riftOn==="function"&&riftOn()&&S.rift.k>=riftCap()&&riftStart()){ alogAdd("P🌀 Rift run started"); news("🤖 AUTO started a 🌀 rift run"); }
   if(autoX("dust")&&(S.dust||0)>=DUST_COST){ S.dust-=DUST_COST; const [c,up]=drawCard(3); news("🤖 AUTO: card dust → "+c.ic+" "+c.name+(up?" · level "+C(c.id):"")); }
   if(autoX("kd")&&S.kd&&Date.now()-(S.kd.t||0)>10*60000){ const g=kdCollect(), t=Object.keys(g).filter(k=>g[k]>=1).map(k=>(KR[k]||k)+" "+fmt(g[k])).join(" "); if(t) news("🤖 AUTO collected 🏰 "+t); } }catch(e){} }
 function autoBuy(dt){ if(!S.auto) return; autoXT+=dt; if(autoXT>=3){ autoXT=0; autoExtras(); } autoT+=dt; if(autoT<0.5) return; autoT=0;
@@ -2958,7 +2963,7 @@ function openMenu(){ const L=$("layer");
     <div class="srow"><span>🏗️ Stage builder<br><small style="color:#9aa0aa;font-size:11px">build your own stage from your machines</small></span><button class="tg on" id="bld">Open</button></div>
     <div class="srow"><span>⚡ Ball limit<br><small style="color:#9aa0aa;font-size:11px">${S.capMode>0?"fixed – may stutter on slow phones":"Auto: adjusts to your "+(isDesk()?"PC":"phone")+" · now "+ballCap().toLocaleString("de-DE")}</small></span><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${[[0,"Auto"],[1500,"1.5k"],[3000,"3k"],[5000,"5k"]].map(([k,n])=>`<button class="tg ${(S.capMode||0)===k?"on":""}" data-cm="${k}">${n}</button>`).join("")}</span></div>
     <div class="srow"><span>🔢 Numbers<br><small style="color:#9aa0aa;font-size:11px">${fmt(1234567890123)}</small></span><span style="display:flex;gap:4px">${[["short","1.2T"],["sci","1.2e12"]].map(([k,n])=>`<button class="tg ${S.nf===k?"on":""}" data-nf="${k}">${n}</button>`).join("")}</span></div>
-    <div class="srow"><span>🤖 AUTO also…<br><small style="color:#9aa0aa;font-size:11px">extra jobs while AUTO is on</small></span><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${[["res","🔬 Research"],["perk","⭐ Perks"],["rift","🌀 Rifts"],["dust","✨ Dust cards"],["kd","🏰 Kingdom"]].map(([k,n])=>`<button class="tg ${autoX(k)?"on":""}" data-ax="${k}">${n}</button>`).join("")}</span></div>
+    <div class="srow"><span>🤖 AUTO also…<br><small style="color:#9aa0aa;font-size:11px">extra jobs while AUTO is on</small></span><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${[["res","🔬 Research"],["perk","⭐ Perks"],["bp","✨ Ball prestige"],["rift","🌀 Rifts"],["dust","✨ Dust cards"],["kd","🏰 Kingdom"]].map(([k,n])=>`<button class="tg ${autoX(k)?"on":""}" data-ax="${k}">${n}</button>`).join("")}</span></div>
     <div class="srow"><span>🤖 AUTO profile<br><small style="color:#9aa0aa;font-size:11px">what AUTO prefers to buy</small></span><span style="display:flex;gap:4px">${[["stage","Stages"],["bal","Balanced"],["ball","Balls"]].map(([k,n])=>`<button class="tg ${S.autoP===k?"on":""}" data-ap="${k}">${n}</button>`).join("")}</span></div>
     <div class="srow"><span>🌟 Ascension &amp; skill tree<br><small style="color:#9aa0aa;font-size:11px">${(S.pm||1)>=ASC_MIN?"ready: +⭐"+ascGain():"needs ♻️×"+ASC_MIN} · ⭐ ${S.stars||0} to spend</small></span><button class="tg ${(S.pm||1)>=ASC_MIN||S.stars?"on":""}" id="ascB">Open</button></div>
     <div class="srow"><span>🌙 Offline earnings<br><small style="color:#9aa0aa;font-size:11px">${OFFS.some(x=>(S.best||1)<x)?"+1h at stage "+OFFS.find(x=>(S.best||1)<x):"maximum reached"}</small></span><b>up to ${offCap()}h</b></div>

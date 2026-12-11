@@ -1,7 +1,7 @@
 {
-  "web": 160,
+  "web": 161,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v160: fixes ∞ money (Factory+ was compounding), boss gets real balls on a full board, Shop is one long list and workshop/factory upgrades build on timers"
+  "notes": "v161: ball upgrades much harder (×15 per colour, scale with kept bonuses), prestige every Lv 1000 (max 5, ×10 each), AUTO prestiges"
 }

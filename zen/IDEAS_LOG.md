@@ -358,3 +358,12 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 - Shop is one long list, no collapsible groups: Workshop (368 upgrades) then Factory (104), then Research.
 - Every workshop and factory upgrade now builds on a timer like research: pay, wait, then the level arrives (also offline). One build at a time in the workshop and one in the factory. Time: 20 s × 1.5^level (from level 10 +15% per level), max 4 h (workshop) / 6 h (factory). x10/MAX don't apply to them; Buy all buttons removed. AUTO starts the best one when a building is free.
 - Assumption: the 6 original workshop and 4 original factory upgrades get timers too ("the workshop machine upgrades have a timer too").
+
+## v161 – Ball upgrade calibration, prestige at Lv 1000, AUTO prestige
+- User: ball values/prestige too easy (Lv 400–600 and e287 money at stage 23 after a restart).
+- Each colour's upgrades now cost ×15 the colour before (was ×7.6), so upgrading every colour together isn't possible.
+- Value levels: ×1.25 per level (+0.01 per prestige star) plus a curve adding up to ×1e50 by Lv 1000 (replaces the old quadratic that overflowed past ~Lv 900).
+- Ball upgrade prices scale with your permanent value bonuses (rebirth ×, cards, relics, skills, research …, not the per-run factory gilding) at power 0.75, max ×1e90. Test with a ♻️×1e20 restart: same stage 23 in 2 min, ball levels 1–11 instead of 23–37 (fresh game without bonuses unchanged: White Lv 86 at 2 min).
+- Ball prestige needs value Lv 1000 every time (max 5 prestiges) and gives ×10 (was ×3) because Lv 1000 is a long way.
+- AUTO also prestiges balls when they reach Lv 1000 (☰ "AUTO also… ✨ Ball prestige", on by default). Evolution stays manual.
+- Assumption: prestiges already done stay; existing levels stay until the next rebirth.
