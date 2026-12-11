@@ -162,7 +162,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 149; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 150; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 let NF="short"; /* v87: number format – "short" (K, M, B …) or "sci" (1.23e15) */
@@ -1244,7 +1244,7 @@ function showGarden(){ const n=nxS(); const pl=n.gd.map((p,i)=>{ const sd=p.s&&s
 function gdPick(i,swap){ const n=nxS(); const L=popup(`<h1>${swap?"Replace plant?":"Plant a seed"}</h1>${swap?"<p style='font-size:12px'>The growing plant is lost.</p>":""}<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px">${SEEDS.map(sd=>`<button class="btn g" data-sd="${sd.id}" style="margin:0;padding:10px 4px"><div style="font-size:26px">${sd.ic}</div>${sd.n}<br><small>${fmtT(gdGrow(sd)/1000)} · ×${sd.y}</small></button>`).join("")}</div><button class="btn" id="ok" style="background:#3a3b41">Back</button>`,{ok:showGarden});
   L.querySelectorAll("[data-sd]").forEach(b=>b.onclick=()=>{ n.gd[i]={s:b.dataset.sd,t:Date.now()}; save(true); showGarden(); }); }
 /* ---------- 🧪 BREWERY ---------- */
-const POTS=[{id:"swift",ic:"⚡",n:"Swift tonic",d:"drop speed ×1.5",min:10,c:{herb:3}},{id:"gold",ic:"💰",n:"Gold elixir",d:"ball values ×2",min:10,c:{herb:2,mush:2}},
+const POTS=[{id:"swift",ic:"⚡",n:"Swift tonic",d:"drop speed ×1.5",min:10,c:{herb:3}},{id:"gold",ic:"💰",n:"Gold elixir",d:"ball values ×1.5",min:10,c:{herb:3,mush:3}},
   {id:"gate",ic:"🚪",n:"Gate draught",d:"all gates ×2",min:15,c:{mush:3,moon:1}},{id:"luck",ic:"🍀",n:"Luck brew",d:"VIP & shiny chance ×3",min:15,c:{moon:2,berry:1}},
   {id:"grand",ic:"🌟",n:"Grand elixir",d:"values ×3 · speed ×1.5 · gates ×1.5",min:20,c:{berry:2,moon:2,herb:3}}];
 const potOf=id=>POTS.find(p=>p.id===id), potActive=id=>(nxS().act[id]||0)>Date.now();
@@ -1384,7 +1384,7 @@ function showWheel(spinning,res){ const n=nxS(), free=whFree(), tot=WHL.reduce((
     setTimeout(()=>{ if(!document.body.contains(d)) { whGive(i); save(true); return; } const t=whGive(i); save(true); if(i===7) for(let q=0;q<60;q++) confetti.push({x:W/2,y:viewH*0.3,vx:(Math.random()-.5)*400,vy:-200-Math.random()*200,c:["#ffd400","#fff6c8","#ff9f1c"][q%3],t:1.6,a:Math.random()*6}); showWheel(false,WHL[i][0]+" "+t); },3400); }; }
 /* ---------- core: bonuses, tick, drawing, taps ---------- */
 function nxCalc(){ const n=nxS(), now=Date.now(), on=id=>(n.act[id]||0)>now; const mus=musCount(), wings=MUS.filter(w=>nxWing(w.id)).length;
-  nxV=(on("gold")?2:1)*(on("grand")?3:1)*(1+0.05*sfL("val"))*(1+0.02*mus+0.1*wings); nxR=(on("swift")?1.5:1)*(on("grand")?1.5:1)*(1+0.03*sfL("spd"));
+  nxV=(on("gold")?1.5:1)*(on("grand")?3:1)*(1+0.05*sfL("val"))*(1+0.02*mus+0.1*wings); nxR=(on("swift")?1.5:1)*(on("grand")?1.5:1)*(1+0.03*sfL("spd"));
   nxG=(on("gate")?2:1)*(on("grand")?1.5:1)*(1+0.05*sfL("gate")); nxL=on("luck")?3:1;
   const g=new Float32Array(NST+2).fill(1); for(const k in n.sock){ const id=n.sock[k]; if(id&&id[0]==="e"){ const L=sbL(+k); g[L]*=1+0.2*id[1]; } }
   const ws=wl0(); for(const w in n.mg){ const lv=n.mg[w]|0; if(!lv) continue; const L0=ws[w], L1=(ws[+w+1]||NST+1)-1; for(let L=L0;L<=L1;L++) g[L]*=1+0.1*lv; } nxGB=g; }
@@ -1401,7 +1401,7 @@ function nxTap(x,y){ for(let i=0;i<met.length;i++){ const m=met[i]; if(Math.hypo
   if(chest&&Math.hypot(x-chest.x,y-chest.y)<28){ chestOpen(); return true; } return false; }
 function nxLine(){ const n=S.nx; if(!n) return ""; const now=Date.now(), on=Object.keys(n.act||{}).filter(k=>n.act[k]>now).map(k=>potOf(k).ic+fmtT((n.act[k]-now)/1000)); let t=on.length?"🧪 "+on.join(" "):""; if(chest) t+=(t?" · ":"")+"🧰 stage "+chest.L; if(gt<metEnd) t+=(t?" · ":"")+"🌠 shower!"; return t; }
 function nxIntro(){ const n=nxS(); if(n.intro) return; n.intro=1; save(true);
-  popup(`<div style="font-size:40px">🎉</div><h1>Zen Drop 7.0</h1><p style="font-size:12px;text-align:left">Ten new systems – find them all in 🎒 Extras:<br>🌻 <b>Garden</b> – grow ingredients in real time<br>🧪 <b>Brewery</b> – potions: values ×2, gates ×2, speed, luck<br>💎 <b>Gems</b> – socket rubies, sapphires & emeralds into droppers<br>⛏️ <b>Mine</b> – idle digging for ore and gems<br>🗺️ <b>Treasure hunt</b> – tap hidden 🧰 chests on the tower<br>📈 <b>Ball exchange</b> – buy low, sell high<br>👷 <b>Managers</b> – per-world helpers that buy for you, kept forever<br>🌠 <b>Star forge</b> – tap meteor showers for stardust<br>🏛️ <b>Museum</b> – donate finds for permanent bonuses<br>🎡 <b>Prize wheel</b> – a free spin every 4 hours</p><button class="btn" id="w">🎡 Spin the wheel</button><button class="btn" id="ok" style="background:#3a3b41">Later</button>`,{w:()=>showWheel()}); }
+  popup(`<div style="font-size:40px">🎉</div><h1>Zen Drop 7.0</h1><p style="font-size:12px;text-align:left">Ten new systems – find them all in 🎒 Extras:<br>🌻 <b>Garden</b> – grow ingredients in real time<br>🧪 <b>Brewery</b> – potions: values, gates ×2, speed, luck<br>💎 <b>Gems</b> – socket rubies, sapphires & emeralds into droppers<br>⛏️ <b>Mine</b> – idle digging for ore and gems<br>🗺️ <b>Treasure hunt</b> – tap hidden 🧰 chests on the tower<br>📈 <b>Ball exchange</b> – buy low, sell high<br>👷 <b>Managers</b> – per-world helpers that buy for you, kept forever<br>🌠 <b>Star forge</b> – tap meteor showers for stardust<br>🏛️ <b>Museum</b> – donate finds for permanent bonuses<br>🎡 <b>Prize wheel</b> – a free spin every 4 hours</p><button class="btn" id="w">🎡 Spin the wheel</button><button class="btn" id="ok" style="background:#3a3b41">Later</button>`,{w:()=>showWheel()}); }
 
 /* VIP balls: any ball type has a small chance to spawn as a gold-crowned VIP that pays ×10 */
 const VIP_CHANCE=0.006, VIP_PAY=10;

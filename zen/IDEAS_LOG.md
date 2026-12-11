@@ -294,3 +294,6 @@ All in 🎒 Extras; state in S.nx. Picked systems the game did not have yet (wea
 9. 🏛️ Museum – 5 wings × 5 exhibits (ore, ingredients+grand potion, gems, stardust, chest artifacts); each +2% values, full wing +10% and a perk (mine ×1.5, grow 25% faster, double gems 10%, +2 meteors, chests 30% more often).
 10. 🎡 Prize wheel – free spin every 4 h + 🎟️ tokens; 8 prizes up to a 4 h income jackpot.
 Assumption: rewards scale with current income ($/s) so they stay useful at every stage; managers/forge/museum are rebirth-safe.
+
+## v150 – Gold elixir nerf (user request)
+- 💰 Gold elixir: values ×1.5 (was ×2), recipe 3 🌿 + 3 🍄 (was 2 + 2), still 10 min. Keeping it up all the time now needs about 50% more garden.

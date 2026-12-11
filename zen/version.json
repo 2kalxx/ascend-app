@@ -1,7 +1,7 @@
 {
-  "web": 149,
+  "web": 150,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v149 · Zen Drop 7.0: Garden, Brewery, Gems, Mine, Treasure hunt, Ball exchange, Managers, Star forge, Museum, Prize wheel"
+  "notes": "v150: Gold elixir weaker – values ×1.5 (was ×2), costs 3 🌿 + 3 🍄 (was 2 + 2)"
 }
