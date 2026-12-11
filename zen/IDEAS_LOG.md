@@ -280,3 +280,17 @@ Built so far (newest last). Daily runs: read this first, never repeat an idea, a
 
 ## v148 – 🌟 Golden dropper (2026-12-11, daily)
 - Every 15 min (wall clock) one of your owned stage droppers turns gold: its balls (real and ⚡ instant) pay ×5 and it drops twice as fast. Gold glowing nozzle with "🌟×5" on the tower, a gold row on top of the dropper list (tap = jump there), note in the dropper popup, news when it moves. Pure bonus, no physics change; old saves get it on load (S.sbG).
+
+## v149 – Zen Drop 7.0: ten big updates (user: "Füge 10 neue große Updates zu Zen Drop hinzu")
+All in 🎒 Extras; state in S.nx. Picked systems the game did not have yet (weather, cosmetics, boss rush, dice etc. already exist).
+1. 🌻 Garden – 2 plots (up to 8, bought with income minutes), 4 seeds (🌿 5 min, 🍄 20 min, 🌸 1 h, 🍓 3 h), real time incl. offline, harvest = ingredients + a little income, plot replants itself. AUTO harvests.
+2. 🧪 Brewery – 5 potions from ingredients: ⚡ speed ×1.5, 💰 values ×2, 🚪 gates ×2, 🍀 VIP/shiny ×3, 🌟 grand (values ×3, speed ×1.5, gates ×1.5); max 3 active, wall-clock timers.
+3. 💎 Gems – ruby (dropper value ×1+0.5t), sapphire (dropper speed ×1+0.25t), emerald (that stage's gates ×1+0.2t), tiers I–V, merge 3→1; socket one per stage dropper (tap dropper → 💎). Gems return to the bag when a dropper resets.
+4. ⛏️ Mine – idle digging 0.6 m/min × miners × 1.25^pickaxe (12 h offline cap), ore every 5 m (coal→diamond by depth), gem chance every 40 m (+lantern); sell ore for income minutes.
+5. 🗺️ Treasure hunt – every 6–10 min a 🧰 chest on a random stage for 5 min; tap: 10–30 min income + map piece / gem / artifact / ingredients / wheel token; 8 map pieces = grand treasure (2 h income, gem IV, 3 tokens).
+6. 📈 Ball exchange – 6 companies, mean-reverting random walk every 30 s (wall clock, 300 steps catch-up), rare ±30% jumps; buy in 15-min-income chunks, max 1 h income per company.
+7. 👷 Managers – per world, kept forever: gates +10%/Lv; Lv2 auto-unlock droppers, Lv4 dropper values, Lv6 stage gates, Lv8 dropper speed; spend ≤15% of money per pass (every 3 s).
+8. 🌠 Star forge – meteor shower every 3–5 min (10 s, 5+ meteors), tap = ⭐ stardust (AUTO gets 30% of missed); permanent upgrades: values, speed, gates, dropper value, telescope.
+9. 🏛️ Museum – 5 wings × 5 exhibits (ore, ingredients+grand potion, gems, stardust, chest artifacts); each +2% values, full wing +10% and a perk (mine ×1.5, grow 25% faster, double gems 10%, +2 meteors, chests 30% more often).
+10. 🎡 Prize wheel – free spin every 4 h + 🎟️ tokens; 8 prizes up to a 4 h income jackpot.
+Assumption: rewards scale with current income ($/s) so they stay useful at every stage; managers/forge/museum are rebirth-safe.
