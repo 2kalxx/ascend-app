@@ -327,3 +327,10 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 - AUTO ⭐ Perks (new "AUTO also…" switch, on by default): picks Level-Up perks by priority value > speed > gates > ball cost > stage cost > tap > offline > hits, and buys money star upgrades only when they cost ≤20% of cash.
 - Workshop+: 250 new workshop upgrades, 10 levels each, in 9 groups: colour lacquers (30), world gate forges (20), siege kits (20), dropper nozzles (20), turbo feeders (20), category boosts (7), mechanic tuning (19), machine tune-ups (50), stage crews (64). Each +5–10% per level on its target. AUTO buys them. Costs scale per group (0.8×–3× the workshop curve). Assumption: they reset on rebirth like the Workshop.
 - Fix: a save with newly mastered dropper worlds could crash at load (news() called before NEWS existed).
+
+## v156 – Ball gallery, shiny dropper balls, dropper milestones, Workshop+ Buy all (own ideas)
+- 🖼️ Ball gallery (🎒 Info tab, and the 🖼️ button in the dropper list): every dropper ball you unlock is discovered for good, kept on rebirth. Bonus: ball values +1% per 20 discovered (max +100% at 2,000), +1% per 5 shiny skins. Browse by world, undiscovered balls show as "?".
+- ✨ Shiny dropper balls: 1 in 500 real dropper balls is shiny, pays ×50 (same as shiny colour balls) and has a rainbow ring. The first shiny of each skin gets a gold frame in the gallery.
+- ⭐ Dropper milestones: every 25 value levels doubles that dropper's value. The list shows the next milestone level. Assumption: droppers already past Lv 25/50 get their ×2/×4 straight away.
+- 🛠️ Workshop+ groups get a "Buy all" button (cheapest level first, until cash runs out).
+- Correction to v155: Workshop+ has 362 upgrades, not 250, because there are 48 worlds (the per-world groups have 48 each).
