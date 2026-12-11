@@ -1,7 +1,7 @@
 {
-  "web": 1,
-  "apk": 0,
-  "minApk": 0,
+  "web": 2,
+  "apk": 1,
+  "minApk": 1,
   "apkPath": "apk/ReFaTrainer.apk",
-  "notes": "Erste Version"
+  "notes": "Erste App-Version"
 }

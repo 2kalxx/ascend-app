@@ -45,8 +45,9 @@ nav button .i{font-size:21px}nav button.on{color:var(--acc2)}
 <div class="wrap" id="app"></div>
 <nav id="nav"></nav>
 <script>
-const REFA_WEB_VERSION = 1; // bump on every web update (the Android app reads this)
-const NATIVE = window.Android || null;
+const REFA_WEB_VERSION = 2; // bump on every web update (the Android app reads this)
+const NATIVE = (typeof window.AppNative!=="undefined") ? window.AppNative : null;
+let apkUpdate=0;
 
 // ---------- Fragen: [Kategorie, Frage, [richtige Antwort, falsch, falsch, falsch], Erklärung] ----------
 const CATS = {
@@ -192,7 +193,9 @@ Q.forEach(q=>q.id=hash(q[1]));
 function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 let S; try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S) S={q:{},day:"",dayCount:0,goal:20,streak:0,lastGoalDay:"",xp:0,fr:{n:0,ok:0},hist:{}};
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+if(!S.rem) S.rem={m:{on:false,t:"08:00"},e:{on:true,t:"19:00"}};if(S.name===undefined) S.name="";
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}report()}
+function report(){try{if(NATIVE){NATIVE.report(S.day||today(),S.dayCount||0,S.goal,streakNow(),S.name||"");NATIVE.setReminders(JSON.stringify(S.rem))}}catch(e){}}
 function rollDay(){const t=today();if(S.day!==t){S.day=t;S.dayCount=0;save()}}
 function qs(id){return S.q[id]||(S.q[id]={s:0,w:0,c:0,due:0})}
 function mastered(id){const x=S.q[id];return x&&x.s>=3}
@@ -213,7 +216,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
-function vib(ms){try{NATIVE&&NATIVE.vibrate?NATIVE.vibrate(ms):navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+function vib(ms){try{if(ms<100)return;NATIVE&&NATIVE.buzz?NATIVE.buzz():navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
 function catStats(c){const l=Q.filter(q=>!c||q[0]===c);const m=l.filter(q=>mastered(q.id)).length;const seen=l.filter(q=>S.q[q.id]).length;return{n:l.length,m,seen}}
 
 // Auswahl: fällige/falsche zuerst, dann neue, dann Rest
@@ -291,13 +294,14 @@ function home(){
     <div class="stat"><b>${S.xp}</b><span class="tiny mut">XP</span></div>
     <div class="stat"><b>${Object.keys(S.q).length}/${Q.length}</b><span class="tiny mut">Fragen gesehen</span></div>
   </div>
+  ${apkUpdate?`<button class="btn full" style="margin-top:12px;background:var(--gold)" id="inst">⬇ Neue App-Version installieren</button>`:""}
   <button class="btn full" style="margin-top:14px" id="go">▶ Schnell-Quiz (10 Fragen)</button>
   <button class="btn ghost full" style="margin-top:9px" id="wr" ${wrong?"":"disabled"}>🔁 Fehler wiederholen (${wrong})</button>
   <button class="btn ghost full" style="margin-top:9px" id="fr">⏰ Frist berechnen üben</button>
   <h2>Deine schwächsten Themen</h2>
   ${Object.keys(CATS).map(c=>{const s=catStats(c);const acc=Q.filter(q=>q[0]===c&&S.q[q.id]).reduce((a,q)=>[a[0]+S.q[q.id].c,a[1]+S.q[q.id].c+S.q[q.id].w],[0,0]);return{c,s,r:acc[1]?acc[0]/acc[1]:-1}}).sort((a,b)=>a.r-b.r).slice(0,3).map(({c,s,r})=>catBtn(c,s,r)).join("")}
 `;
-  $("#go").onclick=()=>startQuiz(null,10);$("#wr").onclick=()=>startQuiz(null,15,true);$("#fr").onclick=()=>{view="frist";render()};
+  $("#go").onclick=()=>startQuiz(null,10);if(apkUpdate)$("#inst").onclick=()=>{try{NATIVE.installApk()}catch(e){}};$("#wr").onclick=()=>startQuiz(null,15,true);$("#fr").onclick=()=>{view="frist";render()};
   bindCats();
 }
 function catBtn(c,s,r){return `<button class="cat" data-c="${c}"><span class="ic">${CATS[c].ic}</span><div style="flex:1"><b>${CATS[c].n}</b><div class="tiny mut">${s.m}/${s.n} gemeistert${r>=0?" · "+Math.round(r*100)+"% richtig":" · noch nicht geübt"}</div><div class="bar" style="margin-top:6px"><i style="width:${s.m/s.n*100}%"></i></div></div><span class="mut">›</span></button>`}
@@ -365,12 +369,22 @@ function stats(){
   <h2>Letzte 14 Tage</h2><div class="card"><div class="row" style="align-items:flex-end;height:90px;gap:4px">${last.map(([d,v])=>`<div style="flex:1;text-align:center"><div style="height:${v/mx*70}px;background:var(--acc);border-radius:4px 4px 0 0;min-height:${v?3:0}px"></div><div class="tiny mut">${d.getDate()}</div></div>`).join("")}</div></div>
   <h2>Themen</h2>${Object.keys(CATS).map(c=>{const s=catStats(c);return `<div class="card" style="margin-bottom:8px;padding:12px 14px"><div class="row between"><span>${CATS[c].ic} ${CATS[c].n}</span><span class="small mut">${s.m}/${s.n}</span></div><div class="bar" style="margin-top:6px"><i style="width:${s.m/s.n*100}%"></i></div></div>`}).join("")}
   <h2>Einstellungen</h2><div class="card"><label class="small mut">Tagesziel (Fragen)</label><select id="goal" style="margin-top:6px">${[10,20,30,50].map(g=>`<option ${S.goal===g?"selected":""}>${g}</option>`).join("")}</select>
+  <label class="small mut" style="display:block;margin-top:12px">Dein Name (für Erinnerungen)</label><input id="nm" style="margin-top:6px" value="${esc(S.name)}" placeholder="z. B. Alex">
+  ${NATIVE?`<div class="row between" style="margin-top:14px"><label class="row small"><input type="checkbox" id="rm" style="width:auto" ${S.rem.m.on?"checked":""}> Morgen-Erinnerung</label><input type="time" id="rmt" style="width:120px" value="${S.rem.m.t}"></div>
+  <div class="row between" style="margin-top:9px"><label class="row small"><input type="checkbox" id="re" style="width:auto" ${S.rem.e.on?"checked":""}> Abend (nur wenn noch nicht gelernt)</label><input type="time" id="ret" style="width:120px" value="${S.rem.e.t}"></div>`:""}
   <button class="btn bad ghost full" style="margin-top:12px" id="reset">Fortschritt zurücksetzen</button></div>
-  <p class="tiny mut center" style="margin:16px 0">ReFa Trainer ${esc(NATIVE&&NATIVE.apkVersion?NATIVE.apkVersion():"web")} · Inhalt v${REFA_WEB_VERSION} · ${Q.length} Fragen · Rechtsstand 12/2026</p>`;
+  <p class="tiny mut center" style="margin:16px 0">ReFa Trainer ${esc(NATIVE&&NATIVE.apkVersion?NATIVE.apkVersion():"web")} · Inhalt v${REFA_WEB_VERSION} · ${Q.length} Fragen · Rechtsstand 12/2026${NATIVE&&NATIVE.checkUpdates?' · <button id="upd" style="color:var(--acc2)">Nach Updates suchen</button>':""}</p>`;
   $("#goal").onchange=e=>{S.goal=+e.target.value;save();toast("Tagesziel: "+S.goal)};
+  $("#nm").onchange=e=>{S.name=e.target.value.trim().slice(0,30);save()};
+  if(NATIVE){const up=()=>{S.rem={m:{on:$("#rm").checked,t:$("#rmt").value||"08:00"},e:{on:$("#re").checked,t:$("#ret").value||"19:00"}};save();if(S.rem.m.on||S.rem.e.on){try{NATIVE.askPermission()}catch(e){}}toast("Erinnerungen gespeichert")};["#rm","#rmt","#re","#ret"].forEach(s=>$(s).onchange=up);
+    if($("#upd"))$("#upd").onclick=()=>{try{NATIVE.checkUpdates();toast("Suche nach Updates …")}catch(e){}}}
   let armed=false;$("#reset").onclick=e=>{if(!armed){armed=true;e.target.textContent="Nochmal tippen zum Löschen";setTimeout(()=>{armed=false;if(e.target.isConnected)e.target.textContent="Fortschritt zurücksetzen"},3000);return}try{localStorage.removeItem(KEY)}catch(_){}location.reload()};
 }
-render();
+window.ascendApkUpdate=function(v){apkUpdate=v;if(view==="home")render()};
+window.ascendToast=function(m){toast(m)};
+window.refaBack=function(){if(view==="home")return "none";view="home";quiz=null;flash=null;render();return "closed"};
+try{const seen=+localStorage.getItem("refa_seen_ver")||0;if(seen&&seen<REFA_WEB_VERSION)setTimeout(()=>toast("✨ ReFa Trainer wurde aktualisiert"),400);localStorage.setItem("refa_seen_ver",String(REFA_WEB_VERSION))}catch(e){}
+render();report();
 </script>
 </body>
 </html>
