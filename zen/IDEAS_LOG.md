@@ -339,3 +339,9 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 - User maxed all Workshop+ upgrades within minutes. New cost: unlock price × 0.6 × group factor × 5^level × 1.1^(all Workshop+ levels you own).
 - Test at stage 38: cash of 1,000× the next unlock price buys ~57 levels, 1e18× buys ~390; maxing all 3,620 levels would need ~1e190× – out of reach in one run.
 - Assumption: levels already bought stay until the next rebirth (Workshop+ resets on rebirth like the Workshop); the new prices apply from then on. The 6 original Workshop upgrades keep their old prices.
+
+## v158 – Factory+ (100 endless upgrades)
+- 100 new factory upgrades with no level cap, in 4 groups with Buy all: 30 chrome furnaces (one per colour), 48 gate dynamos (one per world), 7 production lines (pegs, rings, slots, lucky gate, VIP/shiny/mega, instant payouts, normal gates), 15 sector refineries (about 67 stages each).
+- Each level ×1.1 on its target, stacking multiplicatively (endless). Cost: unlock price × group factor (1.5–4) × 5^level × 1.1^(all Factory+ levels owned), counted separately from Workshop+.
+- Test at stage 38: 1,000× the next unlock price bought 47 levels.
+- Reset on rebirth like the factory; AUTO buys them when the payback is good.

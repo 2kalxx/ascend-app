@@ -162,7 +162,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 157; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 158; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 let NF="short"; /* v87: number format – "short" (K, M, B …) or "sci" (1.23e15) */
@@ -384,7 +384,7 @@ const FAC=[{id:"gild",ic:"✨",name:"Gate gilding",max:1e6,c:3,g:2.4,d:l=>{ cons
  {id:"bin",ic:"🪣",name:"Treasure bins",max:100,c:1.5,g:2.2,d:l=>`Gold & lava pegs and bins +${20*l}%`},
  {id:"brk",ic:"🔨",name:"Boss breakers",max:100,c:1.5,g:2.2,d:l=>`Boss damage +${20*l}%`}];
 const FC=id=>(S.fac&&S.fac[id])||0, facV=()=>Math.pow(1.15,FC("gild"));
-const costFac=(i,l)=>basis(S.unlocked)*FAC[i].c*Math.pow(FAC[i].g,l)*perkCost("stageCost");
+const costFac=(i,l)=>basis(S.unlocked)*FAC[i].c*(FAC[i].fx?Math.pow(5,l)*Math.pow(1.1,FXN||0):Math.pow(FAC[i].g,l))*perkCost("stageCost");
 const resTime=l=>120*Math.pow(1.8,Math.min(l,8))*(1+0.1*Math.max(0,l-8))/((SK("lab1")?2:1)*(SK("lab2")?3:1)*(1+0.1*R("lab"))); // seconds
 const fmtT=t=>{ t=Math.max(0,Math.ceil(t)); const h=Math.floor(t/3600), m=Math.floor(t%3600/60), s_=t%60; return h?h+"h "+m+"m":m?m+"m "+s_+"s":s_+"s"; };
 /* ascension: reset rebirths for ⭐ stars, spend them in a permanent skill tree */
@@ -552,14 +552,25 @@ const WX_ICONS=["⚙️","🔧","🔩","🛠️","🧰","🪛","🪚","⛓️","
   Object.keys(MECH).forEach(m=>add("mech",m,MECH[m][0],MECH[m][1]+" tuning",0.06,1.5,MECH[m][1]+" stages pay +#%"));
   Object.keys(MODNAME).forEach((m,j)=>add("mod",m,WX_ICONS[j%WX_ICONS.length],MODNAME[m]+" tune-up",0.06,1.5,MODNAME[m]+" stages pay +#%"));
   for(let b=0;b<64;b++){ const a=b*16+1, z=Math.min(NST,b*16+16); add("band",[a,z],"🧱","Stage "+a+"–"+z+" crew",0.05,0.8,"Stages "+a+"–"+z+" pay +#%"); } })();
+/* v158 🏭 Factory+: 100 more endless factory upgrades. Each level ×(1+per) – stacks multiplicatively; cost ×5 per level and +10% for every Factory+ level owned */
+(function(){ const fm=(per,l)=>{ const m=Math.pow(1+per,l); return m<100?"×"+m.toFixed(2):"×"+fmt(m); };
+  const add=(kind,t,ic,name,per,c,txt)=>FAC.push({id:"fx"+(FAC.length-4),ic,name,max:1e6,c,fx:{kind,t,per},d:l=>txt.replace("#",fm(per,l))});
+  TYPES.forEach((ty,k)=>add("col",k,"🔥",ty.name+" chrome furnace",0.1,2,ty.name+" balls worth #"));
+  WORLDS.forEach((w,i)=>add("wg",i,"⚡",w.name+" gate dynamo",0.1,3,"Gates in "+w.name+" pay #"));
+  [["pegs","🏗️","Industrial peg press","Gold, lava & bell pegs pay #"],["rings","⛓️","Ring foundry","Coin rings pay #"],["slots","🗜️","Slot stamping line","Bins & slots pay #"],["lucky","🎲","Lucky dice works","The lucky gate pays #"],["special","💠","VIP assembly hall","VIP, shiny & mega balls pay # at gates"],["instant","🔌","Instant payout grid","Instant (full board) payouts #"],["gates","🏭","Gate rolling mill","Normal gate passes pay #"]].forEach(([c,ic,n,t])=>add("cat",c,ic,n,0.1,4,t));
+  const nb=100-(FAC.length-4); for(let b=0;b<nb;b++){ const a=Math.floor(b*NST/nb)+1, z=Math.floor((b+1)*NST/nb); add("band",[a,z],"🛢️","Sector "+a+"–"+z+" refinery",0.1,1.5,"Stages "+a+"–"+z+" pay #"); } })();
+const FX_KINDS=[["col","🔥 Chrome furnaces"],["wg","⚡ Gate dynamos"],["cat","🏭 Production lines"],["band","🛢️ Sector refineries"]];
+var FXN=0;
 var WXN=0, WXC=new Float64Array(TYPES.length).fill(1), WXS=new Float64Array(NST+3).fill(1), WXB=new Float64Array(WORLDS.length).fill(1), WXV=new Float64Array(WORLDS.length).fill(1), WXR=new Float64Array(WORLDS.length).fill(1), WXP={};
 const WX_ST=new Map(); function wxStages(e){ let a=WX_ST.get(e); if(a) return a; a=[];
   for(let L=1;L<=NST;L++){ if(e.kind==="wg"?worldOf(L)===e.t:e.kind==="mech"?mechOf(L)===e.t:e.kind==="mod"?L>10&&sigOf(L)===e.t:e.kind==="band"?L>=e.t[0]&&L<=e.t[1]:false) a.push(L); } WX_ST.set(e,a); return a; }
 function wxCalc(){ if(typeof S==="undefined"||!S) return; { let n=0; for(let i=6;i<WSHOP.length;i++) n+=WS(WSHOP[i].id)|0; WXN=n; } WXC.fill(1); WXS.fill(1); WXB.fill(1); WXV.fill(1); WXR.fill(1); WXP={};
+  { let n=0; for(let i=4;i<FAC.length;i++){ const u=FAC[i], l=FC(u.id)|0; n+=l; if(!l||!u.fx) continue; const e=u.fx, f=Math.pow(1+e.per,l);
+      if(e.kind==="col") WXC[e.t]*=f; else if(e.kind==="cat") WXP[e.t]=(WXP[e.t]||1)*f; else for(const L of wxStages(e)) WXS[L]*=f; } FXN=n; }
   for(let i=6;i<WSHOP.length;i++){ const u=WSHOP[i], l=WS(u.id); if(!l) continue; const e=u.wx, f=1+e.per*l;
     if(e.kind==="col") WXC[e.t]*=f; else if(e.kind==="boss") WXB[e.t]*=f; else if(e.kind==="sbv") WXV[e.t]*=f; else if(e.kind==="sbr") WXR[e.t]*=f; else if(e.kind==="cat") WXP[e.t]=(WXP[e.t]||1)*f;
     else for(const L of wxStages(e)) WXS[L]*=f; } }
-function wxGain(i,sh){ const u=WSHOP[i], e=u.wx, l=WS(u.id), g=e.per/(1+e.per*l); let s=0;
+function wxGain(i,sh,fx){ const u=fx?FAC[i]:WSHOP[i], e=fx?u.fx:u.wx, l=fx?FC(u.id):WS(u.id), g=fx?e.per:e.per/(1+e.per*l); let s=0;
   if(e.kind==="col") s=sh.ty[e.t]||0;
   else if(e.kind==="cat"){ let tot=0; for(const k in IB) if(k!=="bonus") tot+=IB[k]; s=tot>0?(IB[e.t]||0)/tot:0; }
   else if(e.kind==="boss") s=isBoss(S.unlocked)&&!bossDone(S.unlocked)&&worldOf(S.unlocked)===e.t?0.4:0;
@@ -1285,7 +1296,9 @@ function showGallery(){ galSync(); const U=Math.min(S.unlocked,NST); if(galW<0) 
    <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px"><button class="btn g" data-gw="-1" style="margin:0;padding:6px 12px;width:auto;flex:0 0 auto">◀</button><b style="flex:1;text-align:center;font-size:13px;color:${wd.col}">${wd.ic} World ${galW+1} · ${a}–${z} · ${seen}/${2*(z-a+1)}</b><button class="btn g" data-gw="1" style="margin:0;padding:6px 12px;width:auto;flex:0 0 auto">▶</button></div>
    <div style="display:grid;grid-template-columns:repeat(10,1fr);gap:3px;max-height:48vh;overflow:auto">${g}</div><button class="btn" id="ok">Close</button>`);
   L.querySelectorAll("[data-gw]").forEach(b=>b.onclick=()=>{ galW=(galW+(+b.dataset.gw)+ws.length)%ws.length; showGallery(); }); }
-function wxBuyAll(kd){ let n=0; for(let q=0;q<2500;q++){ let best=-1, bc=Infinity; for(let i=6;i<WSHOP.length;i++){ if(WSHOP[i].wx.kind!==kd) continue; const l=WS(WSHOP[i].id); if(l>=10) continue; const c=costWs(i,l); if(c<bc){ bc=c; best=i; } }
+function wxBuyAll(kd){ if(kd.startsWith("f_")){ const k2=kd.slice(2); let n=0; for(let q=0;q<2500;q++){ let best=-1, bc=Infinity; for(let i=4;i<FAC.length;i++){ if(!FAC[i].fx||FAC[i].fx.kind!==k2) continue; const c=costFac(i,FC(FAC[i].id)); if(c<bc){ bc=c; best=i; } }
+      if(best<0||S.coins<bc) break; if(!buy("f"+best,true,"1")) break; n++; } if(n){ if(S.sound) tone(880,0.05,0.04); save(true); } uiList(true); uiTop(); return n; }
+  let n=0; for(let q=0;q<2500;q++){ let best=-1, bc=Infinity; for(let i=6;i<WSHOP.length;i++){ if(WSHOP[i].wx.kind!==kd) continue; const l=WS(WSHOP[i].id); if(l>=10) continue; const c=costWs(i,l); if(c<bc){ bc=c; best=i; } }
     if(best<0||S.coins<bc) break; if(!buy("w"+best,true,"1")) break; n++; } if(n){ if(S.sound) tone(880,0.05,0.04); save(true); } uiList(true); uiTop(); return n; }
 function sbBuyAll(w){ let n=0; for(let q=0;q<600;q++){ let best=null, bc=Infinity; for(let L=1;L<=S.unlocked;L++){ if(worldOf(L)!==w) continue; for(let d=0;d<2;d++){ const i=2*(L-1)+d; const opts=sbO(i)?[["x"+i,sbCostV(i,S.sbV[i]|0)]].concat((S.sbR[i]|0)<RMAX?[["y"+i,sbCostR(i,S.sbR[i]|0)]]:[]):[["s"+i,sbCostU(i)]]; for(const [id,c] of opts) if(c<bc){ bc=c; best=id; } } }
     if(!best||S.coins<bc) break; if(!buy(best,true,"1")) break; n++; } if(n){ if(S.sound) tone(880,0.05,0.04); save(true); } uiList(true); uiTop(); return n; }
@@ -2592,7 +2605,11 @@ function uiList(force){
         if(op) for(const i of ids){ const u=WSHOP[i], l=WS(u.id); h+=`<div class="row ws"><div class="dot wsi">${u.ic}</div><div class="rt"><b>${sale&&sale.i===i&&gt<sale.end?"🏷️ ":""}${u.name}${l?` <small style="display:inline;color:#ffd400">Lv ${l}</small>`:""}</b><small>${l?u.d(l):"Next: "+u.d(1)}</small></div>${btn("w"+i,l,u.max,ll=>costWs(i,ll))}</div>`; } } }
     h+=`<p style="color:#9aa0aa;font-size:11px;padding:8px 6px">Workshop upgrades make balls flow faster and pay better. They reset on rebirth, like stage upgrades. AUTO buys them too.</p>`;
     h+=`<div class="hd"><span>🏭 FACTORY · no limits</span><span></span><span></span></div>`;
-    FAC.forEach((u,i)=>{ const l=FC(u.id); h+=`<div class="row ws"><div class="dot wsi">${u.ic}</div><div class="rt"><b>${u.name}${l?` <small style="display:inline;color:#ffd400">Lv ${l}</small>`:""}</b><small>${l?u.d(l)+" · next: ":"Next: "}${u.d(l+1)}</small></div>${btn("f"+i,l,u.max,ll=>costFac(i,ll))}</div>`; });
+    FAC.forEach((u,i)=>{ if(u.fx) return; const l=FC(u.id); h+=`<div class="row ws"><div class="dot wsi">${u.ic}</div><div class="rt"><b>${u.name}${l?` <small style="display:inline;color:#ffd400">Lv ${l}</small>`:""}</b><small>${l?u.d(l)+" · next: ":"Next: "}${u.d(l+1)}</small></div>${btn("f"+i,l,u.max,ll=>costFac(i,ll))}</div>`; });
+    { const fi=[]; for(let i=4;i<FAC.length;i++) fi.push(i); let tl=0; for(const i of fi) tl+=FC(FAC[i].id); h+=`<div class="hd"><span>FACTORY+ · ${fi.length} endless upgrades · ${tl} levels · ×5 per level, +10% per level owned</span></div>`; /* v158 */
+      for(const [kd,kn] of FX_KINDS){ const ids=fi.filter(i=>FAC[i].fx.kind===kd), key="f_"+kd; let lv=0, can=0; for(const i of ids){ const l=FC(FAC[i].id); lv+=l; if(S.coins>=costFac(i,l)) can++; } const op=!!(S.wxOpen&&S.wxOpen[key]);
+        h+=`<div class="row" data-wxg="${key}" style="cursor:pointer;position:relative;padding-right:76px"><div class="rt"><b>${op?"▾":"▸"} ${kn}</b><small>${ids.length} upgrades · ${lv} levels${can?` · <span style="color:#7dff9a">${can} affordable</span>`:""}</small></div><button class="sball" data-wxba="${key}" ${can?"":"disabled"}>Buy all</button></div>`;
+        if(op) for(const i of ids){ const u=FAC[i], l=FC(u.id); h+=`<div class="row ws"><div class="dot wsi">${u.ic}</div><div class="rt"><b>${u.name}${l?` <small style="display:inline;color:#ffd400">Lv ${l}</small>`:""}</b><small>${l?u.d(l)+" · next: ":"Next: "}${u.d(l+1)}</small></div>${btn("f"+i,l,u.max,ll=>costFac(i,ll))}</div>`; } } }
     h+=`<p style="color:#9aa0aa;font-size:11px;padding:8px 6px">Factory upgrades never run out – every level costs more. They reset on rebirth. AUTO buys them too.</p>`;
     const cur=S.resCur; h+=`<div class="hd"><span>🔬 RESEARCH LAB · permanent</span><span></span><span></span></div>`;
     if(cur){ const r=RES.find(x=>x.id===cur.id), left=(cur.end-Date.now())/1000, tot=resTime(R(cur.id)), f=Math.max(0,Math.min(1,1-left/Math.max(1,cur.tot||tot))); h+=`<div class="rlab"><b>${r.ic} ${r.name} → Lv ${R(cur.id)+1}</b><small>${r.d(R(cur.id)+1)} · ${fmtT(left)} left</small><i><u style="width:${Math.round(f*100)}%"></u></i></div>`; }
@@ -2615,7 +2632,7 @@ function buy(id,quiet,one){
   if(t==="s"&&sbCan(k)&&!sbO(k)){ const c=sbCostU(k); if(S.coins>=c){ S.coins-=c; S.sbV[k]=1; S.sbR[k]=1; n=1; sbSync(); if(!quiet&&!S.sbNews){ S.sbNews=1; news("🏗️ Stage droppers: tap 🔒 nozzles on any stage to unlock more"); } } }
   if(t==="x"&&sbO(k)) run(()=>S.sbV[k],v=>S.sbV[k]=v,1e9,l=>sbCostV(k,l));
   if(t==="y"&&sbO(k)) run(()=>S.sbR[k],v=>S.sbR[k]=v,RMAX,l=>sbCostR(k,l));
-  if(t==="f"&&FAC[k]){ const u=FAC[k]; if(!S.fac) S.fac={}; run(()=>FC(u.id),v=>S.fac[u.id]=v,u.max,l=>costFac(k,l)); }
+  if(t==="f"&&FAC[k]){ const u=FAC[k]; if(!S.fac) S.fac={}; run(()=>FC(u.id),v=>S.fac[u.id]=v,u.max,l=>costFac(k,l)); if(u.fx) wxCalc(); }
   if(t==="w"&&WSHOP[k]){ const u=WSHOP[k], n0=n; run(()=>WS(u.id),v=>S.ws[u.id]=v,u.max,l=>costWs(k,l)); if(k>=6) wxCalc(); dqW+=n-n0; if(n>n0&&sale&&sale.i===k&&gt<sale.end) S.saleN+=n-n0; }
   if(t==="g"&&k<=S.unlocked){ const st=stOf(k); run(()=>st.g,v=>st.g=v,GMAX,l=>costGate(k,l)); }
   dqU+=n;
@@ -2753,7 +2770,7 @@ function autoGain(id,sh){ const g0=autoGain0(id,sh), t=id[0], P_=S.autoP; return
 function autoGain0(id,sh){ if(id==="next") return 1; const t=id[0], k=+id.slice(1);
   if(t==="u") return 1; if(t==="v"){ const l=S.val[k]; return (sh.ty[k]||0.001)*(0.2+((l+1)%MS_STEP===0&&msN(k)<MS_MAX?0.5:0)); }
   if(t==="r"){ const r=S.rate[k]; return (sh.ty[k]||0.001)*(spawnTime(r)/spawnTime(r+1)-1); }
-  if(t==="s"||t==="x"||t==="y") return sbGain(t,k); if(t==="f") return k===0?0.15:k===1?0.05/(1+0.05*FC("hop")):0.004; if(t==="w"&&k>=6&&WSHOP[k]&&WSHOP[k].wx) return wxGain(k,sh); if(t==="g") return (sh.st[k]||0.0005)*0.25/(1+0.25*stOf(k).g); if(t==="o") return (sh.st[k]||0.0005)*0.03+0.0005; return 0.005; }
+  if(t==="s"||t==="x"||t==="y") return sbGain(t,k); if(t==="f"&&FAC[k]&&FAC[k].fx) return wxGain(k,sh,1); if(t==="f") return k===0?0.15:k===1?0.05/(1+0.05*FC("hop")):0.004; if(t==="w"&&k>=6&&WSHOP[k]&&WSHOP[k].wx) return wxGain(k,sh); if(t==="g") return (sh.st[k]||0.0005)*0.25/(1+0.25*stOf(k).g); if(t==="o") return (sh.st[k]||0.0005)*0.03+0.0005; return 0.005; }
 const autoX=k=>{ const o=S.autoX||{}; return o[k]===undefined?(k==="res"||k==="kd"||k==="perk"):!!o[k]; }; let autoXT=0;
 /* v141 smarter AUTO: research, rift runs (when the keys are full), card dust and the Kingdom – each can be switched off in ☰ */
 /* v155: AUTO picks ⭐ Level Up perks (best of the 3 offered) and buys star upgrades with spare money (≤20 % of cash, best perk first) */
