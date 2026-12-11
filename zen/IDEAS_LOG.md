@@ -306,3 +306,9 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 - gateBoost(L) split into gbLoc(L) (stage gate level, mastery, galaxy stars of that stage, gems, managers, dropper mastery, world fx, heavy, rift run, weather …) and gbGlob() (skills, relics, cards, momentum, overdrive, streak, day/night, potions, star forge, kingdom …). All 36 factors kept (checked token by token).
 - Gates now show pattern × gbLoc (e.g. ×4.7 instead of ×38 in the test save; the user's ×229B gates should drop to a small number). The global part is one line in the Stages tab: "🚪 Gate power ×…".
 - Payouts still use gbLoc × gbGlob → income, prices and saves unchanged. Assumption: a real cut of the multipliers would have cut income by the same factor and stalled progress, so the big global part moved out of the gate labels instead.
+
+## v153 – runaway fresh-game fix + toll counter fix
+- Bug: bonus payouts (chests, meteors, wheel, garden, rift floors…) were added to the income window, so `rateNow`/`S.avg` grew with every bonus and the next bonus (sized from that rate) paid even more → exponential runaway. A fresh game reached ~$1e79 at stage 23 in 2 test minutes (v152) vs ~$1e15 at stage 8 with the fix.
+- Fix: `pay(v,nq)` adds to `earnWin` only for real income (nq=0); the old per-site `earnWin-=` corrections were removed.
+- Toll: instant (board-full) payouts of the toll colour no longer count toward the toll; only toll-colour balls that actually leave the toll stage count. While a toll blocks progress, a toll-colour drop may spawn ~3×/s even on a full board (up to 110 % of the cap) so the toll stays reachable.
+- Assumption: existing saves keep their money; progress already made is not taken away.

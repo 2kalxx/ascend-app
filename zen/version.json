@@ -1,7 +1,7 @@
 {
-  "web": 152,
+  "web": 153,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v152: smaller gate multipliers – gates show only their own bonus, the global part is shown once as Gate power (income unchanged)"
+  "notes": "v153: fixed runaway income on a fresh game (bonus rewards no longer inflate the income rate that sizes the next bonus); toll gates only count real exits of the toll colour"
 }
