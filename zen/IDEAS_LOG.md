@@ -334,3 +334,8 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 - ⭐ Dropper milestones: every 25 value levels doubles that dropper's value. The list shows the next milestone level. Assumption: droppers already past Lv 25/50 get their ×2/×4 straight away.
 - 🛠️ Workshop+ groups get a "Buy all" button (cheapest level first, until cash runs out).
 - Correction to v155: Workshop+ has 362 upgrades, not 250, because there are 48 worlds (the per-world groups have 48 each).
+
+## v157 – Workshop+ pricing
+- User maxed all Workshop+ upgrades within minutes. New cost: unlock price × 0.6 × group factor × 5^level × 1.1^(all Workshop+ levels you own).
+- Test at stage 38: cash of 1,000× the next unlock price buys ~57 levels, 1e18× buys ~390; maxing all 3,620 levels would need ~1e190× – out of reach in one run.
+- Assumption: levels already bought stay until the next rebirth (Workshop+ resets on rebirth like the Workshop); the new prices apply from then on. The 6 original Workshop upgrades keep their old prices.

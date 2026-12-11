@@ -162,7 +162,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 156; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 157; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 let NF="short"; /* v87: number format – "short" (K, M, B …) or "sci" (1.23e15) */
@@ -358,7 +358,8 @@ const WSHOP=[
  {id:"gate",ic:"🎯",name:"Wide sweet spot",max:10,d:l=>`Middle gate section +${5*l}% wider`}];
 const WS=id=>(S.ws&&S.ws[id])||0;
 let sale=null, saleNext=420; /* v87 workshop sale: every 12-18 min one workshop upgrade is 40% off for 3 min */
-const costWs=(i,l)=>basis(S.unlocked)*0.6*Math.pow(2.2,l)*(i===2?0.8:1)*((WSHOP[i]&&WSHOP[i].cm)||1)*perkCost("stageCost")*(sale&&sale.i===i&&gt<sale.end?0.6:1);
+/* v157: Workshop+ (i≥6) costs ×5 per level, and every Workshop+ level you own makes all of them 10% pricier */
+const costWs=(i,l)=>basis(S.unlocked)*0.6*(i>=6?Math.pow(5,l)*Math.pow(1.1,WXN||0):Math.pow(2.2,l))*(i===2?0.8:1)*((WSHOP[i]&&WSHOP[i].cm)||1)*perkCost("stageCost")*(sale&&sale.i===i&&gt<sale.end?0.6:1);
 let SPM=1, SLK=0; // workshop: spinner speed multiplier, slick-ramp push
 /* research lab: pick one research, it finishes on a real-time timer (offline too); levels are permanent */
 const RES=[
@@ -551,10 +552,10 @@ const WX_ICONS=["⚙️","🔧","🔩","🛠️","🧰","🪛","🪚","⛓️","
   Object.keys(MECH).forEach(m=>add("mech",m,MECH[m][0],MECH[m][1]+" tuning",0.06,1.5,MECH[m][1]+" stages pay +#%"));
   Object.keys(MODNAME).forEach((m,j)=>add("mod",m,WX_ICONS[j%WX_ICONS.length],MODNAME[m]+" tune-up",0.06,1.5,MODNAME[m]+" stages pay +#%"));
   for(let b=0;b<64;b++){ const a=b*16+1, z=Math.min(NST,b*16+16); add("band",[a,z],"🧱","Stage "+a+"–"+z+" crew",0.05,0.8,"Stages "+a+"–"+z+" pay +#%"); } })();
-var WXC=new Float64Array(TYPES.length).fill(1), WXS=new Float64Array(NST+3).fill(1), WXB=new Float64Array(WORLDS.length).fill(1), WXV=new Float64Array(WORLDS.length).fill(1), WXR=new Float64Array(WORLDS.length).fill(1), WXP={};
+var WXN=0, WXC=new Float64Array(TYPES.length).fill(1), WXS=new Float64Array(NST+3).fill(1), WXB=new Float64Array(WORLDS.length).fill(1), WXV=new Float64Array(WORLDS.length).fill(1), WXR=new Float64Array(WORLDS.length).fill(1), WXP={};
 const WX_ST=new Map(); function wxStages(e){ let a=WX_ST.get(e); if(a) return a; a=[];
   for(let L=1;L<=NST;L++){ if(e.kind==="wg"?worldOf(L)===e.t:e.kind==="mech"?mechOf(L)===e.t:e.kind==="mod"?L>10&&sigOf(L)===e.t:e.kind==="band"?L>=e.t[0]&&L<=e.t[1]:false) a.push(L); } WX_ST.set(e,a); return a; }
-function wxCalc(){ if(typeof S==="undefined"||!S) return; WXC.fill(1); WXS.fill(1); WXB.fill(1); WXV.fill(1); WXR.fill(1); WXP={};
+function wxCalc(){ if(typeof S==="undefined"||!S) return; { let n=0; for(let i=6;i<WSHOP.length;i++) n+=WS(WSHOP[i].id)|0; WXN=n; } WXC.fill(1); WXS.fill(1); WXB.fill(1); WXV.fill(1); WXR.fill(1); WXP={};
   for(let i=6;i<WSHOP.length;i++){ const u=WSHOP[i], l=WS(u.id); if(!l) continue; const e=u.wx, f=1+e.per*l;
     if(e.kind==="col") WXC[e.t]*=f; else if(e.kind==="boss") WXB[e.t]*=f; else if(e.kind==="sbv") WXV[e.t]*=f; else if(e.kind==="sbr") WXR[e.t]*=f; else if(e.kind==="cat") WXP[e.t]=(WXP[e.t]||1)*f;
     else for(const L of wxStages(e)) WXS[L]*=f; } }
@@ -2585,7 +2586,7 @@ function uiList(force){
   else if(S.tab==="shop"){ h+=`<div class="hd"><span>WORKSHOP · machine upgrades</span><span></span><span></span></div>`;
     if(sale&&gt<sale.end) h+=`<div class="rlab" style="border:1px solid #ffb020"><b>🏷️ SALE · ${WSHOP[sale.i].ic} ${WSHOP[sale.i].name} −40%</b><small>ends in ${fmtT(sale.end-gt)} · a new sale every 12–18 min</small></div>`;
     WSHOP.forEach((u,i)=>{ if(i>=6) return; const l=WS(u.id); h+=`<div class="row ws"><div class="dot wsi">${u.ic}</div><div class="rt"><b>${sale&&sale.i===i&&gt<sale.end?"🏷️ ":""}${u.name}${l?` <small style="display:inline;color:#ffd400">Lv ${l}</small>`:""}</b><small>${l?u.d(l):"Next: "+u.d(1)}</small></div>${btn("w"+i,l,u.max,ll=>costWs(i,ll))}</div>`; });
-    { S.wxOpen=S.wxOpen||{}; let tl=0; for(let i=6;i<WSHOP.length;i++) tl+=WS(WSHOP[i].id); h+=`<div class="hd"><span>WORKSHOP+ · ${WSHOP.length-6} upgrades · ${tl}/${(WSHOP.length-6)*10} levels</span></div>`; /* v155 */
+    { S.wxOpen=S.wxOpen||{}; let tl=0; for(let i=6;i<WSHOP.length;i++) tl+=WS(WSHOP[i].id); h+=`<div class="hd"><span>WORKSHOP+ · ${WSHOP.length-6} upgrades · ${tl}/${(WSHOP.length-6)*10} levels · ×5 per level, +10% per level owned</span></div>`; /* v155 */
       for(const [kd,kn] of WX_KINDS){ const ids=[]; for(let i=6;i<WSHOP.length;i++) if(WSHOP[i].wx.kind===kd) ids.push(i); let lv=0, can=0; for(const i of ids){ const l=WS(WSHOP[i].id); lv+=l; if(l<10&&S.coins>=costWs(i,l)) can++; } const op=!!S.wxOpen[kd];
         h+=`<div class="row" data-wxg="${kd}" style="cursor:pointer;position:relative;padding-right:76px"><div class="rt"><b>${op?"▾":"▸"} ${kn}</b><small>${ids.length} upgrades · ${lv}/${ids.length*10} levels${can?` · <span style="color:#7dff9a">${can} affordable</span>`:""}</small></div><button class="sball" data-wxba="${kd}" ${can?"":"disabled"}>Buy all</button></div>`;
         if(op) for(const i of ids){ const u=WSHOP[i], l=WS(u.id); h+=`<div class="row ws"><div class="dot wsi">${u.ic}</div><div class="rt"><b>${sale&&sale.i===i&&gt<sale.end?"🏷️ ":""}${u.name}${l?` <small style="display:inline;color:#ffd400">Lv ${l}</small>`:""}</b><small>${l?u.d(l):"Next: "+u.d(1)}</small></div>${btn("w"+i,l,u.max,ll=>costWs(i,ll))}</div>`; } } }
