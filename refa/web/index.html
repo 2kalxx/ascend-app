@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d14">
+<title>ReFa Prüfungstrainer</title>
+<style>
+:root{--bg:#0b0d14;--card:#151826;--card2:#1d2133;--line:#2a2f45;--txt:#eef0f8;--mut:#8e94b0;--acc:#5b8cff;--acc2:#8fb0ff;--ok:#3ddc84;--bad:#ff5a6a;--gold:#ffc94d}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(76px + env(safe-area-inset-bottom)) env(safe-area-inset-left);min-height:100vh}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,select{font:inherit;color:var(--txt);background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:11px 12px;width:100%;outline:none;color-scheme:dark}
+.wrap{max-width:560px;margin:0 auto;padding:14px 16px}
+h1{font-size:22px;font-weight:800}h2{font-size:16px;font-weight:700;margin:22px 0 10px}
+.mut{color:var(--mut)}.small{font-size:13px}.tiny{font-size:11px}.center{text-align:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}
+.btn{background:linear-gradient(180deg,var(--acc2),var(--acc));color:#08102a;border-radius:14px;padding:13px 16px;font-weight:800}
+.btn.ghost{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+.btn.full{width:100%}.btn:disabled{opacity:.4}
+.bar{height:7px;background:#07080d;border-radius:99px;overflow:hidden}.bar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(11,13,20,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:10}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mut);padding:4px 10px}
+nav button .i{font-size:21px}nav button.on{color:var(--acc2)}
+.cat{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:9px;width:100%;text-align:left}
+.cat .ic{font-size:24px;width:36px;text-align:center}
+.opt{display:block;width:100%;text-align:left;background:var(--card2);border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:9px}
+.opt.ok{border-color:var(--ok);background:#0f2a1c}.opt.bad{border-color:var(--bad);background:#2d1218}
+.expl{background:#10142a;border:1px solid #2b3560;border-radius:14px;padding:12px 14px;margin:6px 0 12px;font-size:14px}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:7px;background:#1c2546;color:var(--acc2)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 8px;text-align:center}
+.stat b{display:block;font-size:20px}
+.flash{min-height:230px;display:flex;flex-direction:column;justify-content:center;text-align:center;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#232a45;border:1px solid var(--line);padding:10px 16px;border-radius:12px;z-index:20;font-size:14px}
+.seg{display:flex;background:var(--card2);border-radius:12px;padding:3px;gap:3px;margin-bottom:12px}
+.seg button{flex:1;padding:8px;border-radius:9px;font-size:13px;font-weight:600;color:var(--mut)}.seg button.on{background:var(--acc);color:#08102a}
+.cal{font-family:ui-monospace,monospace;font-size:13px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<nav id="nav"></nav>
+<script>
+const REFA_WEB_VERSION = 1; // bump on every web update (the Android app reads this)
+const NATIVE = window.Android || null;
+
+// ---------- Fragen: [Kategorie, Frage, [richtige Antwort, falsch, falsch, falsch], Erklärung] ----------
+const CATS = {
+  F:{n:"Fristen",ic:"⏰"}, M:{n:"Mahnverfahren",ic:"📨"}, Z:{n:"Zwangsvollstreckung",ic:"🔨"},
+  K:{n:"Kosten (RVG/GKG)",ic:"💶"}, B:{n:"BGB & Kaufvertrag",ic:"🤝"}, V:{n:"Verjährung",ic:"⌛"}, P:{n:"Zivilprozess & Gerichte",ic:"⚖️"}
+};
+const Q = [
+// FRISTEN
+["F","Wie lang ist die Berufungsfrist?",["1 Monat ab Zustellung des vollständigen Urteils, spätestens 5 Monate nach Verkündung","2 Wochen ab Zustellung des Urteils","2 Monate ab Verkündung des Urteils","1 Monat ab Verkündung des Urteils"],"§ 517 ZPO. Die Berufungsfrist ist eine Notfrist."],
+["F","Wie lang ist die Berufungsbegründungsfrist?",["2 Monate ab Zustellung des vollständigen Urteils","1 Monat ab Einlegung der Berufung","2 Wochen ab Einlegung der Berufung","3 Monate ab Verkündung"],"§ 520 Abs. 2 ZPO – spätestens 5 Monate nach Verkündung. Sie kann auf Antrag verlängert werden."],
+["F","Innerhalb welcher Frist ist Einspruch gegen ein Versäumnisurteil einzulegen?",["2 Wochen ab Zustellung (Notfrist)","1 Monat ab Zustellung","2 Wochen ab Verkündung","1 Woche ab Zustellung"],"§ 339 Abs. 1 ZPO."],
+["F","Wie lang sind Revisionsfrist und Revisionsbegründungsfrist?",["1 Monat und 2 Monate, jeweils ab Zustellung des vollständigen Urteils","2 Wochen und 1 Monat","1 Monat und 1 Monat","2 Monate und 3 Monate"],"§ 548 ZPO (Revisionsfrist) und § 551 Abs. 2 ZPO (Begründung)."],
+["F","Wie lang ist die Frist für eine sofortige Beschwerde?",["2 Wochen (Notfrist)","1 Monat","1 Woche","3 Wochen"],"§ 569 Abs. 1 ZPO."],
+["F","Was gilt für eine Notfrist?",["Sie kann weder verlängert noch verkürzt werden","Das Gericht kann sie auf Antrag verlängern","Sie kann durch Vereinbarung der Parteien verlängert werden","Sie gilt nur im Mahnverfahren"],"§ 224 Abs. 1 ZPO: Notfristen sind nur die Fristen, die im Gesetz als solche bezeichnet sind; sie sind nicht abänderbar. Bei Versäumung hilft nur die Wiedereinsetzung."],
+["F","Kann die Berufungsbegründungsfrist verlängert werden?",["Ja, auf Antrag durch den Vorsitzenden","Nein, sie ist eine Notfrist","Nur mit Zustimmung des Gegners um 6 Monate","Nur durch das Berufungsgericht nach mündlicher Verhandlung"],"§ 520 Abs. 2 S. 2, 3 ZPO: Ohne Einwilligung des Gegners bis zu einem Monat, wenn kein Verzug entsteht oder erhebliche Gründe vorliegen."],
+["F","Ein Urteil wird am Montag, 10.08. zugestellt. Wird dieser Tag bei der Fristberechnung mitgezählt?",["Nein, der Tag des Ereignisses wird nicht mitgerechnet","Ja, immer","Nur wenn die Zustellung vor 12 Uhr erfolgte","Nur bei Wochenfristen"],"§ 222 Abs. 1 ZPO i. V. m. § 187 Abs. 1 BGB (Ereignisfrist)."],
+["F","Ein Urteil wird am 31.01. zugestellt. Wann endet die einmonatige Berufungsfrist (kein Wochenende/Feiertag)?",["Am letzten Tag des Februars","Am 02. oder 03.03.","Am 28.02. – auch im Schaltjahr","Am 01.03."],"§ 188 Abs. 3 BGB: Fehlt im letzten Monat der entsprechende Tag, endet die Frist mit dem letzten Tag dieses Monats (28. bzw. im Schaltjahr 29.02.)."],
+["F","Das rechnerische Fristende fällt auf einen Samstag. Wann endet die Frist?",["Mit Ablauf des nächsten Werktags","Am Freitag davor","Am Samstag um 24 Uhr","Am Sonntag um 24 Uhr"],"§ 222 Abs. 2 ZPO: Sonntag, allgemeiner Feiertag oder Samstag → Ablauf des nächsten Werktags."],
+["F","Eine 2-Wochen-Frist beginnt durch Zustellung am Dienstag. An welchem Wochentag endet sie?",["Dienstag in zwei Wochen","Montag in zwei Wochen","Mittwoch in zwei Wochen","Freitag in zwei Wochen"],"§ 188 Abs. 2 BGB: Wochenfristen enden mit Ablauf des Tages, der durch seine Benennung dem Ereignistag entspricht."],
+["F","Binnen welcher Frist ist die Wiedereinsetzung in den vorigen Stand zu beantragen (Regelfall)?",["2 Wochen nach Behebung des Hindernisses","1 Monat nach Fristablauf","1 Woche nach Behebung des Hindernisses","6 Monate nach Fristablauf"],"§ 234 Abs. 1 ZPO. Bei Versäumung einer Begründungsfrist beträgt sie 1 Monat; nach 1 Jahr ab Ende der versäumten Frist ist sie ausgeschlossen (§ 234 Abs. 3)."],
+["F","Wann wird Wiedereinsetzung gewährt?",["Wenn die Partei ohne ihr Verschulden verhindert war, die Frist einzuhalten","Immer, wenn die Frist um weniger als einen Tag versäumt wurde","Wenn der Gegner zustimmt","Wenn der Anwalt die Frist schuldhaft versäumt hat"],"§ 233 ZPO. Ein Verschulden des Anwalts wird der Partei zugerechnet (§ 85 Abs. 2 ZPO) – darum ist die Fristenkontrolle in der Kanzlei so wichtig."],
+["F","Im schriftlichen Vorverfahren: Wie lang ist die Frist zur Anzeige der Verteidigungsbereitschaft?",["2 Wochen ab Zustellung der Klage (Notfrist)","1 Monat ab Zustellung der Klage","1 Woche ab Zustellung der Klage","3 Wochen ab Eingang der Klage"],"§ 276 Abs. 1 S. 1 ZPO. Für die Klageerwiderung gibt es eine weitere Frist von mindestens 2 Wochen."],
+["F","Wie lang ist die Ladungsfrist im Anwaltsprozess mindestens?",["1 Woche","3 Tage","2 Wochen","1 Monat"],"§ 217 ZPO: Anwaltsprozess mindestens 1 Woche, sonst mindestens 3 Tage."],
+["F","Wozu dient eine Vorfrist im Fristenkalender?",["Damit vor Ablauf der Hauptfrist genug Zeit zur Bearbeitung bleibt","Sie ersetzt die Hauptfrist","Sie verlängert die gesetzliche Frist","Sie muss dem Gericht mitgeteilt werden"],"Üblich ist eine Vorfrist von ca. 1 Woche, besonders bei Begründungsfristen. Die Hauptfrist bleibt trotzdem eingetragen."],
+["F","Wann darf eine Frist im Fristenkalender gestrichen werden?",["Erst wenn die fristwahrende Handlung tatsächlich erledigt ist (z. B. Schriftsatz nachweislich versandt)","Sobald der Anwalt den Schriftsatz diktiert hat","Wenn die Akte dem Anwalt vorgelegt wurde","Am Tag des Fristablaufs automatisch"],"Nach der Rechtsprechung des BGH darf erst gestrichen werden, wenn die Handlung erledigt und kontrolliert ist (z. B. beA-Versandbestätigung)."],
+["F","Welche Frist gilt für die Erklärung des Drittschuldners nach Zustellung eines Pfändungsbeschlusses?",["2 Wochen","1 Monat","1 Woche","3 Tage"],"§ 840 Abs. 1 ZPO."],
+// MAHNVERFAHREN
+["M","Welche Ansprüche können im Mahnverfahren geltend gemacht werden?",["Nur Ansprüche auf Zahlung einer bestimmten Geldsumme in Euro","Alle Ansprüche aus Verträgen","Herausgabe- und Zahlungsansprüche","Ansprüche auf Räumung von Wohnraum"],"§ 688 Abs. 1 ZPO."],
+["M","Welches Gericht ist für den Mahnbescheid zuständig?",["Das Amtsgericht am allgemeinen Gerichtsstand des Antragstellers","Das Amtsgericht am Wohnsitz des Antragsgegners","Immer das Landgericht","Das Gericht am Erfüllungsort"],"§ 689 Abs. 2 ZPO – ausschließlich. Die Länder haben zentrale Mahngerichte eingerichtet; für Niedersachsen ist es das AG Uelzen."],
+["M","Wer bearbeitet das Mahnverfahren beim Gericht?",["Der Rechtspfleger","Der Richter","Der Gerichtsvollzieher","Der Urkundsbeamte der Geschäftsstelle"],"§ 20 Nr. 1 RPflG."],
+["M","In welcher Form muss ein Rechtsanwalt den Mahnantrag stellen?",["Nur in maschinell lesbarer (elektronischer) Form","Schriftlich auf dem amtlichen Papiervordruck","Mündlich zu Protokoll der Geschäftsstelle","Per einfacher E-Mail"],"§ 690 Abs. 3 S. 2 ZPO."],
+["M","Prüft das Mahngericht, ob der Anspruch tatsächlich besteht?",["Nein, es findet keine Schlüssigkeitsprüfung statt","Ja, es prüft die Schlüssigkeit wie bei einer Klage","Ja, es hört den Antragsgegner vorher an","Nur bei Beträgen über 5.000 €"],"§ 692 Abs. 1 Nr. 2 ZPO: Der Mahnbescheid enthält den Hinweis, dass das Gericht nicht geprüft hat, ob der Anspruch zusteht."],
+["M","Bis wann kann der Antragsgegner Widerspruch gegen den Mahnbescheid einlegen?",["Grundsätzlich 2 Wochen, aber auch später, solange der Vollstreckungsbescheid nicht verfügt ist","Nur innerhalb von 2 Wochen, danach nie mehr","Innerhalb eines Monats","Bis zur Zustellung des Vollstreckungsbescheids"],"§ 692 Abs. 1 Nr. 3 und § 694 Abs. 1 ZPO. Die Widerspruchsfrist ist keine Notfrist."],
+["M","Wann darf der Antrag auf Erlass des Vollstreckungsbescheids frühestens gestellt werden?",["Nach Ablauf der Widerspruchsfrist","Sofort mit dem Mahnantrag","Nach Ablauf eines Monats","Erst nach 6 Monaten"],"§ 699 Abs. 1 S. 2 ZPO."],
+["M","Was passiert, wenn der Antrag auf Vollstreckungsbescheid nicht binnen 6 Monaten seit Zustellung des Mahnbescheids gestellt wird?",["Die Wirkung des Mahnbescheids entfällt","Der Vollstreckungsbescheid wird von Amts wegen erlassen","Die Sache wird automatisch an das Streitgericht abgegeben","Nichts, es gibt keine Frist"],"§ 701 ZPO."],
+["M","Welche Frist gilt für den Einspruch gegen den Vollstreckungsbescheid?",["2 Wochen ab Zustellung (Notfrist)","1 Monat ab Zustellung","Keine – bis zur Vollstreckung","1 Woche ab Zustellung"],"§ 700 Abs. 1 i. V. m. § 339 ZPO: Der VB steht einem Versäumnisurteil gleich."],
+["M","Was passiert nach einem rechtzeitigen Widerspruch gegen den Mahnbescheid?",["Das Verfahren wird nur auf Antrag einer Partei an das Streitgericht abgegeben","Das Verfahren wird von Amts wegen abgegeben","Das Mahngericht entscheidet durch Urteil","Der Antragsteller muss neu klagen, das Mahnverfahren ist erledigt"],"§ 696 Abs. 1 ZPO. Den Abgabeantrag stellt man meist schon im Mahnantrag."],
+["M","Was passiert nach einem Einspruch gegen den Vollstreckungsbescheid?",["Abgabe an das Streitgericht von Amts wegen","Abgabe nur auf Antrag","Das Mahngericht entscheidet erneut","Der Vollstreckungsbescheid wird automatisch aufgehoben"],"§ 700 Abs. 3 ZPO."],
+["M","Dem Vollstreckungsbescheid steht gleich …",["ein für vorläufig vollstreckbar erklärtes Versäumnisurteil","ein rechtskräftiges streitiges Urteil","ein Prozessvergleich","eine notarielle Urkunde"],"§ 700 Abs. 1 ZPO."],
+["M","Wann ist das Mahnverfahren NICHT statthaft?",["Wenn der Anspruch von einer noch nicht erbrachten Gegenleistung abhängt","Wenn der Betrag über 5.000 € liegt","Wenn der Antragsgegner Kaufmann ist","Wenn der Anspruch aus einem Kaufvertrag stammt"],"§ 688 Abs. 2 Nr. 2 ZPO. Ebenso unstatthaft z. B. bei öffentlicher Zustellung (Nr. 3)."],
+["M","Wie wirkt sich die Zustellung des Mahnbescheids auf die Verjährung aus?",["Sie hemmt die Verjährung","Die Verjährung beginnt neu","Keine Auswirkung","Die Verjährung endet sofort"],"§ 204 Abs. 1 Nr. 3 BGB."],
+["M","Kann der Antragsgegner nur gegen einen Teil des Mahnbescheids Widerspruch einlegen?",["Ja, ein Teilwiderspruch ist möglich","Nein, nur gegen den ganzen Anspruch","Nur gegen die Zinsen","Nur mit Zustimmung des Antragstellers"],"§ 694 Abs. 1 ZPO: „ganz oder teilweise“."],
+["M","Nach Abgabe an das Streitgericht fordert die Geschäftsstelle den Antragsteller auf, den Anspruch zu begründen. Binnen welcher Frist?",["2 Wochen","1 Monat","1 Woche","3 Monate"],"§ 697 Abs. 1 ZPO."],
+["M","Welcher Titel entsteht am Ende eines Mahnverfahrens ohne Widerspruch?",["Der Vollstreckungsbescheid","Der Mahnbescheid","Ein Versäumnisurteil","Ein Kostenfestsetzungsbeschluss"],"Der VB ist Vollstreckungstitel (§ 794 Abs. 1 Nr. 4 ZPO). Der Mahnbescheid selbst ist KEIN Titel."],
+// ZWANGSVOLLSTRECKUNG
+["Z","Was sind die allgemeinen Voraussetzungen der Zwangsvollstreckung?",["Titel, Klausel, Zustellung","Titel, Mahnung, Fristsetzung","Klage, Urteil, Rechtskraft","Antrag, Vorschuss, Termin"],"Vollstreckbare Ausfertigung (§§ 724, 725 ZPO) und Zustellung des Titels (§ 750 ZPO)."],
+["Z","Wer erteilt die einfache Vollstreckungsklausel?",["Der Urkundsbeamte der Geschäftsstelle","Der Gerichtsvollzieher","Der Richter","Der Rechtspfleger in jedem Fall"],"§ 724 Abs. 2 ZPO. Qualifizierte Klauseln (z. B. Rechtsnachfolge) erteilt der Rechtspfleger."],
+["Z","Braucht ein Vollstreckungsbescheid eine Vollstreckungsklausel?",["Nur bei Rechtsnachfolge auf Gläubiger- oder Schuldnerseite","Ja, immer","Nein, nie","Nur bei Beträgen über 750 €"],"§ 796 Abs. 1 ZPO."],
+["Z","Wer ist für die Pfändung beweglicher Sachen zuständig?",["Der Gerichtsvollzieher","Das Vollstreckungsgericht","Das Prozessgericht","Das Grundbuchamt"],"§ 808 ZPO: Pfändung durch Inbesitznahme, bei Belassen beim Schuldner durch Siegel (Pfandsiegel)."],
+["Z","Wie wird eine Geldforderung (z. B. Lohn, Bankguthaben) gepfändet?",["Durch Pfändungs- und Überweisungsbeschluss des Vollstreckungsgerichts","Durch den Gerichtsvollzieher mit Pfandsiegel","Durch Eintragung im Grundbuch","Durch Mahnung an den Arbeitgeber"],"§§ 828, 829, 835 ZPO. Vollstreckungsgericht ist das Amtsgericht."],
+["Z","Wann wird die Pfändung einer Geldforderung wirksam?",["Mit Zustellung des Beschlusses an den Drittschuldner","Mit Erlass des Beschlusses","Mit Zustellung an den Schuldner","Mit Zahlung durch den Drittschuldner"],"§ 829 Abs. 3 ZPO."],
+["Z","Wie lange wirkt eine Vorpfändung?",["1 Monat – die Pfändung muss innerhalb dieser Zeit bewirkt werden","2 Wochen","3 Monate","Unbegrenzt"],"§ 845 Abs. 2 ZPO."],
+["Z","Ab welchem Betrag darf eine Zwangssicherungshypothek eingetragen werden?",["Für einen Betrag von mehr als 750 €","Ab 500 €","Ab 1.000 €","Ab jedem Betrag"],"§ 866 Abs. 3 ZPO."],
+["Z","Welche Arten der Vollstreckung in ein Grundstück gibt es?",["Zwangshypothek, Zwangsversteigerung, Zwangsverwaltung","Pfandsiegel, Versteigerung, Räumung","Vorpfändung, Pfändung, Überweisung","Nur die Zwangsversteigerung"],"§ 866 Abs. 1 ZPO."],
+["Z","Der Gerichtsvollzieher setzt vor der Vermögensauskunft eine Zahlungsfrist. Wie lang?",["2 Wochen","1 Monat","1 Woche","3 Tage"],"§ 802f Abs. 1 ZPO."],
+["Z","Der Schuldner erscheint unentschuldigt nicht zum Termin zur Abgabe der Vermögensauskunft. Was kann der Gläubiger beantragen?",["Erlass eines Haftbefehls","Ein Versäumnisurteil","Eine Vorpfändung","Eine Zwangshypothek"],"§ 802g Abs. 1 ZPO."],
+["Z","Der Gerichtsvollzieher pfändet den einzigen Kühlschrank des Schuldners. Welcher Rechtsbehelf?",["Erinnerung nach § 766 ZPO","Vollstreckungsabwehrklage nach § 767 ZPO","Drittwiderspruchsklage nach § 771 ZPO","Berufung"],"Die Erinnerung richtet sich gegen die Art und Weise der Vollstreckung (hier: unpfändbare Sache, § 811 ZPO)."],
+["Z","Der Schuldner hat nach dem Urteil die gesamte Schuld bezahlt, der Gläubiger vollstreckt trotzdem. Welcher Rechtsbehelf?",["Vollstreckungsabwehrklage nach § 767 ZPO","Erinnerung nach § 766 ZPO","Drittwiderspruchsklage nach § 771 ZPO","Einspruch nach § 339 ZPO"],"Mit § 767 macht der Schuldner materielle Einwendungen gegen den titulierten Anspruch geltend, die nach der letzten mündlichen Verhandlung entstanden sind."],
+["Z","Beim Schuldner wird ein Fernseher gepfändet, der in Wahrheit seinem Bruder gehört. Was kann der Bruder tun?",["Drittwiderspruchsklage nach § 771 ZPO erheben","Erinnerung nach § 766 ZPO einlegen","Vollstreckungsabwehrklage nach § 767 ZPO erheben","Nichts"],"§ 771 ZPO: Ein Dritter, dem ein die Veräußerung hinderndes Recht (z. B. Eigentum) zusteht."],
+["Z","Wie wird eine unvertretbare Handlung (z. B. Auskunft erteilen) vollstreckt?",["Durch Zwangsgeld oder Zwangshaft","Durch Ersatzvornahme","Durch Ordnungsgeld","Durch den Gerichtsvollzieher mit Pfandsiegel"],"§ 888 ZPO."],
+["Z","Wie wird eine vertretbare Handlung (z. B. Mauer abreißen) vollstreckt?",["Gläubiger wird ermächtigt, sie auf Kosten des Schuldners vornehmen zu lassen","Durch Zwangshaft","Durch Ordnungsgeld","Durch Vermögensauskunft"],"§ 887 ZPO (Ersatzvornahme)."],
+["Z","Wie wird eine Unterlassungspflicht vollstreckt?",["Durch Ordnungsgeld oder Ordnungshaft nach vorheriger Androhung","Durch Ersatzvornahme","Durch Zwangshypothek","Durch Pfändung"],"§ 890 ZPO."],
+["Z","Was ist KEIN Vollstreckungstitel?",["Der Mahnbescheid","Der Vollstreckungsbescheid","Der Prozessvergleich","Die notarielle Urkunde mit Unterwerfungserklärung"],"Titel sind Endurteile (§ 704) und die Titel aus § 794 ZPO (u. a. Vergleich Nr. 1, KFB Nr. 2, VB Nr. 4, Urkunde Nr. 5)."],
+["Z","Welche Urteile sind OHNE Sicherheitsleistung vorläufig vollstreckbar?",["z. B. Anerkenntnis- und Versäumnisurteile","Alle Urteile über 1.250 €","Nur rechtskräftige Urteile","Keine – es ist immer Sicherheit nötig"],"§ 708 Nr. 1, 2 ZPO. Andere Urteile oft nur gegen Sicherheitsleistung (§ 709 ZPO)."],
+["Z","Wie kann eine gepfändete Forderung dem Gläubiger überwiesen werden?",["Zur Einziehung oder an Zahlungs statt zum Nennwert","Nur an Zahlungs statt","Nur durch Versteigerung","Durch Eintragung ins Schuldnerverzeichnis"],"§ 835 Abs. 1 ZPO. In der Praxis üblich: Überweisung zur Einziehung."],
+["Z","Wer ist der „Drittschuldner“?",["Der Schuldner des Schuldners, z. B. Arbeitgeber oder Bank","Ein Bürge des Schuldners","Ein weiterer Gläubiger","Der Gerichtsvollzieher"],"Ihm wird verboten, an den Schuldner zu zahlen (Arrestatorium, § 829 Abs. 1 ZPO)."],
+// KOSTEN
+["K","Welche Verfahrensgebühr entsteht im erstinstanzlichen Klageverfahren?",["1,3 (Nr. 3100 VV RVG)","1,0","1,2","1,6"],"Nr. 3100 VV RVG."],
+["K","Wie hoch ist die Terminsgebühr in der ersten Instanz?",["1,2 (Nr. 3104 VV RVG)","1,3","1,0","0,5"],"Nr. 3104 VV RVG."],
+["K","Einigungsgebühr bei außergerichtlicher Einigung (nicht anhängig)?",["1,5 (Nr. 1000 VV RVG)","1,0","1,3","2,0"],"Ist ein gerichtliches Verfahren in erster Instanz anhängig: 1,0 (Nr. 1003 VV RVG)."],
+["K","Einigungsgebühr, wenn ein Verfahren in erster Instanz anhängig ist?",["1,0 (Nr. 1003 VV RVG)","1,5","1,3","0,8"],"Nr. 1003 VV RVG."],
+["K","Welchen Rahmen hat die Geschäftsgebühr für außergerichtliche Vertretung?",["0,5 bis 2,5 – mehr als 1,3 nur bei umfangreicher oder schwieriger Tätigkeit","0,3 bis 1,3","1,0 bis 3,0 – Regelgebühr 2,0","fest 1,3"],"Nr. 2300 VV RVG („Schwellengebühr“ 1,3)."],
+["K","Wie wird die Geschäftsgebühr auf die Verfahrensgebühr angerechnet?",["Zur Hälfte, höchstens mit 0,75","Vollständig","Gar nicht","Zu einem Drittel, höchstens 0,5"],"Vorbemerkung 3 Abs. 4 VV RVG."],
+["K","Der Anwalt vertritt drei Auftraggeber in derselben Angelegenheit. Wie erhöht sich die Verfahrensgebühr?",["Um 0,6 (je weiterer Auftraggeber 0,3)","Um 0,9","Um 0,3 insgesamt","Gar nicht"],"Nr. 1008 VV RVG: je weiteren Auftraggeber 0,3, insgesamt höchstens 2,0."],
+["K","Wie hoch ist die Post- und Telekommunikationspauschale?",["20 % der Gebühren, höchstens 20 €","10 % der Gebühren, höchstens 50 €","Immer 20 €","19 % der Gebühren"],"Nr. 7002 VV RVG. Die Umsatzsteuer kommt nach Nr. 7008 VV RVG dazu."],
+["K","Welche Gebühr erhält der Anwalt des Antragstellers für den Mahnantrag?",["1,0 (Nr. 3305 VV RVG)","1,3","0,5","0,8"],"Nr. 3305 VV RVG."],
+["K","Welche Gebühr erhält der Anwalt für den Antrag auf Erlass des Vollstreckungsbescheids?",["0,5 (Nr. 3308 VV RVG)","1,0","0,3","1,3"],"Nr. 3308 VV RVG."],
+["K","Welche Gebühr erhält der Anwalt des Antragsgegners für den Widerspruch gegen den Mahnbescheid?",["0,5 (Nr. 3307 VV RVG)","1,0","1,3","0,3"],"Nr. 3307 VV RVG."],
+["K","Wie hoch ist die Verfahrensgebühr im Berufungsverfahren?",["1,6 (Nr. 3200 VV RVG)","1,3","2,0","1,2"],"Nr. 3200 VV RVG."],
+["K","Der Auftrag endet, bevor die Klage eingereicht wurde. Welche Verfahrensgebühr entsteht?",["0,8 (Nr. 3101 VV RVG)","1,3","0,5","Keine"],"Nr. 3101 Nr. 1 VV RVG (vorzeitige Beendigung)."],
+["K","Wer trägt grundsätzlich die Kosten des Rechtsstreits?",["Die unterliegende Partei","Jede Partei ihre eigenen","Immer der Kläger","Die Staatskasse"],"§ 91 Abs. 1 ZPO. Bei teilweisem Obsiegen: Kostenteilung nach § 92 ZPO."],
+["K","Der Beklagte erkennt sofort an und hat keinen Anlass zur Klage gegeben. Wer trägt die Kosten?",["Der Kläger","Der Beklagte","Beide je zur Hälfte","Die Staatskasse"],"§ 93 ZPO."],
+["K","Wer erlässt den Kostenfestsetzungsbeschluss?",["Der Rechtspfleger des Gerichts des ersten Rechtszugs","Der Richter","Der Gerichtsvollzieher","Die Rechtsanwaltskammer"],"§§ 103, 104 ZPO, § 21 RPflG. Der KFB ist Vollstreckungstitel (§ 794 Abs. 1 Nr. 2 ZPO)."],
+["K","Wie viele Gerichtsgebühren fallen für ein Klageverfahren 1. Instanz grundsätzlich an?",["3,0 (Nr. 1210 KV GKG)","1,0","2,0","1,3"],"Bei Klagerücknahme, Anerkenntnis oder Vergleich kann sie sich auf 1,0 ermäßigen (Nr. 1211 KV GKG)."],
+["K","Welche Form braucht eine Vergütungsvereinbarung?",["Textform","Notarielle Beurkundung","Mündlich genügt","Schriftform mit Unterschrift beider Parteien und Notar"],"§ 3a Abs. 1 RVG."],
+["K","Wonach richten sich die Gebühren in Zivilsachen grundsätzlich?",["Nach dem Gegenstandswert","Nach dem Zeitaufwand","Nach der Seitenzahl der Schriftsätze","Nach dem Einkommen des Mandanten"],"§ 2 Abs. 1 RVG; die Beträge stehen in der Tabelle (Anlage 2 zum RVG, § 13 RVG)."],
+// BGB & KAUFVERTRAG
+["B","Welche Pflichten hat der Käufer?",["Kaufpreis zahlen und die Sache abnehmen","Nur den Kaufpreis zahlen","Die Sache übergeben und übereignen","Die Sache mangelfrei verschaffen"],"§ 433 Abs. 2 BGB."],
+["B","Welche Pflichten hat der Verkäufer?",["Die Sache übergeben, das Eigentum verschaffen, frei von Mängeln","Nur die Sache übergeben","Kaufpreis zahlen","Die Sache abnehmen"],"§ 433 Abs. 1 BGB."],
+["B","Was ist eine verspätete Annahme eines Angebots?",["Ein neues Angebot","Eine wirksame Annahme","Bedeutungslos","Eine Anfechtung"],"§ 150 Abs. 1 BGB."],
+["B","Eine Annahme mit Änderungen gilt als …",["Ablehnung verbunden mit einem neuen Angebot","Wirksame Annahme","Rücktritt","Widerruf"],"§ 150 Abs. 2 BGB."],
+["B","Ein 6-Jähriger kauft ein Spielzeug für 5 €. Der Vertrag ist …",["nichtig, weil er geschäftsunfähig ist","wirksam (Taschengeldparagraph)","schwebend unwirksam","anfechtbar"],"§§ 104 Nr. 1, 105 Abs. 1 BGB. Der Taschengeldparagraph (§ 110) gilt erst für beschränkt Geschäftsfähige (ab 7 Jahren)."],
+["B","Ein 15-Jähriger kauft von seinem Taschengeld ein Videospiel und bezahlt sofort. Der Vertrag ist …",["wirksam","nichtig","schwebend unwirksam bis zur Volljährigkeit","immer anfechtbar"],"§ 110 BGB (Taschengeldparagraph)."],
+["B","Die gekaufte Sache ist mangelhaft. Was muss der Käufer grundsätzlich zuerst verlangen?",["Nacherfüllung","Rücktritt","Minderung","Schadensersatz statt der Leistung"],"§§ 437 Nr. 1, 439 BGB. Rücktritt und Minderung setzen grundsätzlich eine erfolglose Frist zur Nacherfüllung voraus."],
+["B","Wer wählt bei der Nacherfüllung zwischen Beseitigung des Mangels und Lieferung einer neuen Sache?",["Der Käufer","Der Verkäufer","Das Gericht","Der Hersteller"],"§ 439 Abs. 1 BGB. Der Verkäufer kann die gewählte Art nur bei unverhältnismäßigen Kosten verweigern (§ 439 Abs. 4)."],
+["B","Kann der Käufer bei einem unerheblichen Mangel zurücktreten?",["Nein, dann ist der Rücktritt ausgeschlossen","Ja, immer","Nur bei Verbrauchsgüterkauf","Nur innerhalb von 14 Tagen"],"§ 323 Abs. 5 S. 2 BGB. Minderung bleibt möglich (§ 441 Abs. 1 S. 2)."],
+["B","Wann kommt der Schuldner grundsätzlich in Verzug?",["Wenn er auf eine Mahnung nach Fälligkeit nicht leistet","Sofort mit Vertragsschluss","Erst mit Klageerhebung","Erst nach dem Vollstreckungsbescheid"],"§ 286 Abs. 1 BGB. Der Mahnung stehen Klage und Mahnbescheid gleich."],
+["B","Wann ist eine Mahnung entbehrlich?",["Wenn für die Leistung eine Zeit nach dem Kalender bestimmt ist","Nie","Wenn der Betrag unter 100 € liegt","Wenn der Gläubiger Kaufmann ist"],"§ 286 Abs. 2 Nr. 1 BGB, z. B. „Zahlung bis 15.03.“."],
+["B","Wann kommt der Schuldner einer Entgeltforderung spätestens auch ohne Mahnung in Verzug?",["30 Tage nach Fälligkeit und Zugang der Rechnung","14 Tage nach Rechnungsdatum","60 Tage nach Lieferung","Nie ohne Mahnung"],"§ 286 Abs. 3 BGB. Gegenüber Verbrauchern nur, wenn in der Rechnung darauf hingewiesen wurde."],
+["B","Wie hoch ist der Verzugszins, wenn ein Verbraucher beteiligt ist?",["5 Prozentpunkte über dem Basiszinssatz","9 Prozentpunkte über dem Basiszinssatz","5 % fest","Basiszinssatz"],"§ 288 Abs. 1 BGB."],
+["B","Wie hoch ist der Verzugszins bei Entgeltforderungen, wenn kein Verbraucher beteiligt ist?",["9 Prozentpunkte über dem Basiszinssatz","5 Prozentpunkte über dem Basiszinssatz","12 % fest","8 Prozentpunkte über dem Basiszinssatz"],"§ 288 Abs. 2 BGB. Zusätzlich: Pauschale von 40 € (§ 288 Abs. 5 BGB)."],
+["B","Wie lang ist die Widerrufsfrist bei Fernabsatzverträgen grundsätzlich?",["14 Tage","1 Monat","7 Tage","2 Wochen ab Vertragsschluss in jedem Fall, auch ohne Belehrung"],"§ 355 Abs. 2 BGB. Ohne ordnungsgemäße Belehrung beginnt sie nicht (Höchstfrist 12 Monate und 14 Tage, § 356 Abs. 3)."],
+["B","Welche Form braucht ein Grundstückskaufvertrag?",["Notarielle Beurkundung","Schriftform","Textform","Keine"],"§ 311b Abs. 1 BGB."],
+["B","Beim Verbrauchsgüterkauf zeigt sich ein Mangel innerhalb von … nach Gefahrübergang – dann wird vermutet, dass er schon bei Übergabe vorlag.",["1 Jahr","6 Monaten","2 Jahren","30 Tagen"],"§ 477 Abs. 1 BGB (seit 2022 ein Jahr, vorher 6 Monate)."],
+["B","Wie wird das Eigentum an einer beweglichen Sache übertragen?",["Durch Einigung und Übergabe","Durch den Kaufvertrag allein","Durch Zahlung des Kaufpreises","Durch Eintragung im Grundbuch"],"§ 929 S. 1 BGB. Kaufvertrag (Verpflichtung) und Übereignung (Verfügung) sind getrennt – Abstraktionsprinzip."],
+["B","Der Käufer nimmt die ordnungsgemäß angebotene Ware nicht ab. Wie nennt man das?",["Annahmeverzug (Gläubigerverzug)","Schuldnerverzug","Unmöglichkeit","Schlechtleistung"],"§ 293 BGB."],
+["B","Innerhalb welcher Frist muss wegen arglistiger Täuschung angefochten werden?",["1 Jahr ab Entdeckung der Täuschung","Unverzüglich","2 Wochen","3 Jahre"],"§ 124 Abs. 1 BGB. Bei Irrtum dagegen: unverzüglich (§ 121 BGB)."],
+// VERJÄHRUNG
+["V","Wie lang ist die regelmäßige Verjährungsfrist?",["3 Jahre","2 Jahre","5 Jahre","30 Jahre"],"§ 195 BGB."],
+["V","Wann beginnt die regelmäßige Verjährungsfrist?",["Mit dem Schluss des Jahres, in dem der Anspruch entstanden ist und der Gläubiger Kenntnis erlangt hat","Am Tag der Entstehung des Anspruchs","Mit Zugang der Rechnung","Am 1. Januar des Entstehungsjahres"],"§ 199 Abs. 1 BGB (Ultimoverjährung)."],
+["V","Ein Kaufpreisanspruch entsteht am 15.03.2026 (Kenntnis liegt vor). Wann tritt Verjährung ein?",["Mit Ablauf des 31.12.2029","Mit Ablauf des 15.03.2029","Mit Ablauf des 31.12.2028","Mit Ablauf des 31.12.2026"],"Beginn: Schluss von 2026 (31.12.2026) + 3 Jahre → Ablauf 31.12.2029."],
+["V","In welcher Frist verjähren rechtskräftig festgestellte Ansprüche (z. B. aus Urteil)?",["30 Jahre","3 Jahre","10 Jahre","Nie"],"§ 197 Abs. 1 Nr. 3 BGB."],
+["V","Wann verjähren Mängelansprüche beim Kauf einer beweglichen Sache?",["2 Jahre ab Ablieferung","3 Jahre ab Jahresende","1 Jahr ab Kauf","5 Jahre ab Übergabe"],"§ 438 Abs. 1 Nr. 3, Abs. 2 BGB. Bei Bauwerken: 5 Jahre (§ 438 Abs. 1 Nr. 2)."],
+["V","Was ist der Unterschied zwischen Hemmung und Neubeginn?",["Hemmung: der Zeitraum wird nicht eingerechnet; Neubeginn: die Frist beginnt von vorn","Es gibt keinen Unterschied","Hemmung: Frist beginnt neu; Neubeginn: Frist ruht","Hemmung gibt es nur bei Titeln"],"§ 209 BGB (Hemmung) und § 212 BGB (Neubeginn)."],
+["V","Der Schuldner leistet eine Abschlagszahlung. Was passiert mit der Verjährung?",["Sie beginnt neu (Anerkenntnis)","Sie wird gehemmt","Keine Auswirkung","Der Anspruch ist verjährt"],"§ 212 Abs. 1 Nr. 1 BGB: Anerkenntnis durch Abschlagszahlung, Zinszahlung, Sicherheitsleistung."],
+["V","Wie wirkt die Erhebung einer Klage auf die Verjährung?",["Sie hemmt die Verjährung","Die Verjährung beginnt neu","Sie verlängert die Frist auf 30 Jahre","Keine Wirkung"],"§ 204 Abs. 1 Nr. 1 BGB."],
+["V","Wann endet die Hemmung durch Rechtsverfolgung (z. B. Klage)?",["6 Monate nach rechtskräftiger Entscheidung oder anderweitiger Beendigung des Verfahrens","Sofort mit Urteilsverkündung","1 Jahr nach Klageerhebung","3 Monate nach Klagezustellung"],"§ 204 Abs. 2 S. 1 BGB."],
+["V","Schweben zwischen den Parteien Verhandlungen über den Anspruch, dann …",["ist die Verjährung gehemmt; sie tritt frühestens 3 Monate nach Ende der Hemmung ein","beginnt die Verjährung neu","ist der Anspruch unverjährbar","läuft die Verjährung normal weiter"],"§ 203 BGB."],
+["V","Beachtet das Gericht die Verjährung von Amts wegen?",["Nein, der Schuldner muss die Einrede der Verjährung erheben","Ja, immer","Nur im Mahnverfahren","Nur bei Verbrauchern"],"§ 214 Abs. 1 BGB: Leistungsverweigerungsrecht = Einrede."],
+["V","Welche Höchstfrist gilt für sonstige Ansprüche, wenn der Gläubiger keine Kenntnis hat?",["10 Jahre ab Entstehung","3 Jahre","30 Jahre","Keine"],"§ 199 Abs. 4 BGB."],
+// ZIVILPROZESS & GERICHTE
+["P","Bis zu welchem Streitwert ist das Amtsgericht in Zivilsachen zuständig (Verfahren seit 01.01.2026)?",["Bis 10.000 €","Bis 5.000 €","Bis 7.500 €","Bis 15.000 €"],"§ 23 Nr. 1 GVG n. F. – die Grenze wurde zum 01.01.2026 von 5.000 € auf 10.000 € angehoben."],
+["P","Welches Gericht ist für Streitigkeiten aus einem Wohnraummietverhältnis zuständig?",["Das Amtsgericht, unabhängig vom Streitwert","Das Landgericht ab 10.000 €","Immer das Landgericht","Das Oberlandesgericht"],"§ 23 Nr. 2 a GVG (ausschließlich, § 29a ZPO für den Ort)."],
+["P","Wo besteht Anwaltszwang?",["Vor den Landgerichten, Oberlandesgerichten und dem BGH","Vor allen Gerichten","Nur vor dem BGH","Vor dem Amtsgericht ab 1.000 €"],"§ 78 Abs. 1 ZPO. Vor dem Amtsgericht grundsätzlich nicht (Ausnahme u. a. bestimmte Familiensachen)."],
+["P","Welches Gericht entscheidet über die Berufung gegen ein Urteil des Amtsgerichts (Zivilsache)?",["Das Landgericht","Das Oberlandesgericht","Der BGH","Ein anderes Amtsgericht"],"§ 72 Abs. 1 GVG. Gegen LG-Urteile 1. Instanz: OLG (§ 119 Abs. 1 Nr. 2 GVG)."],
+["P","Wann ist die Berufung (ohne Zulassung) zulässig – Verfahren seit 01.01.2026?",["Wenn der Wert des Beschwerdegegenstands 1.000 € übersteigt","Wenn der Streitwert 600 € übersteigt","Immer","Nur ab 10.000 €"],"§ 511 Abs. 2 Nr. 1 ZPO – die Grenze wurde von 600 € auf 1.000 € angehoben. Sonst nur bei Zulassung."],
+["P","Wo ist der allgemeine Gerichtsstand einer natürlichen Person?",["An ihrem Wohnsitz","Am Ort des Vertragsschlusses","Am Wohnsitz des Klägers","Am Arbeitsort"],"§§ 12, 13 ZPO."],
+["P","Wo ist der allgemeine Gerichtsstand einer GmbH?",["An ihrem Sitz","Am Wohnsitz des Geschäftsführers","Am Ort jeder Filiale","Am Wohnsitz des Klägers"],"§ 17 Abs. 1 ZPO."],
+["P","Was muss eine Klageschrift zwingend enthalten?",["Parteien, Gericht, Gegenstand und Grund des Anspruchs, bestimmten Antrag","Nur den Namen des Beklagten und den Betrag","Eine Kopie aller Verträge","Den Streitwert und die Gerichtskostenrechnung"],"§ 253 Abs. 2 ZPO."],
+["P","Wann tritt Rechtshängigkeit ein?",["Mit Zustellung der Klage an den Beklagten","Mit Eingang der Klage bei Gericht","Mit dem ersten Termin","Mit Zahlung des Gerichtskostenvorschusses"],"§§ 253 Abs. 1, 261 Abs. 1 ZPO. Mit Eingang bei Gericht ist die Sache nur anhängig."],
+["P","Welche Beweismittel kennt die ZPO? (Merkwort SAPUZ)",["Sachverständige, Augenschein, Parteivernehmung, Urkunden, Zeugen","Schriftsätze, Akten, Protokolle, Urteile, Zeugen","Sachverständige, Anwälte, Polizei, Urkunden, Zeugen","Nur Zeugen und Urkunden"],"§§ 371–455 ZPO."],
+["P","Wie bereitet das Gericht den Haupttermin vor?",["Durch frühen ersten Termin oder schriftliches Vorverfahren","Immer durch Güteverhandlung beim Notar","Durch Mahnverfahren","Durch Beweisaufnahme vor Klagezustellung"],"§ 272 Abs. 2 ZPO."],
+["P","Der Beklagte erscheint nicht zum Termin, der Kläger beantragt ein Versäumnisurteil. Was prüft das Gericht?",["Ob das Klagevorbringen den Antrag rechtfertigt (Schlüssigkeit)","Nichts, es ergeht immer ein VU","Ob der Beklagte zahlungsfähig ist","Ob Zeugen vorhanden sind"],"§ 331 Abs. 1, 2 ZPO: Das tatsächliche Vorbringen des Klägers gilt als zugestanden."],
+["P","Wie müssen Anwälte Schriftsätze bei Gericht einreichen?",["Als elektronisches Dokument (z. B. über das beA)","Per Fax","Per Post im Original","Per normaler E-Mail"],"§ 130d ZPO – Pflicht seit 01.01.2022. Nur bei vorübergehender technischer Störung ist Ersatzeinreichung zulässig."],
+["P","Was ist Prozesskostenhilfe?",["Staatliche Unterstützung der Prozesskosten für Bedürftige bei hinreichender Erfolgsaussicht","Ein Kredit der Rechtsanwaltskammer","Eine Versicherung des Gerichts","Die Erstattung der Kosten durch den Gegner"],"§ 114 ZPO."],
+["P","Wann wird ein Urteil formell rechtskräftig?",["Wenn es mit Rechtsmitteln nicht mehr angefochten werden kann","Mit der Verkündung","Mit der Zustellung","Wenn es vollstreckt wurde"],"§ 705 ZPO."]
+];
+
+// ---------- Speicher ----------
+const KEY="refa_state_v1";
+function hash(s){let h=0;for(let i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))|0}return "q"+(h>>>0).toString(36)}
+Q.forEach(q=>q.id=hash(q[1]));
+function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+let S; try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S) S={q:{},day:"",dayCount:0,goal:20,streak:0,lastGoalDay:"",xp:0,fr:{n:0,ok:0},hist:{}};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function rollDay(){const t=today();if(S.day!==t){S.day=t;S.dayCount=0;save()}}
+function qs(id){return S.q[id]||(S.q[id]={s:0,w:0,c:0,due:0})}
+function mastered(id){const x=S.q[id];return x&&x.s>=3}
+function record(q,ok){
+  rollDay();const x=qs(q.id),now=Date.now();
+  if(ok){x.c++;x.s++;x.due=now+[0,1,3,7,14,30][Math.min(x.s,5)]*864e5}else{x.w++;x.s=0;x.due=now}
+  S.dayCount++;S.xp+=ok?10:2;S.hist[S.day]=(S.hist[S.day]||0)+1;
+  if(S.dayCount===S.goal&&S.lastGoalDay!==S.day){
+    const y=new Date(Date.now()-864e5);const yd=y.getFullYear()+"-"+String(y.getMonth()+1).padStart(2,"0")+"-"+String(y.getDate()).padStart(2,"0");
+    S.streak=S.lastGoalDay===yd?S.streak+1:1;S.lastGoalDay=S.day;toast("🔥 Tagesziel geschafft! Serie: "+S.streak);
+  }
+  save();
+}
+function streakNow(){if(!S.lastGoalDay)return 0;const d=(new Date(today())-new Date(S.lastGoalDay))/864e5;return d<=1?S.streak:0}
+
+// ---------- Helfer ----------
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+function vib(ms){try{NATIVE&&NATIVE.vibrate?NATIVE.vibrate(ms):navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+function catStats(c){const l=Q.filter(q=>!c||q[0]===c);const m=l.filter(q=>mastered(q.id)).length;const seen=l.filter(q=>S.q[q.id]).length;return{n:l.length,m,seen}}
+
+// Auswahl: fällige/falsche zuerst, dann neue, dann Rest
+function pick(cat,n,onlyWrong){
+  let pool=Q.filter(q=>!cat||q[0]===cat);
+  if(onlyWrong) pool=pool.filter(q=>S.q[q.id]&&S.q[q.id].w>0&&S.q[q.id].s<3);
+  const now=Date.now();
+  const due=shuffle(pool.filter(q=>S.q[q.id]&&S.q[q.id].due<=now&&S.q[q.id].s<3)).sort((a,b)=>S.q[b.id].w-S.q[a.id].w);
+  const fresh=shuffle(pool.filter(q=>!S.q[q.id]));
+  const rest=shuffle(pool.filter(q=>!due.includes(q)&&!fresh.includes(q)));
+  return [...due,...fresh,...rest].slice(0,n);
+}
+
+// ---------- Fristen-Trainer (Niedersachsen-Feiertage) ----------
+function easter(y){const a=y%19,b=y/100|0,c=y%100,d=b/4|0,e=b%4,f=(b+8)/25|0,g=(b-f+1)/3|0,h=(19*a+b-d-g+15)%30,i=c/4|0,k=c%4,l=(32+2*e+2*i-h-k)%7,m=(a+11*h+22*l)/451|0,mo=(h+l-7*m+114)/31|0,da=(h+l-7*m+114)%31+1;return new Date(y,mo-1,da)}
+const fmt=d=>String(d.getDate()).padStart(2,"0")+"."+String(d.getMonth()+1).padStart(2,"0")+"."+d.getFullYear();
+const WD=["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"];
+function addD(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x}
+function holiday(d){
+  const y=d.getFullYear(),e=easter(y),key=fmt(d);
+  const fixed={"01.01":"Neujahr","01.05":"Tag der Arbeit","03.10":"Tag der Deutschen Einheit","31.10":"Reformationstag","25.12":"1. Weihnachtstag","26.12":"2. Weihnachtstag"};
+  const k=key.slice(0,5);if(fixed[k])return fixed[k];
+  const mov=[[-2,"Karfreitag"],[1,"Ostermontag"],[39,"Christi Himmelfahrt"],[50,"Pfingstmontag"]];
+  for(const[o,n]of mov)if(fmt(addD(e,o))===key)return n;return null;
+}
+const FT=[
+  {n:"Berufungsfrist",u:"m",v:1,p:"§ 517 ZPO",ev:"Zustellung des vollständigen Urteils"},
+  {n:"Berufungsbegründungsfrist",u:"m",v:2,p:"§ 520 Abs. 2 ZPO",ev:"Zustellung des vollständigen Urteils"},
+  {n:"Revisionsfrist",u:"m",v:1,p:"§ 548 ZPO",ev:"Zustellung des vollständigen Urteils"},
+  {n:"Einspruch gegen Versäumnisurteil",u:"w",v:2,p:"§ 339 ZPO",ev:"Zustellung des Versäumnisurteils"},
+  {n:"Einspruch gegen Vollstreckungsbescheid",u:"w",v:2,p:"§§ 700, 339 ZPO",ev:"Zustellung des Vollstreckungsbescheids"},
+  {n:"Sofortige Beschwerde",u:"w",v:2,p:"§ 569 ZPO",ev:"Zustellung des Beschlusses"},
+  {n:"Anzeige der Verteidigungsbereitschaft",u:"w",v:2,p:"§ 276 ZPO",ev:"Zustellung der Klageschrift"},
+  {n:"Erklärung des Drittschuldners",u:"w",v:2,p:"§ 840 ZPO",ev:"Zustellung des Pfändungsbeschlusses"}
+];
+function calcFrist(start,t){
+  const steps=[];let end;
+  steps.push(`Ereignis: ${t.ev} am ${WD[start.getDay()]}, ${fmt(start)} – dieser Tag zählt nicht mit (§ 187 Abs. 1 BGB).`);
+  if(t.u==="w"){end=addD(start,7*t.v);steps.push(`${t.v} Wochen → gleicher Wochentag: ${WD[end.getDay()]}, ${fmt(end)} (§ 188 Abs. 2 BGB).`)}
+  else{const y=start.getFullYear(),m=start.getMonth()+t.v,last=new Date(y,m+1,0).getDate();
+    if(start.getDate()>last){end=new Date(y,m,last);steps.push(`${t.v} Monat(e) → den ${start.getDate()}. gibt es im Zielmonat nicht → letzter Tag des Monats: ${fmt(end)} (§ 188 Abs. 3 BGB).`)}
+    else{end=new Date(y,m,start.getDate());steps.push(`${t.v} Monat(e) → Tag mit gleicher Zahl: ${WD[end.getDay()]}, ${fmt(end)} (§ 188 Abs. 2 BGB).`)}}
+  let h;while(end.getDay()===0||end.getDay()===6||(h=holiday(end))){
+    const why=end.getDay()===6?"Samstag":end.getDay()===0?"Sonntag":"Feiertag ("+h+")";h=null;
+    const nx=addD(end,1);steps.push(`${fmt(end)} ist ${why} → verschiebt sich auf ${fmt(nx)} (§ 222 Abs. 2 ZPO).`);end=nx}
+  steps.push(`➜ Fristende: ${WD[end.getDay()]}, ${fmt(end)}, 24:00 Uhr.`);
+  return{end,steps};
+}
+function newFrist(){
+  const t=FT[Math.random()*FT.length|0];
+  // bevorzugt knifflige Fälle: Monatsende, Feiertagsnähe
+  let start,tries=0;
+  do{const y=2026+(Math.random()*2|0),m=Math.random()*12|0;
+    const day=Math.random()<.3?[28,29,30,31][Math.random()*4|0]:1+(Math.random()*28|0);
+    start=new Date(y,m,Math.min(day,new Date(y,m+1,0).getDate()));tries++;
+  }while((start.getDay()===0||start.getDay()===6||holiday(start))&&tries<50);
+  return{t,start,res:calcFrist(start,t)};
+}
+
+// ---------- Views ----------
+let view="home",quiz=null,flash=null,frist=null;
+const TABS=[["home","🏠","Start"],["learn","📚","Lernen"],["frist","⏰","Fristen"],["cards","🃏","Karten"],["stats","📊","Statistik"]];
+function nav(){$("#nav").innerHTML=TABS.map(([k,i,l])=>`<button class="${view===k?"on":""}" data-v="${k}"><span class="i">${i}</span>${l}</button>`).join("");
+  document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{view=b.dataset.v;quiz=null;flash=null;render()})}
+function render(){rollDay();nav();({home,learn,frist:fristView,cards,stats,quizV:quizView})[view]();window.scrollTo(0,0)}
+
+function home(){
+  const all=catStats(),pct=Math.round(all.m/all.n*100),dg=Math.min(100,Math.round(S.dayCount/S.goal*100));
+  const wrong=Q.filter(q=>S.q[q.id]&&S.q[q.id].w>0&&S.q[q.id].s<3).length;
+  $("#app").innerHTML=`
+  <div class="row between" style="margin:6px 0 14px"><div><h1>ReFa Trainer</h1><div class="mut small">Abschlussprüfung 2027 · RAK Oldenburg</div></div><div class="tag">🔥 ${streakNow()}</div></div>
+  <div class="card"><div class="row between"><b>Tagesziel</b><span class="mut small">${S.dayCount}/${S.goal} Fragen</span></div><div class="bar" style="margin-top:9px"><i style="width:${dg}%"></i></div></div>
+  <div class="stats" style="margin-top:10px">
+    <div class="stat"><b>${pct}%</b><span class="tiny mut">gemeistert</span></div>
+    <div class="stat"><b>${S.xp}</b><span class="tiny mut">XP</span></div>
+    <div class="stat"><b>${Object.keys(S.q).length}/${Q.length}</b><span class="tiny mut">Fragen gesehen</span></div>
+  </div>
+  <button class="btn full" style="margin-top:14px" id="go">▶ Schnell-Quiz (10 Fragen)</button>
+  <button class="btn ghost full" style="margin-top:9px" id="wr" ${wrong?"":"disabled"}>🔁 Fehler wiederholen (${wrong})</button>
+  <button class="btn ghost full" style="margin-top:9px" id="fr">⏰ Frist berechnen üben</button>
+  <h2>Deine schwächsten Themen</h2>
+  ${Object.keys(CATS).map(c=>{const s=catStats(c);const acc=Q.filter(q=>q[0]===c&&S.q[q.id]).reduce((a,q)=>[a[0]+S.q[q.id].c,a[1]+S.q[q.id].c+S.q[q.id].w],[0,0]);return{c,s,r:acc[1]?acc[0]/acc[1]:-1}}).sort((a,b)=>a.r-b.r).slice(0,3).map(({c,s,r})=>catBtn(c,s,r)).join("")}
+`;
+  $("#go").onclick=()=>startQuiz(null,10);$("#wr").onclick=()=>startQuiz(null,15,true);$("#fr").onclick=()=>{view="frist";render()};
+  bindCats();
+}
+function catBtn(c,s,r){return `<button class="cat" data-c="${c}"><span class="ic">${CATS[c].ic}</span><div style="flex:1"><b>${CATS[c].n}</b><div class="tiny mut">${s.m}/${s.n} gemeistert${r>=0?" · "+Math.round(r*100)+"% richtig":" · noch nicht geübt"}</div><div class="bar" style="margin-top:6px"><i style="width:${s.m/s.n*100}%"></i></div></div><span class="mut">›</span></button>`}
+function bindCats(){document.querySelectorAll(".cat").forEach(b=>b.onclick=()=>startQuiz(b.dataset.c,10))}
+function learn(){
+  $("#app").innerHTML=`<h1 style="margin:6px 0 4px">Lernen</h1><p class="mut small" style="margin-bottom:14px">Wähle ein Thema. Falsch beantwortete Fragen kommen bevorzugt wieder.</p>
+  <button class="cat" data-c=""><span class="ic">🎯</span><div style="flex:1"><b>Alle Themen gemischt</b><div class="tiny mut">${Q.length} Fragen</div></div><span class="mut">›</span></button>
+  ${Object.keys(CATS).map(c=>{const s=catStats(c);const acc=Q.filter(q=>q[0]===c&&S.q[q.id]).reduce((a,q)=>[a[0]+S.q[q.id].c,a[1]+S.q[q.id].c+S.q[q.id].w],[0,0]);return catBtn(c,s,acc[1]?acc[0]/acc[1]:-1)}).join("")}`;
+  bindCats();document.querySelector('.cat[data-c=""]').onclick=()=>startQuiz(null,15);
+}
+function startQuiz(cat,n,onlyWrong){const list=pick(cat,n,onlyWrong);if(!list.length){toast("Keine Fragen offen 🎉");return}
+  quiz={list,i:0,ok:0,cat,ans:null,order:null};view="quizV";render()}
+function quizView(){
+  const q=quiz.list[quiz.i];
+  if(!q){const p=Math.round(quiz.ok/quiz.list.length*100);
+    $("#app").innerHTML=`<div class="card center" style="margin-top:30px"><div style="font-size:48px">${p>=80?"🏆":p>=50?"💪":"📖"}</div><h1>${quiz.ok} / ${quiz.list.length} richtig</h1><p class="mut" style="margin:8px 0 16px">${p>=80?"Stark! Prüfungsniveau.":p>=50?"Gut – die Fehler kommen bald wieder.":"Dranbleiben – Wiederholung macht's."}</p>
+    <button class="btn full" id="again">Nochmal</button><button class="btn ghost full" style="margin-top:9px" id="back">Zurück</button></div>`;
+    $("#again").onclick=()=>startQuiz(quiz.cat,quiz.list.length);$("#back").onclick=()=>{view="home";render()};return}
+  if(!quiz.order)quiz.order=shuffle([0,1,2,3]);
+  const answered=quiz.ans!==null;
+  $("#app").innerHTML=`<div class="row between" style="margin:6px 0 10px"><button id="x" class="mut">✕ Beenden</button><span class="tag">${CATS[q[0]].ic} ${CATS[q[0]].n}</span><span class="mut small">${quiz.i+1}/${quiz.list.length}</span></div>
+  <div class="bar" style="margin-bottom:16px"><i style="width:${quiz.i/quiz.list.length*100}%"></i></div>
+  <h2 style="margin-top:0;font-size:18px;line-height:1.35">${esc(q[1])}</h2>
+  ${quiz.order.map(k=>`<button class="opt ${answered?(k===0?"ok":k===quiz.ans?"bad":""):""}" data-k="${k}" ${answered?"disabled":""}>${esc(q[2][k])}</button>`).join("")}
+  ${answered?`<div class="expl">${quiz.ans===0?"✅ <b>Richtig!</b>":"❌ <b>Leider falsch.</b>"} ${esc(q[3])}</div><button class="btn full" id="nx">Weiter</button>`:""}`;
+  $("#x").onclick=()=>{view="home";quiz=null;render()};
+  if(!answered)document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const k=+b.dataset.k;quiz.ans=k;if(k===0)quiz.ok++;record(q,k===0);vib(k===0?20:120);quizView()});
+  else $("#nx").onclick=()=>{quiz.i++;quiz.ans=null;quiz.order=null;quizView();window.scrollTo(0,0)};
+}
+function fristView(){
+  if(!frist)frist={c:newFrist(),guess:null};
+  const{t,start,res}=frist.c,done=frist.guess!==null;
+  const ok=done&&frist.guess===fmt(res.end);
+  $("#app").innerHTML=`<h1 style="margin:6px 0 4px">Fristen-Trainer</h1><p class="mut small" style="margin-bottom:14px">Feiertage: Niedersachsen. Richtig: ${S.fr.ok}/${S.fr.n}</p>
+  <div class="card"><span class="tag">${esc(t.p)}</span><h2 style="margin:10px 0 6px">${esc(t.n)}</h2>
+  <p>${esc(t.ev)} am <b>${WD[start.getDay()]}, ${fmt(start)}</b>.</p><p class="mut small" style="margin-top:4px">Wann endet die Frist?</p>
+  <input type="date" id="d" style="margin-top:12px" ${done?"disabled":""} value="${done?isoOf(frist.guess):""}">
+  ${done?`<div class="expl" style="margin-top:12px">${ok?"✅ <b>Richtig!</b>":"❌ <b>Nicht ganz.</b> Deine Antwort: "+frist.guess}<div class="cal" style="margin-top:8px">${res.steps.map(esc).join("<br>")}</div></div><button class="btn full" id="nx">Nächster Fall</button>`
+  :`<button class="btn full" style="margin-top:12px" id="chk">Prüfen</button>`}</div>
+  <h2>Merkregeln</h2><div class="card small"><p>1. Ereignistag zählt nicht mit (§ 187 I BGB).</p><p>2. Wochenfrist → gleicher Wochentag; Monatsfrist → gleiche Tageszahl (§ 188 II BGB).</p><p>3. Tag fehlt im Monat → Monatsletzter (§ 188 III BGB).</p><p>4. Sa/So/Feiertag → nächster Werktag (§ 222 II ZPO).</p></div>`;
+  if(done)$("#nx").onclick=()=>{frist=null;fristView()};
+  else $("#chk").onclick=()=>{const v=$("#d").value;if(!v){toast("Bitte Datum wählen");return}
+    const[y,m,d]=v.split("-");frist.guess=d+"."+m+"."+y;S.fr.n++;const r=frist.guess===fmt(res.end);if(r){S.fr.ok++;S.xp+=15}
+    S.hist[S.day]=(S.hist[S.day]||0)+1;save();vib(r?20:120);fristView()};
+}
+function isoOf(s){const[d,m,y]=s.split(".");return y+"-"+m+"-"+d}
+function cards(){
+  if(!flash){flash={cat:"",list:shuffle(Q),i:0,show:false}}
+  const q=flash.list[flash.i%flash.list.length];
+  $("#app").innerHTML=`<h1 style="margin:6px 0 10px">Karteikarten</h1>
+  <select id="fc" style="margin-bottom:12px"><option value="">Alle Themen</option>${Object.keys(CATS).map(c=>`<option value="${c}" ${flash.cat===c?"selected":""}>${CATS[c].ic} ${CATS[c].n}</option>`).join("")}</select>
+  <div class="card flash" id="fl"><span class="tag" style="align-self:center">${CATS[q[0]].n} · ${flash.i%flash.list.length+1}/${flash.list.length}</span>
+  <h2 style="font-size:18px">${esc(q[1])}</h2>${flash.show?`<p style="font-size:17px;color:var(--ok);font-weight:700;margin:6px 0">${esc(q[2][0])}</p><p class="mut small">${esc(q[3])}</p>`:`<p class="mut small">Tippen zum Aufdecken</p>`}</div>
+  ${flash.show?`<div class="row" style="margin-top:12px"><button class="btn ghost" style="flex:1" id="no">❌ Nochmal</button><button class="btn" style="flex:1" id="yes">✅ Gewusst</button></div>`:""}`;
+  $("#fc").onchange=e=>{const c=e.target.value;flash={cat:c,list:shuffle(Q.filter(x=>!c||x[0]===c)),i:0,show:false};cards()};
+  $("#fl").onclick=()=>{if(!flash.show){flash.show=true;cards()}};
+  if(flash.show){$("#yes").onclick=()=>{record(q,true);flash.i++;flash.show=false;cards()};$("#no").onclick=()=>{record(q,false);flash.list.splice(flash.i+3,0,q);flash.i++;flash.show=false;cards()}}
+}
+function stats(){
+  const last=[...Array(14)].map((_,i)=>{const d=new Date(Date.now()-(13-i)*864e5);const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");return[d,S.hist[k]||0]});
+  const mx=Math.max(5,...last.map(x=>x[1]));
+  const tot=Object.values(S.q).reduce((a,x)=>[a[0]+x.c,a[1]+x.c+x.w],[0,0]);
+  $("#app").innerHTML=`<h1 style="margin:6px 0 14px">Statistik</h1>
+  <div class="stats"><div class="stat"><b>${tot[1]}</b><span class="tiny mut">Antworten</span></div><div class="stat"><b>${tot[1]?Math.round(tot[0]/tot[1]*100):0}%</b><span class="tiny mut">richtig</span></div><div class="stat"><b>${S.fr.ok}/${S.fr.n}</b><span class="tiny mut">Fristen</span></div></div>
+  <h2>Letzte 14 Tage</h2><div class="card"><div class="row" style="align-items:flex-end;height:90px;gap:4px">${last.map(([d,v])=>`<div style="flex:1;text-align:center"><div style="height:${v/mx*70}px;background:var(--acc);border-radius:4px 4px 0 0;min-height:${v?3:0}px"></div><div class="tiny mut">${d.getDate()}</div></div>`).join("")}</div></div>
+  <h2>Themen</h2>${Object.keys(CATS).map(c=>{const s=catStats(c);return `<div class="card" style="margin-bottom:8px;padding:12px 14px"><div class="row between"><span>${CATS[c].ic} ${CATS[c].n}</span><span class="small mut">${s.m}/${s.n}</span></div><div class="bar" style="margin-top:6px"><i style="width:${s.m/s.n*100}%"></i></div></div>`}).join("")}
+  <h2>Einstellungen</h2><div class="card"><label class="small mut">Tagesziel (Fragen)</label><select id="goal" style="margin-top:6px">${[10,20,30,50].map(g=>`<option ${S.goal===g?"selected":""}>${g}</option>`).join("")}</select>
+  <button class="btn bad ghost full" style="margin-top:12px" id="reset">Fortschritt zurücksetzen</button></div>
+  <p class="tiny mut center" style="margin:16px 0">ReFa Trainer ${esc(NATIVE&&NATIVE.apkVersion?NATIVE.apkVersion():"web")} · Inhalt v${REFA_WEB_VERSION} · ${Q.length} Fragen · Rechtsstand 12/2026</p>`;
+  $("#goal").onchange=e=>{S.goal=+e.target.value;save();toast("Tagesziel: "+S.goal)};
+  $("#reset").onclick=()=>{if(confirm("Wirklich den gesamten Lernfortschritt löschen?")){localStorage.removeItem(KEY);location.reload()}};
+}
+render();
+</script>
+</body>
+</html>
