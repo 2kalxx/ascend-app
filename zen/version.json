@@ -1,7 +1,7 @@
 {
-  "web": 159,
+  "web": 160,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v159: prize wheel & income bonuses capped by your stage – no more e124 cash drops right after a restart"
+  "notes": "v160: fixes ∞ money (Factory+ was compounding), boss gets real balls on a full board, Shop is one long list and workshop/factory upgrades build on timers"
 }

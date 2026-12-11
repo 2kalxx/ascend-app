@@ -351,3 +351,10 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 - Now every "minutes of income" bonus that goes through the shared payout (prize wheel, chests, meteors and the other nxPay rewards) is capped at m/30 × the next stage's price and varies ±40%: Cash drop ≈ ½ stage, Big cash drop ≈ 2 stages, Jackpot ≈ 8 stage prices.
 - Wheel labels renamed to Cash drop / Big cash drop / JACKPOT cash.
 - Assumption: other bonuses that pay from average income (season pass, quests, rift floors) are left unchanged.
+
+## v160 – ∞ money fix, boss assist, one-list Shop with build timers
+- Bug: Factory+ (v158) multiplied ×1.1 per level and its cost growth matched its effect, so it never slowed down; income overflowed to ∞ and money stuck at 1e300 by stage 50. Factory+ is now linear (+10% per level, like Workshop+). Money that had overflowed to 1e299+ is reset once to 20× the next stage price.
+- Bug: the Magma King at stage 50 took no hits. Top balls need minutes to fall 50 stages and, with the board full, stage droppers pay instantly instead of dropping. Boss assist: while a boss blocks the tower, balls drop straight into the boss stage (up to 16 at a time, ignoring the ball limit; helpers stuck for 25 s leave). Test: 55% HP after 160 s, steady hits. Boss damage is also guarded against NaN/∞.
+- Shop is one long list, no collapsible groups: Workshop (368 upgrades) then Factory (104), then Research.
+- Every workshop and factory upgrade now builds on a timer like research: pay, wait, then the level arrives (also offline). One build at a time in the workshop and one in the factory. Time: 20 s × 1.5^level (from level 10 +15% per level), max 4 h (workshop) / 6 h (factory). x10/MAX don't apply to them; Buy all buttons removed. AUTO starts the best one when a building is free.
+- Assumption: the 6 original workshop and 4 original factory upgrades get timers too ("the workshop machine upgrades have a timer too").
