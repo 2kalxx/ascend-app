@@ -1,7 +1,7 @@
 {
-  "web": 166,
+  "web": 167,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v166: Check updates shows its result in the menu"
+  "notes": "v167: AUTO spreads star perk buys across all perks"
 }

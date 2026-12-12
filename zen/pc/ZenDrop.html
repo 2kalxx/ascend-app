@@ -162,7 +162,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 166; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 167; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 let NF="short"; /* v87: number format – "short" (K, M, B …) or "sci" (1.23e15) */
@@ -2818,11 +2818,12 @@ function autoGain0(id,sh){ if(id==="next") return 1; const t=id[0], k=+id.slice(
 const autoX=k=>{ const o=S.autoX||{}; return o[k]===undefined?(k==="res"||k==="kd"||k==="perk"||k==="bp"):!!o[k]; }; let autoXT=0;
 /* v141 smarter AUTO: research, rift runs (when the keys are full), card dust and the Kingdom – each can be switched off in ☰ */
 /* v155: AUTO picks ⭐ Level Up perks (best of the 3 offered) and buys star upgrades with spare money (≤20 % of cash, best perk first) */
-const AUTO_PRI={value:7,rate:6,gates:5,ballCost:4,stageCost:3,tap:2,offline:1,hits:0};
+const AUTO_PRI={value:7,rate:6,gates:5,ballCost:4,stageCost:3,tap:2,offline:1,hits:0}, perkScore=id=>P(id)-(AUTO_PRI[id]||0)*0.01;
 function autoPerks(){ const bs=[...document.querySelectorAll("button.perk[data-p]")];
-  if(bs.length){ bs.sort((a,b)=>(AUTO_PRI[b.dataset.p]||0)-(AUTO_PRI[a.dataset.p]||0)); const p=PERKS.find(x=>x.id===bs[0].dataset.p); bs[0].click(); if(p){ alogAdd("P⭐ Perk: "+p.name); news("🤖 AUTO picked the perk "+p.ic+" "+p.name); } return; }
-  if(S.pendPerk>0&&!document.querySelector("#layer .pop")){ const pool=[...PERKS].sort(()=>Math.random()-.5).slice(0,3).sort((a,b)=>(AUTO_PRI[b.id]||0)-(AUTO_PRI[a.id]||0)), p=pool[0]; S.perks[p.id]=P(p.id)+1; if(p.id==="hits") for(let i=1;i<STG.length;i++) rebuildStage(i); S.pendPerk--; alogAdd("P⭐ Perk: "+p.name); news("🤖 AUTO picked the perk "+p.ic+" "+p.name+" (best of 3)"); save(true); uiTop(); return; }
-  S.pbuy=S.pbuy||{}; let best=null; for(const p of PERKS){ if(p.id==="hits") continue; const c=perkUpCost(p.id); if(!(c>0)||c>S.coins*0.2) continue; if(!best||(AUTO_PRI[p.id]||0)>(AUTO_PRI[best.id]||0)) best=p; }
+  if(bs.length){ bs.sort((a,b)=>perkScore(a.dataset.p)-perkScore(b.dataset.p)); const p=PERKS.find(x=>x.id===bs[0].dataset.p); bs[0].click(); if(p){ alogAdd("P⭐ Perk: "+p.name); news("🤖 AUTO picked the perk "+p.ic+" "+p.name); } return; }
+  if(S.pendPerk>0&&!document.querySelector("#layer .pop")){ const pool=[...PERKS].sort(()=>Math.random()-.5).slice(0,3).sort((a,b)=>perkScore(a.id)-perkScore(b.id)), p=pool[0]; S.perks[p.id]=P(p.id)+1; if(p.id==="hits") for(let i=1;i<STG.length;i++) rebuildStage(i); S.pendPerk--; alogAdd("P⭐ Perk: "+p.name); news("🤖 AUTO picked the perk "+p.ic+" "+p.name+" (best of 3)"); save(true); uiTop(); return; }
+  S.pbuy=S.pbuy||{}; let best=null; for(const p of PERKS){ if(p.id==="hits") continue; const c=perkUpCost(p.id); if(!(c>0)||c>S.coins*0.2) continue; if(!best||c<best.c*0.999||(c<=best.c*1.001&&(AUTO_PRI[p.id]||0)>(AUTO_PRI[best.id]||0))) best={id:p.id,c,p}; }
+  if(best) best=best.p;
   if(best){ const c=perkUpCost(best.id); S.coins-=c; S.perks[best.id]=P(best.id)+1; S.pbuy[best.id]=(S.pbuy[best.id]||0)+1; alogAdd("P⭐ "+best.name+" ×"+P(best.id)); news("🤖 AUTO bought ⭐ "+best.ic+" "+best.name+" (×"+P(best.id)+") for "+money(c)); uiTop(); } }
 function bpDo(k){ const g=bpGain(k), t=TYPES[k]; S.bpm[k]*=g; S.bstar[k]=(S.bstar[k]||0)+1; S.val[k]=1; S.rate[k]=1; save(true); uiList(true); uiTop(); floatText("✨ "+t.name+" ×"+fmt(S.bpm[k]),innerWidth/2-60,innerHeight-260); }
 function autoExtras(){   try{ if(autoX("perk")) autoPerks(); if(autoX("rift")&&S.rift&&!S.rift.run&&typeof riftOn==="function"&&riftOn()&&S.rift.k>=riftCap()&&riftStart()){ alogAdd("P🌀 Rift run started"); news("🤖 AUTO started a 🌀 rift run"); }

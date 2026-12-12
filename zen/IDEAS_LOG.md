@@ -393,3 +393,8 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 - The ⚙️ Menu always shows a "Check updates" button with a status line underneath: Checking… → newest version / new version out / no connection.
 - The game fetches version.json itself, so it also works in the browser and PC; the phone app's own check still runs and its reply shows in the same line.
 - Assumption: the app message was invisible because floating text sits behind the open menu.
+
+## v167 – AUTO star perks rotate
+- Money star upgrades: AUTO now buys the cheapest affordable perk (each perk's price triples per buy), so it rotates through all 7 instead of always Rich balls.
+- Level-up picks: AUTO takes the perk with the lowest level, priority only breaks ties.
+- Small obstacles is still never bought with money (it rebuilds all stages).
