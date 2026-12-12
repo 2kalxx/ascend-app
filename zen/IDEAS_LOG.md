@@ -417,3 +417,9 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 - Now Start over writes a clean save (keeping sound/music/vibration, number and FPS settings, AUTO switches) and reloads the game, so everything is rebuilt from scratch.
 - Play time is carried over (+2 s) so cloud sync treats the fresh save as the newest and doesn't bring the old one back.
 - Test: save at stage 83 with droppers → Start over → stage 1, $0, no droppers, earning normally after 20 s, no errors.
+
+## v171 – stage clear grind
+- Measured: in a fresh game income climbs ~e5 per minute (AUTO upgrades, lucky gate ×25 is ~90% of income), so a price factor per stage barely matters – ×2.5 per stage only moved 5-min progress from stage 15 to 10. Money alone can't make each stage a grind without making stage 1000 unreachable.
+- New: 🏁 stage clear. Before stage L+1 can be unlocked, 40 + 4×L real balls (any colour, dropper balls included) must reach the end of stage L (stages 1–2 exempt). Stage 10: 80, 100: 440, 500: 2,040, 1000: 4,040. Instant payouts on a full board don't count, so bonuses can't skip it. Unlock button and the locked-stage label show the count.
+- Test: fresh game ~30 s per stage early (balls flow fast); later a full board caps the flow, so stages take minutes. Price grind ×1.12/stage from v169 stays.
+- Assumption: 40 + 4×L is my pick; tune clrNeed().

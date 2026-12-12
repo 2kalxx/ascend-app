@@ -1,7 +1,7 @@
 {
-  "web": 170,
+  "web": 171,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v170: Start over really restarts the game (it froze on the old stage)"
+  "notes": "v171: every stage must be cleared \u2013 balls have to reach its end before the next unlocks"
 }
