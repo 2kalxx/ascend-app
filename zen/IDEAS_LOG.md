@@ -492,3 +492,8 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 - Upgrades → Balls shows a ⭐ Best buy row on top: the dropper unlock or value/speed level that adds the most income per dollar, with its extra $/s, payback time and a BUY button.
 - Value-level gains now count the ×2 milestone every 25 levels (AUTO uses the same numbers).
 - The list header now reads 'DROPPERS · n/N owned' instead of the old '30 colours' text.
+
+## v184
+- New ⚡ button on top of the right-hand button column: tap it and every dropper drops 3× as fast for 12 s, then it recharges for 3 min (button shows seconds left, then minutes to recharge).
+- Extra balls beyond the ball limit still pay ⚡ instantly. The mini-map is a bit shorter on phones to make room.
+- Assumption: Burst stays manual (AUTO doesn't press it) so there is something to do while watching.
