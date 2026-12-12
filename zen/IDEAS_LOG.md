@@ -530,3 +530,7 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 ## v192
 - Tapping a stage's title opens a card: mechanic, world, gate and obstacle levels, share of income, best time, 🔗 pair status, hot/boss/toll flags, and both droppers with their real $/s, plus a 📍 Go to stage button.
 - Fixed the v181 title offset using screen pixels instead of tower units (titles were placed slightly too low on phones).
+
+## v193
+- ⚡ Burster (use Burst 1/25/100/500 times), ⏱️ Speedrunner (beat 1/10/50 stage best times), 🔗 Matchmaker (both droppers on 1/10/50/200 stages), 🏁 Finisher (10/50/250/1000 stage clears).
+- They give the same rewards as other trophies. Clears and beaten bests are counted from this version on.

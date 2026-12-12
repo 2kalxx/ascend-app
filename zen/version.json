@@ -1,7 +1,7 @@
 {
-  "web": 192,
+  "web": 193,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v192: 📋 tap a stage title for its info card"
+  "notes": "v193: 4 new trophy groups: Burster, Speedrunner, Matchmaker, Finisher"
 }
