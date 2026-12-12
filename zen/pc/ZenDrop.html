@@ -162,7 +162,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 182; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 183; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 /* v180: names continue past Vg up to Ce (1e303), so money never switches to e-notation halfway */
@@ -1331,7 +1331,11 @@ let sbTk=0; setInterval(()=>{ if(typeof balls==="undefined") return; if(sbTk%8==
 function sbOpts(o){ const U=S.unlocked; let n=0; for(let i=0;i<2*U&&n<3;i++) if(!sbO(i)){ o.push(["s"+i,sbCostU(i)]); n++; }
   const q=[]; for(const i of sbOwn){ if(sbL(i)>U) continue; q.push(["x"+i,sbCostV(i,S.sbV[i]|0)]); if((S.sbR[i]|0)<RMAX) q.push(["y"+i,sbCostR(i,S.sbR[i]|0)]); }
   if(q.length>40){ q.sort((a,b)=>a[1]-b[1]); q.length=40; } for(const x of q) o.push(x); }
-function sbGain(t,i){ const r=Math.max(rateNow,1e-300); if(t==="s") return sbBase(i)*sbEnow()/spawnTime(1)/r; if(t==="x") return sbInc(i)*0.2/r; const l=Math.max(1,S.sbR[i]|0); return sbInc(i)*(spawnTime(l)/spawnTime(l+1)-1)/r; }
+function sbGain(t,i){ const r=Math.max(rateNow,1e-300); if(t==="s") return sbBase(i)*sbEnow()/spawnTime(1)/r; if(t==="x"){ const v=S.sbV[i]|0; return sbInc(i)*(1.2*((v+1)%25===0?2:1)-1)/r; } const l=Math.max(1,S.sbR[i]|0); return sbInc(i)*(spawnTime(l)/spawnTime(l+1)-1)/r; }
+/* v183: ⭐ best buy – the dropper unlock or upgrade with the most extra income per dollar */
+function sbBest(){ const o=[]; sbOpts(o); let best=null, bv=-1; for(const [id,c] of o){ const v=sbGain(id[0],+id.slice(1))/Math.max(c,1e-300); if(v>bv){ bv=v; best=[id,c]; } } return best; }
+function sbBestHTML(){ const b=sbBest(); if(!b) return ""; const t=b[0][0], i=+b[0].slice(1), L=sbL(i), what=t==="s"?"unlock":t==="x"?"value Lv "+((S.sbV[i]|0)+1):"speed Lv "+((S.sbR[i]|0)+1), g=sbGain(t,i)*Math.max(rateNow,1e-300);
+  return `<div class="row" style="border:1px solid #ffd400;background:rgba(255,212,0,.07)"><div class="dot" style="background:#ffd400;display:grid;place-items:center;font-size:12px">⭐</div><div class="rt" data-go="${L}"><b style="color:#ffd400">Best buy · stage ${L} ${sbSideN(i).toLowerCase()}</b><small>${what} · +${money(g)}/s · pays back in ${fmtT(b[1]/Math.max(g,1e-300))}</small></div><button class="buy ${S.coins>=b[1]?"ok":""}" data-b="${b[0]}" style="width:172px"><span>${money(b[1])}</span><em>BUY</em></button></div>`; }
 function sbHit(x,y,L){ if(!(L>=1&&L<=NST)||!STG[L]) return -1; const yy=OY[L]+sbYo(STG[L]); for(let d=0;d<2;d++) if(Math.abs(x-SBX[d])<18&&Math.abs(y-yy)<15) return 2*(L-1)+d; return -1; }
 function sbDraw(L,oy,s,locked){ const y=oy+sbYo(s); ctx.save(); ctx.textBaseline="middle";
   for(let d=0;d<2;d++){ const i=2*(L-1)+d, x=SBX[d], own=sbO(i);
@@ -1356,7 +1360,7 @@ function sbRow(i){ const L=sbL(i), side=sbSideN(i);
   return `<div class="row" id="sbr${i}"><div class="dot" style="background:url(${sbURL(i)}) center/contain no-repeat;box-shadow:0 0 0 2px ${TYPES[sbK(i)].col}"></div><div class="rt" data-go="${L}"><b>${money(sbDrop(i))}</b><small>Stage ${L} · ${side} · ${money(sbInc(i))}/s · ⭐×2 at Lv ${(Math.floor(v/25)+1)*25}${S.sbSh&&galHas(S.sbSh,i)?' · ✨':''}</small></div>${btn("x"+i,v,1e9,l=>sbCostV(i,l))}${btn("y"+i,r,RMAX,l=>sbCostR(i,l))}</div>`; }
 const EVO_LV=300; /* v162: evolve a colour from value Lv 300 (prestige stars are gone) */
 function sbListHTML(ch){ const U=Math.min(S.unlocked,NST), cw=worldOf(U), open=S.sbOpen===undefined?cw:S.sbOpen; let tot=0; for(const i of sbOwn) if(sbL(i)<=U) tot+=sbInc(i);
-  let h=`<div class="hd"><span>🎨 BALLS · 30 colours + ${sbOwn.filter(i=>sbL(i)<=U).length}/${2*U} droppers</span><span>VALUE</span><span>TIME</span></div><div class="sbbar"><button data-sbaff>${S.sbAff?"✅":"⬜"} Affordable only</button><button data-sbcur>📍 Stage ${U}</button><button data-sbgal>🖼️ ${galN}/${SBN}</button></div>`;
+  let h=`<div class="hd"><span>🏗️ DROPPERS · ${sbOwn.filter(i=>sbL(i)<=U).length}/${2*U} owned</span><span>VALUE</span><span>TIME</span></div><div class="sbbar"><button data-sbaff>${S.sbAff?"✅":"⬜"} Affordable only</button><button data-sbcur>📍 Stage ${U}</button><button data-sbgal>🖼️ ${galN}/${SBN}</button></div>`+sbBestHTML();
   if(sbGI>=0&&sbO(sbGI)) h+=`<div class="row" style="border:1px solid #ffd400"><div class="dot" style="background:#ffd400;display:grid;place-items:center;font-size:11px">🌟</div><div class="rt" data-go="${sbL(sbGI)}"><b style="color:#ffd400">Golden dropper · stage ${sbL(sbGI)} ${sbSideN(sbGI).toLowerCase()}</b><small>×${SBG_V} value · ×${SBG_R} speed · ${sbGLeft()} min left · moves every 15 min</small></div></div>`;
   if(!sbOwn.length) h+=`<p style="color:#9aa0aa;font-size:11px;padding:4px 6px">Every stage has two droppers (left & right). Unlock them here or tap the 🔒 nozzles on the tower. Deeper stages pay more. ${tot>0?"":""}</p>`;
   let L0=1; while(L0<=U){ let L1=L0; while(L1<NST&&!worldStart(L1+1)) L1++; const w=worldOf(L0), wd=WORLDS[w], hi=Math.min(L1,U); let own=0, inc=0, aff=false;

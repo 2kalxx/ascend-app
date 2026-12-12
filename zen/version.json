@@ -1,7 +1,7 @@
 {
-  "web": 182,
+  "web": 183,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v182: slow phones: ball limit can drop to 160 to keep fps up"
+  "notes": "v183: ⭐ best buy in the dropper list"
 }

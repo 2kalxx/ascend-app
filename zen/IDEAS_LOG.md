@@ -487,3 +487,8 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 ## v182
 - If the game stays under 42 fps for 6 s while already at the 300-ball floor, the auto ball limit may now shrink step by step down to 160. Extra dropper balls then pay ⚡ instantly, so income stays.
 - Profiling (4× slowed CPU, 400 balls): physics ~23%, drawing light (≈130 path calls/frame); no single hot spot left in game code.
+
+## v183
+- Upgrades → Balls shows a ⭐ Best buy row on top: the dropper unlock or value/speed level that adds the most income per dollar, with its extra $/s, payback time and a BUY button.
+- Value-level gains now count the ×2 milestone every 25 levels (AUTO uses the same numbers).
+- The list header now reads 'DROPPERS · n/N owned' instead of the old '30 colours' text.
