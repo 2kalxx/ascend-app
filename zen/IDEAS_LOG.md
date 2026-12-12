@@ -497,3 +497,7 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 - New ⚡ button on top of the right-hand button column: tap it and every dropper drops 3× as fast for 12 s, then it recharges for 3 min (button shows seconds left, then minutes to recharge).
 - Extra balls beyond the ball limit still pay ⚡ instantly. The mini-map is a bit shorter on phones to make room.
 - Assumption: Burst stays manual (AUTO doesn't press it) so there is something to do while watching.
+
+## v185
+- Feature intro popups (Rift Dungeons, Santa's Workshop, Skill Galaxy, Zen Drop 5.0/7.0) now wait until 35 s after the last popup closed, instead of appearing back to back.
+- Test with a returning save: 5 intros over ~3 min instead of 5 within 90 s. The daily calendar still follows its intro directly.

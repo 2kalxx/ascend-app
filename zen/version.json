@@ -1,7 +1,7 @@
 {
-  "web": 184,
+  "web": 185,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v184: ⚡ Burst button: droppers ×3 for 12 s"
+  "notes": "v185: feature intros spaced 35 s apart"
 }
