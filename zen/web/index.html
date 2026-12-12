@@ -162,7 +162,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 173; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 174; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 let NF="short"; /* v87: number format – "short" (K, M, B …) or "sci" (1.23e15) */
@@ -214,7 +214,7 @@ function gxPack(){ const u=new Uint8Array(GXN/8); for(let i=0;i<GXN;i++) if(GXO[
 const gxMag=i=>{ const c=gxIK[i], f=gxKey(i)?(c===6?1:c===8?2:1):gxT(i)?(c===6?0.15:c===8?0.5:0.25):(c===6?0.3:c===8?1:0.5); return f; }; /* the stage's multiplier becomes 1+f (Builder: unlock price ÷(1+f)) */
 function calcGX(){ const c=GXK.map(()=>0); let n=0; for(const A of GXS) A.fill(1); for(let i=0;i<GXN;i++) if(GXO[i]){ n++; c[gxIK[i]]++; GXS[gxIK[i]][gxIL[i]]=1+gxMag(i); } GXC=c; if(S.gx) S.gx.n=n; }
 function gxGain(n,why){ if(!S.gx||!(n>0)) return; S.gx.p+=n; S.gx.t=(S.gx.t||0)+n; }
-const priceOf=L=>{ const c=zs(PRICES[L-1])*Math.pow(0.96,R("price"))/(GXS[6][L]||1)*(L>1?bcScale()*Math.pow(STG_GRIND,L-1):1); if(!(L>2&&L===S.unlocked+1)) return c; if(S.stBankL!==S.unlocked){ S.stBankL=S.unlocked; S.stBank=S.coins; } return Math.max(c,(S.stBank||0)+stInc*incT(L)); }; /* v173: money you already had when this stage opened is added to the price – savings can't buy the next stage, only new income can */
+const priceOf=L=>{ const c=zs(PRICES[L-1])*Math.pow(0.96,R("price"))/(GXS[6][L]||1)*(L>1?bcScale()*Math.pow(STG_GRIND,L-1):1)*(NOCOL&&L>2?1e-6:1); /* v174: dropper-only income is far lower – the fixed curve is now only a floor, the price is set by your income (+savings) */ if(!(L>2&&L===S.unlocked+1)) return c; if(S.stBankL!==S.unlocked){ S.stBankL=S.unlocked; S.stBank=S.coins; } return Math.max(c,(S.stBank||0)+stInc*incT(L)); }; /* v173: money you already had when this stage opened is added to the price – savings can't buy the next stage, only new income can */
 /* v172: the next stage costs at least incT(L) seconds of your real income (bonuses excluded) – it climbs live with your $/s, so saved money can't buy stages instantly */
 let stInc=0; const incT=L=>120+0.5*L;
 setInterval(()=>{ const r=rateNow||0; stInc=r>stInc?r:stInc*0.98+r*0.02; },1000); /* v169: stages are a grind – prices follow your kept bonuses (like ball upgrades) and climb an extra ×1.12 per stage */
@@ -938,14 +938,14 @@ function bossWin(L,sim){ /* v112: bosses only every 50 stages → rewards ×2.5 
   floatText("⚔️ "+w.boss[1]+" defeated! +"+money(gain),innerWidth/2-110,150); bigPop(msg); }
 /* important popups (boss fights) are shown even with AUTO on; if another popup is open they wait for it */
 let popQ=[]; function bigPop(h){ if(document.querySelector(".pop")) popQ.push(h); else popup(h); }
-function tollStart(L){ let k=0; for(let i=0;i<TYPES.length;i++) if(S.rate[i]&&S.rate[i]>=S.rate[k]) k=i; S.toll[L]={k,n:0}; } // the colour you drop fastest
+function tollStart(L){ let k=0; for(let i=0;i<TYPES.length;i++) if(S.rate[i]&&S.rate[i]>=S.rate[k]) k=i; if(NOCOL){ const cols=sbOwn.filter(i=>sbL(i)<=L).map(sbK); if(cols.length) k=cols[Math.floor(Math.random()*cols.length)]; } S.toll[L]={k,n:0}; } // the colour you drop fastest
 /* v153 (user: the toll counter climbed while other colours fell): only real balls of the toll colour that reach the end count – instant (⚡) payouts no longer do.
    So the toll can still be paid on a full board, the toll colour keeps dropping for real (about 3 per second, up to 10% over the ball limit). */
 /* v160 ⚔️ boss assist: while a boss blocks the tower, balls drop straight into the boss stage (even on a full board), up to 16 at a time (helpers stuck for 25 s are removed),
    because top balls need minutes to get 50 stages down and stage droppers pay instantly when the board is full – the boss got no hits at all */
 setInterval(()=>{ if(typeof balls==="undefined"||document.hidden) return; const L=S.unlocked; if(!isBoss(L)||bossDone(L)) return; const st=getStage(L); if(!st||OY[L]===undefined) return;
   let n=0; const y0=OY[L], y1=OY[L+1]; for(let j=balls.length-1;j>=0;j--){ const b=balls[j]; if(b.boss&&gt-b.boss>25){ balls.splice(j,1); continue; } /* stuck helper balls leave after 25 s */ if(b.y>=y0&&b.y<y1&&(!b.boss||gt-b.boss<15)) n++; } if(n>=16) return; if(balls.length>9000) return; /* ignores the ball limit on purpose: at most 16 helpers are in the boss stage */
-  let kb=0; for(let k=0;k<TYPES.length;k++) if(S.rate[k]>0) kb=k; const k=Math.random()<0.5?kb:Math.floor(Math.random()*(kb+1)), c=balls.length; bossPush=1; try{ spawn(k,90+Math.random()*150,y0+sbYo(st)+7); }catch(e){} bossPush=0;
+  let kb=0; for(let k=0;k<TYPES.length;k++) if(S.rate[k]>0) kb=k; const k=Math.random()<0.5?kb:Math.floor(Math.random()*(kb+1)), c=balls.length; bossPush=1; try{ spawn(k,90+Math.random()*150,y0+sbYo(st)+7); if(balls.length>c) skinAsDropper(balls[balls.length-1]); }catch(e){} bossPush=0;
   if(balls.length>c){ const b=balls[balls.length-1]; b.norm=Math.max(0,(typeof sbTot!=="undefined"?sbTot:1)-(typeof sbRem==="function"?sbRem(L):0)); b.boss=gt; } },300);
 var bossPush=0;
 function zShift(d){ if(d<0&&ZE+d<0) d=-ZE; if(!d) return; const f=Math.pow(10,-d); ZE+=d; S.ze=ZE; const m=x=>(x>0?Math.min(1e300,x*f):x);
@@ -1259,6 +1259,16 @@ function galSync(){ if(!Array.isArray(S.sbSeen)) S.sbSeen=[]; if(!Array.isArray(
   galN=galCount(S.sbSeen); galShN=galCount(S.sbSh); GALB=(1+0.01*Math.min(100,Math.floor(galN/20)))*(1+0.01*Math.floor(galShN/5)); }
 sbSync();
 const sbK=i=>sbOwnC[(i*7+3)%sbOwnC.length];
+/* v174: colour balls no longer drop from the top – only stage droppers make balls. Colours still unlock on their own as you climb (they set the dropper colours and value), every game starts with a free stage 1 dropper */
+const NOCOL=true;
+setInterval(()=>{ if(NOCOL) for(const b of balls) if(b.sk===undefined) skinAsDropper(b); },100); /* event balls (race, sleigh, rain) also look like dropper balls */
+function skinAsDropper(b){ const ok=sbOwn.filter(i=>sbL(i)<=S.unlocked); if(!ok.length) return; const i=ok[Math.floor(Math.random()*ok.length)]; b.sk=i; b.k=sbK(i); b.r=radius(b.k); }
+if(!S.fix174){ S.fix174=1; if(Array.isArray(S.val)) S.val=S.val.map(()=>1); if(Array.isArray(S.rate)) S.rate=S.rate.map(r=>r>0?1:0); } /* v174: colour ball levels (300+ by stage 4) inflated dropper value – back to 1 */
+setInterval(()=>{ if(!NOCOL||!S||!S.rate) return; let ch=false;
+  for(let k=1;k<TYPES.length;k++){ if(!S.rate[k]){ if(canBall(k)){ S.rate[k]=1; ch=true; } break; } }
+  if(!Array.isArray(S.sbV)) S.sbV=[]; if(!Array.isArray(S.sbR)) S.sbR=[]; if(!sbOwn.length){ S.sbV[0]=Math.max(1,S.sbV[0]|0); S.sbR[0]=Math.max(1,S.sbR[0]|0); ch=true; }
+  if(ch){ sbSync(); try{ uiList(true); }catch(e){} }
+  try{ if(tollBlock()){ const t=S.toll[S.unlocked]; const cols=new Set(sbOwn.filter(i=>sbL(i)<=S.unlocked).map(sbK)); if(t&&cols.size&&!cols.has(t.k)) t.k=[...cols][0]; } }catch(e){} },1000);
 /* v155 🎨 every one of the 2000 stage droppers has its own ball: own colour mix (golden-angle hues, never the same twice), pattern and shape.
    Physics stays round; a thin rim in the colour the ball pays as (TYPES[k]) keeps tolls readable. */
 const SB_SHAPES=["circle","triangle","square","diamond","hexagon","star","pentagon","drop"], SB_PATS=["solid","split","ring","stripe","tri","dot"];
@@ -1554,7 +1564,8 @@ const VIP_CHANCE=0.006, VIP_PAY=10;
 /* v87: when the board is full, the trickle of real drops takes turns between all owned ball colours (it used to be almost only White) */
 let trkK=0; function trkNext(){ for(let i=1;i<=TYPES.length;i++){ const j=(trkK+i)%TYPES.length; if(S.rate[j]>0){ trkK=j; return; } } trkK=0; }
 function trkTurn(){ if(!(S.rate[trkK]>0)) trkNext(); return trkK; }
-function spawn(k,x,y){ S.dropN=(S.dropN||0)+1; const vip=Math.random()<VIP_CHANCE*GXB.vip*(1+0.5*P("tap"))*(1+0.15*R("vip"))*(evRule==="vip"?3:1)*REL.vip*dnV*dimVip()*(nxL||1); if(vip) S.vipN=(S.vipN||0)+1; const shiny=Math.random()<SHINY_CHANCE; if(shiny) foundShiny(k); const gift=festNow&&!vip&&gt>giftNext; if(gift) giftNext=gt+40+Math.random()*40; if(balls.length+tankN>=ballCap()&&!bossPush&&!tollPrio(k)){
+function spawn(k,x,y){ const n0=balls.length; spawn0(k,x,y); if(NOCOL&&balls.length>n0){ const b=balls[balls.length-1]; if(b.sk===undefined) skinAsDropper(b); } }
+function spawn0(k,x,y){ S.dropN=(S.dropN||0)+1; const vip=Math.random()<VIP_CHANCE*GXB.vip*(1+0.5*P("tap"))*(1+0.15*R("vip"))*(evRule==="vip"?3:1)*REL.vip*dnV*dimVip()*(nxL||1); if(vip) S.vipN=(S.vipN||0)+1; const shiny=Math.random()<SHINY_CHANCE; if(shiny) foundShiny(k); const gift=festNow&&!vip&&gt>giftNext; if(gift) giftNext=gt+40+Math.random()*40; if(balls.length+tankN>=ballCap()&&!bossPush&&!tollPrio(k)){
     /* board full: most new balls pay instantly, but a slow trickle (enough to refill the whole board every ~10 min) still drops at the top;
        for each of those, the ball that has waited longest in the most crowded stage (below stage 1) is cashed out – it pays what it would still have earned.
        Never the front-runners, so balls still reach every stage. */
@@ -1631,7 +1642,7 @@ function step(dt,sim){ tankN=tankBalls(); statTick(dt);
   if(wx&&wx.bolt){ boltT-=dt; if(boltT<=0&&balls.length){ boltT=0.4; const b=balls[(Math.random()*balls.length)|0]; if(b&&worldOf(stageAt(b.y))===wx.w&&stageAt(b.y)<=S.unlocked){ const v=ballVal(b.k)*(b.vm||1)*(b.sv||1)*worldMult()*5; pay(v,0,"pegs"); if(!sim){ bolts.push({x:b.x,y:b.y,t:0.35}); if(Math.random()<0.4) pops.push({x:b.x,y:b.y-14,t:1,txt:"⚡"+money(v)}); } } } } SPM=1+0.05*WS("spin"); SLK=40*WS("slick"); if(bossFx>0) bossFx-=dt; const bossL=isBoss(S.unlocked)&&!bossDone(S.unlocked)?S.unlocked:0, tollL=tollBlock()?S.unlocked:0; if(tollL&&!S.toll[tollL]) tollStart(tollL); trickle=Math.min(3,trickle+dt*ballCap()/600); if(trickle>=2.95) trkNext(); /* that colour spawns too rarely – skip its turn */
   gt+=dt; if(fever>0) fever-=dt; petTick(dt,sim); ev87(dt,sim); v104Tick(dt,sim);
   const rm=rateMult()*(fever>0?2:1);
-  for(let k=0;k<TYPES.length;k++){ const r=S.rate[k]; if(!r) continue; let e=rm/spawnTime(r); const ecap=1/spMinT(); if(e>ecap){ spOv[k]=e/ecap; e=ecap; } else spOv[k]=1; acc[k]+=dt*e; while(acc[k]>=1){ acc[k]-=1; spawn(k); if(C("td")&&Math.random()<0.04*C("td")) spawn(k); if(C("hy")&&Math.random()<0.05*C("hy")){ spawn(k); spawn(k); } } }
+  for(let k=0;k<TYPES.length;k++){ const r=S.rate[k]; if(!r) continue; let e=rm/spawnTime(r); const ecap=1/spMinT(); if(e>ecap){ spOv[k]=e/ecap; e=ecap; } else spOv[k]=1; if(NOCOL){ acc[k]=0; continue; } acc[k]+=dt*e; while(acc[k]>=1){ acc[k]-=1; spawn(k); if(C("td")&&Math.random()<0.04*C("td")) spawn(k); if(C("hy")&&Math.random()<0.05*C("hy")){ spawn(k); spawn(k); } } }
   const doorStages=[]; for(let L=1;L<=S.unlocked;L++){ const s=STG[L]; if(!s) continue; if(s.cts) ctTick(s,dt,sim); s.hv=(isHeavy(L)&&!heavyOk(L)?0.15:1)*(wxIn(L)&&wx.spin?wx.spin:1); if(evRule==="spin"&&worldOf(L)===evW) s.hv*=2; if(s.wfx==="clock") s.hv*=Math.floor(gt*1.5+s.ph)%2?1.7:0.25; if(s.mech==="flip"||s.wfx==="haunt"){ const sg=Math.floor((gt+s.ph)/(s.mech==="flip"?4:6))%2?-1:1; if(sg!==s.fs){ if(s.fs) for(const sp of s.spins) if(sp.kind!=="wiper"&&sp.kind!=="drum"&&sp.kind!=="ferris"&&!sp.ctl) sp.w=-sp.w; /* v154: drums and ferris wheels keep turning one way – a rocking drum never brings its opening to the bottom and traps balls */ s.fs=sg; } }
     if(s.mech==="pulse") for(const sp of s.spins){ if(sp.kind==="wiper"||sp.ctl) continue; if(sp.w0==null) sp.w0=sp.w; sp.w=sp.w0*(1+0.95*Math.sin(gt*2.2+s.ph)); }
     for(const sp of s.spins){ if(sp.kind==="wiper"){ sp.t+=dt*(s.hv||1); sp.a=sp.a0+sp.amp*Math.sin(sp.t*sp.f); sp.w=sp.amp*sp.f*Math.cos(sp.t*sp.f); }
@@ -2648,7 +2659,7 @@ function uiList(force){ if(listHold){ listPend=true; return; }
     for(let k=0;k<TYPES.length;k++){ const t=TYPES[k];
       if(S.rate[k]>0){ ch+=`<div class="row"><div class="dot" style="background:${t.col}"></div><div class="rt"><b>${money(ballVal(k))}</b><small>${spShow(k)}${(()=>{ let e=0; for(const a of tyBk) e+=a[k]; const t=Math.min(60,statT); return t>=10&&e>0?` · 📈 ${money(e/t)}/s`:""; })()}${msN(k)?` · 🎖️×${mx(msMult(k))}`:""}</small>${(S.bstar[k]||0)>=EVO_STARS||S.val[k]>=EVO_LV||EVK[k]?`<button class="bp" data-ev="${k}" style="background:#2a6a4a">${EVK[k]?EVOS[EVK[k]][0]+" "+EVOS[EVK[k]][1]:"🧬 EVOLVE"}</button>`:""}</div>${btn("v"+k,S.val[k],1e9,l=>costVal(k,l))}${btn("r"+k,S.rate[k],RMAX,l=>costRate(k,l))}</div>`; continue; }
       if(!canBall(k)){ ch+=`<div class="row"><div class="dot" style="background:#26272c"></div><div class="rt"><b style="color:#777">${t.name} ball</b><small>🔒 ${S.unlocked<GATE[k]?"Unlock stage "+GATE[k]:"✴️ Transcend "+(k-19)+"×"}</small></div></div>`; break; }
-      const c=costUnlock(k); ch+=`<div class="row"><div class="dot" style="background:${t.col};opacity:.5"></div><div class="rt"><b>${t.name} ball</b><small>New ball · 6× value</small></div><button class="buy ${S.coins>=c?"ok":""}" data-b="u${k}" style="width:172px"><span>${money(c)}</span><em data-eta="${c}">UNLOCK</em></button></div>`; break; } h+=sbListHTML(ch); }
+      const c=costUnlock(k); ch+=`<div class="row"><div class="dot" style="background:${t.col};opacity:.5"></div><div class="rt"><b>${t.name} ball</b><small>New ball · 6× value</small></div><button class="buy ${S.coins>=c?"ok":""}" data-b="u${k}" style="width:172px"><span>${money(c)}</span><em data-eta="${c}">UNLOCK</em></button></div>`; break; } h+=sbListHTML(NOCOL?"":ch); }
   else if(S.tab==="shop"){ /* v160: one long list – every workshop & factory upgrade builds on a timer like research, one at a time per building */
     const row=(t,i,u,l,cost,max,desc)=>{ const slot=t==="w"?S.wxT:S.fxT, busy=!!slot, mine=busy&&slot.k===i, ok=!busy&&l<max&&S.coins>=cost;
       return `<div class="row ws"><div class="dot wsi">${u.ic}</div><div class="rt"><b>${t==="w"&&sale&&sale.i===i&&gt<sale.end?"🏷️ ":""}${u.name}${l?` <small style="display:inline;color:#ffd400">Lv ${l}</small>`:""}</b><small>${desc}</small></div>${l>=max?`<button class="buy max" disabled><span>MAX</span><em>Lv ${l}</em></button>`:mine?`<button class="buy" disabled><span>⏳ ${fmtT((slot.end-Date.now())/1000)}</span><em>BUILDING</em></button>`:`<button class="buy ${ok?"ok":""}" data-b="${t}${i}" ${busy?"disabled":""}><span>${money(cost)}</span><em>⏱ ${fmtT(tmTime(t,l))}${busy?" · busy":""}</em></button>`}</div>`; };
@@ -2880,7 +2891,7 @@ cv.addEventListener("pointerup",e=>{ dragging=false; if(!pd) return; const was=p
   if(nxTap(x,y)) return;
   { const si=sbHit(x,y,L); if(si>=0){ showSB(si); return; } }
   if(L>S.unlocked){ if(L===S.unlocked+1) $("unlockB").onclick(); else floatText("Unlock stage "+(S.unlocked+1)+" first",e.clientX-60,e.clientY-30); return; }
-  let kb=0; for(let i=0;i<TYPES.length;i++) if(S.rate[i]) kb=i; const yy=Math.max(-8,OY[L]+4); spawn(kb,Math.max(12,Math.min(W-12,x)),yy); if(S.sound) tone(700,0.03,0.02); });
+  let kb=0; for(let i=0;i<TYPES.length;i++) if(S.rate[i]) kb=i; const yy=Math.max(-8,OY[L]+4), n0=balls.length; spawn(kb,Math.max(12,Math.min(W-12,x)),yy); if(balls.length>n0) skinAsDropper(balls[balls.length-1]); if(S.sound) tone(700,0.03,0.02); });
 cv.addEventListener("pointercancel",()=>{ pd=null; dragging=false; });
 cv.addEventListener("wheel",e=>{ if(S.follow) setFollow(false); cam+=e.deltaY*0.6; clampCam(); e.preventDefault(); },{passive:false});
 $("menuB").onclick=openMenu;
@@ -3174,7 +3185,7 @@ function frame(t){ { const cap=S.eco?0:fpsCapNow(); if(cap){ const iv=1000/cap, 
   const dt0=Math.min(0.05,(t-lastT)/1000), dt=slowT>0?dt0*0.3:dt0; if(slowT>0) slowT-=dt0; lastT=t; if(dt0>0) fpsA=fpsA*0.95+0.05/dt0; S.playT=(S.playT||0)+dt0; const w0=performance.now(); const n=S.eco?2:(balls.length>2000?2:3)+(dt>0.025?1:0); for(let i=0;i<n;i++) step(dt/n); autoBuy(dt); render(); if(shakeT>0&&!S.eco) cv.style.transform=`translate(${((Math.random()-.5)*6).toFixed(1)}px,${((Math.random()-.5)*6).toFixed(1)}px)`; else if(cv.style.transform) cv.style.transform=""; if(!document.hidden){ const wk=performance.now()-w0; tunePerf(dt0,wk); spAutoTick(dt0); autoFps(dt0,wk); } uiT+=dt; if(uiT>0.25){ uiT=0; if(popQ.length&&!document.querySelector(".pop")) popup(popQ.shift()); if(!document.hidden) drawMini(); trT=(trT||0)+1; if(trT>=4){ trT=0; recTick(); wkTick(); checkTrophies(); checkHot(); checkRes(); dqTick(); if(S.auto&&!S.resCur&&autoX("res")){ let bi=-1, bt=1e18; RES.forEach((r,i)=>{ const l=R(r.id); if(l<r.max&&resTime(l)<bt){ bt=resTime(l); bi=i; } }); if(bi>=0&&startRes(bi,true)) alogAdd("R"+RES[bi].name+" → Lv "+(R(RES[bi].id)+1)); } if(S.tab==="shop") uiList(true); } uiTop(); uiList(); save(); } requestAnimationFrame(frame); }
 requestAnimationFrame(frame);
 /* test hooks */
-const simOpts=()=>{ const o=[]; for(let k=0;k<TYPES.length;k++){ if(!S.rate[k]){ if(canBall(k)) o.push(["u"+k,costUnlock(k)]); break; } if(S.rate[k]<RMAX) o.push(["r"+k,costRate(k,S.rate[k])]); o.push(["v"+k,costVal(k,S.val[k])]); }
+const simOpts=()=>{ const o=[]; if(!NOCOL) for(let k=0;k<TYPES.length;k++){ if(!S.rate[k]){ if(canBall(k)) o.push(["u"+k,costUnlock(k)]); break; } if(S.rate[k]<RMAX) o.push(["r"+k,costRate(k,S.rate[k])]); o.push(["v"+k,costVal(k,S.val[k])]); }
   if(!(S.chal&&S.chal.id==="noup")) for(let L=1;L<=S.unlocked;L++){ const st=stOf(L); if(st.o<OMAX) o.push(["o"+L,costObs(L,st.o)]); if(st.g<GMAX) o.push(["g"+L,costGate(L,st.g)]); }
   if(!S.wxT) WSHOP.forEach((u,i)=>{ const l=WS(u.id); if(l<u.max) o.push(["w"+i,costWs(i,l)]); }); if(!S.fxT) FAC.forEach((u,i)=>{ const l=FC(u.id); if(l<u.max) o.push(["f"+i,costFac(i,l)]); }); sbOpts(o); return o; };
 function simBuy(){ for(let q=0;q<40;q++){ const o=simOpts().sort((a,b)=>a[1]-b[1])[0]; if(o&&S.coins>=o[1]) buy(o[0],true); else break; } }

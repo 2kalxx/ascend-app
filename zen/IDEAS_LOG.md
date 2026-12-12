@@ -436,3 +436,11 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 - The snapshot is taken the first time the price is checked after an unlock (S.stBank, rescaled with big numbers).
 - Test: $1e87 saved → price $1.05e87 and rising with income, reached only by new earnings.
 - Note: spending money on upgrades lowers what you hold but not the snapshot, so it delays the next stage – intended ("count saved money too").
+
+## v174 – only stage droppers
+- User: remove the balls that aren't stage droppers – they pushed income too fast (colour levels 300+ by stage 4).
+- Colour balls no longer drop from the top; their upgrades and list section are gone and AUTO doesn't buy them. One-time reset of old colour value/speed levels to 1 (they fed dropper value).
+- Colours still unlock by themselves as stages are reached (free): they set dropper ball colours and the ×6 value step per colour.
+- Every game starts with a free stage 1 left dropper (also after rebirth). Bonus/event balls (boss help, taps, races, sleigh, rain) come out as dropper balls.
+- Tolls pick a colour that your owned droppers actually drop, and switch if that colour disappears.
+- Economy: dropper-only income is far lower, so the fixed stage price curve is ×1e-6 and the price is set by the v172/v173 rule (savings + ~2 min of income). Test: fresh game ~1–2.5 min per stage, only dropper balls on the board.
