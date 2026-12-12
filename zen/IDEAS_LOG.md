@@ -538,3 +538,8 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 ## v194
 - New switch in ☰ → AUTO also…: ⚡ Burst. When on, AUTO fires Burst whenever it's recharged (only while the app is visible). Off by default so Burst stays a manual thing unless you want it.
 - Regression sweep with no errors: rebirth, ascension, transcend, offline return (Welcome back), a boss stage (50) and stage 999.
+
+## v195
+- Every stage now has one goal, shown as ☆ before its title; done turns it into ★ and that stage's gates pay ×1.1 permanently (kept through rebirths).
+- Goals rotate by stage: 🔗 own both droppers · 🚪 reach gate level 2–10 (grows with depth) · ⏱️ unlock the next stage within 3 min + 6 s per stage number of opening it.
+- The stage info card (tap a title) shows the goal and its status. Title taps now also work on stages without a mechanic (their title sits higher).

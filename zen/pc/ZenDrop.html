@@ -162,7 +162,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 194; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 195; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 /* v180: names continue past Vg up to Ce (1e303), so money never switches to e-notation halfway */
@@ -329,7 +329,7 @@ var sbWM=null; /* v147: 🏗️ world dropper mastery (set in sbSync) */
 /* v152 (user: "rebalance the multipliers to be smaller"): the gate bonus is split into the gate's OWN multiplier (stage upgrades, mastery, gems, managers,
    galaxy stars of that stage …) – shown on the gate – and GATE POWER, the global part (skills, relics, cards, momentum, potions …), shown once in the Stages tab.
    A gate still pays gbLoc × gbGlob, so income is unchanged. */
-const gbLoc=L=>(WXS&&WXS[L]||1)*(sbWM?sbWM[worldOf(L)]||1:1)*(sbPairOk(L)?SB_PAIR:1)*(nxGB?nxGB[L]||1:1)*GXS[0][L]*(L>TOWER2?1+0.05*R("endl"):1)*(MLV[L]||1)*(REL.w[WORLDS[worldOf(L)].fx]||1)*(L>NOLD?(WORLDS[worldOf(L)].fx==="neon"?1.25:WORLDS[worldOf(L)].fx==="void"?2:1):1)*(1+0.1*mastLv(L))*(L>135?1.5:1)*(wxIn(L)?wx.g:1)*(isHeavy(L)&&heavyOk(L)?1.5:1)*(1+0.25*stOf(L).g)*riftGB(L)*v124GB(L);
+const gbLoc=L=>(WXS&&WXS[L]||1)*(sbWM?sbWM[worldOf(L)]||1:1)*(sbPairOk(L)?SB_PAIR:1)*(sgDone(L)?SG_X:1)*(nxGB?nxGB[L]||1:1)*GXS[0][L]*(L>TOWER2?1+0.05*R("endl"):1)*(MLV[L]||1)*(REL.w[WORLDS[worldOf(L)].fx]||1)*(L>NOLD?(WORLDS[worldOf(L)].fx==="neon"?1.25:WORLDS[worldOf(L)].fx==="void"?2:1):1)*(1+0.1*mastLv(L))*(L>135?1.5:1)*(wxIn(L)?wx.g:1)*(isHeavy(L)&&heavyOk(L)?1.5:1)*(1+0.25*stOf(L).g)*riftGB(L)*v124GB(L);
 const gbGlob=()=>(nxG||1)*momG()*odG()*strkG()*dnG*festG*seaG()*REL.g*(1+0.01*Math.max(0,(S.best||1)-TOWER2))*SETB.g*(AE("ae3")?3:1)*(1+0.05*((S.aby&&S.aby.n)||0))*(SK("gat1")?1.5:1)*(SK("gat2")?2:1)*(1+0.1*P("gates"))*(1+0.1*C("gm"))*(1+0.25*C("gg"))*(1+0.25*C("inf"))*(1+0.5*C("om"))*riftPerm()*xmG()*kdG();
 const gateBoost=L=>gbLoc(L)*gbGlob(); /* v122 rift, v123 Christmas tree */
 const shrinkOf=L=>(1-0.04*stOf(L).o)*Math.pow(0.97,P("hits"));
@@ -1348,17 +1348,23 @@ function burTap(){ if(gt<burNext){ floatText("⚡ Burst recharging – "+fmtT(bu
 function burUI(){ const e=$("burB"); if(!e) return; const on=gt<burEnd, cd=!on&&gt<burNext; e.classList.toggle("on",on); e.style.opacity=cd?0.55:1; e.style.fontSize=on||cd?"10px":"16px"; e.textContent=on?"⚡"+Math.ceil(burEnd-gt):cd?Math.ceil((burNext-gt)/60)+"m":"⚡"; }
 setTimeout(()=>{ const e=$("burB"); if(e) e.onclick=burTap; setInterval(burUI,500); },0);
 /* v186: ⏱️ stage times – how long each stage took to unlock, with your best time per stage (kept across rebirths) */
-function stTime(L){ const now=S.playT||0; if(S.stT0L===L-1&&S.stT0>=0){ const took=Math.max(0,now-S.stT0); if(!S.stPB) S.stPB={}; const old=S.stPB[L], best=!(old>=0)||took<old; if(best){ if(old>=0) S.pbN=(S.pbN||0)+1; S.stPB[L]=Math.round(took); } if(!Array.isArray(S.stLog)) S.stLog=[]; S.stLog.unshift([L,Math.round(took)]); S.stLog.length=Math.min(S.stLog.length,12); if(L>2) news("⏱️ Stage "+L+" in "+fmtT(took)+(old>=0?(best?" · new best!":" · best "+fmtT(old)):"")); } S.stT0=now; S.stT0L=L; }
+function stTime(L){ const now=S.playT||0; if(S.stT0L===L-1&&S.stT0>=0){ const took=Math.max(0,now-S.stT0); if(!S.stPB) S.stPB={}; const old=S.stPB[L], best=!(old>=0)||took<old; if(best){ if(old>=0) S.pbN=(S.pbN||0)+1; S.stPB[L]=Math.round(took); } if(sgType(L-1)===2&&took<=sgT(L-1)) sgWin(L-1); if(!Array.isArray(S.stLog)) S.stLog=[]; S.stLog.unshift([L,Math.round(took)]); S.stLog.length=Math.min(S.stLog.length,12); if(L>2) news("⏱️ Stage "+L+" in "+fmtT(took)+(old>=0?(best?" · new best!":" · best "+fmtT(old)):"")); } S.stT0=now; S.stT0L=L; }
 function stTimesHTML(){ const g=S.stLog||[]; if(!g.length) return ""; return `<p style="margin-top:10px;text-align:left;font-weight:800;color:#fff">⏱️ Stage times</p>`+g.slice(0,8).map(([L,t])=>{ const pb=S.stPB&&S.stPB[L]; return `<div class="sbar"><span class="n">Stage ${L}</span><b>${fmtT(t)}${pb>=0&&pb<t?` <small style="color:#9aa0aa">best ${fmtT(pb)}</small>`:pb>=0?' <small style="color:#ffd400">best</small>':""}</b></div>`; }).join(""); }
 setTimeout(()=>{ try{ window.__z.dbg={rebirth,ascend,transcend,showStageInfo,get cam(){return cam;},get OY(){return OY;},get HT(){return HT;},stageAt,getStage,get cups(){return 0;}}; }catch(e){} },0);
 /* v189: 🔗 pair bonus – own both droppers of a stage and its gates pay +15% */
 const SB_PAIR=1.15, sbPairOk=L=>{ const i=2*(L-1); return (S.sbV&&S.sbV[i]>0&&S.sbV[i+1]>0)||false; };
+/* v195: 🎯 stage goals – every stage has one goal (☆ on its title). Done = ★ and its gates pay ×1.1 for good (kept through rebirths).
+   Types rotate: own both droppers · reach a gate level · unlock the next stage fast */
+const SG_X=1.1, sgType=L=>L%3, sgG=L=>Math.min(GMAX,2+Math.floor(L/40)), sgT=L=>Math.round((3+L/10)*60), sgDone=L=>!!(S.sg&&S.sg[L]);
+function sgText(L){ const t=sgType(L); return t===0?"🔗 Own both droppers of this stage":t===1?"🚪 Gate level "+sgG(L)+" on this stage":"⏱️ Unlock stage "+(L+1)+" within "+fmtT(sgT(L))+" of opening this one"; }
+function sgWin(L){ if(L<1||sgDone(L)) return; if(!S.sg) S.sg={}; S.sg[L]=1; S.sgN=(S.sgN||0)+1; try{ floatText("★ Stage "+L+" goal done – its gates ×1.1 for good",innerWidth/2-140,190); }catch(e){} news("★ Stage "+L+" goal: "+sgText(L)); if(S.sound) [784,1046].forEach((f,i)=>setTimeout(()=>tone(f,0.08,0.04),i*90)); save(true); }
+setInterval(()=>{ if(!S||!S.st) return; const U=Math.min(S.unlocked,NST); for(let L=1;L<=U;L++){ if(sgDone(L)) continue; const t=sgType(L); if(t===0&&sbPairOk(L)) sgWin(L); else if(t===1&&(S.st[L]&&S.st[L].g||0)>=sgG(L)) sgWin(L); } },1500);
 /* v192: 📋 stage info card – tap a stage's title */
 function showStageInfo(L){ const st=stOf(L), m=mechOf(L), pb=S.stPB&&S.stPB[L]; let e=0, tot=0; for(const a of stBk){ e+=a[L]||0; for(let j=1;j<=S.unlocked;j++) tot+=a[j]||0; }
   const i0=2*(L-1), d=[i0,i0+1].map(i=>sbO(i)?`${sbSideN(i)} Lv ${S.sbV[i]|0} · ${money(skR[i]>0?skR[i]:sbInc(i))}/s`:`${sbSideN(i)} 🔒`).join("<br>");
   const row=(a,b)=>`<div class="sbar"><span class="n">${a}</span><b>${b}</b></div>`;
   popup(`<div style="font-size:30px">${WORLDS[worldOf(L)].ic}</div><h1>Stage ${L} · ${stageName(L)}</h1>${m?`<p style="font-size:12px">${MECH[m][0]} <b>${MECH[m][1]}</b> – ${MECH[m][2]}</p>`:""}
-   <div style="margin-top:8px">${row("🌍 World",(worldOf(L)+1)+" · "+WORLDS[worldOf(L)].name)}${row("🚪 Gate level",st.g+" / "+GMAX)}${row("🧱 Smaller obstacles",st.o+" / "+OMAX)}${row("💵 Share of income",tot>0?Math.round(100*e/tot)+"%":"–")}${row("⏱️ Best time",pb>=0?fmtT(pb):"–")}${row("🔗 Pair bonus",sbPairOk(L)?"gates +15%":"own both droppers")}${L===hotL?row("🔥 Hot stage","gates ×"+HOT_MULT):""}${isBoss(L)?row("⚔️ Boss",bossDone(L)?"beaten":"not yet"):""}${isToll(L)?row("🎟️ Toll stage","yes"):""}</div>
+   <div style="margin-top:8px">${row("🌍 World",(worldOf(L)+1)+" · "+WORLDS[worldOf(L)].name)}${row("🚪 Gate level",st.g+" / "+GMAX)}${row("🧱 Smaller obstacles",st.o+" / "+OMAX)}${row("💵 Share of income",tot>0?Math.round(100*e/tot)+"%":"–")}${row("⏱️ Best time",pb>=0?fmtT(pb):"–")}${row("🔗 Pair bonus",sbPairOk(L)?"gates +15%":"own both droppers")}${row((sgDone(L)?"★":"☆")+" Goal",sgDone(L)?"done · gates ×1.1":sgText(L))}${L===hotL?row("🔥 Hot stage","gates ×"+HOT_MULT):""}${isBoss(L)?row("⚔️ Boss",bossDone(L)?"beaten":"not yet"):""}${isToll(L)?row("🎟️ Toll stage","yes"):""}</div>
    <p style="margin-top:8px;font-size:12px;text-align:left"><b>🏗️ Droppers</b><br>${d}</p>
    <button class="btn" id="sgo">📍 Go to stage</button><button class="btn" id="ok" style="background:#3a3b41">Close</button>`,{sgo:()=>{ $("layer").innerHTML=""; setFollow(false); goTo(L); }}); }
 function sbBest(){ const o=[]; sbOpts(o); let best=null, bv=-1; for(const [id,c] of o){ const v=sbGain(id[0],+id.slice(1))/Math.max(c,1e-300); if(v>bv){ bv=v; best=[id,c]; } } return best; }
@@ -2631,7 +2637,7 @@ function render(){
       ctx.fillStyle=OB; ctx.fillRect(q.x1-3,y0-2,6,hgt+4); ctx.fillRect(q.x2-3,y0-2,6,hgt+4); }
     // tips (dark boxes like in the video)
     if(false) for(const t of s.tips){ ctx.font="700 11px system-ui"; const lines=wrapText(t.txt,150), bh=14*lines.length+14; ctx.fillStyle="rgba(24,25,30,.92)"; roundBox(W/2-88,t.y-bh/2,176,bh,8); ctx.fill(); ctx.fillStyle="#fff"; ctx.textAlign="center"; lines.forEach((ln,i)=>ctx.fillText(ln,W/2,t.y-bh/2+18+i*14)); }
-    ctx.globalAlpha=1; ctx.textAlign="left"; ctx.font="900 12px system-ui"; ctx.fillStyle=locked?"#888":"#ffd400"; ctx.fillText((evW>=0&&worldOf(L)===evW?"🎪 ":"")+L+" · "+(s.mech?MECH[s.mech][0]+" ":"")+s.name.toUpperCase(),8,oy+(s.mech?44:18)); sbDraw(L,oy,s,locked);
+    ctx.globalAlpha=1; ctx.textAlign="left"; ctx.font="900 12px system-ui"; ctx.fillStyle=locked?"#888":"#ffd400"; ctx.fillText((evW>=0&&worldOf(L)===evW?"🎪 ":"")+(!locked?(sgDone(L)?"★ ":"☆ "):"")+L+" · "+(s.mech?MECH[s.mech][0]+" ":"")+s.name.toUpperCase(),8,oy+(s.mech?44:18)); sbDraw(L,oy,s,locked);
     if(L===hotL&&!locked){ const tw=ctx.measureText((evW>=0&&worldOf(L)===evW?"🎪 ":"")+L+" · "+(s.mech?MECH[s.mech][0]+" ":"")+s.name.toUpperCase()).width; ctx.fillStyle="#ff7a1a"; roundBox(14+tw,oy+(s.mech?31:5),74,17,8); ctx.fill(); ctx.fillStyle="#fff"; ctx.font="900 11px system-ui"; ctx.fillText("🔥 HOT ×"+HOT_MULT,20+tw,oy+(s.mech?44:18));
       ctx.save(); ctx.strokeStyle="#ff7a1a"; ctx.globalAlpha=0.5+0.3*Math.sin(gt*3); ctx.lineWidth=4; ctx.strokeRect(2,Math.max(oy,cam-4)+2,W-4,Math.min(oy+s.h,cam+viewH+4)-Math.max(oy,cam-4)-4); ctx.restore(); } if(s.mech){ ctx.font="700 10px system-ui"; ctx.fillStyle=locked?"#777":"#cfd3dc"; ctx.fillText(MECH[s.mech][2],8,oy+58); }
     if(isHeavy(L)){ const ok=heavyOk(L); ctx.font="800 10px system-ui"; ctx.fillStyle=ok?"#9dffb0":"#ffb3a8"; ctx.textAlign="left"; ctx.fillText(ok?"⚙️ HEAVY MACHINES RUNNING · gates ×1.5":"⛓️ HEAVY MACHINES crawl until a ball reaches value Lv "+heavyReq(L)+" (best "+topVal()+")",8,oy+(s.mech?72:32)); }
@@ -2951,7 +2957,7 @@ cv.addEventListener("pointerup",e=>{ dragging=false; if(!pd) return; const was=p
   const rc=cv.getBoundingClientRect(), k=W/rc.width, x=(e.clientX-rc.left)*k, y=cam+(e.clientY-rc.top)*k, L=stageAt(y);
   if(nxTap(x,y)) return;
   { const si=sbHit(x,y,L); if(si>=0){ showSB(si); return; } }
-  if(L<=S.unlocked&&y-OY[L]>=28&&y-OY[L]<54&&x>8&&x<W-50){ showStageInfo(L); return; } /* v192: tap a stage title for its info card */
+  if(L<=S.unlocked&&STG[L]){ const ty=OY[L]+(STG[L].mech?44:18); if(y>=ty-16&&y<=ty+8&&x>8&&x<W-50){ showStageInfo(L); return; } } /* v192: tap a stage title for its info card */
   if(L>S.unlocked){ if(L===S.unlocked+1) $("unlockB").onclick(); else floatText("Unlock stage "+(S.unlocked+1)+" first",e.clientX-60,e.clientY-30); return; }
   let kb=0; for(let i=0;i<TYPES.length;i++) if(S.rate[i]) kb=i; const yy=Math.max(-8,OY[L]+4), n0=balls.length; spawn(kb,Math.max(12,Math.min(W-12,x)),yy); if(balls.length>n0) skinAsDropper(balls[balls.length-1]); if(S.sound) tone(700,0.03,0.02); });
 cv.addEventListener("pointercancel",()=>{ pd=null; dragging=false; });
