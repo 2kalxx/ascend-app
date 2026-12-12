@@ -1,7 +1,7 @@
 {
-  "web": 171,
+  "web": 172,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v171: every stage must be cleared \u2013 balls have to reach its end before the next unlocks"
+  "notes": "v172: next stage price follows your real income live (at least 2+ minutes of $/s)"
 }

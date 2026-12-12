@@ -423,3 +423,10 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 - New: 🏁 stage clear. Before stage L+1 can be unlocked, 40 + 4×L real balls (any colour, dropper balls included) must reach the end of stage L (stages 1–2 exempt). Stage 10: 80, 100: 440, 500: 2,040, 1000: 4,040. Instant payouts on a full board don't count, so bonuses can't skip it. Unlock button and the locked-stage label show the count.
 - Test: fresh game ~30 s per stage early (balls flow fast); later a full board caps the flow, so stages take minutes. Price grind ×1.12/stage from v169 stays.
 - Assumption: 40 + 4×L is my pick; tune clrNeed().
+
+## v172 – stage price follows income
+- User screenshot: $2.68e88 saved vs a $2.78Sx (~e21) price for stage 12 → stages bought instantly after each clear.
+- The next stage (from stage 3) now costs max(old price, income × (120 + 0.5×stage) s). Income = measured $/s without bonuses, rises instantly and falls slowly (2%/s) so a short dip doesn't make it cheap. Reset on rebirth/start over.
+- Only the next stage's unlock price; perk/pipe costs and bonus sizes are unchanged.
+- Test: price climbed live with income ($2.1e85 → $3.2e86 in 60 s) and stayed above the money saved.
+- Assumption: 120 s + 0.5 s per stage (stage 100: 2m50s, 1000: ~10m of income).

@@ -162,7 +162,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 171; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 172; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 let NF="short"; /* v87: number format – "short" (K, M, B …) or "sci" (1.23e15) */
@@ -214,7 +214,10 @@ function gxPack(){ const u=new Uint8Array(GXN/8); for(let i=0;i<GXN;i++) if(GXO[
 const gxMag=i=>{ const c=gxIK[i], f=gxKey(i)?(c===6?1:c===8?2:1):gxT(i)?(c===6?0.15:c===8?0.5:0.25):(c===6?0.3:c===8?1:0.5); return f; }; /* the stage's multiplier becomes 1+f (Builder: unlock price ÷(1+f)) */
 function calcGX(){ const c=GXK.map(()=>0); let n=0; for(const A of GXS) A.fill(1); for(let i=0;i<GXN;i++) if(GXO[i]){ n++; c[gxIK[i]]++; GXS[gxIK[i]][gxIL[i]]=1+gxMag(i); } GXC=c; if(S.gx) S.gx.n=n; }
 function gxGain(n,why){ if(!S.gx||!(n>0)) return; S.gx.p+=n; S.gx.t=(S.gx.t||0)+n; }
-const priceOf=L=>zs(PRICES[L-1])*Math.pow(0.96,R("price"))/(GXS[6][L]||1)*(L>1?bcScale()*Math.pow(STG_GRIND,L-1):1); /* v169: stages are a grind – prices follow your kept bonuses (like ball upgrades) and climb an extra ×1.12 per stage */
+const priceOf=L=>{ const c=zs(PRICES[L-1])*Math.pow(0.96,R("price"))/(GXS[6][L]||1)*(L>1?bcScale()*Math.pow(STG_GRIND,L-1):1); return L>2&&L===S.unlocked+1?Math.max(c,stInc*incT(L)):c; };
+/* v172: the next stage costs at least incT(L) seconds of your real income (bonuses excluded) – it climbs live with your $/s, so saved money can't buy stages instantly */
+let stInc=0; const incT=L=>120+0.5*L;
+setInterval(()=>{ const r=rateNow||0; stInc=r>stInc?r:stInc*0.98+r*0.02; },1000); /* v169: stages are a grind – prices follow your kept bonuses (like ball upgrades) and climb an extra ×1.12 per stage */
 const STG_GRIND=1.12;
 const basis=L=>zs(Math.max(50,PRICES[L-1]||50));
 const OMAX=8, GMAX=10;
@@ -949,7 +952,7 @@ function zShift(d){ if(d<0&&ZE+d<0) d=-ZE; if(!d) return; const f=Math.pow(10,-d
   S.coins=m(S.coins); S.total=m(S.total); S.avg=m(S.avg); S.runE0=m(S.runE0); S.recRate=m(S.recRate); if(S.hist&&Array.isArray(S.hist.v)) S.hist.v=S.hist.v.map(m);
   if(S.wk) S.wk.e=m(S.wk.e); if(S.wkPrev) S.wkPrev.e=m(S.wkPrev.e); if(Array.isArray(S.runs)) for(const r of S.runs) if(r) r.e=m(r.e); if(S.ev){ S.ev.score=m(S.ev.score); S.ev.base=m(S.ev.base); }
   try{ const n=S.nx; if(n&&n.ex&&Array.isArray(n.ex.inv)) n.ex.inv=n.ex.inv.map(m); }catch(e){}
-  try{ earnWin=m(earnWin); rateNow=m(rateNow); dqE=m(dqE); for(const k in IB) IB[k]=m(IB[k]); for(const q of IH) q[1]=m(q[1]); ihS=m(ihS); }catch(e){}
+  try{ earnWin=m(earnWin); rateNow=m(rateNow); stInc=m(stInc); dqE=m(dqE); for(const k in IB) IB[k]=m(IB[k]); for(const q of IH) q[1]=m(q[1]); ihS=m(ihS); }catch(e){}
   try{ for(const a of stBk) for(let i=0;i<a.length;i++) a[i]*=f; for(const a of tyBk) for(let i=0;i<a.length;i++) a[i]*=f; }catch(e){}
   try{ for(let i=0;i<sbFV.length;i++) sbFV[i]*=f; sbEv=m(sbEv); }catch(e){}
   try{ if(rmx){ rmx.e=m(rmx.e); rmx.before=m(rmx.before); } }catch(e){}
@@ -2769,7 +2772,7 @@ $("troB").onclick=()=>{ S.newTro=0; uiTop(); save(true);
 $("musB").onclick=()=>{ S.music=!S.music; syncMusic(); uiTop(); save(true); };
 $("sndB").onclick=()=>{ S.sound=!S.sound; uiTop(); save(true); };
 function resetRun(){ S.runT0=Date.now(); S.runE0=S.total||0; S.coins=0; S.unlocked=1; S.rate=[1].concat(Array(TYPES.length-1).fill(0)); S.val=Array(TYPES.length).fill(1); S.st={}; S.avg=0; S.ws={}; S.fac={}; S.wxT=null; S.fxT=null; S.sbV=[]; S.sbR=[]; S.bossDone={}; S.bossDmg={}; S.toll={}; S.tollDone={};
-  balls.length=0; acc.fill(0); rateNow=0; earnWin=0; checkHot(); STG.length=1; getStage(1); goTo(1); save(true); uiList(true); uiTop(); }
+  balls.length=0; acc.fill(0); rateNow=0; stInc=0; earnWin=0; checkHot(); STG.length=1; getStage(1); goTo(1); save(true); uiList(true); uiTop(); }
 function ascend(){ const g=ascGain(); if((S.pm||1)<ASC_MIN) return; S.stars=(S.stars||0)+g; S.asc=(S.asc||0)+1; gxGain(25); S.pm=1; S.rebirths=0; resetRun(); buzz(120);
   if(S.sound) [262,392,523,659,784,1046,1318].forEach((f,i)=>setTimeout(()=>tone(f,0.1,0.05),i*90));
   popup(`<div style="font-size:44px">🌟</div><h1>Ascension ${S.asc}!</h1><p>You gained <b style="color:#ffd400">⭐ ${g} stars</b>. Spend them in the skill tree (☰ → Ascension).</p><button class="btn" id="ok">To the stars</button>`); }
@@ -2788,7 +2791,7 @@ function openAsc(){ const can=(S.pm||1)>=ASC_MIN;
   L.querySelectorAll("[data-sk]").forEach(b=>b.onclick=()=>{ const k=SKILLS.find(x=>x.id===b.dataset.sk); if(!k||SK(k.id)||(k.req&&!SK(k.req))||(S.stars||0)<k.cost) return; S.stars-=k.cost; S.skills[k.id]=1; save(true); buzz(30); if(S.sound) tone(988,0.06,0.04); uiList(true); uiTop(); openAsc(); }); }
 function rebirth(){ mom={n:0,end:0}; krHeld=[]; const run={t:Date.now(),d:Math.max(0,(Date.now()-(S.runT0||Date.now()))/1000),st:S.unlocked,e:Math.max(0,(S.total||0)-(S.runE0||0)),pm0:S.pm||1}; S.pm=rebAfter(); S.rebirths=(S.rebirths||0)+1; gxGain(5); run.pm=S.pm; S.runs=S.runs||[]; S.runs.unshift(run); if(S.runs.length>10) S.runs.length=10; S.runT0=Date.now(); S.runE0=S.total||0;
   S.coins=0; S.unlocked=1; S.rate=[1].concat(Array(TYPES.length-1).fill(0)); S.val=Array(TYPES.length).fill(1); S.st={}; S.avg=0; S.ws={}; S.fac={}; S.wxT=null; S.fxT=null; S.sbV=[]; S.sbR=[]; S.bossDone={}; S.bossDmg={}; S.toll={}; S.tollDone={};
-  balls.length=0; acc.fill(0); rateNow=0; earnWin=0; checkHot(); STG.length=1; getStage(1); goTo(1); save(true); uiList(true); uiTop(); buzz(80);
+  balls.length=0; acc.fill(0); rateNow=0; stInc=0; earnWin=0; checkHot(); STG.length=1; getStage(1); goTo(1); save(true); uiList(true); uiTop(); buzz(80);
   if(S.sound) [392,523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,0.09,0.05),i*90));
   popup(`<div style="font-size:40px">♻️</div><h1>Rebirth ${S.rebirths}!</h1><p>All profit is now <b>×${mx(S.pm)}</b> – forever.</p><p style="margin-top:10px;text-align:left;font-weight:800;color:#fff">Last run</p>${[["⏱️ Time",fmtT(run.d)],["🗼 Reached stage",run.st],["💵 Earned",money(run.e)],["♻️ Multiplier",`×${mx(run.pm0)} → ×${mx(run.pm)}`]].map(([a,b])=>`<div class="sbar"><span class="n">${a}</span><b>${b}</b></div>`).join("")}${S.runs[1]&&S.runs[1].d>0?`<p style="font-size:11px;color:#9aa0aa;margin-top:6px">Previous run: ${fmtT(S.runs[1].d)} to stage ${S.runs[1].st}</p>`:""}<button class="btn" id="ok">Let's go</button>`); }
 $("rebB").onclick=()=>{ if(S.unlocked<REB_MIN) return popup(`<h1>♻️ Rebirth</h1><p>Reach stage <b>${REB_MIN}</b> to rebirth.</p><p style="margin-top:6px">Current profit multiplier: <b>×${mx(S.pm)}</b> (${S.rebirths||0} rebirths)</p><button class="btn" id="ok">OK</button>`);
