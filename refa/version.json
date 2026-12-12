@@ -1,7 +1,7 @@
 {
-  "web": 3,
+  "web": 4,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/ReFaTrainer.apk",
-  "notes": "Alle 122 Themen (GL, WiSo, RAW, VK) mit 460 Fragen"
+  "notes": "Werte ab 01.01.2027 (Mindestlohn 14,60 €, BBG, Mindestausbildungsvergütung) + 12 neue Fragen zu Hebegebühr, Aufforderungsschreiben, Beweisverfahren, Urkundenprozess, Vorsteuer, Zahllast, Skonto – 475 Fragen"
 }
