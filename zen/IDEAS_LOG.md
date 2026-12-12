@@ -452,3 +452,8 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 ## v175 – halve dropper levels on unlock
 - User agreed to the softer grind: each stage unlock halves every dropper's value and speed level (rounded up, never below 1). Ownership stays. A news line says so.
 - Test (fresh, AUTO): levels 23 → 12 on unlocking stage 5; stage 5 at ~4.5 min, stage 6 price ≈ 10 min of income. The income-based price remembers the higher income for a while (falls 2%/s), so right after an unlock the next stage takes longer – intended.
+
+## v176 – stages 1–4 no longer free-fall
+- User: stages 1–4 were free-fall towers with barely any obstacles.
+- Every spot on stages 1–4 that is clear of all machines (pegs/bars ≥32 px + radii, spinners, cups, moving parts, tanks, portals) gets a staggered peg (54 × 44 px grid). Their machines stay as they were.
+- Test: 400 balls for 2 min on stages 1–5, no ball stuck longer than 8 s, no errors; screenshots show filled gaps on all four stages.

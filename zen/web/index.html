@@ -162,7 +162,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 175; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 176; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 let NF="short"; /* v87: number format – "short" (K, M, B …) or "sci" (1.23e15) */
@@ -829,7 +829,19 @@ function buildStage(L){
           if(f===0){ if(c_==="split") BAR(180,y+38,30,(n%2?1:-1)*2); else PLUS(gx<180?gx+95:gx-95,y+38,30,(n%2?1:-1)*1.7,0,9); }
           else if(f===1){ for(const x of [60,180,300]) if(Math.abs(x-gx)>85||c_==="split"&&x===180) BAR(x,y+38,26,x===180?-2:2); }
           else { S_(0,y+8,150,y+48,12); BELT(); S_(W,y+28,210,y+68,12); BELT(); } y+=76; } } } }
-  if(L<=NEWL){ const [uh,fn]=DESIGN[L]; let ui=0; for(const [y0,y1] of zones){ let y=y0; while(y+uh<=y1){ fn(y,ui++); y+=uh; } if(L<=5&&y1-y>=140){ S_(110,y+80,180,y+30,14); S_(180,y+30,250,y+80,14); } else if(y1-y>120) flavor(y); } }
+  if(L<=NEWL){ const [uh,fn]=DESIGN[L]; let ui=0; for(const [y0,y1] of zones){ let y=y0; while(y+uh<=y1){ fn(y,ui++); y+=uh; } if(L<=5&&y1-y>=140){ S_(110,y+80,180,y+30,14); S_(180,y+30,250,y+80,14); } else if(y1-y>120) flavor(y); }
+    /* v176: stages 1-4 had long empty drops (balls fell straight through) – every empty band of 90+ px gets a staggered peg field */
+    if(L<=4){ const pts=[], clear=(x,y)=>{ const Y=oy+y, m=32;
+        if(b.circ.some(c=>Math.hypot(c.x-x,c.y-Y)<c.r+7+m)) return false;
+        if(b.segs.some(g=>ptSeg(x,Y,g)<(g.w||14)/2+7+m)) return false;
+        if(b.spins.some(q=>Math.hypot(q.x-x,q.y-Y)<(q.len||30)+7+m)) return false;
+        if(b.cups.some(c=>Math.hypot(c.x-x,c.y-Y)<90)) return false;
+        if(b.movs.some(m2=>{ const g={x1:Math.min(m2.x1,m2.x1+(m2.dx||0)),y1:Math.min(m2.y1,m2.y1+(m2.dy||0)),x2:Math.max(m2.x2,m2.x2+(m2.dx||0)),y2:Math.max(m2.y2,m2.y2+(m2.dy||0))}; return ptSeg(x,Y,g)<50; })) return false;
+        if(b.doors.some(d=>x>d.x1-30&&x<d.x2+30&&Y>d.top-30&&Y<d.y2+30)) return false;
+        if(b.ports.some(p=>Math.hypot(p.x-x,p.y-Y)<40||Math.hypot(p.bx-x,p.by-Y)<40)) return false; return true; };
+      for(const [y0,y1] of zones) for(let y=y0+22,i=0;y<=y1-22;y+=44,i++){ const o=(i+L)%2?27:0; for(let x=40+o;x<=W-40;x+=54) if(clear(x,y)) pts.push([x,y]); }
+      for(const [x,y] of pts) C_(x,y,7); }
+  }
   else if(false) for(const [y0,y1] of zones){ if(y1-y0<60) continue;
     switch(th.id){
       case "dots": { const rows=[]; for(let y=y0+20,i=0;y<=y1-20;y+=74,i++) rows.push([y,i]);
