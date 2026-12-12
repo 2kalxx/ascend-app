@@ -558,3 +558,8 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 - ℹ️ How to play now also explains ⚡ Burst, the 🔗 pair bonus, 🎯 stage goals with the stage info card, and tapping your money.
 - The locked-dropper panel now says when unlocking it completes a 🔗 pair (the old 'deeper stages pay more' line is gone).
 - Regression sweep repeated with no errors.
+
+## v200
+- Zen Drop 2.0: the menu and update checks show the version as v2.0 (future updates: 2.1, 2.2 …; the internal number stays 200 so update checks keep working).
+- One-time 2.0 popup with confetti listing the v179–v199 highlights, plus a gift: all gates ×2 for 30 minutes of real time, shown with a 🎉 timer in the status line. Brand-new games skip it.
+- Run summary v179–v200: new-player start, number names to Ce, title padding, slow-phone fps floor, ⭐ best buy, ⚡ Burst, spaced popups, stage best times, clear confetti, help text, 🔗 pairs, real dropper earnings, dropper panel MAX, stage info card, 5 trophy groups, AUTO Burst option, 🎯 stage goals + tracker, Burst glow, tap-money e-notation.

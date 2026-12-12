@@ -1,7 +1,7 @@
 {
-  "web": 199,
+  "web": 200,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v199: help text covers Burst, pairs, goals and the stage card"
+  "notes": "v200: Zen Drop 2.0 – version shown as v2.0, what's-new popup and a 30-min gates ×2 party"
 }
