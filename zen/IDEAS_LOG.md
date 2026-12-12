@@ -563,3 +563,7 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 - Zen Drop 2.0: the menu and update checks show the version as v2.0 (future updates: 2.1, 2.2 …; the internal number stays 200 so update checks keep working).
 - One-time 2.0 popup with confetti listing the v179–v199 highlights, plus a gift: all gates ×2 for 30 minutes of real time, shown with a 🎉 timer in the status line. Brand-new games skip it.
 - Run summary v179–v200: new-player start, number names to Ce, title padding, slow-phone fps floor, ⭐ best buy, ⚡ Burst, spaced popups, stage best times, clear confetti, help text, 🔗 pairs, real dropper earnings, dropper panel MAX, stage info card, 5 trophy groups, AUTO Burst option, 🎯 stage goals + tracker, Burst glow, tap-money e-notation.
+
+## v201
+- Every card you get (chests, bosses, trophies, rewards, unlocks…) now shows a small card toast under the top bar: icon, name, rarity in its colour, level and effect. NEW for first copies, 'level up!' when it levels, otherwise copies to the next level.
+- Closes itself after 5 s (a bar shows the time) or on tap; at most 4 stack at once. It doesn't block the game or other popups.

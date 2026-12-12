@@ -162,7 +162,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 200; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 201; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 /* v180: names continue past Vg up to Ce (1e303), so money never switches to e-notation halfway */
@@ -1351,7 +1351,7 @@ setTimeout(()=>{ const e=$("burB"); if(e) e.onclick=burTap; setInterval(burUI,50
 /* v186: ⏱️ stage times – how long each stage took to unlock, with your best time per stage (kept across rebirths) */
 function stTime(L){ const now=S.playT||0; if(S.stT0L===L-1&&S.stT0>=0){ const took=Math.max(0,now-S.stT0); if(!S.stPB) S.stPB={}; const old=S.stPB[L], best=!(old>=0)||took<old; if(best){ if(old>=0) S.pbN=(S.pbN||0)+1; S.stPB[L]=Math.round(took); } if(sgType(L-1)===2&&took<=sgT(L-1)) sgWin(L-1); if(!Array.isArray(S.stLog)) S.stLog=[]; S.stLog.unshift([L,Math.round(took)]); S.stLog.length=Math.min(S.stLog.length,12); if(L>2) news("⏱️ Stage "+L+" in "+fmtT(took)+(old>=0?(best?" · new best!":" · best "+fmtT(old)):"")); } S.stT0=now; S.stT0L=L; }
 function stTimesHTML(){ const g=S.stLog||[]; if(!g.length) return ""; return `<p style="margin-top:10px;text-align:left;font-weight:800;color:#fff">⏱️ Stage times</p>`+g.slice(0,8).map(([L,t])=>{ const pb=S.stPB&&S.stPB[L]; return `<div class="sbar"><span class="n">Stage ${L}</span><b>${fmtT(t)}${pb>=0&&pb<t?` <small style="color:#9aa0aa">best ${fmtT(pb)}</small>`:pb>=0?' <small style="color:#ffd400">best</small>':""}</b></div>`; }).join(""); }
-setTimeout(()=>{ try{ window.__z.dbg={rebirth,ascend,transcend,showStageInfo,get cam(){return cam;},get OY(){return OY;},get HT(){return HT;},stageAt,getStage,get cups(){return 0;}}; }catch(e){} },0);
+setTimeout(()=>{ try{ window.__z.dbg={drawCard,rebirth,ascend,transcend,showStageInfo,get cam(){return cam;},get OY(){return OY;},get HT(){return HT;},stageAt,getStage,get cups(){return 0;}}; }catch(e){} },0);
 /* v189: 🔗 pair bonus – own both droppers of a stage and its gates pay +15% */
 const SB_PAIR=1.15, sbPairOk=L=>{ const i=2*(L-1); return (S.sbV&&S.sbV[i]>0&&S.sbV[i+1]>0)||false; };
 /* v195: 🎯 stage goals – every stage has one goal (☆ on its title). Done = ★ and its gates pay ×1.1 for good (kept through rebirths).
@@ -2835,7 +2835,16 @@ function drawCard(minR){ let rar=pickRar(minR); if(AE("ae6")) rar=Math.max(rar,p
 function pickRar(minR){ /* v177: a better source no longer guarantees a rarity – it only tilts the odds (×(1+0.25·(tier−1)) per rarity step) */ const f=1+0.25*Math.max(0,(minR||1)-1), w=[]; let tot=0; for(let r=1;r<=RMAX_;r++){ w[r]=RCHANCE[r]*Math.pow(f,r-1); tot+=w[r]; } let roll=Math.random()*tot, rar=1; for(let r=RMAX_;r>=1;r--){ if(roll<w[r]){ rar=r; break; } roll-=w[r]; } return rar; }
 function drawCardR(rar){
   const _=0, pool0=CARDS.filter(c=>c.r===rar), pool=pool0, /* v177: duplicates allowed again – they level cards */ c=pool[Math.floor(Math.random()*pool.length)]; /* v139: no duplicates while a card of this rarity is still missing */
-  if(!C(c.id)&&!(S.copies[c.id]>0)){ S.cardNew=S.cardNew||{}; S.cardNew[c.id]=1; } S.copies[c.id]=(S.copies[c.id]||0)+1; let up=false; while(S.copies[c.id]>=cardNeed(C(c.id)+1)&&C(c.id)<10){ S.copies[c.id]-=cardNeed(C(c.id)+1); S.cards[c.id]=C(c.id)+1; up=true; } dustUp(); calcSets(); return [c,up]; }
+  const nw0=!C(c.id)&&!(S.copies[c.id]>0); if(nw0){ S.cardNew=S.cardNew||{}; S.cardNew[c.id]=1; } S.copies[c.id]=(S.copies[c.id]||0)+1; let up=false; while(S.copies[c.id]>=cardNeed(C(c.id)+1)&&C(c.id)<10){ S.copies[c.id]-=cardNeed(C(c.id)+1); S.cards[c.id]=C(c.id)+1; up=true; } dustUp(); calcSets(); try{ cardToast(c,up&&!nw0,nw0); }catch(e){} return [c,up]; }
+/* v201: 🃏 every card you get shows a small self-closing card toast for 5 s (tap to close) – no need to search the card menu */
+function cardToast(c,up,nw){ let box=$("cardT"); if(!box){ box=document.createElement("div"); box.id="cardT"; box.style.cssText="position:fixed;left:50%;transform:translateX(-50%);top:calc(118px + env(safe-area-inset-top));z-index:60;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:min(92vw,360px)"; document.body.appendChild(box); }
+  const col=(typeof RCOL!=="undefined"&&RCOL[c.r])||"#ffd400", lv=C(c.id), d=document.createElement("div");
+  d.style.cssText=`pointer-events:auto;display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:6px 10px 8px;border-radius:12px;background:rgba(18,19,23,.94);border:2px solid ${col};box-shadow:0 4px 18px rgba(0,0,0,.55),0 0 12px ${col}55;color:#fff;font:600 12px system-ui;opacity:0;transform:translateY(-8px);transition:opacity .25s,transform .25s`;
+  d.innerHTML=`<div style="font-size:26px;line-height:1">${c.ic}</div><div style="flex:1;min-width:0"><div style="font-weight:900;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${nw?'<span style="color:#7CFC9A">NEW · </span>':""}${c.name}</div><div style="font-size:11px;color:${col};font-weight:800">${RAR[c.r]} · ${lv>=10?"Lv 10 (max) → ✨ dust":"Lv "+lv+(up?" ⬆️ level up!":nw?"":" · "+(S.copies[c.id]||0)+"/"+cardNeed(lv+1)+" to Lv "+(lv+1))}</div><div style="font-size:10.5px;color:#cfd3dc">${lv>0?c.d(lv):""}</div></div><div style="height:3px;position:absolute"></div>`;
+  const bar=document.createElement("div"); bar.style.cssText=`position:absolute;left:12px;right:12px;bottom:3px;height:2px;border-radius:2px;background:${col};transform-origin:left;transition:transform 5s linear`; d.style.position="relative"; d.appendChild(bar);
+  const kill=()=>{ if(!d.parentNode) return; d.style.opacity=0; d.style.transform="translateY(-8px)"; setTimeout(()=>d.remove(),260); };
+  d.onclick=kill; box.appendChild(d); while(box.children.length>4) box.firstChild.remove();
+  requestAnimationFrame(()=>{ d.style.opacity=1; d.style.transform="none"; bar.style.transform="scaleX(0)"; }); setTimeout(kill,5000); }
 const DUST_COST=5;
 function dustUp(){ for(const c of CARDS) if(C(c.id)>=10&&S.copies[c.id]>0){ S.dust=(S.dust||0)+S.copies[c.id]; S.copies[c.id]=0; } } // copies of maxed cards turn into card dust
 function choosePerk(){ if(!S.pendPerk) return;
