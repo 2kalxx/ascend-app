@@ -518,3 +518,7 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 ## v189
 - Owning both droppers (left and right) of a stage makes that stage's gates pay +15%. Owned rows show 🔗, and a locked dropper whose partner you own says 'pair: stage gates +15%'.
 - Assumption: +15% is small enough not to break the income-based stage pace, but makes filling stages worth it.
+
+## v190
+- Each dropper's balls now track what they really earn (gates, pegs, slots, ⚡ instant pay), smoothed over ~30 s. Dropper rows and world headers in Upgrades → Balls show that real $/s instead of the plain drop value, which was often 10–50× lower.
+- ⭐ Best buy and AUTO weigh upgrades by these real earnings, so deep droppers (fewer gates below them) are no longer overrated. In a test, Best buy switched from a far-down unlock to a stage-1 speed level paying back in 14 s.

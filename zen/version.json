@@ -1,7 +1,7 @@
 {
-  "web": 189,
+  "web": 190,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v189: 🔗 pair bonus: both droppers on a stage → its gates +15%"
+  "notes": "v190: real dropper earnings in the ball list; smarter best buy and AUTO"
 }
