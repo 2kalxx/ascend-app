@@ -1,7 +1,7 @@
 {
-  "web": 169,
+  "web": 170,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v169: stages are a grind (prices follow kept bonuses, \u00d71.12 extra per stage); cups and tanks keep each ball's shape and colour"
+  "notes": "v170: Start over really restarts the game (it froze on the old stage)"
 }

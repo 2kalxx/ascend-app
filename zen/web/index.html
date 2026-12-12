@@ -162,7 +162,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 169; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 170; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 let NF="short"; /* v87: number format – "short" (K, M, B …) or "sci" (1.23e15) */
@@ -3020,7 +3020,7 @@ function openMenu(){ const L=$("layer");
   q("#teco").onclick=()=>{ S.eco=!S.eco; save(true); resize(); openMenu(); };
   q("#upd")&&(q("#upd").onclick=()=>updCheck());
   q("#inst")&&(q("#inst").onclick=()=>{ try{ NATIVE.installApk(); }catch(e){} });
-  q("#rst").onclick=()=>popup(`<h1>Start over?</h1><p>Money, upgrades, stages, perks and cards are reset.</p><button class="btn" id="yes">Yes, start over</button><button class="btn g" id="no">Cancel</button>`,{yes:()=>{ const keep={sound:S.sound,music:S.music,haptic:S.haptic,seen:1}; S=Object.assign(fresh(),keep); S.gx={p:1,o:"",n:0,t:1,v:2}; gxLoad(); trN=0; checkHot(true); balls=[]; STG.length=1; getStage(1); goTo(1); uiList(true); uiTop(); save(true); }}); }
+  q("#rst").onclick=()=>popup(`<h1>Start over?</h1><p>Money, upgrades, stages, perks and cards are reset.</p><button class="btn" id="yes">Yes, start over</button><button class="btn g" id="no">Cancel</button>`,{yes:()=>{ /* v170: a real restart – write a clean save and reload, so no running state (big-number scale, caches, income) survives; it froze on the old stage before */ const keep={sound:S.sound,music:S.music,haptic:S.haptic,seen:1,ui132:S.ui132,fix160:1,fix162:1,fix168:1,playT:(S.playT||0)+2,numFmt:S.numFmt,fpsCap:S.fpsCap,autoX:S.autoX}; const f=Object.assign(fresh(),keep); f.gx={p:1,o:"",n:0,t:1,v:2}; f.last=Date.now(); window.__noSave=1; try{ localStorage.setItem(LS,JSON.stringify(f)); }catch(e){} location.reload(); }}); }
 function showStats(){ const T=Math.max(1,statT), st=new Float64Array(NST+2), ty=new Float64Array(TYPES.length); for(const a of stBk) for(let L=1;L<=NST;L++) st[L]+=a[L]; for(const a of tyBk) for(let k=0;k<TYPES.length;k++) ty[k]+=a[k];
   const tot=st.reduce((x,y)=>x+y,0)/T, top=[]; for(let L=1;L<=S.unlocked;L++) top.push([L,st[L]/T]); top.sort((a,b)=>b[1]-a[1]); const mxS=(top[0]&&top[0][1])||1;
   const tys=[]; for(let k=0;k<TYPES.length;k++) if(S.rate[k]) tys.push([k,ty[k]/T]); tys.sort((a,b)=>b[1]-a[1]); const mxT=(tys[0]&&tys[0][1])||1;

@@ -411,3 +411,9 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 - Perk and pipe costs use the stage price too, so they scale the same way.
 - Tipping cups and tanks stored only a ball's colour, so dropper balls came out as plain colour balls (mostly orange) and lost shiny/VIP/value. They now keep the ball itself and release the same ball; piles draw the ball's own shape. Test: 911 dropper balls went through cups and came back unchanged.
 - Assumption: ×1.12 per stage is my pick for "hard grind"; easy to tune (STG_GRIND).
+
+## v170 – Start over fix
+- User video: after "Yes, start over" the game kept stage 83 and $9.11e163 and froze. The old code swapped S for a fresh save but left running state (big-number scale ZE, dropper/Workshop caches, income counters, stage objects) behind.
+- Now Start over writes a clean save (keeping sound/music/vibration, number and FPS settings, AUTO switches) and reloads the game, so everything is rebuilt from scratch.
+- Play time is carried over (+2 s) so cloud sync treats the fresh save as the newest and doesn't bring the old one back.
+- Test: save at stage 83 with droppers → Start over → stage 1, $0, no droppers, earning normally after 20 s, no errors.
