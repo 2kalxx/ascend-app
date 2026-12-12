@@ -448,3 +448,7 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 ## v175 – stage clear ETA (2026-12-12, daily)
 - The 🏁 "Clear stage" button now fills up like the unlock button (balls done / balls needed) and shows ⏱ time left, measured from balls reaching the end in the last 30 s (hidden until 3 balls arrived).
 - UI only – no change to income, prices or physics. Test: stage 3 showed 18/52 · ⏱ 54s with a 35% fill; fresh, old and AppNative-mocked saves load with zero errors.
+
+## v175 – halve dropper levels on unlock
+- User agreed to the softer grind: each stage unlock halves every dropper's value and speed level (rounded up, never below 1). Ownership stays. A news line says so.
+- Test (fresh, AUTO): levels 23 → 12 on unlocking stage 5; stage 5 at ~4.5 min, stage 6 price ≈ 10 min of income. The income-based price remembers the higher income for a while (falls 2%/s), so right after an unlock the next stage takes longer – intended.

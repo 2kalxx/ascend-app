@@ -3,5 +3,5 @@
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v175: stage clear button fills up and shows time left"
+  "notes": "v175: every stage unlock halves dropper levels"
 }
