@@ -547,3 +547,6 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 ## v196
 - Upgrades → Stages starts with '🎯 Stage goals ★ n / N' and the next open goals you can do now (tap one to jump there). Missed ⏱️ speed goals are counted as 'for your next run'.
 - New trophy group ★ Goal Getter: 5/25/100/300/1000 stage goals.
+
+## v197
+- While ⚡ Burst runs, every owned dropper nozzle glows cyan and the tower view gets a pulsing cyan edge that fades out at the end (off in power-saving mode). The button keeps the seconds left.
