@@ -553,3 +553,8 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 
 ## v198
 - Tapping the money at the top shows it in plain e-notation in the news line, plus the next stage's price (e.g. '💵 $3.20e152 · next stage $4.1e152'), since names like 'Noqag' are hard to read.
+
+## v199
+- ℹ️ How to play now also explains ⚡ Burst, the 🔗 pair bonus, 🎯 stage goals with the stage info card, and tapping your money.
+- The locked-dropper panel now says when unlocking it completes a 🔗 pair (the old 'deeper stages pay more' line is gone).
+- Regression sweep repeated with no errors.
