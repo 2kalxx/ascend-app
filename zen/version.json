@@ -1,7 +1,7 @@
 {
-  "web": 165,
+  "web": 166,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v165: Buy all buttons removed from the ball list"
+  "notes": "v166: Check updates shows its result in the menu"
 }

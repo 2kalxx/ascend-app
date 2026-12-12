@@ -162,7 +162,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 165; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 166; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 let NF="short"; /* v87: number format – "short" (K, M, B …) or "sci" (1.23e15) */
@@ -2994,7 +2994,7 @@ function openMenu(){ const L=$("layer");
     <div class="srow"><span>🌙 Offline earnings<br><small style="color:#9aa0aa;font-size:11px">${OFFS.some(x=>(S.best||1)<x)?"+1h at stage "+OFFS.find(x=>(S.best||1)<x):"maximum reached"}</small></span><b>up to ${offCap()}h</b></div>
     <div class="srow"><span>Total earned</span><b>${money(S.total)}</b></div>
     <div class="srow"><span>♻️ Rebirths</span><b>${S.rebirths||0} · ×${mx(S.pm||1)} · best stage ${S.best}</b></div>
-    <div class="srow"><span>Version</span><span style="color:#888">app ${NATIVE&&NATIVE.apkVersion?NATIVE.apkVersion():"web"} · v${ZEN_WEB_VERSION}${NATIVE&&NATIVE.checkUpdates?` · <button class="tg" id="upd">Check updates</button>`:""}</span></div>
+    <div class="srow"><span>Version</span><span style="color:#888">app ${NATIVE&&NATIVE.apkVersion?NATIVE.apkVersion():"web"} · v${ZEN_WEB_VERSION} · <button class="tg" id="upd">Check updates</button></span></div><div id="updMsg" style="font-size:12px;color:#9fe3ff;text-align:right;min-height:0;padding:0 4px"></div>
     ${apkUpdate&&NATIVE&&NATIVE.installApk?`<button class="btn" id="inst">📦 Install app update</button>`:""}
     <button class="btn g" id="rst">Start over</button><button class="btn" id="cl">Close</button></div></div>`;
   const q=s=>L.querySelector(s);
@@ -3007,7 +3007,7 @@ function openMenu(){ const L=$("layer");
   q("#tfs")&&(q("#tfs").onclick=()=>{ toggleFS(); setTimeout(openMenu,300); });
   q("#tfpsB")&&(q("#tfpsB").onclick=()=>{ S.showFps=!fpsOn(); save(true); fpsTick(); openMenu(); });
   q("#teco").onclick=()=>{ S.eco=!S.eco; save(true); resize(); openMenu(); };
-  q("#upd")&&(q("#upd").onclick=()=>{ try{ NATIVE.checkUpdates(); }catch(e){} });
+  q("#upd")&&(q("#upd").onclick=()=>updCheck());
   q("#inst")&&(q("#inst").onclick=()=>{ try{ NATIVE.installApk(); }catch(e){} });
   q("#rst").onclick=()=>popup(`<h1>Start over?</h1><p>Money, upgrades, stages, perks and cards are reset.</p><button class="btn" id="yes">Yes, start over</button><button class="btn g" id="no">Cancel</button>`,{yes:()=>{ const keep={sound:S.sound,music:S.music,haptic:S.haptic,seen:1}; S=Object.assign(fresh(),keep); S.gx={p:1,o:"",n:0,t:1,v:2}; gxLoad(); trN=0; checkHot(true); balls=[]; STG.length=1; getStage(1); goTo(1); uiList(true); uiTop(); save(true); }}); }
 function showStats(){ const T=Math.max(1,statT), st=new Float64Array(NST+2), ty=new Float64Array(TYPES.length); for(const a of stBk) for(let L=1;L<=NST;L++) st[L]+=a[L]; for(const a of tyBk) for(let k=0;k<TYPES.length;k++) ty[k]+=a[k];
@@ -3063,7 +3063,16 @@ function showSync(){ const on=!!SY.tok, L=popup(`<div style="font-size:38px">☁
     catch(e){ SY.tok=""; syStore(); q("#syon")&&(q("#syon").textContent="☁️ Connect"); floatText(e.message==="401"?"❌ GitHub didn't accept that key":"❌ No connection to GitHub – try again",innerWidth/2-130,innerHeight/2); } }); }
 let apkUpdate=null;
 window.ascendApkUpdate=v=>{ apkUpdate=v; floatText("📦 Update ready – see ☰",innerWidth/2-90,90); };
-window.ascendToast=m=>floatText(m,innerWidth/2-80,90);
+window.ascendToast=m=>{ const el=document.getElementById("updMsg"); if(el){ el.textContent=String(m); updGotNative=true; } else floatText(m,innerWidth/2-80,90); };
+/* v166: "Check updates" gives feedback in the menu – asks the app (if there is one) and reads the server's version.json itself */
+let updGotNative=false;
+function updCheck(){ const el=document.getElementById("updMsg"), b=document.getElementById("upd"); updGotNative=false; if(el) el.textContent="🔄 Checking for updates…"; if(b) b.disabled=true;
+  try{ if(NATIVE&&NATIVE.checkUpdates) NATIVE.checkUpdates(); }catch(e){}
+  fetch("https://raw.githubusercontent.com/2kalxx/ascend-app/main/zen/version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(d=>{ const w=+d.web||0, e2=document.getElementById("updMsg"); if(!e2) return;
+      if(w>ZEN_WEB_VERSION) e2.textContent="⬇️ v"+w+" is out – "+(NATIVE?"close the app fully and open it again":"reload the page")+" to get it."+(updGotNative?"":"");
+      else if(!updGotNative||/check/i.test(e2.textContent)) e2.textContent="✅ You have the newest version (v"+ZEN_WEB_VERSION+")."+(apkUpdate?" An app update is ready below.":""); })
+    .catch(()=>{ const e2=document.getElementById("updMsg"); if(e2&&/Checking/.test(e2.textContent)) e2.textContent="❌ No connection – try again later."; })
+    .finally(()=>{ const b2=document.getElementById("upd"); if(b2) b2.disabled=false; }); }
 
 /* v132: bottom tab bar + floating AUTO (phones). Upgrades open the old panel as a sheet; Extras = 🎒, Menu = ☰. */
 (function(){ if(S.perfCap>0&&S.perfCap<300) S.perfCap=300; /* v137 floor */ if(!S.ui132){ S.ui132=1; if(!isDesk()) S.panelHidden=true; }

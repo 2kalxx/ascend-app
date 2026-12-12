@@ -388,3 +388,8 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 
 ## v165 – Buy all removed
 - User request: the per-world "Buy all" buttons in the ball list are gone (Workshop+/Factory+ ones were already removed in v160). AUTO still buys droppers.
+
+## v166 – Check updates feedback
+- The ⚙️ Menu always shows a "Check updates" button with a status line underneath: Checking… → newest version / new version out / no connection.
+- The game fetches version.json itself, so it also works in the browser and PC; the phone app's own check still runs and its reply shows in the same line.
+- Assumption: the app message was invisible because floating text sits behind the open menu.
