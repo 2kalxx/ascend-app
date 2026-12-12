@@ -469,3 +469,8 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 - Short angled deflectors alternate on the left/right walls every ~95 px in each zone of stages 1-4, placed only where 30 px clear of machines, cups, portals and doors; pegs too close to a deflector are skipped.
 - Test: share of balls within 34 px of a side wall 30.5% -> 7.7%; 0 balls stuck >8 s in 120 s.
 - Assumption: deflectors (not a new machine) keep the stages' existing machines and income.
+
+## v179
+- New games get an intro that explains droppers, gates, 🏁 clears, tolls and bosses (the old one still described colour balls).
+- A brand-new game marks the old 'Zen Drop 5.0/7.0' and 'New: Skill Galaxy' update popups as seen; the login calendar and seasonal intros still show.
+- Assumption: update news only matters to players who had the earlier version.
