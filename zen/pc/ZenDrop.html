@@ -162,7 +162,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 191; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 192; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 /* v180: names continue past Vg up to Ce (1e303), so money never switches to e-notation halfway */
@@ -1345,9 +1345,17 @@ setTimeout(()=>{ const e=$("burB"); if(e) e.onclick=burTap; setInterval(burUI,50
 /* v186: ⏱️ stage times – how long each stage took to unlock, with your best time per stage (kept across rebirths) */
 function stTime(L){ const now=S.playT||0; if(S.stT0L===L-1&&S.stT0>=0){ const took=Math.max(0,now-S.stT0); if(!S.stPB) S.stPB={}; const old=S.stPB[L], best=!(old>=0)||took<old; if(best) S.stPB[L]=Math.round(took); if(!Array.isArray(S.stLog)) S.stLog=[]; S.stLog.unshift([L,Math.round(took)]); S.stLog.length=Math.min(S.stLog.length,12); if(L>2) news("⏱️ Stage "+L+" in "+fmtT(took)+(old>=0?(best?" · new best!":" · best "+fmtT(old)):"")); } S.stT0=now; S.stT0L=L; }
 function stTimesHTML(){ const g=S.stLog||[]; if(!g.length) return ""; return `<p style="margin-top:10px;text-align:left;font-weight:800;color:#fff">⏱️ Stage times</p>`+g.slice(0,8).map(([L,t])=>{ const pb=S.stPB&&S.stPB[L]; return `<div class="sbar"><span class="n">Stage ${L}</span><b>${fmtT(t)}${pb>=0&&pb<t?` <small style="color:#9aa0aa">best ${fmtT(pb)}</small>`:pb>=0?' <small style="color:#ffd400">best</small>':""}</b></div>`; }).join(""); }
-setTimeout(()=>{ try{ window.__z.dbg={get OY(){return OY;},get HT(){return HT;},stageAt,getStage,get cups(){return 0;}}; }catch(e){} },0);
+setTimeout(()=>{ try{ window.__z.dbg={get cam(){return cam;},get OY(){return OY;},get HT(){return HT;},stageAt,getStage,get cups(){return 0;}}; }catch(e){} },0);
 /* v189: 🔗 pair bonus – own both droppers of a stage and its gates pay +15% */
 const SB_PAIR=1.15, sbPairOk=L=>{ const i=2*(L-1); return (S.sbV&&S.sbV[i]>0&&S.sbV[i+1]>0)||false; };
+/* v192: 📋 stage info card – tap a stage's title */
+function showStageInfo(L){ const st=stOf(L), m=mechOf(L), pb=S.stPB&&S.stPB[L]; let e=0, tot=0; for(const a of stBk){ e+=a[L]||0; for(let j=1;j<=S.unlocked;j++) tot+=a[j]||0; }
+  const i0=2*(L-1), d=[i0,i0+1].map(i=>sbO(i)?`${sbSideN(i)} Lv ${S.sbV[i]|0} · ${money(skR[i]>0?skR[i]:sbInc(i))}/s`:`${sbSideN(i)} 🔒`).join("<br>");
+  const row=(a,b)=>`<div class="sbar"><span class="n">${a}</span><b>${b}</b></div>`;
+  popup(`<div style="font-size:30px">${WORLDS[worldOf(L)].ic}</div><h1>Stage ${L} · ${stageName(L)}</h1>${m?`<p style="font-size:12px">${MECH[m][0]} <b>${MECH[m][1]}</b> – ${MECH[m][2]}</p>`:""}
+   <div style="margin-top:8px">${row("🌍 World",(worldOf(L)+1)+" · "+WORLDS[worldOf(L)].name)}${row("🚪 Gate level",st.g+" / "+GMAX)}${row("🧱 Smaller obstacles",st.o+" / "+OMAX)}${row("💵 Share of income",tot>0?Math.round(100*e/tot)+"%":"–")}${row("⏱️ Best time",pb>=0?fmtT(pb):"–")}${row("🔗 Pair bonus",sbPairOk(L)?"gates +15%":"own both droppers")}${L===hotL?row("🔥 Hot stage","gates ×"+HOT_MULT):""}${isBoss(L)?row("⚔️ Boss",bossDone(L)?"beaten":"not yet"):""}${isToll(L)?row("🎟️ Toll stage","yes"):""}</div>
+   <p style="margin-top:8px;font-size:12px;text-align:left"><b>🏗️ Droppers</b><br>${d}</p>
+   <button class="btn" id="sgo">📍 Go to stage</button><button class="btn" id="ok" style="background:#3a3b41">Close</button>`,{sgo:()=>{ $("layer").innerHTML=""; setFollow(false); goTo(L); }}); }
 function sbBest(){ const o=[]; sbOpts(o); let best=null, bv=-1; for(const [id,c] of o){ const v=sbGain(id[0],+id.slice(1))/Math.max(c,1e-300); if(v>bv){ bv=v; best=[id,c]; } } return best; }
 function sbBestHTML(){ const b=sbBest(); if(!b) return ""; const t=b[0][0], i=+b[0].slice(1), L=sbL(i), what=t==="s"?"unlock":t==="x"?"value Lv "+((S.sbV[i]|0)+1):"speed Lv "+((S.sbR[i]|0)+1), g=sbGain(t,i)*Math.max(rateNow,1e-300);
   return `<div class="row" style="border:1px solid #ffd400;background:rgba(255,212,0,.07)"><div class="dot" style="background:#ffd400;display:grid;place-items:center;font-size:12px">⭐</div><div class="rt" data-go="${L}"><b style="color:#ffd400">Best buy · stage ${L} ${sbSideN(i).toLowerCase()}</b><small>${what} · +${money(g)}/s · pays back in ${fmtT(b[1]/Math.max(g,1e-300))}</small></div><button class="buy ${S.coins>=b[1]?"ok":""}" data-b="${b[0]}" style="width:172px"><span>${money(b[1])}</span><em>BUY</em></button></div>`; }
@@ -2498,7 +2506,7 @@ const isDesk=()=>innerWidth>=1100&&innerWidth>=innerHeight*1.25; /* v91: PC / la
 function resize(){ document.body.classList.toggle("desk",isDesk()); const dz=Math.max(1,Math.min(1.35,innerHeight/800)); document.documentElement.style.setProperty("--dz",dz.toFixed(3)); /* v94: PC UI scale follows the window height (Windows display scaling) */ const w=$("wrap").clientWidth, h=$("wrap").clientHeight; const s=(isDesk()?Math.min(w-40,h*0.6):w)/W; const dpr=S.eco?1:Math.min(2.5,devicePixelRatio||1);
   const cw=Math.floor(W*s), ch=Math.floor(h); cv.style.width=cw+"px"; cv.style.height=ch+"px"; { const d=isDesk(), off=Math.max(0,(w-cw)/2); /* v91: on PC the side buttons and the mini-map sit right next to the board */ $("tl").style.left=d?Math.max(8,(off-64)/dz)+"px":""; $("jump").style.right=d?Math.max(8,(off-66-33*(dz-1))/dz)+"px":""; $("mm").style.right=d?Math.max(2,off-22)+"px":""; } cv.width=Math.floor(cw*dpr); cv.height=Math.floor(ch*dpr); sc=cv.width/W; viewH=cv.height/sc; clampCam(); }
 /* v181: the status chips float over the top of the tower – keep stage titles below them */
-let padT=10, padTt=0; function padTop(){ if(gt-padTt<1&&padTt) return padT; padTt=gt||1; try{ const c=$("cv").getBoundingClientRect(), e=$("ballCount"); if(e&&e.offsetParent!==null){ const r=e.getBoundingClientRect(); padT=Math.max(10,Math.min(80,(e.classList.contains("open")?r.top+46:r.bottom)-c.top+4)); } else padT=10; }catch(err){ padT=10; } return padT; }
+let padT=10, padTt=0; function padTop(){ if(gt-padTt<1&&padTt) return padT; padTt=gt||1; try{ const c=$("cv").getBoundingClientRect(), e=$("ballCount"); if(e&&e.offsetParent!==null){ const r=e.getBoundingClientRect(); padT=Math.max(10,Math.min(80,((e.classList.contains("open")?r.top+46:r.bottom)-c.top+4)*W/Math.max(1,c.width))); } else padT=10; }catch(err){ padT=10; } return padT; }
 function clampCam(){ const max=WORLD_H-viewH+(S.unlocked>=NST?70:40); cam=Math.max(-padTop(),Math.min(max,cam)); }
 function roundBox(x,y,w,h,r){ ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(x,y,w,h,r); else ctx.rect(x,y,w,h); }
 function wrapText(t,maxW){ const words=t.split(" "), lines=[]; let cur=""; for(const w of words){ const tt=cur?cur+" "+w:w; if(ctx.measureText(tt).width>maxW&&cur){ lines.push(cur); cur=w; } else cur=tt; } if(cur) lines.push(cur); return lines; }
@@ -2938,6 +2946,7 @@ cv.addEventListener("pointerup",e=>{ dragging=false; if(!pd) return; const was=p
   const rc=cv.getBoundingClientRect(), k=W/rc.width, x=(e.clientX-rc.left)*k, y=cam+(e.clientY-rc.top)*k, L=stageAt(y);
   if(nxTap(x,y)) return;
   { const si=sbHit(x,y,L); if(si>=0){ showSB(si); return; } }
+  if(L<=S.unlocked&&y-OY[L]>=28&&y-OY[L]<54&&x>8&&x<W-50){ showStageInfo(L); return; } /* v192: tap a stage title for its info card */
   if(L>S.unlocked){ if(L===S.unlocked+1) $("unlockB").onclick(); else floatText("Unlock stage "+(S.unlocked+1)+" first",e.clientX-60,e.clientY-30); return; }
   let kb=0; for(let i=0;i<TYPES.length;i++) if(S.rate[i]) kb=i; const yy=Math.max(-8,OY[L]+4), n0=balls.length; spawn(kb,Math.max(12,Math.min(W-12,x)),yy); if(balls.length>n0) skinAsDropper(balls[balls.length-1]); if(S.sound) tone(700,0.03,0.02); });
 cv.addEventListener("pointercancel",()=>{ pd=null; dragging=false; });

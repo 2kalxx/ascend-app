@@ -526,3 +526,7 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 ## v191
 - Tapping an owned dropper on the tower now shows its own ball, the next ⭐×2 milestone, what its balls really earn per second, and its 🔗 pair status.
 - New MAX buttons next to Value and Faster buy as many levels as you can afford in one tap.
+
+## v192
+- Tapping a stage's title opens a card: mechanic, world, gate and obstacle levels, share of income, best time, 🔗 pair status, hot/boss/toll flags, and both droppers with their real $/s, plus a 📍 Go to stage button.
+- Fixed the v181 title offset using screen pixels instead of tower units (titles were placed slightly too low on phones).
