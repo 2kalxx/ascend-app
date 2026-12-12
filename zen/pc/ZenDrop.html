@@ -162,7 +162,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 164; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 165; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 let NF="short"; /* v87: number format – "short" (K, M, B …) or "sci" (1.23e15) */
@@ -1314,7 +1314,7 @@ function sbListHTML(ch){ const U=Math.min(S.unlocked,NST), cw=worldOf(U), open=S
   if(!sbOwn.length) h+=`<p style="color:#9aa0aa;font-size:11px;padding:4px 6px">Every stage has two droppers (left & right). Unlock them here or tap the 🔒 nozzles on the tower. Deeper stages pay more. ${tot>0?"":""}</p>`;
   let L0=1; while(L0<=U){ let L1=L0; while(L1<NST&&!worldStart(L1+1)) L1++; const w=worldOf(L0), wd=WORLDS[w], hi=Math.min(L1,U); let own=0, inc=0, aff=false;
     for(let i=2*(L0-1);i<2*hi;i++){ if(sbO(i)){ own++; inc+=sbInc(i); if(S.coins>=sbCostV(i,S.sbV[i]|0)) aff=true; } else if(S.coins>=sbCostU(i)) aff=true; }
-    h+=`<div class="wh sbw" style="border-color:${wd.col}" data-sbw="${w}"><b style="color:${wd.col}">${open===w?"▾":"▸"} ${wd.ic} World ${w+1} · stages ${L0}–${hi}</b><small>${sbWM&&sbWM[w]>1?`<span style="color:#ffd400">🏅 Mastered · gates +25%</span> · `:hi===L1?"":"🔒 "}${own}/${2*(hi-L0+1)} droppers${hi===L1&&!(sbWM&&sbWM[w]>1)?" · own all → 🏅 gates +25%":""}${inc>0?` · <span style="color:#ffd86b">${money(inc)}/s</span>`:""}</small><button class="sball" data-sball="${w}" ${aff?"":"disabled"}>Buy all</button></div>`;
+    h+=`<div class="wh sbw" style="border-color:${wd.col}" data-sbw="${w}"><b style="color:${wd.col}">${open===w?"▾":"▸"} ${wd.ic} World ${w+1} · stages ${L0}–${hi}</b><small>${sbWM&&sbWM[w]>1?`<span style="color:#ffd400">🏅 Mastered · gates +25%</span> · `:hi===L1?"":"🔒 "}${own}/${2*(hi-L0+1)} droppers${hi===L1&&!(sbWM&&sbWM[w]>1)?" · own all → 🏅 gates +25%":""}${inc>0?` · <span style="color:#ffd86b">${money(inc)}/s</span>`:""}</small></div>`;
     if(w===0&&ch) h+=`<div class="hd"><span>🎨 COLOUR BALLS · drop at the top</span><span>VALUE</span><span>TIME</span></div>`+ch+(open===w?`<div class="hd"><span>🏗️ STAGE DROPPERS</span><span>VALUE</span><span>TIME</span></div>`:"");
     if(open===w) for(let i=2*(L0-1);i<2*hi;i++) h+=sbRow(i);
     L0=L1+1; }

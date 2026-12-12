@@ -385,3 +385,6 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 ## v164 – Lost taps in the upgrade list
 - User video: World headers in the ball list didn't open/close. With AUTO on the list is redrawn many times a second; a tap that starts on one copy and ends on the next gets no click.
 - Now the list waits while a finger is down (released on click, ~0.45 s after lifting, or 1.5 s max) and then redraws once. Test with a redraw every 60 ms and a 180 ms tap: 0/5 taps worked before, 5/5 after. Also fixes missed taps on buy buttons.
+
+## v165 – Buy all removed
+- User request: the per-world "Buy all" buttons in the ball list are gone (Workshop+/Factory+ ones were already removed in v160). AUTO still buys droppers.
