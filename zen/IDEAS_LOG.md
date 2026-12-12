@@ -514,3 +514,7 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 ## v188
 - ℹ️ How to play now starts with how the game works today: droppers, ⭐ best buy, income-based stage prices, halving on unlock, 🏁 clears and stage times. The removed ball-prestige entry is gone.
 - Board tips on stages 1–6 now talk about droppers, the STAGES tab, ⚡ Burst and AUTO instead of colour-ball upgrades and tapping to drop.
+
+## v189
+- Owning both droppers (left and right) of a stage makes that stage's gates pay +15%. Owned rows show 🔗, and a locked dropper whose partner you own says 'pair: stage gates +15%'.
+- Assumption: +15% is small enough not to break the income-based stage pace, but makes filling stages worth it.

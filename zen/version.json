@@ -1,7 +1,7 @@
 {
-  "web": 188,
+  "web": 189,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v188: How to play and board tips updated"
+  "notes": "v189: 🔗 pair bonus: both droppers on a stage → its gates +15%"
 }
