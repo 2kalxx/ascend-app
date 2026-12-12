@@ -522,3 +522,7 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 ## v190
 - Each dropper's balls now track what they really earn (gates, pegs, slots, ⚡ instant pay), smoothed over ~30 s. Dropper rows and world headers in Upgrades → Balls show that real $/s instead of the plain drop value, which was often 10–50× lower.
 - ⭐ Best buy and AUTO weigh upgrades by these real earnings, so deep droppers (fewer gates below them) are no longer overrated. In a test, Best buy switched from a far-down unlock to a stage-1 speed level paying back in 14 s.
+
+## v191
+- Tapping an owned dropper on the tower now shows its own ball, the next ⭐×2 milestone, what its balls really earn per second, and its 🔗 pair status.
+- New MAX buttons next to Value and Faster buy as many levels as you can afford in one tap.

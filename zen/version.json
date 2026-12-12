@@ -1,7 +1,7 @@
 {
-  "web": 190,
+  "web": 191,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v190: real dropper earnings in the ball list; smarter best buy and AUTO"
+  "notes": "v191: dropper panel: ball picture, real earnings, MAX buttons"
 }
