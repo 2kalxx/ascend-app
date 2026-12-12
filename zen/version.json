@@ -1,7 +1,7 @@
 {
-  "web": 163,
+  "web": 164,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v163: big numbers – money is no longer capped at 1e300"
+  "notes": "v164: taps in the upgrade lists work again while AUTO is on (worlds open/close, buy buttons)"
 }

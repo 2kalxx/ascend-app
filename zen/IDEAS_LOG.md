@@ -381,3 +381,7 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 - money() shows the real value: names up to 1e66, then 1.23e450 style.
 - Tests: money climbed past $1e303 with AUTO; a save at $3e450 shows correct prices; a rebirth at ZE 300 shifted back to normal numbers within seconds; a fresh game plays the same as before (ZE stays 0).
 - Limits: the lifetime "Total earned" stat stops at 1e300 times the current shift (stat only). A single multiplier stack above ~1e308 (not reachable in normal play) would still overflow.
+
+## v164 – Lost taps in the upgrade list
+- User video: World headers in the ball list didn't open/close. With AUTO on the list is redrawn many times a second; a tap that starts on one copy and ends on the next gets no click.
+- Now the list waits while a finger is down (released on click, ~0.45 s after lifting, or 1.5 s max) and then redraws once. Test with a redraw every 60 ms and a 180 ms tap: 0/5 taps worked before, 5/5 after. Also fixes missed taps on buy buttons.

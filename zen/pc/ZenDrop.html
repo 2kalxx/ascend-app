@@ -162,7 +162,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 163; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 164; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 let NF="short"; /* v87: number format – "short" (K, M, B …) or "sci" (1.23e15) */
@@ -2623,7 +2623,10 @@ function bulk(costFn,lvl,max,mode){ const m=mode||S.mode; let n=0,c=0,l=lvl; con
 function btn(id,lvl,max,costFn,label){ if(lvl>=max) return `<button class="buy max" disabled><span>MAX</span><em>${label||"Lv "+lvl}</em></button>`;
   const [n,c]=bulk(costFn,lvl,max); return `<button class="buy ${S.coins>=c?"ok":""}" data-b="${id}"><span>${money(c)}</span><em>${label||"Lv "+lvl}${n>1?" +"+n:""}</em></button>`; }
 let listSig="";
-function uiList(force){
+/* v164: taps on the list got lost because AUTO redraws it many times a second – while a finger is down the list waits, then redraws once */
+let listHold=false, listPend=false, listHT=0;
+function listRelease(){ listHold=false; clearTimeout(listHT); if(listPend){ listPend=false; uiList(true); } }
+function uiList(force){ if(listHold){ listPend=true; return; }
   let h="";
   if(S.tab==="balls"){ let ch=""; /* v162: the 30 colour balls are listed in World 1 together with the stage droppers */
     for(let k=0;k<TYPES.length;k++){ const t=TYPES[k];
@@ -2649,7 +2652,10 @@ function uiList(force){
       if(worldStart(L)){ const wd=WORLDS[worldOf(L)]; h+=`<div class="wh" style="border-color:${wd.col}" data-go="${L}"><b style="color:${wd.col}">${wd.ic} WORLD ${worldOf(L)+1} · ${wd.name.toUpperCase()}</b><small>${wd.d}</small></div>`; }
       h+=`<div class="srow2"><div class="num"${isBoss(L)?' style="background:#5a1f24;color:#ffb3a8"':""}>${L}</div><div class="rt" data-go="${L}"><b>${isBoss(L)?WORLDS[worldOf(L)].boss[0]+(bossDone(L)||L<S.unlocked?"✔ ":" "):""}${isToll(L)?"🎟️ ":""}${isHeavy(L)?(heavyOk(L)?"⚙️ ":"⛓️ "):""}${L===hotL?`<span style="color:#ff8a3a">🔥×${HOT_MULT}</span> `:""}${stageName(L)}${mastLv(L)?` <span style="color:${MCOL[mastLv(L)]}">🎖️${mastLv(L)}</span>`:""}</b><small>${sps[L]>0?`<span style="color:#ffd86b">${money(sps[L])}/s</span> · `:""}size ${Math.round(shrinkOf(L)*100)}% · gates ×${mx(gbLoc(L))} · 🎖️${mastLv(L)<5?10*Math.floor(10*mastN(L)/MAST[mastLv(L)])+"%":"max"}</small></div>${btn("o"+L,st.o,OMAX,l=>costObs(L,l))}${btn("g"+L,st.g,GMAX,l=>costGate(L,l))}</div>`; } }
   if(!force&&h===listSig) return; const sc_=$("list").scrollTop; listSig=h; $("list").innerHTML=h; $("list").scrollTop=sc_; }
-$("list").addEventListener("click",e=>{ if(sbClick(e)) return; const wg=e.target.closest("[data-wxg]"); const wba=e.target.closest("[data-wxba]"); if(wba){ e.stopPropagation(); const n=wxBuyAll(wba.dataset.wxba); if(n) floatText("🛠️ "+n+" bought",e.clientX-50,e.clientY-30); return; } if(wg){ S.wxOpen=S.wxOpen||{}; S.wxOpen[wg.dataset.wxg]=!S.wxOpen[wg.dataset.wxg]; uiList(true); return; } const rs=e.target.closest("[data-res]"); if(rs) return startRes(+rs.dataset.res); const ev=e.target.closest("[data-ev]"); if(ev) return showEvo(+ev.dataset.ev); const b=e.target.closest("[data-b]"); if(b) return buy(b.dataset.b); const g=e.target.closest("[data-go]"); if(g) goTo(+g.dataset.go); });
+$("list").addEventListener("pointerdown",()=>{ listHold=true; clearTimeout(listHT); listHT=setTimeout(listRelease,1500); },{passive:true});
+["pointerup","pointercancel"].forEach(ev=>$("list").addEventListener(ev,()=>{ clearTimeout(listHT); listHT=setTimeout(listRelease,450); },{passive:true}));
+$("list").addEventListener("scroll",()=>{ if(listHold){ clearTimeout(listHT); listHT=setTimeout(listRelease,300); } },{passive:true});
+$("list").addEventListener("click",e=>{ listHold=false; clearTimeout(listHT); listPend=false; if(sbClick(e)) return; const wg=e.target.closest("[data-wxg]"); const wba=e.target.closest("[data-wxba]"); if(wba){ e.stopPropagation(); const n=wxBuyAll(wba.dataset.wxba); if(n) floatText("🛠️ "+n+" bought",e.clientX-50,e.clientY-30); return; } if(wg){ S.wxOpen=S.wxOpen||{}; S.wxOpen[wg.dataset.wxg]=!S.wxOpen[wg.dataset.wxg]; uiList(true); return; } const rs=e.target.closest("[data-res]"); if(rs) return startRes(+rs.dataset.res); const ev=e.target.closest("[data-ev]"); if(ev) return showEvo(+ev.dataset.ev); const b=e.target.closest("[data-b]"); if(b) return buy(b.dataset.b); const g=e.target.closest("[data-go]"); if(g) goTo(+g.dataset.go); });
 /* v160 build timers for workshop (S.wxT) and factory (S.fxT): pay, wait, then the level arrives */
 function tmTime(t,l){ return Math.min(t==="w"?4*3600:6*3600,20*Math.pow(1.5,Math.min(l,10))*(1+0.15*Math.max(0,l-10))); }
 function tmStart(t,k,quiet){ const slot=t==="w"?"wxT":"fxT"; if(S[slot]) return false; const u=t==="w"?WSHOP[k]:FAC[k]; if(!u) return false; const l=t==="w"?WS(u.id):FC(u.id); if(l>=u.max) return false;
