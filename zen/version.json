@@ -1,7 +1,7 @@
 {
-  "web": 197,
+  "web": 198,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v197: ⚡ Burst glows: cyan droppers and a pulsing screen edge"
+  "notes": "v198: tap your money to see it in e-notation"
 }

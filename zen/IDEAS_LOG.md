@@ -550,3 +550,6 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 
 ## v197
 - While ⚡ Burst runs, every owned dropper nozzle glows cyan and the tower view gets a pulsing cyan edge that fades out at the end (off in power-saving mode). The button keeps the seconds left.
+
+## v198
+- Tapping the money at the top shows it in plain e-notation in the news line, plus the next stage's price (e.g. '💵 $3.20e152 · next stage $4.1e152'), since names like 'Noqag' are hard to read.

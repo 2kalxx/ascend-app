@@ -162,7 +162,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 197; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 198; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 /* v180: names continue past Vg up to Ce (1e303), so money never switches to e-notation halfway */
@@ -1363,6 +1363,9 @@ setInterval(()=>{ if(!S||!S.st) return; const U=Math.min(S.unlocked,NST); for(le
 /* v196: 🎯 goals tracker on top of the Stages tab – your ★ count and the next open goals */
 function sgListHTML(){ const U=Math.min(S.unlocked,NST); let n=0; const now=[], later=[]; for(let L=U;L>=1;L--){ if(sgDone(L)){ n++; continue; } if(sgType(L)===2&&L<U) later.push(L); else now.push(L); } const open=now.slice(0,3); /* past ⏱️ goals can only be done in a later run */
   return `<div class="rlab"><b>🎯 Stage goals ★ ${n} / ${U}</b><small>each ★ = that stage's gates ×1.1 for good · tap a stage title for its card</small>${open.map(L=>`<div data-go="${L}" style="margin-top:3px;font-size:11px;color:#cfd3dc">☆ ${L} · ${sgText(L)}</div>`).join("")}${later.length?`<div style="margin-top:3px;font-size:10.5px;color:#8a8f99">+ ${later.length} ⏱️ speed goal${later.length>1?"s":""} for your next run</div>`:""}</div>`; }
+/* v198: tap your money – it shows in plain e-notation for a few seconds (big names like "Noqag" are hard to read) */
+const zsci=n=>{ if(!(n>0)||!isFinite(n)) return fmt(n); const lg=Math.log10(n)+(ZE||0); let e=Math.floor(lg), m=Math.pow(10,lg-e); if(m>=9.995){ m=1; e++; } return e<6?fmt(n):m.toFixed(2)+"e"+e; };
+setTimeout(()=>{ const e=$("coinT"); if(!e) return; e.style.cursor="pointer"; e.addEventListener("click",()=>{ try{ news("💵 $"+zsci(S.coins)+(S.unlocked<NST?" · next stage $"+zsci(priceOf(S.unlocked+1)):"")); }catch(err){} }); },0);
 /* v192: 📋 stage info card – tap a stage's title */
 function showStageInfo(L){ const st=stOf(L), m=mechOf(L), pb=S.stPB&&S.stPB[L]; let e=0, tot=0; for(const a of stBk){ e+=a[L]||0; for(let j=1;j<=S.unlocked;j++) tot+=a[j]||0; }
   const i0=2*(L-1), d=[i0,i0+1].map(i=>sbO(i)?`${sbSideN(i)} Lv ${S.sbV[i]|0} · ${money(skR[i]>0?skR[i]:sbInc(i))}/s`:`${sbSideN(i)} 🔒`).join("<br>");
