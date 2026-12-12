@@ -162,7 +162,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 181; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 182; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 /* v180: names continue past Vg up to Ce (1e303), so money never switches to e-notation halfway */
@@ -3130,7 +3130,7 @@ function updCheck(){ const el=document.getElementById("updMsg"), b=document.getE
     .finally(()=>{ const b2=document.getElementById("upd"); if(b2) b2.disabled=false; }); }
 
 /* v132: bottom tab bar + floating AUTO (phones). Upgrades open the old panel as a sheet; Extras = 🎒, Menu = ☰. */
-(function(){ if(S.perfCap>0&&S.perfCap<300) S.perfCap=300; /* v137 floor */ if(!S.ui132){ S.ui132=1; if(!isDesk()) S.panelHidden=true; }
+(function(){ if(S.perfCap>0&&S.perfCap<160) S.perfCap=160; /* v137 floor, v182: 160 */ if(!S.ui132){ S.ui132=1; if(!isDesk()) S.panelHidden=true; }
   const nav=$("bnav"), af=$("autoF");
   const navSync=()=>{ const open=!S.panelHidden&&!isDesk(); document.body.classList.toggle("pOpen",open); nav.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.b===(open?"up":"tower"))); af.classList.toggle("on",!!S.auto); af.textContent=S.auto?"AUTO ✓":"AUTO"; };
   const sp=syncPanel; syncPanel=function(){ sp(); navSync(); };
@@ -3182,10 +3182,11 @@ document.addEventListener("visibilitychange",()=>{ syncMusic(); try{ if(AC){ doc
 window.addEventListener("pagehide",()=>save(true));
 let lastT=performance.now(), uiT=0;
 let workA=0, refI=1/60, perfT=0;
-let dtA=1/60, perfHold=0; function tunePerf(dt,work){ if(dt>0.004&&dt<0.04) refI=Math.min(refI*1.002,dt); workA=workA*0.9+work*0.1; if(dt>0&&dt<0.25) dtA=dtA*0.9+dt*0.1; /* v98: real time between frames – also catches slow drawing that the JS timer misses */ perfT+=dt; if(perfT<1) return; perfT=0; if(S.capMode>0) return; /* fixed limit chosen: no auto tuning */
+let dtA=1/60, perfHold=0, perfLow=0; function tunePerf(dt,work){ if(dt>0.004&&dt<0.04) refI=Math.min(refI*1.002,dt); workA=workA*0.9+work*0.1; if(dt>0&&dt<0.25) dtA=dtA*0.9+dt*0.1; /* v98: real time between frames – also catches slow drawing that the JS timer misses */ perfT+=dt; if(perfT<1) return; perfT=0; if(S.capMode>0) return; /* fixed limit chosen: no auto tuning */
   /* v136: the ball limit follows the real frame rate, not the screen's refresh rate (120 Hz phones were stuck at 800): it grows 10% a step while the game runs at 54+ fps and the physics has room, and shrinks under 48 fps */
   const cR=S.eco?30:(fpsCapNow()||60), lowF=Math.min(48,cR*0.85), highF=Math.min(54,cR*0.95), fps=1/Math.max(1e-3,dtA), budget=12, cap=S.perfCap||4000, n=balls.length+tankN, now=performance.now();
-  if(fps<lowF&&n>300&&now>perfHold){ S.perfCap=Math.max(300,Math.round(Math.min(n,ballCap())*0.9)); perfHold=now+3000; }
+  if(fps<lowF&&n>300&&now>perfHold){ S.perfCap=Math.max(300,Math.round(Math.min(n,ballCap())*0.9)); perfHold=now+3000; perfLow=0; }
+  else if(fps<42&&n>160&&n<=320&&now>perfHold){ if(++perfLow>=6){ S.perfCap=Math.max(160,Math.round(Math.min(n,ballCap())*0.88)); perfHold=now+3000; perfLow=0; } } /* v182: slow phones stuck under 42 fps at 300 balls may go down to 160 balls (extra drops then pay ⚡ instantly, so income stays) */
   else if(fps>=highF&&n>=Math.min(cap,capOf(S.unlocked))*0.85&&cap<100000&&now>perfHold){ S.perfCap=Math.min(100000,Math.round(Math.max(cap,n)*1.1)); perfHold=now+1500; } }
 /* v125 ⏱️ Auto drop speed limit: every 4 s it looks at how full the board is and the real frame rate – a crowded board or lag → each colour drops less often (×1.25, max 4 s), a roomy board → more often again (÷1.15, min 0.25 s). Faster speeds still turn into ⚡ value, so income stays */
 /* v135: the auto limit now also guards the frame rate – it aims for 50+ fps (never under 45): below that each colour drops less often right away (×1.3, ×1.6 when under 45), and only after 6 s of smooth play it loosens again */

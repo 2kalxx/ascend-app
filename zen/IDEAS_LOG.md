@@ -483,3 +483,7 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 ## v181
 - Jumping to a stage (and the top of the tower) now leaves room for the floating status box, measured live, so the stage name and description stay readable.
 - A new game starts scrolled so stage 1's title is visible.
+
+## v182
+- If the game stays under 42 fps for 6 s while already at the 300-ball floor, the auto ball limit may now shrink step by step down to 160. Extra dropper balls then pay ⚡ instantly, so income stays.
+- Profiling (4× slowed CPU, 400 balls): physics ~23%, drawing light (≈130 path calls/frame); no single hot spot left in game code.

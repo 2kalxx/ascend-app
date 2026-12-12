@@ -1,7 +1,7 @@
 {
-  "web": 181,
+  "web": 182,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v181: stage titles no longer hidden under the status box"
+  "notes": "v182: slow phones: ball limit can drop to 160 to keep fps up"
 }
