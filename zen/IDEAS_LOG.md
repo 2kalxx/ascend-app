@@ -444,3 +444,7 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 - Every game starts with a free stage 1 left dropper (also after rebirth). Bonus/event balls (boss help, taps, races, sleigh, rain) come out as dropper balls.
 - Tolls pick a colour that your owned droppers actually drop, and switch if that colour disappears.
 - Economy: dropper-only income is far lower, so the fixed stage price curve is ×1e-6 and the price is set by the v172/v173 rule (savings + ~2 min of income). Test: fresh game ~1–2.5 min per stage, only dropper balls on the board.
+
+## v175 – stage clear ETA (2026-12-12, daily)
+- The 🏁 "Clear stage" button now fills up like the unlock button (balls done / balls needed) and shows ⏱ time left, measured from balls reaching the end in the last 30 s (hidden until 3 balls arrived).
+- UI only – no change to income, prices or physics. Test: stage 3 showed 18/52 · ⏱ 54s with a 35% fill; fresh, old and AppNative-mocked saves load with zero errors.
