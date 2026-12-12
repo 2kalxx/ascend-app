@@ -457,3 +457,10 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 - User: stages 1–4 were free-fall towers with barely any obstacles.
 - Every spot on stages 1–4 that is clear of all machines (pegs/bars ≥32 px + radii, spinners, cups, moving parts, tanks, portals) gets a staggered peg (54 × 44 px grid). Their machines stay as they were.
 - Test: 400 balls for 2 min on stages 1–5, no ball stuck longer than 8 s, no errors; screenshots show filled gaps on all four stages.
+
+## v177 – card grind + shop lag
+- User video: 11/137 cards by stage 6 incl. Legendary, Mythic, Extraordinary. Causes: most sources had a guaranteed minimum rarity (boss/rival/chest "Legendary+" = often Mythic/Exotic), and v139's "no duplicates while one is missing" filled the album fast.
+- New odds per draw: Common 70%, Rare 22%, Epic 6%, Legendary 1.5%, Mythic 0.4%, Exotic 0.08%, Extraordinary 0.015%, then ÷5 per rarity down to Infinite 4e-8%.
+- Better sources no longer guarantee a rarity; their tier tilts the odds by ×(1+0.25·(tier−1)) per rarity step. Best source (tier 6): Legendary 9%, Mythic 5.5%, Exotic 2.5%.
+- Duplicates allowed again (they level cards). Cards you own stay.
+- Shop lag: with the shop open, ~490 rows were regenerated 4×/s and fully rebuilt every second (~160 ms/s main-thread at phone speed). Now the shop list refreshes at most every 2 s, immediately after a tap (~20 ms/s).
