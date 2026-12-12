@@ -474,3 +474,8 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 - New games get an intro that explains droppers, gates, 🏁 clears, tolls and bosses (the old one still described colour balls).
 - A brand-new game marks the old 'Zen Drop 5.0/7.0' and 'New: Skill Galaxy' update popups as seen; the login calendar and seasonal intros still show.
 - Assumption: update news only matters to players who had the earlier version.
+
+## v180
+- Number names continue after Vg (1e63): Uvg, Dvg … Tg … Qag … Nog … Ce (1e303), so prices no longer mix names with e-notation from e66 on.
+- The unit is now picked from the exponent, which also fixes 1e33 showing as '999No'.
+- e-notation is still used above e306 and when ☰ number format is set to 1.23e12.

@@ -1,7 +1,7 @@
 {
-  "web": 179,
+  "web": 180,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v179: new-player start: updated intro, no old update popups"
+  "notes": "v180: number names up to Ce (1e303)"
 }

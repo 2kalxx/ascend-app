@@ -162,18 +162,20 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 179; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 180; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
+/* v180: names continue past Vg up to Ce (1e303), so money never switches to e-notation halfway */
+(function(){ const U=["","U","D","T","Qa","Qi","Sx","Sp","Oc","No"], TN={2:"Vg",3:"Tg",4:"Qag",5:"Qig",6:"Sxg",7:"Spg",8:"Ocg",9:"Nog",10:"Ce"}; for(let n=21;n<=100;n++){ const t=TN[Math.floor(n/10)]; UNITS.push(n%10?U[n%10]+t.toLowerCase():t); } })();
 let NF="short"; /* v87: number format – "short" (K, M, B …) or "sci" (1.23e15) */
-function fmt(n){ if(!isFinite(n)) return "∞"; if(NF==="sci"&&n>=1e6) return n.toExponential(2).replace("e+","e"); if(n>=1e66) return n.toExponential(2).replace("e+","e"); if(n<1000) return (n<10&&n%1?n.toFixed(1):String(Math.floor(n))); let i=-1; while(n>=1000&&i<UNITS.length-1){ n/=1000; i++; } if(n>=1000) return n.toExponential(2)+UNITS[i]; return (n<10?n.toFixed(2):n<100?n.toFixed(1):Math.floor(n))+UNITS[i]; }
+function fmt(n){ if(!isFinite(n)) return "∞"; if(NF==="sci"&&n>=1e6) return n.toExponential(2).replace("e+","e"); if(n>=1e306) return n.toExponential(2).replace("e+","e"); if(n<1000) return (n<10&&n%1?n.toFixed(1):String(Math.floor(n))); let i=Math.min(UNITS.length-1,Math.floor(Math.log10(n)/3+1e-9)-1); n/=Math.pow(1000,i+1); if(n>=999.5){ if(i<UNITS.length-1){ n/=1000; i++; } } if(n>=1000) return n.toExponential(2).replace("e+","e")+UNITS[i]; return (n<10?n.toFixed(2):n<100?n.toFixed(1):Math.floor(n))+UNITS[i]; }
 const $=id=>document.getElementById(id);
 /* v163 big numbers: money is stored as a normal number × 10^ZE. When money nears the number limit, everything that holds money is divided by 1e100 and ZE
    grows by 100, so money never stops at 1e300. Every money "root" (ball values, prices) is computed in log form and divided by 10^ZE. */
 var ZE=0; const L6=Math.log10(6), L12=Math.log10(1.2);
 const zr=lg=>Math.pow(10,lg-ZE);
 const zs=x=>!ZE?x:(x>0?Math.pow(10,Math.log10(x)-ZE):0);
-function zfmt(n){ if(!ZE||!(n>0)||!isFinite(n)) return fmt(n); const lg=Math.log10(n)+ZE; if(lg<300) return fmt(Math.pow(10,lg)); let e=Math.floor(lg), m=Math.pow(10,lg-e); if(m>=9.995){ m=1; e++; } return m.toFixed(2)+"e"+e; }
+function zfmt(n){ if(!ZE||!(n>0)||!isFinite(n)) return fmt(n); const lg=Math.log10(n)+ZE; if(lg<300) return fmt(Math.pow(10,lg)); if(lg<306&&NF!=="sci"){ const k=Math.floor(lg/3), m=Math.pow(10,lg-3*k); return (m<10?m.toFixed(2):m<100?m.toFixed(1):Math.floor(m))+UNITS[k-1]; } let e=Math.floor(lg), m=Math.pow(10,lg-e); if(m>=9.995){ m=1; e++; } return m.toFixed(2)+"e"+e; }
 const money=n=>"$"+zfmt(n);
 const CHAL_IDS=["white","noup","grav","sticky","nobp"];
 const NST=1000; /* v75: second tower 151-300 · v82: the Endless Tower 301-1000 (zones of 25 stages, a Titan at the end of each) */
