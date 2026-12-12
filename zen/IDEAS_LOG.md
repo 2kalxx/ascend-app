@@ -398,3 +398,10 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 - Money star upgrades: AUTO now buys the cheapest affordable perk (each perk's price triples per buy), so it rotates through all 7 instead of always Rich balls.
 - Level-up picks: AUTO takes the perk with the lowest level, priority only breaks ties.
 - Small obstacles is still never bought with money (it rebuilds all stages).
+
+## v168 – money runaway fix
+- Root cause (from user video, money e19234 → e26134 in 3 min, ball levels 19,500): pay() rescaled money (÷1e100 when coins > 1e200) BEFORE adding the payment to the income window, so that payment was counted 1e100× too big. $/s spiked to the old scale, bonuses paying "minutes of income" overpaid by 1e100, money passed 1e200 again → rescale → loop.
+- Fix: pay() counts first and only rescales above 1e280 (the 1 s timer still rescales above 1e200). Reproduced in headless Chromium: rate after rescale was e198 instead of e98 before, now correct.
+- One-time repair (S.fix168) when money is more than e60 above the stage 1000 price: money = 20× next stage price, ZE 0, income history cleared, colour value/speed levels and dropper value/speed levels back to 1 (they were bought with broken money). Stages, owned droppers, research, Workshop/Factory, cards etc. stay. A popup explains it.
+- Balls list: each colour shows its measured income over the last minute (📈 $/s).
+- Assumption: resetting the bought levels is better than leaving e1500 ball values that would keep money absurd.

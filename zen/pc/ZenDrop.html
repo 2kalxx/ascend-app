@@ -162,7 +162,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 167; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 168; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 let NF="short"; /* v87: number format – "short" (K, M, B …) or "sci" (1.23e15) */
@@ -952,6 +952,15 @@ function zShift(d){ if(d<0&&ZE+d<0) d=-ZE; if(!d) return; const f=Math.pow(10,-d
   try{ for(const st of STG) if(st&&st.cts) for(const c of st.cts) c.pot=m(c.pot); }catch(e){}
   try{ bcScale.t=-1; }catch(e){} }
 setInterval(()=>{ if(S.coins>1e200) zShift(100); else if(ZE>0&&S.coins<1e80&&(S.avg||0)<1e70&&(rateNow||0)<1e70) zShift(-100); /* after a rebirth money is small again: shift back so small floors (like a minimum of $1) stay small */ },1000);
+if(!S.fix168) setTimeout(()=>{ if(S.fix168) return; S.fix168=1; try{ const lg=(S.coins>0?Math.log10(S.coins):0)+ZE;
+    if(lg>Math.log10(Math.max(1,PRICES[NST-1]))+60){ /* v168: money ran away through the rescale bug → back to normal, and undo the levels it bought */
+      ZE=0; S.ze=0; S.coins=priceOf(Math.min(NST,(S.unlocked||1)+1))*20; S.total=S.coins*10; S.avg=0; S.recRate=0; S.runE0=0;
+      if(S.hist) S.hist.v=[]; if(S.wk) S.wk.e=0; if(S.wkPrev) S.wkPrev.e=0; if(Array.isArray(S.runs)) S.runs=S.runs.filter(r=>r&&r.e<1e250); if(S.ev){ S.ev.score=0; S.ev.base=0; }
+      try{ if(S.nx&&S.nx.ex) S.nx.ex.inv=[]; }catch(e){}
+      for(let k=0;k<TYPES.length;k++){ S.val[k]=1; if(S.rate[k]>0) S.rate[k]=1; }
+      if(S.sbV) for(const i in S.sbV) if((S.sbV[i]|0)>1) S.sbV[i]=1; if(S.sbR) for(const i in S.sbR) if((S.sbR[i]|0)>1) S.sbR[i]=1;
+      earnWin=0; rateNow=0; dqE=0; for(const k in IB) delete IB[k]; IH.length=0; sbEv=0; for(const a of stBk) a.fill(0); for(const a of tyBk) a.fill(0);
+      save(true); uiList(true); uiTop(); setTimeout(()=>popup(`<h1>🛠️ Money repaired</h1><p style="font-size:13px;color:#c9ccd3">A bug made money grow out of control (up to e26000): each time the game rescaled big numbers, one payment was counted 1e100× too big, so $/s and every bonus snowballed.</p><p style="font-size:13px;color:#c9ccd3">Fixed. Your money is reset to 20× your next stage price, and ball and dropper levels bought with the broken money are back to Lv 1. Stages, droppers you own, cards, research, Workshop and everything else stay.</p><button class="btn" id="ok">OK</button>`),1500); } }catch(e){ console.error(e); } },0);
 if(!S.fix162){ S.fix162=1; if(S.bpm&&typeof S.bpm==="object") for(const k in S.bpm) if(S.bpm[k]>243) S.bpm[k]=243; } /* v162: prestige removed – old prestige bonuses stay, capped at the old max ×243 */
 if(!S.fix160&&!(S.coins<1e299)){ S.coins=priceOf(Math.min(NST,(S.unlocked||1)+1))*20; S.fix160=1; } else S.fix160=1; /* v160: money that overflowed to 1e300/∞ is reset once */
 let tollPT=0; function tollPrio(k){ if(!tollBlock()) return false; const t=S.toll[S.unlocked]; if(!t||k!==t.k||gt<tollPT) return false; /* v154: even an over-full board (stage droppers) lets ~3 toll balls/s drop */ tollPT=gt+0.33; return true; }
@@ -1158,7 +1167,7 @@ function showTree(){ const rows=TYPES.map((t,k)=>{ const own=S.rate[k]>0, can=ca
   popup(`<h1>🌳 Family tree</h1><p>Every new colour is worth ×6 the one before. Colours 21–30 open with Transcends.</p><div class="tros">${rows}</div><button class="btn" id="ok">Close</button>`); }
 function chromaK(){ const own=[]; for(let k=0;k<TYPES.length;k++) if(S.rate[k]) own.push(k); return own.length?own[Math.floor(gt/10)%own.length]:0; }
 const IB={}, IB0=Date.now(); /* v109 income breakdown (since the game was opened) */
-function pay(v,nq,c){ if(c&&WXP&&WXP[c]) v*=WXP[c]; if(v!==v) v=0; else if(v>1e300) v=1e300; /* v162: never ∞/NaN */ S.coins=Math.min(1e300,S.coins+v); S.total=Math.min(1e300,S.total+v); if(S.coins>1e200) zShift(100); if(!nq){ earnWin+=v; dqE+=v; } /* v153: bonuses no longer raise the income rate that sizes the next bonus */ const k=c||(nq?"bonus":"other"); IB[k]=(IB[k]||0)+v; }
+function pay(v,nq,c){ if(c&&WXP&&WXP[c]) v*=WXP[c]; if(v!==v) v=0; else if(v>1e300) v=1e300; /* v162: never ∞/NaN */ S.coins=Math.min(1e300,S.coins+v); S.total=Math.min(1e300,S.total+v); if(!nq){ earnWin+=v; dqE+=v; } /* v153: bonuses no longer raise the income rate that sizes the next bonus */ const k=c||(nq?"bonus":"other"); IB[k]=(IB[k]||0)+v; if(S.coins>1e280) zShift(100); /* v168: rescale only AFTER the payment is counted – before, it was counted 1e100× too big, the $/s spiked and bonuses snowballed money to e26000 */ }
 /* daily quests 📜: 3 goals a day, tracked automatically; each pays 10 min of income, all 3 open the daily chest (30 min income + Epic+ card, Legendary+ from a 3-day streak) */
 let dqG=0, dqM=0, dqE=0, dqU=0, dqUn=0, dqLT=0, dqS=0, dqW=0;
 const DQ={gates:["🚪","Gatekeeper",g=>"Pass "+fmt(g)+" gates"],mid:["🎯","Bullseye",g=>"Pass "+fmt(g)+" gates through the middle"],earn:["💵","Payday",g=>"Earn "+money(g)],vip:["👑","Royal Visit",g=>"Drop "+g+" VIP balls"],upg:["🛠️","Handyman",g=>"Buy "+g+" upgrades"],unl:["🔓","Explorer",g=>"Unlock "+g+" stages"],stars:["🌠","Stargazer",g=>"Catch "+g+" shooting stars (at night)"],ws:["🔧","Tinkerer",g=>"Buy "+g+" workshop levels"]};
@@ -2630,7 +2639,7 @@ function uiList(force){ if(listHold){ listPend=true; return; }
   let h="";
   if(S.tab==="balls"){ let ch=""; /* v162: the 30 colour balls are listed in World 1 together with the stage droppers */
     for(let k=0;k<TYPES.length;k++){ const t=TYPES[k];
-      if(S.rate[k]>0){ ch+=`<div class="row"><div class="dot" style="background:${t.col}"></div><div class="rt"><b>${money(ballVal(k))}</b><small>${spShow(k)}${msN(k)?` · 🎖️×${mx(msMult(k))}`:""}</small>${(S.bstar[k]||0)>=EVO_STARS||S.val[k]>=EVO_LV||EVK[k]?`<button class="bp" data-ev="${k}" style="background:#2a6a4a">${EVK[k]?EVOS[EVK[k]][0]+" "+EVOS[EVK[k]][1]:"🧬 EVOLVE"}</button>`:""}</div>${btn("v"+k,S.val[k],1e9,l=>costVal(k,l))}${btn("r"+k,S.rate[k],RMAX,l=>costRate(k,l))}</div>`; continue; }
+      if(S.rate[k]>0){ ch+=`<div class="row"><div class="dot" style="background:${t.col}"></div><div class="rt"><b>${money(ballVal(k))}</b><small>${spShow(k)}${(()=>{ let e=0; for(const a of tyBk) e+=a[k]; const t=Math.min(60,statT); return t>=10&&e>0?` · 📈 ${money(e/t)}/s`:""; })()}${msN(k)?` · 🎖️×${mx(msMult(k))}`:""}</small>${(S.bstar[k]||0)>=EVO_STARS||S.val[k]>=EVO_LV||EVK[k]?`<button class="bp" data-ev="${k}" style="background:#2a6a4a">${EVK[k]?EVOS[EVK[k]][0]+" "+EVOS[EVK[k]][1]:"🧬 EVOLVE"}</button>`:""}</div>${btn("v"+k,S.val[k],1e9,l=>costVal(k,l))}${btn("r"+k,S.rate[k],RMAX,l=>costRate(k,l))}</div>`; continue; }
       if(!canBall(k)){ ch+=`<div class="row"><div class="dot" style="background:#26272c"></div><div class="rt"><b style="color:#777">${t.name} ball</b><small>🔒 ${S.unlocked<GATE[k]?"Unlock stage "+GATE[k]:"✴️ Transcend "+(k-19)+"×"}</small></div></div>`; break; }
       const c=costUnlock(k); ch+=`<div class="row"><div class="dot" style="background:${t.col};opacity:.5"></div><div class="rt"><b>${t.name} ball</b><small>New ball · 6× value</small></div><button class="buy ${S.coins>=c?"ok":""}" data-b="u${k}" style="width:172px"><span>${money(c)}</span><em data-eta="${c}">UNLOCK</em></button></div>`; break; } h+=sbListHTML(ch); }
   else if(S.tab==="shop"){ /* v160: one long list – every workshop & factory upgrade builds on a timer like research, one at a time per building */
