@@ -374,3 +374,10 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 - Evolution (manual) now opens at value Lv 300, since prestige stars are gone (balls with 2+ old stars or an existing evolution keep it).
 - Safety: every payout is clamped – no ∞/NaN money.
 - Money still tops out at 1e300: the game uses normal JavaScript numbers, whose hard limit is ~1.8e308. Holding more needs a big-number rewrite of all game maths (open, user asked for no cap).
+
+## v163 – Big numbers (no 1e300 money cap)
+- Money is stored as a normal number × 10^ZE (saved as S.ze). When money passes 1e200 (stored), everything that holds money (coins, income rate, averages, history graphs, stats per stage/colour, weekly/run stats, event score, exchange investments, remix/pot amounts, dropper flashes) is divided by 1e100 and ZE grows by 100. After a rebirth, when money and income are small again, it shifts back down so small minimums stay small.
+- Every money root is computed in log form and divided by 10^ZE: ball values, colour/speed upgrade prices, colour unlock prices, stage prices (and everything built from them: workshop, factory, stage upgrades, perks, mine/magnet costs). Everything derived from income adjusts on its own.
+- money() shows the real value: names up to 1e66, then 1.23e450 style.
+- Tests: money climbed past $1e303 with AUTO; a save at $3e450 shows correct prices; a rebirth at ZE 300 shifted back to normal numbers within seconds; a fresh game plays the same as before (ZE stays 0).
+- Limits: the lifetime "Total earned" stat stops at 1e300 times the current shift (stat only). A single multiplier stack above ~1e308 (not reachable in normal play) would still overflow.

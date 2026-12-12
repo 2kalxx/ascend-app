@@ -162,13 +162,19 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 162; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 163; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 let NF="short"; /* v87: number format – "short" (K, M, B …) or "sci" (1.23e15) */
 function fmt(n){ if(!isFinite(n)) return "∞"; if(NF==="sci"&&n>=1e6) return n.toExponential(2).replace("e+","e"); if(n>=1e66) return n.toExponential(2).replace("e+","e"); if(n<1000) return (n<10&&n%1?n.toFixed(1):String(Math.floor(n))); let i=-1; while(n>=1000&&i<UNITS.length-1){ n/=1000; i++; } if(n>=1000) return n.toExponential(2)+UNITS[i]; return (n<10?n.toFixed(2):n<100?n.toFixed(1):Math.floor(n))+UNITS[i]; }
 const $=id=>document.getElementById(id);
-const money=n=>"$"+fmt(n);
+/* v163 big numbers: money is stored as a normal number × 10^ZE. When money nears the number limit, everything that holds money is divided by 1e100 and ZE
+   grows by 100, so money never stops at 1e300. Every money "root" (ball values, prices) is computed in log form and divided by 10^ZE. */
+var ZE=0; const L6=Math.log10(6), L12=Math.log10(1.2);
+const zr=lg=>Math.pow(10,lg-ZE);
+const zs=x=>!ZE?x:(x>0?Math.pow(10,Math.log10(x)-ZE):0);
+function zfmt(n){ if(!ZE||!(n>0)||!isFinite(n)) return fmt(n); const lg=Math.log10(n)+ZE; if(lg<300) return fmt(Math.pow(10,lg)); let e=Math.floor(lg), m=Math.pow(10,lg-e); if(m>=9.995){ m=1; e++; } return m.toFixed(2)+"e"+e; }
+const money=n=>"$"+zfmt(n);
 const CHAL_IDS=["white","noup","grav","sticky","nobp"];
 const NST=1000; /* v75: second tower 151-300 · v82: the Endless Tower 301-1000 (zones of 25 stages, a Titan at the end of each) */
 const TOWER2=300;
@@ -182,13 +188,13 @@ const RMAX=25;
 const spawnTime=r=>3.2/(1+0.22*(r-1)); /* v119 (user request: no more 0.00 s instant drops): every colour drops at most once per S.spMin seconds (default 0.5 s); any faster speed turns into ball value (spOv) so income stays the same */ const spOv=new Float64Array(64).fill(1), spMinT=()=>S.spMin>0?S.spMin:(S.spAuto>=0.25?S.spAuto:0.5) /* v125: Auto (S.spMin -1 or unset) adjusts itself */, spRaw=k=>spawnTime(S.rate[k])/rateMult(), spShow=k=>Math.max(spMinT(),spRaw(k)).toFixed(2)+" s"+(spRaw(k)<spMinT()?" · ⚡×"+fmt(spMinT()/spRaw(k)):"");
 /* v69: every ball type gets pricier upgrades than the one before (base ×8 per type, steeper growth per level), and value levels get harder and harder (quadratic term) */
 /* every prestige star makes that ball's upgrades ×5 pricier and grow faster */
-const bst=k=>0, /* v162: ball prestige removed */ valGrow=k=>1.25+0.01*bst(k), rateGrow=k=>1.5+0.02*k+0.05*bst(k), hardV=(v,k)=>{ const h=100; return v>h?Math.pow(10,50*((v-h)/900)*((v-h)/900)):1; };
+const bst=k=>0, /* v162: ball prestige removed */ valGrow=k=>1.25+0.01*bst(k), rateGrow=k=>1.5+0.02*k+0.05*bst(k), hardV=(v,k)=>Math.pow(10,hardVL(v)), hardVL=v=>v>100?50*((v-100)/900)*((v-100)/900):0;
 /* v161 ball upgrade calibration: each colour's upgrades cost ×15 the colour before; value levels climb ×1.25 per level plus a curve that adds ×1e50 by Lv 1000;
    and they scale with your permanent value bonuses (rebirths, cards, relics, skills …) at power 0.75 (max ×1e90), so kept bonuses no longer buy hundreds of levels in seconds */
 const bcScale=()=>{ const t=Math.floor(gt/2); if(bcScale.t===t) return bcScale.v; let v=1; try{ v=Math.min(1e90,Math.pow(Math.max(1,valueMult()/Math.max(1,facV())),0.75)); }catch(e){} if(!isFinite(v)) v=1e90; bcScale.t=t; bcScale.v=v; return v; }; /* v79: every prestige star: upgrades ×1000 base, steeper growth, and the extra-hard zone starts 15 levels earlier */
-const costRate=(k,r)=>Math.min(1e305,8*Math.pow(15,k)*Math.pow(100,bst(k))*Math.pow(rateGrow(k),r-1)*perkCost("ballCost")*bcScale());
-const costVal=(k,v)=>Math.min(1e305,10*Math.pow(15,k)*Math.pow(1000,bst(k))*Math.pow(valGrow(k),v-1)*hardV(v,k)*perkCost("ballCost")*bcScale());
-const costUnlock=k=>60*Math.pow(9,k);
+const costRate=(k,r)=>zr(Math.log10(8)+k*Math.log10(15)+(r-1)*Math.log10(rateGrow(k))+Math.log10(perkCost("ballCost")*bcScale()));
+const costVal=(k,v)=>zr(1+k*Math.log10(15)+(v-1)*Math.log10(valGrow(k))+hardVL(v)+Math.log10(perkCost("ballCost")*bcScale()));
+const costUnlock=k=>zs(60*Math.pow(9,k));
 let PRICES=[0,149,1.92e+05,5.47e+08,2.62e+10,4.59e+11,6.23e+12,7.25e+13,2.1e+15,3.07e+16,3.3e+17,3.03e+18,2.47e+19,2.01e+20,1.53e+21,2.71e+22,2.94e+23,2.56e+24,1.96e+25,1.39e+26,9.67e+26,6.7e+27,4.56e+28,3.05e+29,1.98e+30,2.74e+31,2.47e+32,1.86e+33,1.28e+34,8.29e+34,5.33e+35,3.35e+36,2.04e+37,1.25e+38,7.74e+38,4.64e+39,2.82e+40,1.73e+41,1.04e+42,6.21e+42,7.77e+43,6.36e+44,4.49e+45,2.85e+46,1.74e+47,1.02e+48,5.97e+48,3.56e+49,2.11e+50,1.21e+51,7e+51,4.08e+52,2.3e+53,1.34e+54,7.73e+54,4.49e+55,2.59e+56,1.49e+57,8.57e+57,4.94e+58,5.58e+59,4.24e+60,2.84e+61,1.76e+62,1.03e+63,5.78e+63,3.33e+64,1.88e+65,1.05e+66,5.91e+66,3.32e+67,1.88e+68,1.04e+69,5.86e+69,3.26e+70,1.84e+71,1.02e+72,5.72e+72,3.2e+73,1.78e+74,9.86e+74,5.44e+75,2.99e+76,1.67e+77,9.18e+77,9.99e+78,7.38e+79,4.8e+80,2.88e+81,1.64e+82,1.85e+83,1.36e+84,8.62e+84,5.22e+85,3e+86,3.32e+87,2.4e+88,1.54e+89,9.24e+89,5.18e+90,5.79e+91,4.23e+92,2.71e+93,1.61e+94,9.06e+94,5.09e+95,5.61e+96,4.09e+97,2.62e+98,1.53e+99,8.6e+99,4.79e+100,5.33e+101,3.82e+102,2.43e+103,1.44e+104,8.13e+104,4.49e+105,5e+106,3.58e+107,2.28e+108,1.36e+109,7.68e+109,4.25e+110,4.69e+111,3.39e+112,2.12e+113,1.25e+114,7.03e+114,3.87e+115,4.33e+116,3.09e+117,1.93e+118,1.14e+119,6.38e+119,3.53e+120,3.96e+121,2.81e+122,1.76e+123,1.03e+124,5.8e+124,3.2e+125,3.59e+126,2.54e+127,1.6e+128,9.31e+128,5.24e+129,2.89e+130,3.26e+131,2.32e+132]; // price to unlock stage L (index L-1)
 while(PRICES.length<NST) PRICES.push(PRICES[PRICES.length-1]*1.4); // stages 151-300: ×1.4 per stage
 /* v118 🌌 Skill Galaxy (user request: a skill tree with 10,000 skills) – 8 arms × 250 core stars × 5 (core + 2 inner + 2 outer side stars) = 10,000 skills.
@@ -208,8 +214,8 @@ function gxPack(){ const u=new Uint8Array(GXN/8); for(let i=0;i<GXN;i++) if(GXO[
 const gxMag=i=>{ const c=gxIK[i], f=gxKey(i)?(c===6?1:c===8?2:1):gxT(i)?(c===6?0.15:c===8?0.5:0.25):(c===6?0.3:c===8?1:0.5); return f; }; /* the stage's multiplier becomes 1+f (Builder: unlock price ÷(1+f)) */
 function calcGX(){ const c=GXK.map(()=>0); let n=0; for(const A of GXS) A.fill(1); for(let i=0;i<GXN;i++) if(GXO[i]){ n++; c[gxIK[i]]++; GXS[gxIK[i]][gxIL[i]]=1+gxMag(i); } GXC=c; if(S.gx) S.gx.n=n; }
 function gxGain(n,why){ if(!S.gx||!(n>0)) return; S.gx.p+=n; S.gx.t=(S.gx.t||0)+n; }
-const priceOf=L=>PRICES[L-1]*Math.pow(0.96,R("price"))/(GXS[6][L]||1);
-const basis=L=>Math.max(50,PRICES[L-1]||50);
+const priceOf=L=>zs(PRICES[L-1])*Math.pow(0.96,R("price"))/(GXS[6][L]||1);
+const basis=L=>zs(Math.max(50,PRICES[L-1]||50));
 const OMAX=8, GMAX=10;
 const costObs=(L,l)=>basis(L)*0.08*Math.pow(1.7,l)*perkCost("stageCost"); // shrink obstacles
 const costGate=(L,l)=>basis(L)*0.12*Math.pow(1.9,l)*perkCost("stageCost");
@@ -284,7 +290,7 @@ const EVOS={fire:["🔥","Fire","Every obstacle hit can pay cash (like a gold pe
   magnet:["🧲","Magnet","Pulls coins: everything this ball earns ×1.5"],split:["✂️","Splitter","5% chance at every gate to split into two"]}, EVO_COST=5, EVO_SWAP=2, EVO_STARS=2;
 let EVK=[]; function calcEvo(){ EVK=TYPES.map((_,k)=>S.evo&&S.evo[k]||""); }
 const evM=k=>EVK[k]==="magnet"?1.5:1;
-const ballVal=k=>Math.pow(6,k)*Math.pow(1.2,S.val[k]-1)*valueMult()*(S.chal&&S.chal.id==="nobp"?1:(S.bpm[k]||1))*msMult(k)*(k===0?1+C("wp"):1)*spOv[k]*(WXC?WXC[k]:1)*GALB;
+const ballVal=k=>{ const m=valueMult()*(S.chal&&S.chal.id==="nobp"?1:(S.bpm[k]||1))*msMult(k)*(k===0?1+C("wp"):1)*spOv[k]*(WXC?WXC[k]:1)*GALB; return m>0?zr(k*L6+(S.val[k]-1)*L12+Math.log10(m)):0; };
 /* prestige: REBIRTH resets stages + ball upgrades for a permanent profit multiplier based on how far you got;
    BALL PRESTIGE resets one ball's value level for a permanent multiplier on that ball */
 const REB_MIN=10;
@@ -433,7 +439,7 @@ const heavyOk=L=>topVal()>=heavyReq(L);
 const LS="zen_state_v3";
 function fresh(){ return {rift:{k:3,kt:Date.now(),sh:0,best:0,n:0,fl:0,alt:{},run:null,seen:0},ver:2,coins:0,unlocked:1,rate:[1].concat(Array(TYPES.length-1).fill(0)),val:Array(TYPES.length).fill(1),st:{},perks:{},cards:{},copies:{},pendPerk:0,newCards:0,mode:"1",tab:"balls",panelHidden:false,auto:false,sound:true,music:true,haptic:true,last:Date.now(),avg:0,total:0,seen:0,cam:0,pm:1,rebirths:0,best:1,bstar:Array(TYPES.length).fill(0),bpm:Array(TYPES.length).fill(1),troph:{},newTro:0,vipN:0,hot:null,dust:0,ws:{},bossDone:{},bossDmg:{},bossFirst:{},wv:0,res:{},resCur:null,skills:{},stars:0,asc:0,toll:{},tollDone:{},mast:{},aby:{n:0,b:0,best:0},hist:{t:Date.now(),v:[]},evo:{},ess:0,pets:{},food:0,fpass:0,sea:null,cos:{t:[],s:[]},trail:"",skin:"",ev:null,evHist:[],trans:0,aether:0,aesk:{},relics:[],relEq:[],rdust:0,shiny:{},evoSeen:{},exp:{},chDone:{},chal:null,cust:null,autoP:"bal",playT:0,dropN:0,medals:0,alog:[],wk:null,wkPrev:null,runs:[],runT0:Date.now(),runE0:0,recRate:0,recN:0,starN:0,rainN:0,saleN:0,recaps:0,nf:"short",fest:null,giftN:0,embers:0,advBest:0,nyY:0,nyN:0}; }
 let S; try{ S=Object.assign(fresh(),JSON.parse(localStorage.getItem(LS))||{}); }catch(e){ S=fresh(); }
-while(S.rate.length<TYPES.length) S.rate.push(0); while(S.val.length<TYPES.length) S.val.push(1);
+ZE=Math.max(0,S.ze|0); while(S.rate.length<TYPES.length) S.rate.push(0); while(S.val.length<TYPES.length) S.val.push(1);
 while(S.bstar.length<TYPES.length) S.bstar.push(0); while(S.bpm.length<TYPES.length) S.bpm.push(1);
 if(!(S.pm>0)) S.pm=1; S.best=Math.max(S.best||1,S.unlocked||1); if(!S.gx||typeof S.gx!=="object"||!(S.gx.p>=0)){ const g0=Math.max(1,S.best||1)+5*(S.rebirths||0)+25*(S.asc||0)+100*(S.trans||0); S.gx={p:g0,o:"",n:0,t:g0,new:(S.best||1)>1?1:0,v:2}; } if(S.gx.v!==2){ gxLoad(); let rf=0; for(let i=0;i<GXN;i++) if(GXO[i]) rf+=gxCost(i); S.gx.p+=rf; S.gx.o=""; S.gx.v=2; S.gx.rf=rf; } if(S.gx.auto==null) S.gx.auto=1; gxLoad(); /* v120 auto-learn defaults on; v118 Skill Galaxy: existing saves get points for their progress so far */
 if((S.ver||0)<2){ for(const k in S.st) S.st[k].o=0; S.ver=2; } // v2: "o" is now obstacle shrink (0..8)
@@ -935,6 +941,17 @@ setInterval(()=>{ if(typeof balls==="undefined"||document.hidden) return; const 
   let kb=0; for(let k=0;k<TYPES.length;k++) if(S.rate[k]>0) kb=k; const k=Math.random()<0.5?kb:Math.floor(Math.random()*(kb+1)), c=balls.length; bossPush=1; try{ spawn(k,90+Math.random()*150,y0+sbYo(st)+7); }catch(e){} bossPush=0;
   if(balls.length>c){ const b=balls[balls.length-1]; b.norm=Math.max(0,(typeof sbTot!=="undefined"?sbTot:1)-(typeof sbRem==="function"?sbRem(L):0)); b.boss=gt; } },300);
 var bossPush=0;
+function zShift(d){ if(d<0&&ZE+d<0) d=-ZE; if(!d) return; const f=Math.pow(10,-d); ZE+=d; S.ze=ZE; const m=x=>(x>0?Math.min(1e300,x*f):x);
+  S.coins=m(S.coins); S.total=m(S.total); S.avg=m(S.avg); S.runE0=m(S.runE0); S.recRate=m(S.recRate); if(S.hist&&Array.isArray(S.hist.v)) S.hist.v=S.hist.v.map(m);
+  if(S.wk) S.wk.e=m(S.wk.e); if(S.wkPrev) S.wkPrev.e=m(S.wkPrev.e); if(Array.isArray(S.runs)) for(const r of S.runs) if(r) r.e=m(r.e); if(S.ev){ S.ev.score=m(S.ev.score); S.ev.base=m(S.ev.base); }
+  try{ const n=S.nx; if(n&&n.ex&&Array.isArray(n.ex.inv)) n.ex.inv=n.ex.inv.map(m); }catch(e){}
+  try{ earnWin=m(earnWin); rateNow=m(rateNow); dqE=m(dqE); for(const k in IB) IB[k]=m(IB[k]); for(const q of IH) q[1]=m(q[1]); ihS=m(ihS); }catch(e){}
+  try{ for(const a of stBk) for(let i=0;i<a.length;i++) a[i]*=f; for(const a of tyBk) for(let i=0;i<a.length;i++) a[i]*=f; }catch(e){}
+  try{ for(let i=0;i<sbFV.length;i++) sbFV[i]*=f; sbEv=m(sbEv); }catch(e){}
+  try{ if(rmx){ rmx.e=m(rmx.e); rmx.before=m(rmx.before); } }catch(e){}
+  try{ for(const st of STG) if(st&&st.cts) for(const c of st.cts) c.pot=m(c.pot); }catch(e){}
+  try{ bcScale.t=-1; }catch(e){} }
+setInterval(()=>{ if(S.coins>1e200) zShift(100); else if(ZE>0&&S.coins<1e80&&(S.avg||0)<1e70&&(rateNow||0)<1e70) zShift(-100); /* after a rebirth money is small again: shift back so small floors (like a minimum of $1) stay small */ },1000);
 if(!S.fix162){ S.fix162=1; if(S.bpm&&typeof S.bpm==="object") for(const k in S.bpm) if(S.bpm[k]>243) S.bpm[k]=243; } /* v162: prestige removed – old prestige bonuses stay, capped at the old max ×243 */
 if(!S.fix160&&!(S.coins<1e299)){ S.coins=priceOf(Math.min(NST,(S.unlocked||1)+1))*20; S.fix160=1; } else S.fix160=1; /* v160: money that overflowed to 1e300/∞ is reset once */
 let tollPT=0; function tollPrio(k){ if(!tollBlock()) return false; const t=S.toll[S.unlocked]; if(!t||k!==t.k||gt<tollPT) return false; /* v154: even an over-full board (stage droppers) lets ~3 toll balls/s drop */ tollPT=gt+0.33; return true; }
@@ -1141,7 +1158,7 @@ function showTree(){ const rows=TYPES.map((t,k)=>{ const own=S.rate[k]>0, can=ca
   popup(`<h1>🌳 Family tree</h1><p>Every new colour is worth ×6 the one before. Colours 21–30 open with Transcends.</p><div class="tros">${rows}</div><button class="btn" id="ok">Close</button>`); }
 function chromaK(){ const own=[]; for(let k=0;k<TYPES.length;k++) if(S.rate[k]) own.push(k); return own.length?own[Math.floor(gt/10)%own.length]:0; }
 const IB={}, IB0=Date.now(); /* v109 income breakdown (since the game was opened) */
-function pay(v,nq,c){ if(c&&WXP&&WXP[c]) v*=WXP[c]; if(v!==v) v=0; else if(v>1e300) v=1e300; /* v162: never ∞/NaN */ S.coins=Math.min(1e300,S.coins+v); S.total=Math.min(1e300,S.total+v); if(!nq){ earnWin+=v; dqE+=v; } /* v153: bonuses no longer raise the income rate that sizes the next bonus */ const k=c||(nq?"bonus":"other"); IB[k]=(IB[k]||0)+v; }
+function pay(v,nq,c){ if(c&&WXP&&WXP[c]) v*=WXP[c]; if(v!==v) v=0; else if(v>1e300) v=1e300; /* v162: never ∞/NaN */ S.coins=Math.min(1e300,S.coins+v); S.total=Math.min(1e300,S.total+v); if(S.coins>1e200) zShift(100); if(!nq){ earnWin+=v; dqE+=v; } /* v153: bonuses no longer raise the income rate that sizes the next bonus */ const k=c||(nq?"bonus":"other"); IB[k]=(IB[k]||0)+v; }
 /* daily quests 📜: 3 goals a day, tracked automatically; each pays 10 min of income, all 3 open the daily chest (30 min income + Epic+ card, Legendary+ from a 3-day streak) */
 let dqG=0, dqM=0, dqE=0, dqU=0, dqUn=0, dqLT=0, dqS=0, dqW=0;
 const DQ={gates:["🚪","Gatekeeper",g=>"Pass "+fmt(g)+" gates"],mid:["🎯","Bullseye",g=>"Pass "+fmt(g)+" gates through the middle"],earn:["💵","Payday",g=>"Earn "+money(g)],vip:["👑","Royal Visit",g=>"Drop "+g+" VIP balls"],upg:["🛠️","Handyman",g=>"Buy "+g+" upgrades"],unl:["🔓","Explorer",g=>"Unlock "+g+" stages"],stars:["🌠","Stargazer",g=>"Catch "+g+" shooting stars (at night)"],ws:["🔧","Tinkerer",g=>"Buy "+g+" workshop levels"]};
@@ -1442,7 +1459,7 @@ function showEx(){ exTick(); const ex=nxS().ex; const tot=ex.sh.reduce((a,s,i)=>
   L.querySelectorAll("[data-es]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.es; if(!(ex.sh[i]>0)) return; const v=ex.sh[i]*ex.p[i], g=v-ex.inv[i]; pay(v,1,"bonus"); news((g>=0?"📈 Sold with +":"📉 Sold with ")+money(g)); ex.sh[i]=0; ex.inv[i]=0; if(S.sound) tone(g>=0?990:300,0.06,0.04); save(true); showEx(); }); }
 /* ---------- 👷 MANAGERS ---------- */
 let WL0=null; function wl0(){ if(WL0) return WL0; WL0=[]; for(let L=1;L<=NST;L++) if(L===1||worldStart(L)) WL0.push(L); return WL0; }
-const mgLv=w=>nxS().mg[w]|0, MG_MAX=10, mgCost=(w,l)=>Math.max(1e4,PRICES[Math.max(2,wl0()[w])]||1e4)*8*Math.pow(6,l);
+const mgLv=w=>nxS().mg[w]|0, MG_MAX=10, mgCost=(w,l)=>zs(Math.max(1e4,PRICES[Math.max(2,wl0()[w])]||1e4))*8*Math.pow(6,l);
 const MG_PERK=[[1,"world gates +10% per level"],[2,"auto-unlocks the world's droppers"],[4,"auto-upgrades dropper values"],[6,"auto-upgrades stage gates"],[8,"auto-upgrades dropper speed"]];
 function mgTick(){ const n=nxS(), ws=wl0(), U=Math.min(S.unlocked,NST); for(const w in n.mg){ const lv=n.mg[w]|0, L0=ws[w]; if(!lv||!(L0<=U)) continue; const L1=Math.min(U,(ws[+w+1]||NST+1)-1), budget=S.coins*0.15; let spent=0;
     const opt=[]; for(let L=L0;L<=L1;L++) for(let d=0;d<2;d++){ const i=2*(L-1)+d; if(!sbO(i)){ if(lv>=2) opt.push(["s"+i,sbCostU(i)]); } else { if(lv>=4) opt.push(["x"+i,sbCostV(i,S.sbV[i]|0)]); if(lv>=8&&(S.sbR[i]|0)<RMAX) opt.push(["y"+i,sbCostR(i,S.sbR[i]|0)]); } }
