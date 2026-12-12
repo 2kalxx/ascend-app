@@ -1,7 +1,7 @@
 {
-  "web": 172,
+  "web": 173,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v172: next stage price follows your real income live (at least 2+ minutes of $/s)"
+  "notes": "v173: saved money counts in the next stage price"
 }

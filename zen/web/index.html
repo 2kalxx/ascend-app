@@ -162,7 +162,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 172; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 173; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 let NF="short"; /* v87: number format – "short" (K, M, B …) or "sci" (1.23e15) */
@@ -214,7 +214,7 @@ function gxPack(){ const u=new Uint8Array(GXN/8); for(let i=0;i<GXN;i++) if(GXO[
 const gxMag=i=>{ const c=gxIK[i], f=gxKey(i)?(c===6?1:c===8?2:1):gxT(i)?(c===6?0.15:c===8?0.5:0.25):(c===6?0.3:c===8?1:0.5); return f; }; /* the stage's multiplier becomes 1+f (Builder: unlock price ÷(1+f)) */
 function calcGX(){ const c=GXK.map(()=>0); let n=0; for(const A of GXS) A.fill(1); for(let i=0;i<GXN;i++) if(GXO[i]){ n++; c[gxIK[i]]++; GXS[gxIK[i]][gxIL[i]]=1+gxMag(i); } GXC=c; if(S.gx) S.gx.n=n; }
 function gxGain(n,why){ if(!S.gx||!(n>0)) return; S.gx.p+=n; S.gx.t=(S.gx.t||0)+n; }
-const priceOf=L=>{ const c=zs(PRICES[L-1])*Math.pow(0.96,R("price"))/(GXS[6][L]||1)*(L>1?bcScale()*Math.pow(STG_GRIND,L-1):1); return L>2&&L===S.unlocked+1?Math.max(c,stInc*incT(L)):c; };
+const priceOf=L=>{ const c=zs(PRICES[L-1])*Math.pow(0.96,R("price"))/(GXS[6][L]||1)*(L>1?bcScale()*Math.pow(STG_GRIND,L-1):1); if(!(L>2&&L===S.unlocked+1)) return c; if(S.stBankL!==S.unlocked){ S.stBankL=S.unlocked; S.stBank=S.coins; } return Math.max(c,(S.stBank||0)+stInc*incT(L)); }; /* v173: money you already had when this stage opened is added to the price – savings can't buy the next stage, only new income can */
 /* v172: the next stage costs at least incT(L) seconds of your real income (bonuses excluded) – it climbs live with your $/s, so saved money can't buy stages instantly */
 let stInc=0; const incT=L=>120+0.5*L;
 setInterval(()=>{ const r=rateNow||0; stInc=r>stInc?r:stInc*0.98+r*0.02; },1000); /* v169: stages are a grind – prices follow your kept bonuses (like ball upgrades) and climb an extra ×1.12 per stage */
@@ -949,7 +949,7 @@ setInterval(()=>{ if(typeof balls==="undefined"||document.hidden) return; const 
   if(balls.length>c){ const b=balls[balls.length-1]; b.norm=Math.max(0,(typeof sbTot!=="undefined"?sbTot:1)-(typeof sbRem==="function"?sbRem(L):0)); b.boss=gt; } },300);
 var bossPush=0;
 function zShift(d){ if(d<0&&ZE+d<0) d=-ZE; if(!d) return; const f=Math.pow(10,-d); ZE+=d; S.ze=ZE; const m=x=>(x>0?Math.min(1e300,x*f):x);
-  S.coins=m(S.coins); S.total=m(S.total); S.avg=m(S.avg); S.runE0=m(S.runE0); S.recRate=m(S.recRate); if(S.hist&&Array.isArray(S.hist.v)) S.hist.v=S.hist.v.map(m);
+  S.coins=m(S.coins); S.total=m(S.total); S.stBank=m(S.stBank||0); S.avg=m(S.avg); S.runE0=m(S.runE0); S.recRate=m(S.recRate); if(S.hist&&Array.isArray(S.hist.v)) S.hist.v=S.hist.v.map(m);
   if(S.wk) S.wk.e=m(S.wk.e); if(S.wkPrev) S.wkPrev.e=m(S.wkPrev.e); if(Array.isArray(S.runs)) for(const r of S.runs) if(r) r.e=m(r.e); if(S.ev){ S.ev.score=m(S.ev.score); S.ev.base=m(S.ev.base); }
   try{ const n=S.nx; if(n&&n.ex&&Array.isArray(n.ex.inv)) n.ex.inv=n.ex.inv.map(m); }catch(e){}
   try{ earnWin=m(earnWin); rateNow=m(rateNow); stInc=m(stInc); dqE=m(dqE); for(const k in IB) IB[k]=m(IB[k]); for(const q of IH) q[1]=m(q[1]); ihS=m(ihS); }catch(e){}

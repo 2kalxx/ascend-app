@@ -430,3 +430,9 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 - Only the next stage's unlock price; perk/pipe costs and bonus sizes are unchanged.
 - Test: price climbed live with income ($2.1e85 → $3.2e86 in 60 s) and stayed above the money saved.
 - Assumption: 120 s + 0.5 s per stage (stage 100: 2m50s, 1000: ~10m of income).
+
+## v173 – saved money counts
+- Next stage price = max(old price, money you had when the current stage opened + income × (120 + 0.5×stage) s). Savings can't buy the next stage; only money earned since can.
+- The snapshot is taken the first time the price is checked after an unlock (S.stBank, rescaled with big numbers).
+- Test: $1e87 saved → price $1.05e87 and rising with income, reached only by new earnings.
+- Note: spending money on upgrades lowers what you hold but not the snapshot, so it delays the next stage – intended ("count saved money too").
