@@ -162,7 +162,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 168; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 169; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 let NF="short"; /* v87: number format – "short" (K, M, B …) or "sci" (1.23e15) */
@@ -214,7 +214,8 @@ function gxPack(){ const u=new Uint8Array(GXN/8); for(let i=0;i<GXN;i++) if(GXO[
 const gxMag=i=>{ const c=gxIK[i], f=gxKey(i)?(c===6?1:c===8?2:1):gxT(i)?(c===6?0.15:c===8?0.5:0.25):(c===6?0.3:c===8?1:0.5); return f; }; /* the stage's multiplier becomes 1+f (Builder: unlock price ÷(1+f)) */
 function calcGX(){ const c=GXK.map(()=>0); let n=0; for(const A of GXS) A.fill(1); for(let i=0;i<GXN;i++) if(GXO[i]){ n++; c[gxIK[i]]++; GXS[gxIK[i]][gxIL[i]]=1+gxMag(i); } GXC=c; if(S.gx) S.gx.n=n; }
 function gxGain(n,why){ if(!S.gx||!(n>0)) return; S.gx.p+=n; S.gx.t=(S.gx.t||0)+n; }
-const priceOf=L=>zs(PRICES[L-1])*Math.pow(0.96,R("price"))/(GXS[6][L]||1);
+const priceOf=L=>zs(PRICES[L-1])*Math.pow(0.96,R("price"))/(GXS[6][L]||1)*(L>1?bcScale()*Math.pow(STG_GRIND,L-1):1); /* v169: stages are a grind – prices follow your kept bonuses (like ball upgrades) and climb an extra ×1.12 per stage */
+const STG_GRIND=1.12;
 const basis=L=>zs(Math.max(50,PRICES[L-1]||50));
 const OMAX=8, GMAX=10;
 const costObs=(L,l)=>basis(L)*0.08*Math.pow(1.7,l)*perkCost("stageCost"); // shrink obstacles
@@ -1584,7 +1585,7 @@ const cupCap=c=>c.cols*c.rows, cupNeed=c=>Math.max(1,Math.round(cupCap(c)*(1-0.0
 function cupPile(c,i){ const row=Math.floor(i/c.cols), col=i%c.cols, lx=-c.w+5+PR+col*13.6+(row%2?2:0), ly=c.h-4-PR-row*12, ca=Math.cos(c.a), sa=Math.sin(c.a); return [c.x+ca*lx-sa*ly, c.y+sa*lx+ca*ly, lx, ly]; }
 function cupEdges(c){ const ca=Math.cos(c.a), sa=Math.sin(c.a), P=[[-c.w,-c.h],[-c.w,c.h],[c.w,c.h],[c.w,-c.h]].map(([x,y])=>[c.x+ca*x-sa*y,c.y+sa*x+ca*y]);
   return [0,1,2].map(i=>({x1:P[i][0],y1:P[i][1],x2:P[i+1][0],y2:P[i+1][1],w:6})); }
-function dumpCup(c,push){ for(let i=0;i<c.pile.length;i++){ const [x,y]=cupPile(c,i), k=c.pile[i]; balls.push({k,x,y,vx:-(y-c.y)*c.av+c.dir*push+(Math.random()-.5)*20,vy:(x-c.x)*c.av,r:radius(k),norm:unN(c.pileN[i]),vip:c.pileN[i]<0,sv:c.pileS&&c.pileS[i]||0,gm:0,slow:0,life:0,st:0,stT:0}); } c.pile=[]; c.pileN=[]; c.pileS=[]; }
+function dumpCup(c,push){ for(let i=0;i<c.pile.length;i++){ const [x,y]=cupPile(c,i), k=c.pile[i], vx=-(y-c.y)*c.av+c.dir*push+(Math.random()-.5)*20, vy=(x-c.x)*c.av, o=c.pileB&&c.pileB[i]; if(o){ o.x=x; o.y=y; o.vx=vx; o.vy=vy; o.slow=0; o.st=0; o.stT=0; balls.push(o); continue; } /* v169: the same ball comes out – shape, colour, shiny and value stay */ balls.push({k,x,y,vx,vy,r:radius(k),norm:unN(c.pileN[i]),vip:c.pileN[i]<0,sv:c.pileS&&c.pileS[i]||0,gm:0,slow:0,life:0,st:0,stT:0}); } c.pile=[]; c.pileN=[]; c.pileS=[]; c.pileB=[]; }
 function updCup(c,dt,sim){
   if(c.st===0){ const spc=c.sp>gt-1?1:0, has=c.pile.length+spc; c.t=has?c.t+dt:0; if(has>=cupNeed(c)||(c.t>(spc?8:90)&&has)){ /* a racer or mega ball inside: turn after 8 s */ /* v88 (user request): a cup only turns when it is full – the 90 s safety turn just makes sure no ball waits forever */ c.st=1; c.dir=c.fix||-c.dir; c.t=0; if(!sim&&S.sound) tone(300,0.06,0.03); } }
   else { /* v67: calmer 360° spin – turn to upside down, hold there so every ball falls out, then turn on until upright again */ const sp=Math.min(2.6,c.spd*0.55)*(1+0.08*WS("cups"));
@@ -1598,8 +1599,8 @@ function updMov(m,dt){
   if(m.mode==="sine") p=0.5-0.5*Math.cos(2*Math.PI*t/m.per);
   else { const cl=m.per*(1-Math.min(0.85,m.open*(1+0.08*WS("hatch")))), rmp=0.25; p=t<cl?0:t<cl+rmp?(t-cl)/rmp:t<m.per-rmp?1:(m.per-t)/rmp; }
   const vp=dt>0?(p-m.p)/dt:0; m.p=p; m.vx=m.dx*vp; m.vy=m.dy*vp; const c=m.cur; c.x1=m.x1+m.dx*p; c.y1=m.y1+m.dy*p; c.x2=m.x2+m.dx*p; c.y2=m.y2+m.dy*p; c.w=m.w; }
-function releaseTank(d,sim){ for(let i=0;i<d.pile.length;i++){ const [x,y]=pilePos(d,i), k=d.pile[i]; balls.push({k,x,y,vx:(Math.random()-.5)*20,vy:20,r:radius(k),norm:unN(d.pileN[i]),vip:d.pileN[i]<0,sv:d.pileS&&d.pileS[i]||0,gm:0,slow:0,life:0,st:0,stT:0}); }
-  d.pile=[]; d.pileN=[]; d.pileS=[]; d.open=true; d.openT=0; if(!sim&&S.sound) tone(220,0.08,0.04); }
+function releaseTank(d,sim){ for(let i=0;i<d.pile.length;i++){ const [x,y]=pilePos(d,i), k=d.pile[i], o=d.pileB&&d.pileB[i]; if(o){ o.x=x; o.y=y; o.vx=(Math.random()-.5)*20; o.vy=20; o.slow=0; o.st=0; o.stT=0; balls.push(o); continue; } balls.push({k,x,y,vx:(Math.random()-.5)*20,vy:20,r:radius(k),norm:unN(d.pileN[i]),vip:d.pileN[i]<0,sv:d.pileS&&d.pileS[i]||0,gm:0,slow:0,life:0,st:0,stT:0}); }
+  d.pile=[]; d.pileN=[]; d.pileS=[]; d.pileB=[]; d.open=true; d.openT=0; if(!sim&&S.sound) tone(220,0.08,0.04); }
 const pinDn=c=>((gt*1.1+c.ph)%2+2)%2>=1; /* v88 pop-up pins: each row is up for half of a 1.8 s wave */
 function rollDrive(b,c){ const dx=b.x-c.x, dy=b.y-c.y, d=Math.hypot(dx,dy)||1; if(d<b.r+c.r+1.5){ const tx=-dy/d, ty=dx/d, vs=c.roll*c.r, vt=b.vx*tx+b.vy*ty, dv=(vs-vt)*0.2; b.vx+=tx*dv; b.vy+=ty*dv; } return true; }
 function stageHits(b,L,sim){ if(L<1||L>NST) return; const s=getStage(L);
@@ -1684,11 +1685,11 @@ function step(dt,sim){ tankN=tankBalls(); statTick(dt);
       // the space under the two ramps is solid: a squeezed ball can't be pushed through a ramp
       if(b.y<d.y&&(b.x<d.x1||b.x>d.x2)){ const dx=b.x<d.x1?b.x:W-b.x, ry=d.rampY0+dx*d.rampK-7-b.r; if(b.y>ry&&b.y<ry+60){ b.y=ry; if(b.vy>0) b.vy=0; } } }
     let gone=false;
-    for(const c of s.cups){ if(c.st) continue; const dx=b.x-c.x, dy=b.y-c.y; if(b.race||b.mega){ if(Math.abs(dx)<c.w&&dy>-c.h&&dy<c.h) c.sp=gt; continue; } /* v104: special balls ride in the cup instead of joining the pile; they count as a ball so the cup still turns */ if(Math.abs(dx)<c.w-b.r&&dy>-c.h&&dy<c.h&&dy>=c.h-4-Math.ceil((c.pile.length+1)/c.cols)*12-b.r){ c.pile.push(b.k); c.pileN.push(packN(b)); if(b.sv) (c.pileS||(c.pileS=[]))[c.pile.length-1]=b.sv; gone=true; break; } }
+    for(const c of s.cups){ if(c.st) continue; const dx=b.x-c.x, dy=b.y-c.y; if(b.race||b.mega){ if(Math.abs(dx)<c.w&&dy>-c.h&&dy<c.h) c.sp=gt; continue; } /* v104: special balls ride in the cup instead of joining the pile; they count as a ball so the cup still turns */ if(Math.abs(dx)<c.w-b.r&&dy>-c.h&&dy<c.h&&dy>=c.h-4-Math.ceil((c.pile.length+1)/c.cols)*12-b.r){ c.pile.push(b.k); c.pileN.push(packN(b)); if(b.sv) (c.pileS||(c.pileS=[]))[c.pile.length-1]=b.sv; (c.pileB||(c.pileB=[]))[c.pile.length-1]=b; gone=true; break; } }
     for(const d of s.doors){ if(b.x>d.x1&&b.x<d.x2&&b.y>d.top&&b.y<d.y+40) d.cnt++;
       // tank closed: a ball that reaches the pile becomes part of it (stacked neatly until the pile reaches the top)
       if(!d.open&&(b.race||b.mega)&&b.x>d.x1&&b.x<d.x2&&b.y>d.top&&b.y<d.y+4) d.sp=gt; /* v104 */
-      if(!d.open&&!b.race&&!b.mega&&b.x>d.x1+4&&b.x<d.x2-4&&b.y>d.top&&b.y>=tankSurface(d)-b.r){ d.pile.push(b.k); d.pileN.push(packN(b)); if(b.sv) (d.pileS||(d.pileS=[]))[d.pile.length-1]=b.sv; gone=true; break; } }
+      if(!d.open&&!b.race&&!b.mega&&b.x>d.x1+4&&b.x<d.x2-4&&b.y>d.top&&b.y>=tankSurface(d)-b.r){ d.pile.push(b.k); d.pileN.push(packN(b)); if(b.sv) (d.pileS||(d.pileS=[]))[d.pile.length-1]=b.sv; (d.pileB||(d.pileB=[]))[d.pile.length-1]=b; gone=true; break; } }
     if(gone){ balls.splice(i,1); continue; }
     if(b.y>EY){ if(b.gift) openGift(b.x,b.y); if(b.xm) xmCookie(b.x,b.y); if(b.race) gpFin(b); vaultExit(); if(!b.sv&&!b.ss) avgNorm=avgNorm*0.98+0.02*b.norm; if(S.unlocked>=NST) abyHit(sim); if(tollL&&S.toll[tollL]&&b.k===S.toll[tollL].k) tollHit(tollL,sim); /* v154: stage-dropper balls of the toll colour count too */ balls.splice(i,1); }
   }
@@ -2540,10 +2541,10 @@ function render(){
     for(const z of s.merges){ if(z.y2<cam||z.y1>cam+viewH) continue; ctx.save(); ctx.strokeStyle="#c06bff"; ctx.globalAlpha=0.35+0.25*Math.sin(gt*3); ctx.lineWidth=3; roundBox(z.x1+6,z.y1+12,z.x2-z.x1-12,z.y2-z.y1-24,12); ctx.stroke(); ctx.globalAlpha=0.9; ctx.font="900 10px system-ui"; ctx.textAlign="center"; ctx.fillStyle="#e2b8ff"; ctx.fillText("✨ MERGE LAB ✨",(z.x1+z.x2)/2,z.y1+28); ctx.restore(); }
     for(const v of s.vorts){ if(v.y+v.R<cam||v.y-v.R>cam+viewH) continue; ctx.save(); ctx.strokeStyle=AC; ctx.lineWidth=2.5; for(let i=0;i<4;i++){ ctx.globalAlpha=0.18+0.08*i; const a0=gt*2.2*v.dir+i*Math.PI/2; ctx.beginPath(); ctx.arc(v.x,v.y,v.R*(0.25+0.17*i),a0,a0+2.2); ctx.stroke(); } ctx.restore(); }
     for(const z of s.spirals){ if(z.y2<cam||z.y1>cam+viewH) continue; ctx.save(); ctx.strokeStyle=AC; ctx.globalAlpha=0.16; ctx.lineWidth=3; ctx.beginPath(); for(let y=z.y1;y<=z.y2;y+=4){ const x=180+100*Math.sin((y-z.y1)/62*Math.PI+gt*1.5); if(y===z.y1) ctx.moveTo(x,y); else ctx.lineTo(x,y); } ctx.stroke(); ctx.restore(); }
-    for(const c of s.cups){ for(let i=0;i<c.pile.length;i++){ const [x,y]=cupPile(c,i), t=TYPES[c.pile[i]]; ctx.fillStyle=t.rainbow?`hsl(${(gt*120)%360},90%,65%)`:t.col; ctx.beginPath(); ctx.arc(x,y,PR,0,Math.PI*2); ctx.fill(); }
+    for(const c of s.cups){ for(let i=0;i<c.pile.length;i++){ const [x,y]=cupPile(c,i), t=TYPES[c.pile[i]], o=c.pileB&&c.pileB[i]; if(o&&o.sk!==undefined){ ctx.drawImage(sbSpr(o.sk),x-PR*1.66,y-PR*1.66,PR*3.33,PR*3.33); continue; } ctx.fillStyle=t.rainbow?`hsl(${(gt*120)%360},90%,65%)`:t.col; ctx.beginPath(); ctx.arc(x,y,PR,0,Math.PI*2); ctx.fill(); }
       ctx.strokeStyle=OB; ctx.lineWidth=6; ctx.lineJoin="round"; const e=cupEdges(c); ctx.beginPath(); ctx.moveTo(e[0].x1,e[0].y1); for(const q of e) ctx.lineTo(q.x2,q.y2); ctx.stroke();
       if(!c.st&&c.pile.length){ ctx.fillStyle="#ffd400"; ctx.fillRect(c.x-c.w,c.y+c.h+6,2*c.w*Math.min(1,c.pile.length/cupNeed(c)),3); } }
-    for(const d of s.doors){ for(let k=0;k<TYPES.length;k++){ let any=false; ctx.beginPath(); for(let i=0;i<d.pile.length;i++){ if(d.pile[i]!==k) continue; const [x,y]=pilePos(d,i); ctx.moveTo(x+PR,y); ctx.arc(x,y,PR,0,Math.PI*2); any=true; } if(any){ ctx.fillStyle=TYPES[k].rainbow?`hsl(${(gt*120)%360},90%,65%)`:TYPES[k].col; ctx.fill(); } }
+    for(const d of s.doors){ for(let k=0;k<TYPES.length;k++){ let any=false; ctx.beginPath(); for(let i=0;i<d.pile.length;i++){ if(d.pile[i]!==k||(d.pileB&&d.pileB[i]&&d.pileB[i].sk!==undefined)) continue; const [x,y]=pilePos(d,i); ctx.moveTo(x+PR,y); ctx.arc(x,y,PR,0,Math.PI*2); any=true; } if(any){ ctx.fillStyle=TYPES[k].rainbow?`hsl(${(gt*120)%360},90%,65%)`:TYPES[k].col; ctx.fill(); } } if(d.pileB) for(let i=0;i<d.pile.length;i++){ const o=d.pileB[i]; if(o&&o.sk!==undefined){ const [x,y]=pilePos(d,i); ctx.drawImage(sbSpr(o.sk),x-PR*1.66,y-PR*1.66,PR*3.33,PR*3.33); } }
       if(!d.open){ ctx.fillStyle="#141518"; ctx.fillRect(d.x1,d.y-7,d.x2-d.x1,14); }
       else { ctx.fillStyle="rgba(255,212,0,.35)"; ctx.fillRect(d.x1,d.y-2,d.x2-d.x1,4); } }
     // red gates with three sections like in the video; the middle one slides

@@ -405,3 +405,9 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 - One-time repair (S.fix168) when money is more than e60 above the stage 1000 price: money = 20× next stage price, ZE 0, income history cleared, colour value/speed levels and dropper value/speed levels back to 1 (they were bought with broken money). Stages, owned droppers, research, Workshop/Factory, cards etc. stay. A popup explains it.
 - Balls list: each colour shows its measured income over the last minute (📈 $/s).
 - Assumption: resetting the bought levels is better than leaving e1500 ball values that would keep money absurd.
+
+## v169 – stage grind + cups keep balls
+- Stage unlock price ×bcScale() (kept bonuses^0.75, max ×1e90 – same as ball upgrades) and ×1.12 per stage on top of the old curve (≈e49 more at stage 1000). Test: with ×1e30 kept bonuses the old version reached stage 23 instantly, v169 stage 12 after 2.5 min; a fresh game reaches stage 8 in 2.5 min (was 10).
+- Perk and pipe costs use the stage price too, so they scale the same way.
+- Tipping cups and tanks stored only a ball's colour, so dropper balls came out as plain colour balls (mostly orange) and lost shiny/VIP/value. They now keep the ball itself and release the same ball; piles draw the ball's own shape. Test: 911 dropper balls went through cups and came back unchanged.
+- Assumption: ×1.12 per stage is my pick for "hard grind"; easy to tune (STG_GRIND).
