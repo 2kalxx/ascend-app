@@ -464,3 +464,8 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 - Better sources no longer guarantee a rarity; their tier tilts the odds by ×(1+0.25·(tier−1)) per rarity step. Best source (tier 6): Legendary 9%, Mythic 5.5%, Exotic 2.5%.
 - Duplicates allowed again (they level cards). Cards you own stay.
 - Shop lag: with the shop open, ~490 rows were regenerated 4×/s and fully rebuilt every second (~160 ms/s main-thread at phone speed). Now the shop list refreshes at most every 2 s, immediately after a tap (~20 ms/s).
+
+## v178 – zig-zag deflectors on stages 1-4
+- Short angled deflectors alternate on the left/right walls every ~95 px in each zone of stages 1-4, placed only where 30 px clear of machines, cups, portals and doors; pegs too close to a deflector are skipped.
+- Test: share of balls within 34 px of a side wall 30.5% -> 7.7%; 0 balls stuck >8 s in 120 s.
+- Assumption: deflectors (not a new machine) keep the stages' existing machines and income.
