@@ -506,3 +506,7 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 - Every stage unlock now records how long it took; the news line shows e.g. '⏱️ Stage 12 in 4m 10s · new best!' or your best time.
 - 📊 Stats lists the last 8 stage times with your best for each. Bests are kept across rebirths, so later runs have a target to beat.
 - Time counts play time only (app open).
+
+## v187
+- When a stage's 🏁 clear completes, confetti bursts at the stage end (or on screen if it's out of view), with a short chime and vibration if those are on.
+- Checked clear speed on a stage-8 save: 72 balls reached the end in about 2.5 min; stage 8's 9 cups release balls in bursts.
