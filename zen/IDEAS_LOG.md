@@ -534,3 +534,7 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 ## v193
 - ⚡ Burster (use Burst 1/25/100/500 times), ⏱️ Speedrunner (beat 1/10/50 stage best times), 🔗 Matchmaker (both droppers on 1/10/50/200 stages), 🏁 Finisher (10/50/250/1000 stage clears).
 - They give the same rewards as other trophies. Clears and beaten bests are counted from this version on.
+
+## v194
+- New switch in ☰ → AUTO also…: ⚡ Burst. When on, AUTO fires Burst whenever it's recharged (only while the app is visible). Off by default so Burst stays a manual thing unless you want it.
+- Regression sweep with no errors: rebirth, ascension, transcend, offline return (Welcome back), a boss stage (50) and stage 999.

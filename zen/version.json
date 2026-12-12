@@ -1,7 +1,7 @@
 {
-  "web": 193,
+  "web": 194,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v193: 4 new trophy groups: Burster, Speedrunner, Matchmaker, Finisher"
+  "notes": "v194: AUTO can press ⚡ Burst (off by default) + regression sweep"
 }

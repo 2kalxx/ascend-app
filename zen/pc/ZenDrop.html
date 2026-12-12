@@ -162,7 +162,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 193; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 194; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 /* v180: names continue past Vg up to Ce (1e303), so money never switches to e-notation halfway */
@@ -1350,7 +1350,7 @@ setTimeout(()=>{ const e=$("burB"); if(e) e.onclick=burTap; setInterval(burUI,50
 /* v186: ⏱️ stage times – how long each stage took to unlock, with your best time per stage (kept across rebirths) */
 function stTime(L){ const now=S.playT||0; if(S.stT0L===L-1&&S.stT0>=0){ const took=Math.max(0,now-S.stT0); if(!S.stPB) S.stPB={}; const old=S.stPB[L], best=!(old>=0)||took<old; if(best){ if(old>=0) S.pbN=(S.pbN||0)+1; S.stPB[L]=Math.round(took); } if(!Array.isArray(S.stLog)) S.stLog=[]; S.stLog.unshift([L,Math.round(took)]); S.stLog.length=Math.min(S.stLog.length,12); if(L>2) news("⏱️ Stage "+L+" in "+fmtT(took)+(old>=0?(best?" · new best!":" · best "+fmtT(old)):"")); } S.stT0=now; S.stT0L=L; }
 function stTimesHTML(){ const g=S.stLog||[]; if(!g.length) return ""; return `<p style="margin-top:10px;text-align:left;font-weight:800;color:#fff">⏱️ Stage times</p>`+g.slice(0,8).map(([L,t])=>{ const pb=S.stPB&&S.stPB[L]; return `<div class="sbar"><span class="n">Stage ${L}</span><b>${fmtT(t)}${pb>=0&&pb<t?` <small style="color:#9aa0aa">best ${fmtT(pb)}</small>`:pb>=0?' <small style="color:#ffd400">best</small>':""}</b></div>`; }).join(""); }
-setTimeout(()=>{ try{ window.__z.dbg={get cam(){return cam;},get OY(){return OY;},get HT(){return HT;},stageAt,getStage,get cups(){return 0;}}; }catch(e){} },0);
+setTimeout(()=>{ try{ window.__z.dbg={rebirth,ascend,transcend,showStageInfo,get cam(){return cam;},get OY(){return OY;},get HT(){return HT;},stageAt,getStage,get cups(){return 0;}}; }catch(e){} },0);
 /* v189: 🔗 pair bonus – own both droppers of a stage and its gates pay +15% */
 const SB_PAIR=1.15, sbPairOk=L=>{ const i=2*(L-1); return (S.sbV&&S.sbV[i]>0&&S.sbV[i+1]>0)||false; };
 /* v192: 📋 stage info card – tap a stage's title */
@@ -2915,7 +2915,7 @@ function autoPerks(){ const bs=[...document.querySelectorAll("button.perk[data-p
   if(best) best=best.p;
   if(best){ const c=perkUpCost(best.id); S.coins-=c; S.perks[best.id]=P(best.id)+1; S.pbuy[best.id]=(S.pbuy[best.id]||0)+1; alogAdd("P⭐ "+best.name+" ×"+P(best.id)); news("🤖 AUTO bought ⭐ "+best.ic+" "+best.name+" (×"+P(best.id)+") for "+money(c)); uiTop(); } }
 function bpDo(k){ const g=bpGain(k), t=TYPES[k]; S.bpm[k]*=g; S.bstar[k]=(S.bstar[k]||0)+1; S.val[k]=1; S.rate[k]=1; save(true); uiList(true); uiTop(); floatText("✨ "+t.name+" ×"+fmt(S.bpm[k]),innerWidth/2-60,innerHeight-260); }
-function autoExtras(){   try{ if(autoX("perk")) autoPerks(); if(autoX("rift")&&S.rift&&!S.rift.run&&typeof riftOn==="function"&&riftOn()&&S.rift.k>=riftCap()&&riftStart()){ alogAdd("P🌀 Rift run started"); news("🤖 AUTO started a 🌀 rift run"); }
+function autoExtras(){   try{ if(autoX("bur")&&gt>=burNext&&!document.hidden) burTap(); /* v194 */ if(autoX("perk")) autoPerks(); if(autoX("rift")&&S.rift&&!S.rift.run&&typeof riftOn==="function"&&riftOn()&&S.rift.k>=riftCap()&&riftStart()){ alogAdd("P🌀 Rift run started"); news("🤖 AUTO started a 🌀 rift run"); }
   if(autoX("dust")&&(S.dust||0)>=DUST_COST){ S.dust-=DUST_COST; const [c,up]=drawCard(3); news("🤖 AUTO: card dust → "+c.ic+" "+c.name+(up?" · level "+C(c.id):"")); }
   if(autoX("kd")&&S.kd&&Date.now()-(S.kd.t||0)>10*60000){ const g=kdCollect(), t=Object.keys(g).filter(k=>g[k]>=1).map(k=>(KR[k]||k)+" "+fmt(g[k])).join(" "); if(t) news("🤖 AUTO collected 🏰 "+t); } }catch(e){} }
 function autoBuy(dt){ if(!S.auto) return; autoXT+=dt; if(autoXT>=3){ autoXT=0; autoExtras(); } autoT+=dt; if(autoT<0.5) return; autoT=0;
@@ -3079,7 +3079,7 @@ function openMenu(){ const L=$("layer");
     <div class="srow"><span>🏗️ Stage builder<br><small style="color:#9aa0aa;font-size:11px">build your own stage from your machines</small></span><button class="tg on" id="bld">Open</button></div>
     <div class="srow"><span>⚡ Ball limit<br><small style="color:#9aa0aa;font-size:11px">${S.capMode>0?"fixed – may stutter on slow phones":"Auto: adjusts to your "+(isDesk()?"PC":"phone")+" · now "+ballCap().toLocaleString("de-DE")}</small></span><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${[[0,"Auto"],[1500,"1.5k"],[3000,"3k"],[5000,"5k"]].map(([k,n])=>`<button class="tg ${(S.capMode||0)===k?"on":""}" data-cm="${k}">${n}</button>`).join("")}</span></div>
     <div class="srow"><span>🔢 Numbers<br><small style="color:#9aa0aa;font-size:11px">${fmt(1234567890123)}</small></span><span style="display:flex;gap:4px">${[["short","1.2T"],["sci","1.2e12"]].map(([k,n])=>`<button class="tg ${S.nf===k?"on":""}" data-nf="${k}">${n}</button>`).join("")}</span></div>
-    <div class="srow"><span>🤖 AUTO also…<br><small style="color:#9aa0aa;font-size:11px">extra jobs while AUTO is on</small></span><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${[["res","🔬 Research"],["perk","⭐ Perks"],["rift","🌀 Rifts"],["dust","✨ Dust cards"],["kd","🏰 Kingdom"]].map(([k,n])=>`<button class="tg ${autoX(k)?"on":""}" data-ax="${k}">${n}</button>`).join("")}</span></div>
+    <div class="srow"><span>🤖 AUTO also…<br><small style="color:#9aa0aa;font-size:11px">extra jobs while AUTO is on</small></span><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${[["res","🔬 Research"],["perk","⭐ Perks"],["rift","🌀 Rifts"],["dust","✨ Dust cards"],["kd","🏰 Kingdom"],["bur","⚡ Burst"]].map(([k,n])=>`<button class="tg ${autoX(k)?"on":""}" data-ax="${k}">${n}</button>`).join("")}</span></div>
     <div class="srow"><span>🤖 AUTO profile<br><small style="color:#9aa0aa;font-size:11px">what AUTO prefers to buy</small></span><span style="display:flex;gap:4px">${[["stage","Stages"],["bal","Balanced"],["ball","Balls"]].map(([k,n])=>`<button class="tg ${S.autoP===k?"on":""}" data-ap="${k}">${n}</button>`).join("")}</span></div>
     <div class="srow"><span>🌟 Ascension &amp; skill tree<br><small style="color:#9aa0aa;font-size:11px">${(S.pm||1)>=ASC_MIN?"ready: +⭐"+ascGain():"needs ♻️×"+ASC_MIN} · ⭐ ${S.stars||0} to spend</small></span><button class="tg ${(S.pm||1)>=ASC_MIN||S.stars?"on":""}" id="ascB">Open</button></div>
     <div class="srow"><span>🌙 Offline earnings<br><small style="color:#9aa0aa;font-size:11px">${OFFS.some(x=>(S.best||1)<x)?"+1h at stage "+OFFS.find(x=>(S.best||1)<x):"maximum reached"}</small></span><b>up to ${offCap()}h</b></div>
