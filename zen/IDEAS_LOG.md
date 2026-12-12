@@ -543,3 +543,7 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 - Every stage now has one goal, shown as ☆ before its title; done turns it into ★ and that stage's gates pay ×1.1 permanently (kept through rebirths).
 - Goals rotate by stage: 🔗 own both droppers · 🚪 reach gate level 2–10 (grows with depth) · ⏱️ unlock the next stage within 3 min + 6 s per stage number of opening it.
 - The stage info card (tap a title) shows the goal and its status. Title taps now also work on stages without a mechanic (their title sits higher).
+
+## v196
+- Upgrades → Stages starts with '🎯 Stage goals ★ n / N' and the next open goals you can do now (tap one to jump there). Missed ⏱️ speed goals are counted as 'for your next run'.
+- New trophy group ★ Goal Getter: 5/25/100/300/1000 stage goals.

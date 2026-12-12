@@ -162,7 +162,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 195; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 196; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 /* v180: names continue past Vg up to Ce (1e303), so money never switches to e-notation halfway */
@@ -471,6 +471,7 @@ function trGroup(id,ic,name,cur,goals,unit){ goals.forEach((g,i)=>TROPH.push({id
 trGroup("bu","⚡","Burster",()=>S.burN||0,[1,25,100,500],g=>g===1?"Use ⚡ Burst":"Use ⚡ Burst "+g+" times");
 trGroup("pb","⏱️","Speedrunner",()=>S.pbN||0,[1,10,50],g=>g===1?"Beat a stage best time":"Beat "+g+" stage best times");
 trGroup("pr","🔗","Matchmaker",()=>{ let n=0; const U=Math.min(S.unlocked,NST); for(let L=1;L<=U;L++) if(sbPairOk(L)) n++; return n; },[1,10,50,200],g=>g===1?"Own both droppers of a stage":"Own both droppers on "+g+" stages");
+trGroup("sg","★","Goal Getter",()=>S.sgN||0,[5,25,100,300,1000],g=>"Complete "+g+" stage goals");
 trGroup("sc","🏁","Finisher",()=>S.clrDone||0,[10,50,250,1000],g=>"Complete "+g+" stage clears");
 trGroup("st","🗼","Climber",()=>S.best||1,[5,10,25,50,75,100,125,150,175,200,225,250,275,300,400,500,750,1000],g=>"Reach stage "+g);
 trGroup("rb","♻️","Reborn",()=>S.rebirths||0,[1,3,10,25],g=>g===1?"Rebirth once":"Rebirth "+g+" times");
@@ -1359,6 +1360,9 @@ const SG_X=1.1, sgType=L=>L%3, sgG=L=>Math.min(GMAX,2+Math.floor(L/40)), sgT=L=>
 function sgText(L){ const t=sgType(L); return t===0?"🔗 Own both droppers of this stage":t===1?"🚪 Gate level "+sgG(L)+" on this stage":"⏱️ Unlock stage "+(L+1)+" within "+fmtT(sgT(L))+" of opening this one"; }
 function sgWin(L){ if(L<1||sgDone(L)) return; if(!S.sg) S.sg={}; S.sg[L]=1; S.sgN=(S.sgN||0)+1; try{ floatText("★ Stage "+L+" goal done – its gates ×1.1 for good",innerWidth/2-140,190); }catch(e){} news("★ Stage "+L+" goal: "+sgText(L)); if(S.sound) [784,1046].forEach((f,i)=>setTimeout(()=>tone(f,0.08,0.04),i*90)); save(true); }
 setInterval(()=>{ if(!S||!S.st) return; const U=Math.min(S.unlocked,NST); for(let L=1;L<=U;L++){ if(sgDone(L)) continue; const t=sgType(L); if(t===0&&sbPairOk(L)) sgWin(L); else if(t===1&&(S.st[L]&&S.st[L].g||0)>=sgG(L)) sgWin(L); } },1500);
+/* v196: 🎯 goals tracker on top of the Stages tab – your ★ count and the next open goals */
+function sgListHTML(){ const U=Math.min(S.unlocked,NST); let n=0; const now=[], later=[]; for(let L=U;L>=1;L--){ if(sgDone(L)){ n++; continue; } if(sgType(L)===2&&L<U) later.push(L); else now.push(L); } const open=now.slice(0,3); /* past ⏱️ goals can only be done in a later run */
+  return `<div class="rlab"><b>🎯 Stage goals ★ ${n} / ${U}</b><small>each ★ = that stage's gates ×1.1 for good · tap a stage title for its card</small>${open.map(L=>`<div data-go="${L}" style="margin-top:3px;font-size:11px;color:#cfd3dc">☆ ${L} · ${sgText(L)}</div>`).join("")}${later.length?`<div style="margin-top:3px;font-size:10.5px;color:#8a8f99">+ ${later.length} ⏱️ speed goal${later.length>1?"s":""} for your next run</div>`:""}</div>`; }
 /* v192: 📋 stage info card – tap a stage's title */
 function showStageInfo(L){ const st=stOf(L), m=mechOf(L), pb=S.stPB&&S.stPB[L]; let e=0, tot=0; for(const a of stBk){ e+=a[L]||0; for(let j=1;j<=S.unlocked;j++) tot+=a[j]||0; }
   const i0=2*(L-1), d=[i0,i0+1].map(i=>sbO(i)?`${sbSideN(i)} Lv ${S.sbV[i]|0} · ${money(skR[i]>0?skR[i]:sbInc(i))}/s`:`${sbSideN(i)} 🔒`).join("<br>");
@@ -2738,7 +2742,7 @@ function uiList(force){ if(listHold){ listPend=true; return; }
     if(cur){ const r=RES.find(x=>x.id===cur.id), left=(cur.end-Date.now())/1000, tot=resTime(R(cur.id)), f=Math.max(0,Math.min(1,1-left/Math.max(1,cur.tot||tot))); h+=`<div class="rlab"><b>${r.ic} ${r.name} → Lv ${R(cur.id)+1}</b><small>${r.d(R(cur.id)+1)} · ${fmtT(left)} left</small><i><u style="width:${Math.round(f*100)}%"></u></i></div>`; }
     RES.forEach((r,i)=>{ const l=R(r.id), busy=!!cur; h+=`<div class="row ws"><div class="dot wsi">${r.ic}</div><div class="rt"><b>${r.name}${l?` <small style="display:inline;color:#ffd400">Lv ${l}</small>`:""}</b><small>${l?r.d(l)+" · next: ":"Next: "}${r.d(l+1)}</small></div>${l>=r.max?`<button class="buy max" disabled><span>MAX</span><em>Lv ${l}</em></button>`:`<button class="buy ${busy?"":"ok"}" data-res="${i}" ${busy?"disabled":""}><span>⏱ ${fmtT(resTime(l))}</span><em>${busy?"lab busy":"RESEARCH"}</em></button>`}</div>`; });
     h+=`<p style="color:#9aa0aa;font-size:11px;padding:8px 6px">One research at a time. It keeps running while the app is closed. AUTO starts the quickest one when the lab is free.</p>`; }
-  else { h+=`<div class="hd"><span>STAGES</span><span>SHRINK</span><span>GATES</span></div><div class="rlab"><b>🚪 Gate power ×${mx(gbGlob())}</b><small>applies to every gate on top of the number shown on it – from skills, relics, cards, momentum, potions and more</small></div>`; const sps=new Float64Array(S.unlocked+2), sT=Math.max(1,statT); for(const a of stBk) for(let L=1;L<=S.unlocked;L++) sps[L]+=a[L]/sT;
+  else { h+=`<div class="hd"><span>STAGES</span><span>SHRINK</span><span>GATES</span></div><div class="rlab"><b>🚪 Gate power ×${mx(gbGlob())}</b><small>applies to every gate on top of the number shown on it – from skills, relics, cards, momentum, potions and more</small></div>`+sgListHTML(); const sps=new Float64Array(S.unlocked+2), sT=Math.max(1,statT); for(const a of stBk) for(let L=1;L<=S.unlocked;L++) sps[L]+=a[L]/sT;
     for(let L=1;L<=S.unlocked;L++){ const st=stOf(L);
       if(worldStart(L)){ const wd=WORLDS[worldOf(L)]; h+=`<div class="wh" style="border-color:${wd.col}" data-go="${L}"><b style="color:${wd.col}">${wd.ic} WORLD ${worldOf(L)+1} · ${wd.name.toUpperCase()}</b><small>${wd.d}</small></div>`; }
       h+=`<div class="srow2"><div class="num"${isBoss(L)?' style="background:#5a1f24;color:#ffb3a8"':""}>${L}</div><div class="rt" data-go="${L}"><b>${isBoss(L)?WORLDS[worldOf(L)].boss[0]+(bossDone(L)||L<S.unlocked?"✔ ":" "):""}${isToll(L)?"🎟️ ":""}${isHeavy(L)?(heavyOk(L)?"⚙️ ":"⛓️ "):""}${L===hotL?`<span style="color:#ff8a3a">🔥×${HOT_MULT}</span> `:""}${stageName(L)}${mastLv(L)?` <span style="color:${MCOL[mastLv(L)]}">🎖️${mastLv(L)}</span>`:""}</b><small>${sps[L]>0?`<span style="color:#ffd86b">${money(sps[L])}/s</span> · `:""}size ${Math.round(shrinkOf(L)*100)}% · gates ×${mx(gbLoc(L))} · 🎖️${mastLv(L)<5?10*Math.floor(10*mastN(L)/MAST[mastLv(L)])+"%":"max"}</small></div>${btn("o"+L,st.o,OMAX,l=>costObs(L,l))}${btn("g"+L,st.g,GMAX,l=>costGate(L,l))}</div>`; } }
