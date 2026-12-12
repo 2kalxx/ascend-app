@@ -501,3 +501,8 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 ## v185
 - Feature intro popups (Rift Dungeons, Santa's Workshop, Skill Galaxy, Zen Drop 5.0/7.0) now wait until 35 s after the last popup closed, instead of appearing back to back.
 - Test with a returning save: 5 intros over ~3 min instead of 5 within 90 s. The daily calendar still follows its intro directly.
+
+## v186
+- Every stage unlock now records how long it took; the news line shows e.g. '⏱️ Stage 12 in 4m 10s · new best!' or your best time.
+- 📊 Stats lists the last 8 stage times with your best for each. Bests are kept across rebirths, so later runs have a target to beat.
+- Time counts play time only (app open).
