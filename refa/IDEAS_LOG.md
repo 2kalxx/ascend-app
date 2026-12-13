@@ -16,6 +16,7 @@
 - Dunkel/Hell-Modus, größere Schrift-Option
 
 ## Erledigt
+- 2026-12-13 v5: 13 neue Fragen für Themen mit nur 2 Fragen (GL4, GL9, GL12, GL14, GL16, WiSo5, WiSo25, RAW20, RAW27 ×2, VK11, VK24, VK26) – jetzt 488 Fragen
 - 2026-12-12 v4: 12 neue Fragen für Themen mit nur 1 Frage (GL10, VK15, VK21, VK25, VK27) + GL19, GL23; Werte 2027 (Mindestlohn, BBG, Mindestausbildungsvergütung) – jetzt 475 Fragen
 - 2026-12-11 v3: Neue Struktur nach Alex' Lernzettel: 4 Prüfungsbereiche (GL, WiSo, RAW, VK) mit allen 122 Themen, 460 Fragen, Lernen nach Bereich → Thema, Karteikarten nach Thema
 - 2026-12-11 v2: Android-App (APK) mit Auto-Updater, Morgen-/Abend-Erinnerung, Name, Install-Banner

@@ -1,7 +1,7 @@
 {
-  "web": 4,
+  "web": 5,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/ReFaTrainer.apk",
-  "notes": "Werte ab 01.01.2027 (Mindestlohn 14,60 €, BBG, Mindestausbildungsvergütung) + 12 neue Fragen zu Hebegebühr, Aufforderungsschreiben, Beweisverfahren, Urkundenprozess, Vorsteuer, Zahllast, Skonto – 475 Fragen"
+  "notes": "13 neue Fragen für Themen mit nur 2 Fragen (Melderegister, EÜR, Skonto-Kredit, BNE, Prozesshindernisse, § 814/818 BGB, Bahnkosten, USt auf Auslagen, § 344 ZPO) – 488 Fragen; Rechtsstand geprüft"
 }
