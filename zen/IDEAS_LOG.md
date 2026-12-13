@@ -584,3 +584,6 @@ Ascension skill tree 13 → 39 skills: val3–5 (×4/×6/×10), spd3–4, gat3�
 
 ## v206
 Star mastery in the Ascension popup (opens after 10 tree skills): 14 effect masteries (values/gates/droppers/rebirth +5%…, spawns/dropper speed +2%, boss, lab, offline, essence, stars, Burst, builder −1%, Ascendant +1% all) + 10 tower-section masteries (+6% gates on stages 1–100 … 901–1000). 100 levels each, cost ×1.13 per level (Lv 0 = 1–2⭐, Lv 60 ≈ 1.5K, Lv 99 ≈ 180K); ~44M ⭐ to max everything. Additive per level, cached SKM, +1/MAX buttons.
+
+## v207
+Shop: Research Lab +25 permanent topics (value/gate/spawn/dropper/boss/offline/essence/star/Burst/rebirth/lab/cost/unified theory + 10 section surveys, via SKM), Factory+ +66 (one plant per machine type, one lab per stage mechanic). Workshop and Factory no longer reset on rebirth or ascension. Runaway check: 3-min AUTO fresh run + rebirth/ascend with shop levels – money finite, normal pace.
