@@ -578,3 +578,6 @@ Economy fix: AUTO bought star perks at a tiny fixed price, so Rich balls/Faster 
 
 ## v204
 Self-closing popups: every popup gets a yellow countdown bar. Info popups close after 8–20 s (by text length), popups with many buttons (menus) after 30 s without a touch. Touching/scrolling a popup restarts the timer. Closing presses its OK/Close button so normal close actions still run.
+
+## v205
+Ascension skill tree 13 → 39 skills: val3–5 (×4/×6/×10), spd3–4, gat3–4, reb3–4, lab3–4, bld3, droppers (values ×2/×3/×5, speed +25/+50%), bosses (×2/×3), Burst (18 s, faster recharge), stars (+25/+50%), essence ×1.5, offline ×1.5, capstone Ascendant (values/gates/spawns ×2, 40⭐). Tree is shown as nested branches.

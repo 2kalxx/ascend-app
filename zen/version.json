@@ -1,7 +1,7 @@
 {
-  "web": 204,
+  "web": 205,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v204: every popup closes itself (info 8–20 s, menus after 30 s idle; touching restarts the timer)"
+  "notes": "v205: skill tree: 26 new skills (39 total) – deeper value/speed/gate/rebirth/lab/build branches plus droppers, bosses, Burst, stars, essence, offline and the Ascendant capstone"
 }

@@ -163,7 +163,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 204; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 205; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 /* v180: names continue past Vg up to Ce (1e303), so money never switches to e-notation halfway */
@@ -237,7 +237,7 @@ const PERKS=[
  {id:"offline",ic:"🌙",name:"Night shift",d:"Offline earnings +25%"},
  {id:"tap",ic:"👑",name:"VIP Scout",d:"VIP balls (×10) spawn 50% more often"}];
 const P=id=>(S.perks&&S.perks[id])||0;
-function perkCost(id){ return Math.pow(id==="ballCost"?0.88:0.8,P(id))*(id==="stageCost"?(SK("bld1")?0.7:1)*(SK("bld2")?0.7:1):1); }
+function perkCost(id){ return Math.pow(id==="ballCost"?0.88:0.8,P(id))*(id==="stageCost"?(SK("bld1")?0.7:1)*(SK("bld2")?0.7:1)*SKM("bld"):1); }
 
 /* cards: 1 card for every cleared stage, duplicates level them up */
 const CARDS=[
@@ -288,8 +288,8 @@ const cardNeed=l=>l; // copies needed to go from level l to l+1
 
 
 let trN=0; // trophies earned (each +4% all values)
-const valueMult=()=>(1+0.1*R("cmp"))*Math.pow(1.25,R("qg"))*facV()*GXB.v*GXB.all*(nyeM||1)*(1+0.05*SHN)*CHB*REL.v*SETB.v*(AE("ae1")?3:1)*(AE("ae9")?5:1)*(SK("root")?1.5:1)*(SK("val1")?2:1)*(SK("val2")?3:1)*(1+(0.04+0.01*R("troph"))*trN)*(S.pm||1)*Math.pow(1.3,P("value"))*(1+0.1*C("cr"))*(1+0.25*C("md"))*(1+0.5*C("ph"))*(1+C("sg"))*(1+2*C("bb"))*(1+0.5*C("om"))*kdValM()*(nxV||1);
-const rateMult=()=>(1+0.05*R("spd"))*(1+0.05*FC("hop"))*GXB.r*REL.r*SETB.r*(AE("ae2")?1.5:1)*(SK("spd1")?1.2:1)*(SK("spd2")?1.4:1)*Math.pow(1.15,P("rate"))*(1+0.05*C("sr"))*(1+0.12*C("tw"))*(1+0.25*C("inf"))*(1+0.5*C("om"))*(nxR||1);
+const valueMult=()=>(1+0.1*R("cmp"))*Math.pow(1.25,R("qg"))*facV()*GXB.v*GXB.all*(nyeM||1)*(1+0.05*SHN)*CHB*REL.v*SETB.v*(AE("ae1")?3:1)*(AE("ae9")?5:1)*(SK("root")?1.5:1)*(SK("val1")?2:1)*(SK("val2")?3:1)*SKM("val")*SKM("all")*(1+(0.04+0.01*R("troph"))*trN)*(S.pm||1)*Math.pow(1.3,P("value"))*(1+0.1*C("cr"))*(1+0.25*C("md"))*(1+0.5*C("ph"))*(1+C("sg"))*(1+2*C("bb"))*(1+0.5*C("om"))*kdValM()*(nxV||1);
+const rateMult=()=>(1+0.05*R("spd"))*(1+0.05*FC("hop"))*GXB.r*REL.r*SETB.r*(AE("ae2")?1.5:1)*(SK("spd1")?1.2:1)*(SK("spd2")?1.4:1)*SKM("spd")*SKM("all")*Math.pow(1.15,P("rate"))*(1+0.05*C("sr"))*(1+0.12*C("tw"))*(1+0.25*C("inf"))*(1+0.5*C("om"))*(nxR||1);
 /* value milestones: every 25 value levels a ball pays ×1.5 (up to 8 times = ×25.6); they restart after a ball prestige */
 const MS_STEP=25, MS_MAX=8, msN=k=>Math.min(MS_MAX,Math.floor((S.val[k]||1)/MS_STEP)), msMult=k=>Math.pow(1.5,msN(k));
 /* v76 ball evolution: a ball with ✨2+ can evolve into one form (costs 🧪 essence from bosses, daily chests and the Abyss) */
@@ -301,7 +301,7 @@ const ballVal=k=>{ const m=valueMult()*(S.chal&&S.chal.id==="nobp"?1:(S.bpm[k]||
 /* prestige: REBIRTH resets stages + ball upgrades for a permanent profit multiplier based on how far you got;
    BALL PRESTIGE resets one ball's value level for a permanent multiplier on that ball */
 const REB_MIN=10;
-const rebGain=()=>(1+0.5*Math.max(0,S.unlocked-REB_MIN))*(SK("reb1")?1.5:1)*(SK("reb2")?2:1)*(AE("ae5")?3:1); // the button shows ×N → exactly N is added: stage 10 → +1, 20 → +6, 50 → +21
+const rebGain=()=>(1+0.5*Math.max(0,S.unlocked-REB_MIN))*(SK("reb1")?1.5:1)*(SK("reb2")?2:1)*SKM("reb")*(AE("ae5")?3:1); // the button shows ×N → exactly N is added: stage 10 → +1, 20 → +6, 50 → +21
 const mx=n=>n<1000?String(+n.toFixed(1)):fmt(n); // multiplier display: 17.8, not 17
 const rebAfter=()=>(S.pm||1)+rebGain();
 /* v67 fix: the old rule (need 50+25n, gain 1+level/25) could be repeated forever with MAX. Now the need grows steeply (50, 200, 450, 800 …) and every prestige gives a flat ×3 */
@@ -332,7 +332,7 @@ var sbWM=null; /* v147: 🏗️ world dropper mastery (set in sbSync) */
    galaxy stars of that stage …) – shown on the gate – and GATE POWER, the global part (skills, relics, cards, momentum, potions …), shown once in the Stages tab.
    A gate still pays gbLoc × gbGlob, so income is unchanged. */
 const gbLoc=L=>(WXS&&WXS[L]||1)*(sbWM?sbWM[worldOf(L)]||1:1)*(sbPairOk(L)?SB_PAIR:1)*(sgDone(L)?SG_X:1)*(WCR&&WCR[worldOf(L)]?WC_X:1)*(v2On?2:1)*(nxGB?nxGB[L]||1:1)*GXS[0][L]*(L>TOWER2?1+0.05*R("endl"):1)*(MLV[L]||1)*(REL.w[WORLDS[worldOf(L)].fx]||1)*(L>NOLD?(WORLDS[worldOf(L)].fx==="neon"?1.25:WORLDS[worldOf(L)].fx==="void"?2:1):1)*(1+0.1*mastLv(L))*(L>135?1.5:1)*(wxIn(L)?wx.g:1)*(isHeavy(L)&&heavyOk(L)?1.5:1)*(1+0.25*stOf(L).g)*riftGB(L)*v124GB(L);
-const gbGlob=()=>(nxG||1)*momG()*odG()*strkG()*dnG*festG*seaG()*REL.g*(1+0.01*Math.max(0,(S.best||1)-TOWER2))*SETB.g*(AE("ae3")?3:1)*(1+0.05*((S.aby&&S.aby.n)||0))*(SK("gat1")?1.5:1)*(SK("gat2")?2:1)*(1+0.1*P("gates"))*(1+0.1*C("gm"))*(1+0.25*C("gg"))*(1+0.25*C("inf"))*(1+0.5*C("om"))*riftPerm()*xmG()*kdG();
+const gbGlob=()=>(nxG||1)*momG()*odG()*strkG()*dnG*festG*seaG()*REL.g*(1+0.01*Math.max(0,(S.best||1)-TOWER2))*SETB.g*(AE("ae3")?3:1)*(1+0.05*((S.aby&&S.aby.n)||0))*(SK("gat1")?1.5:1)*(SK("gat2")?2:1)*SKM("gat")*SKM("all")*(1+0.1*P("gates"))*(1+0.1*C("gm"))*(1+0.25*C("gg"))*(1+0.25*C("inf"))*(1+0.5*C("om"))*riftPerm()*xmG()*kdG();
 const gateBoost=L=>gbLoc(L)*gbGlob(); /* v122 rift, v123 Christmas tree */
 const shrinkOf=L=>(1-0.04*stOf(L).o)*Math.pow(0.97,P("hits"));
 
@@ -406,7 +406,7 @@ const FAC=[{id:"gild",ic:"✨",name:"Gate gilding",max:1e6,c:3,g:2.4,d:l=>{ cons
  {id:"brk",ic:"🔨",name:"Boss breakers",max:100,c:1.5,g:2.2,d:l=>`Boss damage +${20*l}%`}];
 const FC=id=>(S.fac&&S.fac[id])||0, facV=()=>Math.pow(1.15,FC("gild"));
 const costFac=(i,l)=>basis(S.unlocked)*FAC[i].c*(FAC[i].fx?Math.pow(5,l)*Math.pow(1.1,FXN||0):Math.pow(FAC[i].g,l))*perkCost("stageCost");
-const resTime=l=>120*Math.pow(1.8,Math.min(l,8))*(1+0.1*Math.max(0,l-8))/((SK("lab1")?2:1)*(SK("lab2")?3:1)*(1+0.1*R("lab"))); // seconds
+const resTime=l=>120*Math.pow(1.8,Math.min(l,8))*(1+0.1*Math.max(0,l-8))/((SK("lab1")?2:1)*(SK("lab2")?3:1)*SKM("lab")*(1+0.1*R("lab"))); // seconds
 const fmtT=t=>{ t=Math.max(0,Math.ceil(t)); const h=Math.floor(t/3600), m=Math.floor(t%3600/60), s_=t%60; return h?h+"h "+m+"m":m?m+"m "+s_+"s":s_+"s"; };
 /* ascension: reset rebirths for ⭐ stars, spend them in a permanent skill tree */
 const ASC_MIN=25;
@@ -423,16 +423,46 @@ const SKILLS=[
  {id:"lab1",ic:"🔬",name:"Lab grant",cost:2,req:"root",d:"Research 2× faster"},
  {id:"lab2",ic:"🧪",name:"Night lab",cost:4,req:"lab1",d:"Research 3× faster"},
  {id:"bld1",ic:"🛠️",name:"Master builder",cost:2,req:"root",d:"Stage & workshop upgrades −30%"},
- {id:"bld2",ic:"🏗️",name:"Architect",cost:5,req:"bld1",d:"Stage & workshop upgrades −30%"}];
+ {id:"bld2",ic:"🏗️",name:"Architect",cost:5,req:"bld1",d:"Stage & workshop upgrades −30%"},
+ /* v205: 26 more skills – deeper branches and new branches for droppers, bosses, Burst, stars, essence and offline */
+ {id:"val3",ic:"🏦",name:"Golden vault",cost:10,req:"val2",d:"All values ×4",fx:"val",x:4},
+ {id:"val4",ic:"👑",name:"Midas core",cost:18,req:"val3",d:"All values ×6",fx:"val",x:6},
+ {id:"val5",ic:"🌠",name:"Starforged",cost:30,req:"val4",d:"All values ×10",fx:"val",x:10},
+ {id:"spd3",ic:"⛈️",name:"Downpour",cost:8,req:"spd2",d:"Spawns +60%",fx:"spd",x:1.6},
+ {id:"spd4",ic:"🌊",name:"Waterfall",cost:15,req:"spd3",d:"Spawns ×2",fx:"spd",x:2},
+ {id:"gat3",ic:"🌉",name:"Grand portals",cost:9,req:"gat2",d:"All gates ×3",fx:"gat",x:3},
+ {id:"gat4",ic:"🌌",name:"Celestial arches",cost:18,req:"gat3",d:"All gates ×5",fx:"gat",x:5},
+ {id:"reb3",ic:"🔥",name:"Phoenix",cost:9,req:"reb2",d:"Rebirth bonus ×2.5",fx:"reb",x:2.5},
+ {id:"reb4",ic:"🔁",name:"Infinite loop",cost:18,req:"reb3",d:"Rebirth bonus ×3",fx:"reb",x:3},
+ {id:"lab3",ic:"⚛️",name:"Quantum lab",cost:8,req:"lab2",d:"Research 2× faster",fx:"lab",x:2},
+ {id:"lab4",ic:"🧬",name:"Gene lab",cost:15,req:"lab3",d:"Research 2× faster",fx:"lab",x:2},
+ {id:"bld3",ic:"🏰",name:"Grand architect",cost:8,req:"bld2",d:"Stage & workshop upgrades −30%",fx:"bld",x:0.7},
+ {id:"sbv1",ic:"🔧",name:"Nozzle polish",cost:3,req:"root",d:"Stage dropper values ×2",fx:"sbv",x:2},
+ {id:"sbv2",ic:"🎯",name:"Twin nozzles",cost:7,req:"sbv1",d:"Stage dropper values ×3",fx:"sbv",x:3},
+ {id:"sbv3",ic:"🏆",name:"Golden nozzles",cost:14,req:"sbv2",d:"Stage dropper values ×5",fx:"sbv",x:5},
+ {id:"sbr1",ic:"💨",name:"Quick feed",cost:3,req:"root",d:"Stage droppers drop 25% faster",fx:"sbr",x:1.25},
+ {id:"sbr2",ic:"🚀",name:"Pressure pumps",cost:8,req:"sbr1",d:"Stage droppers drop 50% faster",fx:"sbr",x:1.5},
+ {id:"bos1",ic:"🗡️",name:"Giant slayer",cost:3,req:"root",d:"Boss damage ×2",fx:"boss",x:2},
+ {id:"bos2",ic:"⚔️",name:"Titan breaker",cost:8,req:"bos1",d:"Boss damage ×3",fx:"boss",x:3},
+ {id:"bur1",ic:"🧨",name:"Long fuse",cost:4,req:"root",d:"⚡ Burst lasts 18 s instead of 12",fx:"bur",x:1.5},
+ {id:"bur2",ic:"🔋",name:"Quick recharge",cost:8,req:"bur1",d:"⚡ Burst recharges a third faster",fx:"burcd",x:0.67},
+ {id:"str1",ic:"🔭",name:"Stargazer",cost:5,req:"root",d:"Ascensions give +25% stars",fx:"star",x:1.25},
+ {id:"str2",ic:"✨",name:"Constellation",cost:12,req:"str1",d:"Ascensions give +50% stars",fx:"star",x:1.5},
+ {id:"ess1",ic:"🧪",name:"Essence tap",cost:4,req:"root",d:"Essence ×1.5 from every source",fx:"ess",x:1.5},
+ {id:"off1",ic:"🌙",name:"Night watch",cost:3,req:"root",d:"Offline earnings ×1.5",fx:"off",x:1.5},
+ {id:"cap1",ic:"💫",name:"Ascendant",cost:40,req:"val4",d:"Values, gates and spawns ×2",fx:"all",x:2}];
 const SK=id=>!!(S.skills&&S.skills[id]);
+const skDepth=k=>{ let d=0; while(k&&k.req){ d++; k=SKILLS.find(x=>x.id===k.req); } return d; };
+const skOrder=()=>{ const out=[]; const walk=id=>{ for(const k of SKILLS) if(k.req===id){ out.push(k); walk(k.id); } }; out.push(SKILLS[0]); walk("root"); return out; };
+const SKM=f=>{ let m=1; if(S&&S.skills) for(const k of SKILLS) if(k.fx===f&&S.skills[k.id]) m*=k.x; return m; };
 /* v78 Transcend: from 3 ascensions – resets ascensions, stars and the skill tree for ✴️ aether; each Transcend opens a new ball colour (21-30) and aether buys the third tree */
 const TR_MIN=3, AETH=[{id:"ae1",ic:"✴️",name:"Aether core",cost:1,req:null,d:"All values ×3"},{id:"ae2",ic:"🌊",name:"Aether tide",cost:2,req:"ae1",d:"Spawns ×1.5"},{id:"ae3",ic:"🚪",name:"Aether gates",cost:2,req:"ae1",d:"All gates ×3"},
   {id:"ae4",ic:"🌟",name:"Star harvest",cost:3,req:"ae1",d:"Ascensions give ×2 stars"},{id:"ae5",ic:"♻️",name:"Rebirth echo",cost:3,req:"ae4",d:"Rebirth bonus ×3"},{id:"ae6",ic:"🍀",name:"Lucky draws",cost:3,req:"ae1",d:"Every card draw rolls twice and keeps the rarer"},
   {id:"ae7",ic:"🐾",name:"Pet whisperer",cost:2,req:"ae1",d:"Pet levels cost half"},{id:"ae8",ic:"🧪",name:"Essence well",cost:2,req:"ae1",d:"Double essence from every source"},{id:"ae9",ic:"💠",name:"Aether mastery",cost:5,req:"ae3",d:"All values ×5"}];
 const AE=id=>!!(S.aesk&&S.aesk[id]);
 const trGain=()=>(S.asc||0)+Math.floor(((S.stars||0)+SKILLS.filter(k=>SK(k.id)).reduce((a,k)=>a+k.cost,0))/10);
-function addEss(n){ S.ess=(S.ess||0)+n*(AE("ae8")?2:1); }
-const ascGain=()=>Math.floor(Math.sqrt(S.pm||1))*(AE("ae4")?2:1);
+function addEss(n){ S.ess=(S.ess||0)+Math.round(n*(AE("ae8")?2:1)*SKM("ess")); }
+const ascGain=()=>Math.floor(Math.floor(Math.sqrt(S.pm||1))*(AE("ae4")?2:1)*SKM("star"));
 /* world weather: every few minutes one of your worlds gets a 40-second event */
 const WX=[["🌸","Bloom",{g:2}],["🌪️","Sandstorm",{g:1.5,wind:200}],["❄️","Blizzard",{g:2,drag:0.6}],["☄️","Meteor shower",{g:1.5,lava:5}],["🌊","High tide",{g:1.5,grav:0.75}],
   ["⚡","Overdrive",{g:1.5,spin:1.6}],["🍭","Sugar rush",{g:2}],["🌠","Zero-G",{g:2,grav:0.6}],["⛈️","Thunder",{g:1.5,bolt:1}],["👑","Royal parade",{g:3}],
@@ -957,7 +987,7 @@ const ballCap=()=>Math.min(capOf(S.unlocked),S.capMode>0?S.capMode:(S.perfCap||4
 const radius=k=>6.5+Math.min(k,8)*0.3;
 const exitY=()=>OY[S.unlocked+1];
 const OFFS=[25,50,100,150,200,250,300], offCap=()=>4+OFFS.filter(x=>(S.best||1)>=x).length+R("off")+kdOffH(); // offline hours: 4, +1 at stages 25, 50, 100 and 150
-function bossHit(L,d,sim){ if(WXB) d*=WXB[worldOf(L)]||1; if(!(d>0)||!isFinite(d)) d=1; if(!isFinite(S.bossDmg[L]||0)) S.bossDmg[L]=0; const bw=WORLDS[worldOf(L)].boss, hp=bossHp(L), half=hp/2, q3=hp*0.75, was=S.bossDmg[L]||0; S.bossDmg[L]=was+d*(1+0.25*R("siege"))*(1+0.1*R("sh2"))*(1+0.2*FC("brk"))*REL.boss*(bw[3]&&was>=q3?0.33:bw[2]&&was>=half?0.5:1); /* second form: hits count half, Titans' third form a third */ if(bw[2]&&was<half&&S.bossDmg[L]>=half&&!sim&&typeof floatText==="function"){ floatText(bw[2]+" "+bw[1]+" changes form! Phase 2",innerWidth/2-120,150); buzz(60); } if(bw[3]&&was<q3&&S.bossDmg[L]>=q3&&!sim&&typeof floatText==="function"){ floatText(bw[3]+" "+bw[1]+" – final form! Phase 3",innerWidth/2-120,150); buzz(90); } bossFx=0.25; if(S.bossDmg[L]>=bossHp(L)&&!bossDone(L)) bossWin(L,sim); }
+function bossHit(L,d,sim){ if(WXB) d*=WXB[worldOf(L)]||1; d*=SKM("boss"); if(!(d>0)||!isFinite(d)) d=1; if(!isFinite(S.bossDmg[L]||0)) S.bossDmg[L]=0; const bw=WORLDS[worldOf(L)].boss, hp=bossHp(L), half=hp/2, q3=hp*0.75, was=S.bossDmg[L]||0; S.bossDmg[L]=was+d*(1+0.25*R("siege"))*(1+0.1*R("sh2"))*(1+0.2*FC("brk"))*REL.boss*(bw[3]&&was>=q3?0.33:bw[2]&&was>=half?0.5:1); /* second form: hits count half, Titans' third form a third */ if(bw[2]&&was<half&&S.bossDmg[L]>=half&&!sim&&typeof floatText==="function"){ floatText(bw[2]+" "+bw[1]+" changes form! Phase 2",innerWidth/2-120,150); buzz(60); } if(bw[3]&&was<q3&&S.bossDmg[L]>=q3&&!sim&&typeof floatText==="function"){ floatText(bw[3]+" "+bw[1]+" – final form! Phase 3",innerWidth/2-120,150); buzz(90); } bossFx=0.25; if(S.bossDmg[L]>=bossHp(L)&&!bossDone(L)) bossWin(L,sim); }
 function bossWin(L,sim){ /* v112: bosses only every 50 stages → rewards ×2.5 */ S.bossDone[L]=1; gxGain(10); if(S.rift) S.rift.k++; /* v122: every boss win gives a rift key (may go over the cap) */ if(S.wk) S.wk.bo=(S.wk.bo||0)+1; seaXP(375); const w=WORLDS[worldOf(L)], gain=Math.max(S.avg||0,rateNow||0,1)*150; pay(gain,1); let card=null, up=false, card2=null;
   const first=!S.bossFirst[L], ess=first?8:3, food=first?12:5, rd=first?15:10; addEss(ess); let relic=dropRelic(L>TOWER2?3:first?2:1), relic2=first?dropRelic(L>TOWER2?3:1):null; S.food=(S.food||0)+food; S.rdust=(S.rdust||0)+rd;
   if(first){ S.bossFirst[L]=1; [card,up]=drawCard(4); } else { [card2]=drawCard(3); S.newCards++; }
@@ -1219,7 +1249,7 @@ function dqNew(){ const d=new Date().toDateString(); if(S.dq&&S.dq.d===d) return
   pool.sort(()=>Math.random()-.5); S.dq={d,q:pool.slice(0,3).map(([t,g])=>({t,g,n:0,b:S.vipN||0})),all:0}; S.newQ=0; return true; }
 const HB=300000, HN=288;
 function histTick(){ const h=S.hist, now=Date.now(); let n=Math.floor((now-h.t)/HB); if(n<1) return; if(n>HN) { h.t=now-HN*HB; n=HN; }
-  for(let i=0;i<n;i++){ const tB=h.t+(i+1)*HB, live=i===n-1; h.v.push(live?(S.avg||0):(tB-h.t<=offCap()*3600000?(S.avg||0)*0.5*(1+0.25*P("offline")):0)); } h.t+=n*HB; if(h.v.length>HN) h.v.splice(0,h.v.length-HN); }
+  for(let i=0;i<n;i++){ const tB=h.t+(i+1)*HB, live=i===n-1; h.v.push(live?(S.avg||0):(tB-h.t<=offCap()*3600000?(S.avg||0)*0.5*(1+0.25*P("offline"))*SKM("off"):0)); } h.t+=n*HB; if(h.v.length>HN) h.v.splice(0,h.v.length-HN); }
 function histSvg(){ const v=S.hist.v; if(v.length<2) return `<p style="font-size:12px;color:#9aa0aa;margin-top:8px">📈 The 24 h income graph fills in every 5 minutes.</p>`;
   const pos=v.filter(x=>x>0), lo=pos.length?Math.log10(Math.min(...pos)):0, hi=pos.length?Math.log10(Math.max(...pos)):1, rg=Math.max(0.5,hi-lo), Wd=300, Hd=90, n=HN;
   const pts=v.map((x,i)=>{ const X=Wd-(v.length-1-i)*Wd/(n-1), Y=x>0?Hd-4-(Math.log10(x)-lo)/rg*(Hd-14):Hd-2; return X.toFixed(1)+","+Y.toFixed(1); });
@@ -1266,7 +1296,7 @@ if(!Array.isArray(S.sbV)) S.sbV=[]; if(!Array.isArray(S.sbR)) S.sbR=[];
 const skE=new Float64Array(SBN), skR=new Float64Array(SBN); let skT=0; setInterval(()=>{ for(let i=0;i<SBN;i++){ skR[i]=skR[i]*0.7+skE[i]/5*0.3; skE[i]=0; } },5000);
 let sbOwn=[], sbAcc=new Float32Array(SBN), sbEv=0, sbOwnC=[0], sbFT=new Float32Array(SBN).fill(-9), sbFV=new Float64Array(SBN);
 const sbL=i=>(i>>1)+1, sbSideN=i=>(i&1)?"Right":"Left", sbO=i=>(S.sbV[i]|0)>0, sbCan=i=>i>=0&&i<SBN&&sbL(i)<=S.unlocked;
-const sbBase=i=>0.02*(1+sbL(i)/100)*((i&1)?2.5:1), sbMul=i=>sbBase(i)*Math.pow(1.2,Math.max(1,S.sbV[i]|0)-1)*Math.pow(2,Math.floor((S.sbV[i]|0)/25))*nxDropV(i)*(WXV&&WXV[worldOf(sbL(i))]||1), sbTime=i=>spawnTime(Math.max(1,S.sbR[i]|0))/nxDropR(i)/(WXR&&WXR[worldOf(sbL(i))]||1);
+const sbBase=i=>0.02*(1+sbL(i)/100)*((i&1)?2.5:1), sbMul=i=>SKM("sbv")*sbBase(i)*Math.pow(1.2,Math.max(1,S.sbV[i]|0)-1)*Math.pow(2,Math.floor((S.sbV[i]|0)/25))*nxDropV(i)*(WXV&&WXV[worldOf(sbL(i))]||1), sbTime=i=>spawnTime(Math.max(1,S.sbR[i]|0))/nxDropR(i)/SKM("sbr")/(WXR&&WXR[worldOf(sbL(i))]||1);
 /* how much gate multiplier (norm) a ball collects in each stage – measured live from every gate pass (sum ÷ balls entering), so a stage ball
    can be paid exactly its share: sbRm[L] = norm still ahead of a ball that starts at stage L, sbRm[1] = a full top run */
 let sbTot=1, sbMT=0;
@@ -1355,13 +1385,13 @@ function sbGain(t,i){ const r=Math.max(rateNow,1e-300)/skRatio(i); if(t==="s") r
 /* v183: ⭐ best buy – the dropper unlock or upgrade with the most extra income per dollar */
 /* v184: ⚡ Burst – tap: every dropper drops ×3 as fast for 12 s, then 3 min to recharge */
 const BUR_X=3, BUR_T=12, BUR_CD=180; let burEnd=-1, burNext=0;
-function burTap(){ if(gt<burNext){ floatText("⚡ Burst recharging – "+fmtT(burNext-gt),innerWidth/2-110,innerHeight*0.4); return; } burEnd=gt+BUR_T; burNext=gt+BUR_CD; S.burN=(S.burN||0)+1; if(S.sound){ tone(660,0.12,0.04); setTimeout(()=>tone(990,0.18,0.04),90); } if(S.haptic&&navigator.vibrate) navigator.vibrate(30); news("⚡ Burst! All droppers ×"+BUR_X+" for "+BUR_T+" s"); burUI(); }
+function burTap(){ if(gt<burNext){ floatText("⚡ Burst recharging – "+fmtT(burNext-gt),innerWidth/2-110,innerHeight*0.4); return; } burEnd=gt+BUR_T*SKM("bur"); burNext=gt+BUR_CD*SKM("burcd"); S.burN=(S.burN||0)+1; if(S.sound){ tone(660,0.12,0.04); setTimeout(()=>tone(990,0.18,0.04),90); } if(S.haptic&&navigator.vibrate) navigator.vibrate(30); news("⚡ Burst! All droppers ×"+BUR_X+" for "+BUR_T+" s"); burUI(); }
 function burUI(){ const e=$("burB"); if(!e) return; const on=gt<burEnd, cd=!on&&gt<burNext; e.classList.toggle("on",on); e.style.opacity=cd?0.55:1; e.style.fontSize=on||cd?"10px":"16px"; e.textContent=on?"⚡"+Math.ceil(burEnd-gt):cd?Math.ceil((burNext-gt)/60)+"m":"⚡"; }
 setTimeout(()=>{ const e=$("burB"); if(e) e.onclick=burTap; setInterval(burUI,500); },0);
 /* v186: ⏱️ stage times – how long each stage took to unlock, with your best time per stage (kept across rebirths) */
 function stTime(L){ const now=S.playT||0; if(S.stT0L===L-1&&S.stT0>=0){ const took=Math.max(0,now-S.stT0); if(!S.stPB) S.stPB={}; const old=S.stPB[L], best=!(old>=0)||took<old; if(best){ if(old>=0) S.pbN=(S.pbN||0)+1; S.stPB[L]=Math.round(took); } if(sgType(L-1)===2&&took<=sgT(L-1)) sgWin(L-1); if(!Array.isArray(S.stLog)) S.stLog=[]; S.stLog.unshift([L,Math.round(took)]); S.stLog.length=Math.min(S.stLog.length,12); if(L>2) news("⏱️ Stage "+L+" in "+fmtT(took)+(old>=0?(best?" · new best!":" · best "+fmtT(old)):"")); } S.stT0=now; S.stT0L=L; }
 function stTimesHTML(){ const g=S.stLog||[]; if(!g.length) return ""; return `<p style="margin-top:10px;text-align:left;font-weight:800;color:#fff">⏱️ Stage times</p>`+g.slice(0,8).map(([L,t])=>{ const pb=S.stPB&&S.stPB[L]; return `<div class="sbar"><span class="n">Stage ${L}</span><b>${fmtT(t)}${pb>=0&&pb<t?` <small style="color:#9aa0aa">best ${fmtT(pb)}</small>`:pb>=0?' <small style="color:#ffd400">best</small>':""}</b></div>`; }).join(""); }
-setTimeout(()=>{ try{ window.__z.dbg={drawCard,rebirth,ascend,transcend,showStageInfo,get cam(){return cam;},get OY(){return OY;},get HT(){return HT;},stageAt,getStage,get cups(){return 0;}}; }catch(e){} },0);
+setTimeout(()=>{ try{ window.__z.dbg={openAsc,SKM,drawCard,rebirth,ascend,transcend,showStageInfo,get cam(){return cam;},get OY(){return OY;},get HT(){return HT;},stageAt,getStage,get cups(){return 0;}}; }catch(e){} },0);
 /* v189: 🔗 pair bonus – own both droppers of a stage and its gates pay +15% */
 const SB_PAIR=1.15, sbPairOk=L=>{ const i=2*(L-1); return (S.sbV&&S.sbV[i]>0&&S.sbV[i+1]>0)||false; };
 /* v195: 🎯 stage goals – every stage has one goal (☆ on its title). Done = ★ and its gates pay ×1.1 for good (kept through rebirths).
@@ -2913,7 +2943,7 @@ function openAsc(){ const can=(S.pm||1)>=ASC_MIN;
     ${(S.asc||0)>=TR_MIN||S.trans?`<div style="margin-top:10px;padding:10px;border-radius:12px;background:#2a2040;box-shadow:inset 0 0 0 1.5px #b86bff"><b style="color:#e2c8ff">✴️ Transcend</b><p style="font-size:12px;margin-top:4px">Resets ascensions, stars and the skill tree for <b style="color:#e2c8ff">✴️ ${trGain()} aether</b>. Each Transcend opens a new ball colour (${Math.min(10,S.trans||0)}/10). Needs ${TR_MIN} ascensions (you have ${S.asc||0}). Transcended ${S.trans||0}×.</p><button class="btn ${(S.asc||0)>=TR_MIN?"":"g"}" id="trs" ${(S.asc||0)>=TR_MIN?"":"disabled"} style="background:${(S.asc||0)>=TR_MIN?"#b86bff":""}">✴️ Transcend → +${trGain()}</button>
       <p style="margin-top:8px;font-weight:900;color:#fff">Aether tree · ✴️ ${S.aether||0} to spend</p><div class="tros" style="max-height:none">${AETH.map(k=>{ const own=AE(k.id), open=!k.req||AE(k.req), afford=(S.aether||0)>=k.cost; return `<div class="tro ${own?"ok":""}" style="${k.req?"margin-left:18px":""}"><span class="pi">${own||open?k.ic:"🔒"}</span><span style="flex:1"><b>${k.name}</b><small>${k.d}</small></span>${own?"✔":`<button class="tg ${open&&afford?"on":""}" data-ae="${k.id}" ${open&&afford?"":"disabled"}>✴️${k.cost}</button>`}</div>`; }).join("")}</div></div>`:""}
     <p style="margin-top:10px;font-weight:900;color:#fff">Skill tree · ⭐ ${S.stars||0} to spend · ascended ${S.asc||0}×</p>
-    <div class="tros">${SKILLS.map(k=>{ const own=SK(k.id), open=!k.req||SK(k.req), afford=(S.stars||0)>=k.cost; return `<div class="tro ${own?"ok":""}" style="${k.req?"margin-left:18px":""}"><span class="pi">${own?k.ic:open?k.ic:"🔒"}</span><span style="flex:1"><b>${k.name}</b><small>${k.d}${k.req&&!open?" · needs "+SKILLS.find(x=>x.id===k.req).name:""}</small></span>${own?"✔":`<button class="tg ${open&&afford?"on":""}" data-sk="${k.id}" ${open&&afford?"":"disabled"}>⭐${k.cost}</button>`}</div>`; }).join("")}</div><button class="btn" id="ok">Close</button>`,{asc:()=>popup(`<h1>Ascend?</h1><p>Rebirth multiplier ×${mx(S.pm)} and ${S.rebirths||0} rebirths go back to ×1 and 0, and the run restarts at stage 1. You get <b>⭐ ${ascGain()}</b>.</p><button class="btn" id="yes">🌟 Ascend</button><button class="btn g" id="no">Not yet</button>`,{yes:ascend})});
+    <div class="tros">${skOrder().map(k=>{ const own=SK(k.id), open=!k.req||SK(k.req), afford=(S.stars||0)>=k.cost; return `<div class="tro ${own?"ok":""}" style="margin-left:${Math.min(4,skDepth(k))*12}px"><span class="pi">${own?k.ic:open?k.ic:"🔒"}</span><span style="flex:1"><b>${k.name}</b><small>${k.d}${k.req&&!open?" · needs "+SKILLS.find(x=>x.id===k.req).name:""}</small></span>${own?"✔":`<button class="tg ${open&&afford?"on":""}" data-sk="${k.id}" ${open&&afford?"":"disabled"}>⭐${k.cost}</button>`}</div>`; }).join("")}</div><button class="btn" id="ok">Close</button>`,{asc:()=>popup(`<h1>Ascend?</h1><p>Rebirth multiplier ×${mx(S.pm)} and ${S.rebirths||0} rebirths go back to ×1 and 0, and the run restarts at stage 1. You get <b>⭐ ${ascGain()}</b>.</p><button class="btn" id="yes">🌟 Ascend</button><button class="btn g" id="no">Not yet</button>`,{yes:ascend})});
   const tb=L.querySelector("#trs"); if(tb) tb.onclick=()=>popup(`<div style="font-size:40px">✴️</div><h1>Transcend?</h1><p>Ascensions, ⭐ stars and the skill tree reset (and your run, like an ascension). You get <b style="color:#e2c8ff">✴️ ${trGain()} aether</b> and the next new ball colour.</p><button class="btn" id="yes" style="background:#b86bff">✴️ Transcend</button><button class="btn g" id="no">Not yet</button>`,{yes:transcend});
   L.querySelectorAll("[data-ae]").forEach(b=>b.onclick=()=>{ const k=AETH.find(x=>x.id===b.dataset.ae); if(!k||AE(k.id)||(k.req&&!AE(k.req))||(S.aether||0)<k.cost) return; S.aether-=k.cost; S.aesk[k.id]=1; calcSets(); save(true); buzz(30); if(S.sound) tone(1175,0.06,0.04); uiList(true); uiTop(); openAsc(); });
   L.querySelectorAll("[data-sk]").forEach(b=>b.onclick=()=>{ const k=SKILLS.find(x=>x.id===b.dataset.sk); if(!k||SK(k.id)||(k.req&&!SK(k.req))||(S.stars||0)<k.cost) return; S.stars-=k.cost; S.skills[k.id]=1; save(true); buzz(30); if(S.sound) tone(988,0.06,0.04); uiList(true); uiTop(); openAsc(); }); }
@@ -3246,13 +3276,13 @@ function offRep(gain){ const o=S.offSh, rows=[]; if(o){ for(const [L,f] of o.st)
   const rc=S.resCur, done=rc&&Date.now()>=rc.end?RES.find(x=>x.id===rc.id):null;
   const awayS=window.__offAway||0, cap=offCap()*3600, xs=[];
   if(awayS>cap) xs.push(`⏳ You were away ${fmtT(awayS)} – only ${offCap()}h count (🌙 Long nights research and new stages add more)`);
-  xs.push(`🌙 Offline pays ${Math.round(50*(1+0.25*P("offline")))}% of your normal income`);
+  xs.push(`🌙 Offline pays ${Math.round(50*(1+0.25*P("offline"))*SKM("off"))}% of your normal income`);
   if(S.strk&&S.strk.n) xs.push(`🔥 Hot streak: day ${S.strk.n} · gates +${Math.round((strkG()-1)*100)}%`);
   if(typeof PETS!=="undefined"&&S.exp) try{ const back=Object.keys(S.exp).filter(id=>S.exp[id]&&S.exp[id].end&&Date.now()>=S.exp[id].end); if(back.length) xs.push(`🧭 ${back.length} pet${back.length>1?"s":""} back from expedition – open 🎒 → Expeditions`); }catch(e){}
   if(S.sea) xs.push(`🏅 Season tier ${S.sea.got}/${SEA_R.length}`);
   if(rmxLeft&&S.unlocked>=6&&rmxLeft()) xs.push(`🎲 ${rmxLeft()} free stage remix${rmxLeft()>1?"es":""} today`);
   return `<div style="text-align:left;margin-top:8px;font-size:12px;color:#cfd3dc">${xs.map(x=>`<div style="margin-top:3px">${x}</div>`).join("")}</div>`+(rows.length?`<p style="margin-top:10px;text-align:left;font-weight:800;color:#fff">Top earners</p>${rows.join("")}`:"")+(done?`<p style="margin-top:8px">🔬 <b>${done.name}</b> Lv ${R(rc.id)+1} finished</p>`:"")+(S.dq&&!S.dq.all?`<p style="margin-top:6px;font-size:12px;color:#9aa0aa">📜 Daily quests: ${S.dq.q.filter(x=>x.ok).length}/3 done</p>`:""); }
-(function(){ const away=(Date.now()-(S.last||Date.now()))/1000; window.__offAway=away; if(away>60&&S.avg>0){ const secs=Math.min(away,offCap()*3600), gain=S.avg*secs*0.5*(1+0.25*P("offline"))*GXB.off; pay(gain,1); save(true);
+(function(){ const away=(Date.now()-(S.last||Date.now()))/1000; window.__offAway=away; if(away>60&&S.avg>0){ const secs=Math.min(away,offCap()*3600), gain=S.avg*secs*0.5*(1+0.25*P("offline"))*SKM("off")*GXB.off; pay(gain,1); save(true);
   setTimeout(()=>{ let kd=""; try{ if(S.kd){ const g=kdCollect(); kd=Object.keys(g).filter(k=>g[k]>=1).map(k=>(KR[k]||k)+" "+fmt(g[k])).join(" · "); } }catch(e){} const rk=S.rift&&typeof riftOn==="function"&&riftOn()?`<div style="margin-top:3px">🌀 Rift keys ${S.rift.k}/${riftCap()}${S.rift.k>=riftCap()?" – full, start a run!":""}</div>`:"";
     if(!document.querySelector(".pop")) popup(`<div style="font-size:38px">🌙</div><h1>Welcome back</h1><p>While you were away (${Math.floor(secs/3600)}h ${Math.floor(secs%3600/60)}m) you earned</p><p style="font-size:26px;font-weight:900;color:#ffd400;margin-top:8px">${money(gain)}</p>${kd||rk?`<div style="text-align:left;margin-top:8px;font-size:12px;color:#cfd3dc">${kd?`<div>🏰 Kingdom collected: ${kd}</div>`:""}${rk}</div>`:""}${offRep(gain)}<button class="btn" id="ok">Collect all</button>`); },300); } })();
 if(!S.seen){ S.seen=1; setTimeout(()=>{ padTt=0; cam=-padTop(); camV=0; },500); /* v179: a brand-new game skips the old "what's new" update popups */ S.v5seen=1; S.v2seen=1; try{ nxS().intro=1; }catch(e){} if(S.gx) S.gx.new=0; setTimeout(()=>popup(`<div style="font-size:44px">🗼</div><h1>Zen Drop</h1><p style="text-align:left">All ${NST} stages are stacked in one tall tower – <b>scroll</b> to see them.<br><br>🏗️ Every stage has <b>two droppers</b> under its name. Your first one is free – tap a dropper to unlock or upgrade it.<br><br>🚪 Balls get worth more with every <b>gate</b> and bounce on the way down, and pay out at ▼ COLLECT.<br><br>🔓 Unlock the next stage with the yellow button. Some stages first need balls to reach their end 🏁, a toll 🎫 or a boss 👹.</p><button class="btn" id="ok">Start</button>`),300); }
