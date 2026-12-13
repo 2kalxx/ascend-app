@@ -162,7 +162,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 202; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 203; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 /* v180: names continue past Vg up to Ce (1e303), so money never switches to e-notation halfway */
@@ -996,6 +996,10 @@ if(!S.fix168) setTimeout(()=>{ if(S.fix168) return; S.fix168=1; try{ const lg=(S
       earnWin=0; rateNow=0; dqE=0; for(const k in IB) delete IB[k]; IH.length=0; sbEv=0; for(const a of stBk) a.fill(0); for(const a of tyBk) a.fill(0);
       save(true); uiList(true); uiTop(); setTimeout(()=>popup(`<h1>🛠️ Money repaired</h1><p style="font-size:13px;color:#c9ccd3">A bug made money grow out of control (up to e26000): each time the game rescaled big numbers, one payment was counted 1e100× too big, so $/s and every bonus snowballed.</p><p style="font-size:13px;color:#c9ccd3">Fixed. Your money is reset to 20× your next stage price, and ball and dropper levels bought with the broken money are back to Lv 1. Stages, droppers you own, cards, research, Workshop and everything else stay.</p><button class="btn" id="ok">OK</button>`),1500); } }catch(e){ console.error(e); } },0);
 if(!S.fix162){ S.fix162=1; if(S.bpm&&typeof S.bpm==="object") for(const k in S.bpm) if(S.bpm[k]>243) S.bpm[k]=243; } /* v162: prestige removed – old prestige bonuses stay, capped at the old max ×243 */
+for(const f of ["sbPk","sbRb","sbPkR","sbRbR"]) if(!Array.isArray(S[f])) S[f]=[]; if(!S.fix203){ S.fix203=1; let mx=0; for(let i=0;i<(S.sbV||[]).length;i++){ mx=Math.max(mx,S.sbV[i]|0); }
+  if(mx>400){ /* v203: money and dropper levels ran away through cheap star perks → back to a normal grind */ for(let i=0;i<S.sbV.length;i++){ if((S.sbV[i]|0)>40) S.sbV[i]=40; if((S.sbR[i]|0)>15) S.sbR[i]=15; } S.pbuy=S.pbuy||{}; S.perks=S.perks||{}; for(const id in S.pbuy){ const ex=Math.max(0,(S.pbuy[id]|0)-5); if(ex){ S.perks[id]=Math.max(0,(S.perks[id]|0)-ex); S.pbuy[id]=5; } }
+    ZE=0; S.ze=0; S.coins=0; S.stBank=0; S.stBankL=S.unlocked; S.avg=0; S.recRate=0; S.v203fix=1; setTimeout(()=>{ try{ popup(`<h1>🩺 Economy repaired</h1><p>AUTO was buying star perks far too cheaply, so money and dropper levels ran away (levels 2000+, prices ∞).</p><p style="text-align:left">• Dropper levels capped at Lv 40 value / Lv 15 speed<br>• Star perks bought with money: max 5 of each kept<br>• Money reset to $0 – your stages, cards, research and everything else stay</p><p>New: buying back levels lost to halving makes that dropper ×1.1 pricier per level, so rebuilding is a grind too.</p><button class="btn" id="ok">OK</button>`); }catch(e){} },2500); }
+  for(let i=0;i<(S.sbV||[]).length;i++){ S.sbPk[i]=S.sbV[i]|0; S.sbPkR[i]=S.sbR[i]|0; } }
 if(!S.fix160&&!(S.coins<1e299)){ S.coins=priceOf(Math.min(NST,(S.unlocked||1)+1))*20; S.fix160=1; } else S.fix160=1; /* v160: money that overflowed to 1e300/∞ is reset once */
 let tollPT=0; function tollPrio(k){ if(!tollBlock()) return false; const t=S.toll[S.unlocked]; if(!t||k!==t.k||gt<tollPT) return false; /* v154: even an over-full board (stage droppers) lets ~3 toll balls/s drop */ tollPT=gt+0.33; return true; }
 function tollHit(L,sim){ const t=S.toll[L]; t.n++; if(t.n>=tollNeed(L)){ S.tollDone[L]=1; if(!sim){ floatText("🎟️ Toll paid! Stage "+(L+1)+" can be unlocked",innerWidth/2-110,150); if(S.sound) [523,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,0.08,0.05),i*90)); save(true); uiTop(); } } }
@@ -1270,8 +1274,11 @@ function sbMeasure(){ const U=Math.min(S.unlocked,NST); let a=0, c=0; for(let L=
   let r=0; for(let L=U;L>=1;L--){ r+=mC[L]>=5?mS[L]/mC[L]:gAvg; sbRm[L]=r; } sbTot=Math.max(1e-300,sbRm[1]);
   if(++sbMT%5===0) for(let L=1;L<=U;L++){ mS[L]*=0.8; mC[L]*=0.8; } }
 function sbE(){ let kb=0; for(let k=0;k<TYPES.length;k++) if(S.rate[k]>0) kb=k; sbMeasure(); const e=ballVal(kb)*worldMult()*sbTot; return isFinite(e)&&e>0?e:1; }
+/* v203: buying back levels lost to halving is a grind – every level you buy back makes that dropper's next levels ×1.1 pricier (until rebirth) */
+const SB_RBX=1.1; const sbRbN=(pk,rb,lv,i,l)=>{ const p=(pk&&pk[i])||0, c=(lv&&lv[i])|0; return ((rb&&rb[i])||0)+Math.max(0,Math.min(l+1,p)-c); };
+function sbBought(pk,rb,i,v){ if(!pk||!rb) return; if(v<=(pk[i]||0)) rb[i]=(rb[i]||0)+1; else pk[i]=v; }
 const sbEnow=()=>sbEv>0?sbEv:(sbEv=sbE());
-const sbCostU=i=>sbBase(i)*sbEnow()*150*Math.pow(1.012,sbOwn.length), sbCostV=(i,v)=>sbBase(i)*sbEnow()*90*Math.pow(1.32,v-1), sbCostR=(i,r)=>sbBase(i)*sbEnow()*120*Math.pow(1.5,r-1);
+const sbCostU=i=>sbBase(i)*sbEnow()*150*Math.pow(1.012,sbOwn.length), sbCostV=(i,v)=>sbBase(i)*sbEnow()*90*Math.pow(1.32,v-1)*Math.pow(SB_RBX,sbRbN(S.sbPk,S.sbRb,S.sbV,i,v)), sbCostR=(i,r)=>sbBase(i)*sbEnow()*120*Math.pow(1.5,r-1)*Math.pow(SB_RBX,sbRbN(S.sbPkR,S.sbRbR,S.sbR,i,r));
 const sbDrop=i=>sbMul(i)*sbEnow(), sbInc=i=>sbDrop(i)/sbTime(i);
 function sbSync(){ sbOwn=[]; for(let i=0;i<SBN;i++) if((S.sbV[i]|0)>0) sbOwn.push(i);
   /* v147 🏅 world mastery: own every dropper of a fully unlocked world → that world's gates +25% */
@@ -2790,8 +2797,8 @@ function buy(id,quiet,one){
   if((t==="o"||t==="g")&&S.chal&&S.chal.id==="noup") return 0;
   if(t==="o"&&k<=S.unlocked){ const st=stOf(k); run(()=>st.o,v=>st.o=v,OMAX,l=>costObs(k,l)); if(n) rebuildStage(k); }
   if(t==="s"&&sbCan(k)&&!sbO(k)){ const c=sbCostU(k); if(S.coins>=c){ S.coins-=c; S.sbV[k]=1; S.sbR[k]=1; n=1; sbSync(); if(!quiet&&!S.sbNews){ S.sbNews=1; news("🏗️ Stage droppers: tap 🔒 nozzles on any stage to unlock more"); } } }
-  if(t==="x"&&sbO(k)) run(()=>S.sbV[k],v=>S.sbV[k]=v,1e9,l=>sbCostV(k,l));
-  if(t==="y"&&sbO(k)) run(()=>S.sbR[k],v=>S.sbR[k]=v,RMAX,l=>sbCostR(k,l));
+  if(t==="x"&&sbO(k)) run(()=>S.sbV[k],v=>{ S.sbV[k]=v; sbBought(S.sbPk,S.sbRb,k,v); },1e9,l=>sbCostV(k,l));
+  if(t==="y"&&sbO(k)) run(()=>S.sbR[k],v=>{ S.sbR[k]=v; sbBought(S.sbPkR,S.sbRbR,k,v); },RMAX,l=>sbCostR(k,l));
   if(t==="f"&&FAC[k]){ const u=FAC[k]; if(!S.fac) S.fac={}; run(()=>FC(u.id),v=>S.fac[u.id]=v,u.max,l=>costFac(k,l)); if(u.fx) wxCalc(); }
   if(t==="w"&&WSHOP[k]){ const u=WSHOP[k], n0=n; run(()=>WS(u.id),v=>S.ws[u.id]=v,u.max,l=>costWs(k,l)); if(k>=6) wxCalc(); dqW+=n-n0; if(n>n0&&sale&&sale.i===k&&gt<sale.end) S.saleN+=n-n0; }
   if(t==="g"&&k<=S.unlocked){ const st=stOf(k); run(()=>st.g,v=>st.g=v,GMAX,l=>costGate(k,l)); }
@@ -2864,7 +2871,7 @@ function choosePerk(){ if(!S.pendPerk) return;
 $("perkB").onclick=()=>{ if(S.pendPerk) return choosePerk();
   showPerks(); };
 /* v74: ⭐ star upgrades – every perk can also be bought with money; each purchase of the same perk costs ×3 more (kept through rebirths) */
-const perkUpCost=id=>priceOf(Math.min(NST,Math.max(2,S.unlocked)))*0.4*Math.pow(3,(S.pbuy&&S.pbuy[id])||0);
+const perkUpCost=id=>Math.max(priceOf(Math.min(NST,Math.max(2,S.unlocked))),priceOf(Math.min(NST,S.unlocked+1)))*0.4*Math.pow(3,(S.pbuy&&S.pbuy[id])||0); /* v203: perks follow the live stage price (income + savings) – the tiny fixed price let AUTO buy hundreds of Rich balls and money ran away */
 function showPerks(){ S.pbuy=S.pbuy||{};
   const L=popup(`<h1>Perks ⭐</h1><p>You get one free perk for every new stage – and you can buy more levels here.</p>${PERKS.map(p=>{ const c=perkUpCost(p.id), ok=S.coins>=c; return `<div class="perk" style="align-items:center"><span class="pi">${p.ic}</span><span style="flex:1"><b>${p.name} ×${P(p.id)}</b><small>${p.d}${S.pbuy[p.id]?` · bought ${S.pbuy[p.id]}`:""}</small></span><button class="btn ${ok?"":"g"}" data-pu="${p.id}" style="width:auto;margin:0;padding:8px 10px;font-size:12px" ${ok?"":"disabled"}>⭐ ${money(c)}</button></div>`; }).join("")}<button class="btn" id="ok">Close</button>`);
   L.querySelectorAll("[data-pu]").forEach(b=>b.onclick=()=>{ const id=b.dataset.pu, c=perkUpCost(id); if(S.coins<c) return; S.coins-=c; S.perks[id]=P(id)+1; S.pbuy[id]=(S.pbuy[id]||0)+1; if(id==="hits") for(let i=1;i<STG.length;i++) rebuildStage(i);
@@ -2883,7 +2890,7 @@ $("troB").onclick=()=>{ S.newTro=0; uiTop(); save(true);
   popup(`<h1>Trophies 🏆</h1>${trGoalsHTML()}<p>${trN}/${TROPH.length} earned · all ball values <b style="color:#ffd400">+${(4+R("troph"))*trN}%</b><br><small style="color:#9aa0aa">Earned automatically, kept through rebirths.</small></p><div class="tros">${TROPH.map(t=>{ const ok=!!S.troph[t.id], c=t.cur(), f=ok?1:Math.max(0,Math.min(1,t.g>=1e6?Math.log10(Math.max(1,c))/Math.log10(t.g):c/t.g)); return `<div class="tro ${ok?"ok":""}"><span class="pi">${ok?t.ic:"🔒"}</span><span><b>${t.name}</b><small>${t.unit(t.g)}</small><i><u style="width:${Math.round(f*100)}%"></u></i></span></div>`; }).join("")}</div><button class="btn" id="ok">Close</button>`); };
 $("musB").onclick=()=>{ S.music=!S.music; syncMusic(); uiTop(); save(true); };
 $("sndB").onclick=()=>{ S.sound=!S.sound; uiTop(); save(true); };
-function resetRun(){ S.runT0=Date.now(); S.runE0=S.total||0; S.coins=0; S.unlocked=1; S.rate=[1].concat(Array(TYPES.length-1).fill(0)); S.val=Array(TYPES.length).fill(1); S.st={}; S.avg=0; S.ws={}; S.fac={}; S.wxT=null; S.fxT=null; S.sbV=[]; S.sbR=[]; S.bossDone={}; S.bossDmg={}; S.toll={}; S.tollDone={};
+function resetRun(){ S.runT0=Date.now(); S.runE0=S.total||0; S.coins=0; S.unlocked=1; S.rate=[1].concat(Array(TYPES.length-1).fill(0)); S.val=Array(TYPES.length).fill(1); S.st={}; S.avg=0; S.ws={}; S.fac={}; S.wxT=null; S.fxT=null; S.sbV=[]; S.sbR=[]; S.sbPk=[]; S.sbRb=[]; S.sbPkR=[]; S.sbRbR=[]; S.bossDone={}; S.bossDmg={}; S.toll={}; S.tollDone={};
   balls.length=0; acc.fill(0); rateNow=0; stInc=0; earnWin=0; checkHot(); STG.length=1; getStage(1); goTo(1); save(true); uiList(true); uiTop(); }
 function ascend(){ const g=ascGain(); if((S.pm||1)<ASC_MIN) return; S.stars=(S.stars||0)+g; S.asc=(S.asc||0)+1; gxGain(25); S.pm=1; S.rebirths=0; resetRun(); buzz(120);
   if(S.sound) [262,392,523,659,784,1046,1318].forEach((f,i)=>setTimeout(()=>tone(f,0.1,0.05),i*90));
@@ -2902,7 +2909,7 @@ function openAsc(){ const can=(S.pm||1)>=ASC_MIN;
   L.querySelectorAll("[data-ae]").forEach(b=>b.onclick=()=>{ const k=AETH.find(x=>x.id===b.dataset.ae); if(!k||AE(k.id)||(k.req&&!AE(k.req))||(S.aether||0)<k.cost) return; S.aether-=k.cost; S.aesk[k.id]=1; calcSets(); save(true); buzz(30); if(S.sound) tone(1175,0.06,0.04); uiList(true); uiTop(); openAsc(); });
   L.querySelectorAll("[data-sk]").forEach(b=>b.onclick=()=>{ const k=SKILLS.find(x=>x.id===b.dataset.sk); if(!k||SK(k.id)||(k.req&&!SK(k.req))||(S.stars||0)<k.cost) return; S.stars-=k.cost; S.skills[k.id]=1; save(true); buzz(30); if(S.sound) tone(988,0.06,0.04); uiList(true); uiTop(); openAsc(); }); }
 function rebirth(){ mom={n:0,end:0}; krHeld=[]; const run={t:Date.now(),d:Math.max(0,(Date.now()-(S.runT0||Date.now()))/1000),st:S.unlocked,e:Math.max(0,(S.total||0)-(S.runE0||0)),pm0:S.pm||1}; S.pm=rebAfter(); S.rebirths=(S.rebirths||0)+1; gxGain(5); run.pm=S.pm; S.runs=S.runs||[]; S.runs.unshift(run); if(S.runs.length>10) S.runs.length=10; S.runT0=Date.now(); S.runE0=S.total||0;
-  S.coins=0; S.unlocked=1; S.rate=[1].concat(Array(TYPES.length-1).fill(0)); S.val=Array(TYPES.length).fill(1); S.st={}; S.avg=0; S.ws={}; S.fac={}; S.wxT=null; S.fxT=null; S.sbV=[]; S.sbR=[]; S.bossDone={}; S.bossDmg={}; S.toll={}; S.tollDone={};
+  S.coins=0; S.unlocked=1; S.rate=[1].concat(Array(TYPES.length-1).fill(0)); S.val=Array(TYPES.length).fill(1); S.st={}; S.avg=0; S.ws={}; S.fac={}; S.wxT=null; S.fxT=null; S.sbV=[]; S.sbR=[]; S.sbPk=[]; S.sbRb=[]; S.sbPkR=[]; S.sbRbR=[]; S.bossDone={}; S.bossDmg={}; S.toll={}; S.tollDone={};
   balls.length=0; acc.fill(0); rateNow=0; stInc=0; earnWin=0; checkHot(); STG.length=1; getStage(1); goTo(1); save(true); uiList(true); uiTop(); buzz(80);
   if(S.sound) [392,523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,0.09,0.05),i*90));
   popup(`<div style="font-size:40px">♻️</div><h1>Rebirth ${S.rebirths}!</h1><p>All profit is now <b>×${mx(S.pm)}</b> – forever.</p><p style="margin-top:10px;text-align:left;font-weight:800;color:#fff">Last run</p>${[["⏱️ Time",fmtT(run.d)],["🗼 Reached stage",run.st],["💵 Earned",money(run.e)],["♻️ Multiplier",`×${mx(run.pm0)} → ×${mx(run.pm)}`]].map(([a,b])=>`<div class="sbar"><span class="n">${a}</span><b>${b}</b></div>`).join("")}${S.runs[1]&&S.runs[1].d>0?`<p style="font-size:11px;color:#9aa0aa;margin-top:6px">Previous run: ${fmtT(S.runs[1].d)} to stage ${S.runs[1].st}</p>`:""}<button class="btn" id="ok">Let's go</button>`); }

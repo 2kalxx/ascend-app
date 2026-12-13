@@ -1,7 +1,7 @@
 {
-  "web": 202,
+  "web": 203,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v202: (2.2) 👑 world crowns – all stage goals of a world ★ → its gates ×1.2 for good"
+  "notes": "v203: economy fix: star perks follow the live stage price, rebuying halved dropper levels costs ×1.1 more per level, runaway saves repaired"
 }

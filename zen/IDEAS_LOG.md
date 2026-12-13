@@ -572,3 +572,6 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 - When every 🎯 stage goal of a world is ★, the world is crowned: all its gates ×1.2 for good (kept through rebirths like goals). Confetti + news line; crowned stage titles show 👑 instead of ★.
 - Stages tab goals tracker shows '👑 World crowns n · next: <world> x/15 ★', the stage info card has a 👑 row, new trophy group 👑 Crown Collector (1/3/10/25), help text updated.
 - 🩺 Health: layout-check failed on 360×640 (status box grew and covered the news line until the next 0.5 s re-place) → re-placed on resize; status chips keep '29m 59s' whole; card album no longer claims 'no duplicates'.
+
+## v203
+Economy fix: AUTO bought star perks at a tiny fixed price, so Rich balls/Faster drops/Rich gates stacked and money ran away (e250 → e362 in minutes, dropper levels 2558, prices ∞). Perk prices now follow the live next-stage price. Rebuying levels lost to halving makes that dropper ×1.1 pricier per level (S.sbPk/S.sbRb, reset on rebirth). Saves with dropper levels >400 are repaired once (levels ≤40/15, money-bought perks ≤5 each, money $0).
