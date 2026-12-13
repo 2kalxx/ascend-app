@@ -587,3 +587,6 @@ Star mastery in the Ascension popup (opens after 10 tree skills): 14 effect mast
 
 ## v207
 Shop: Research Lab +25 permanent topics (value/gate/spawn/dropper/boss/offline/essence/star/Burst/rebirth/lab/cost/unified theory + 10 section surveys, via SKM), Factory+ +66 (one plant per machine type, one lab per stage mechanic). Workshop and Factory no longer reset on rebirth or ascension. Runaway check: 3-min AUTO fresh run + rebirth/ascend with shop levels – money finite, normal pace.
+
+## v208
+Removed the leftover colour-ball drop rings (white/cyan/… circles at the top and on spawn stages) – colour balls no longer drop since droppers-only.
