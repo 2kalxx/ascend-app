@@ -567,3 +567,8 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 ## v201
 - Every card you get (chests, bosses, trophies, rewards, unlocks…) now shows a small card toast under the top bar: icon, name, rarity in its colour, level and effect. NEW for first copies, 'level up!' when it levels, otherwise copies to the next level.
 - Closes itself after 5 s (a bar shows the time) or on tap; at most 4 stack at once. It doesn't block the game or other popups.
+
+## v202 – 👑 world crowns (2026-12-13, daily)
+- When every 🎯 stage goal of a world is ★, the world is crowned: all its gates ×1.2 for good (kept through rebirths like goals). Confetti + news line; crowned stage titles show 👑 instead of ★.
+- Stages tab goals tracker shows '👑 World crowns n · next: <world> x/15 ★', the stage info card has a 👑 row, new trophy group 👑 Crown Collector (1/3/10/25), help text updated.
+- 🩺 Health: layout-check failed on 360×640 (status box grew and covered the news line until the next 0.5 s re-place) → re-placed on resize; status chips keep '29m 59s' whole; card album no longer claims 'no duplicates'.
