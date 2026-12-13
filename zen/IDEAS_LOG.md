@@ -581,3 +581,6 @@ Self-closing popups: every popup gets a yellow countdown bar. Info popups close 
 
 ## v205
 Ascension skill tree 13 → 39 skills: val3–5 (×4/×6/×10), spd3–4, gat3–4, reb3–4, lab3–4, bld3, droppers (values ×2/×3/×5, speed +25/+50%), bosses (×2/×3), Burst (18 s, faster recharge), stars (+25/+50%), essence ×1.5, offline ×1.5, capstone Ascendant (values/gates/spawns ×2, 40⭐). Tree is shown as nested branches.
+
+## v206
+Star mastery in the Ascension popup (opens after 10 tree skills): 14 effect masteries (values/gates/droppers/rebirth +5%…, spawns/dropper speed +2%, boss, lab, offline, essence, stars, Burst, builder −1%, Ascendant +1% all) + 10 tower-section masteries (+6% gates on stages 1–100 … 901–1000). 100 levels each, cost ×1.13 per level (Lv 0 = 1–2⭐, Lv 60 ≈ 1.5K, Lv 99 ≈ 180K); ~44M ⭐ to max everything. Additive per level, cached SKM, +1/MAX buttons.

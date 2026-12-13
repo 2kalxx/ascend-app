@@ -1,7 +1,7 @@
 {
-  "web": 205,
+  "web": 206,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v205: skill tree: 26 new skills (39 total) – deeper value/speed/gate/rebirth/lab/build branches plus droppers, bosses, Burst, stars, essence, offline and the Ascendant capstone"
+  "notes": "v206: 🌌 Star mastery: 24 skills × 100 levels (2,400 levels, ~44M ⭐ in total) – each level ×1.13 more stars, kept through Transcend"
 }
