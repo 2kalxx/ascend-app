@@ -1,7 +1,7 @@
 {
-  "web": 203,
+  "web": 204,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v203: economy fix: star perks follow the live stage price, rebuying halved dropper levels costs ×1.1 more per level, runaway saves repaired"
+  "notes": "v204: every popup closes itself (info 8–20 s, menus after 30 s idle; touching restarts the timer)"
 }

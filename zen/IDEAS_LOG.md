@@ -575,3 +575,6 @@ Assumption: rewards scale with current income ($/s) so they stay useful at every
 
 ## v203
 Economy fix: AUTO bought star perks at a tiny fixed price, so Rich balls/Faster drops/Rich gates stacked and money ran away (e250 → e362 in minutes, dropper levels 2558, prices ∞). Perk prices now follow the live next-stage price. Rebuying levels lost to halving makes that dropper ×1.1 pricier per level (S.sbPk/S.sbRb, reset on rebirth). Saves with dropper levels >400 are repaired once (levels ≤40/15, money-bought perks ≤5 each, money $0).
+
+## v204
+Self-closing popups: every popup gets a yellow countdown bar. Info popups close after 8–20 s (by text length), popups with many buttons (menus) after 30 s without a touch. Touching/scrolling a popup restarts the timer. Closing presses its OK/Close button so normal close actions still run.

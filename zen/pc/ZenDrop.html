@@ -35,6 +35,7 @@ canvas{display:block;touch-action:none}
 .buy{width:84px;padding:5px 2px;border-radius:7px;border:0;background:#3a3c43;color:#777;font:inherit;text-align:center;line-height:1.15;flex:none}
 .buy span{display:block;font-size:12.5px;font-weight:900}.buy em{display:block;font-style:normal;font-size:9.5px;font-weight:800}
 .buy.ok{background:#3fd6e8;color:#10343a}.buy.ok em{color:#185158}.buy.max{opacity:.45}
+.popT{position:sticky;bottom:-20px;left:0;height:3px;background:#ffd400;border-radius:2px;margin:10px 0 -14px;opacity:.7;transition:none}
 .pop{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);background:#24262b;border:2px solid #ffd400;border-radius:16px;padding:20px 16px;text-align:center;z-index:30;width:min(340px,92vw);max-height:86vh;overflow-y:auto;animation:in .2s ease-out}
 @keyframes in{from{opacity:0;transform:translate(-50%,-46%)}}
 .pop h1{font-size:22px;margin:4px 0 6px}.pop p{color:#c5c9d0;font-size:13.5px;line-height:1.4}
@@ -162,7 +163,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 203; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 204; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 /* v180: names continue past Vg up to Ce (1e303), so money never switches to e-notation halfway */
@@ -2844,6 +2845,14 @@ function uiTop(){ if(typeof syncAuto==='function') syncAuto(); etaTick(); fpsTic
 let popClosedAt=-1e9; const popWait=()=>performance.now()-popClosedAt<35000;
 setTimeout(()=>{ try{ new MutationObserver(()=>{ if(!$("layer").innerHTML) popClosedAt=performance.now(); }).observe($("layer"),{childList:true}); }catch(e){} },0);
 function popup(html,acts){ const L=$("layer"); L.innerHTML=`<div class="pop">${html}</div>`; L.querySelectorAll("button[id]").forEach(b=>b.onclick=()=>{ L.innerHTML=""; (acts&&acts[b.id]||(()=>{}))(); }); return L; }
+/* v204: every popup closes itself – info popups after 8–20 s (longer text = longer), menus after 30 s without a touch; touching or scrolling a popup restarts its timer */
+(function(){ const L=document.getElementById("layer"); if(!L) return; let tm=0, end=0, dur=0, raf=0, cur=null;
+  const closeIt=()=>{ const p=L.querySelector(".pop"); if(!p||p!==cur) return; const pref=["ok","close","cl","x","no","later","skip"]; let b=null; for(const id of pref){ b=p.querySelector("button#"+id); if(b) break; } if(!b) b=[...p.querySelectorAll("button")].find(x=>/^(ok|close|got it|later|cool|nice|great|thanks|weiter|collect|claim)/i.test(x.textContent.trim())); if(b) b.click(); setTimeout(()=>{ if(L.querySelector(".pop")===p) L.innerHTML=""; },300); };
+  const bar=()=>{ cancelAnimationFrame(raf); const p=L.querySelector(".pop"); if(!p||p!==cur) return; let el=p.querySelector(".popT"); if(!el){ el=document.createElement("div"); el.className="popT"; p.appendChild(el); } const f=Math.max(0,(end-Date.now())/dur); el.style.width=(f*100)+"%"; raf=requestAnimationFrame(bar); };
+  const arm=()=>{ clearTimeout(tm); const p=L.querySelector(".pop"); if(!p){ cur=null; return; } cur=p; const nb=p.querySelectorAll("button,input,select").length, txt=(p.innerText||"").length; dur=nb>3?30000:Math.min(20000,8000+txt*40); end=Date.now()+dur; tm=setTimeout(closeIt,dur); bar(); };
+  new MutationObserver(()=>{ const p=L.querySelector(".pop"); if(p!==cur) arm(); }).observe(L,{childList:true});
+  ["pointerdown","wheel","keydown","scroll","input"].forEach(ev=>L.addEventListener(ev,()=>{ if(cur) arm(); },{capture:true,passive:true}));
+})();
 /* v141 news: announcements (long messages) go to a small news line under the status box instead of floating over the tower; tap it for the last 40 */
 const NEWS=[]; function news(t){ t=String(t); NEWS.unshift({t,at:Date.now()}); if(NEWS.length>40) NEWS.pop(); const box=$("news"); if(!box) return; const d=document.createElement("div"); d.textContent=t; box.prepend(d); while(box.children.length>2) box.lastChild.remove(); setTimeout(()=>{ d.classList.add("out"); setTimeout(()=>d.remove(),400); },4500); }
 function showNews(){ popup(`<h1>📰 News</h1><div style="text-align:left;max-height:60vh;overflow-y:auto">${NEWS.length?NEWS.map(n=>`<div style="padding:6px 2px;border-bottom:1px solid #33353b;font-size:13px">${n.t.replace(/</g,"&lt;")}<small style="display:block;color:#8a8f99;font-size:10px">${fmtT((Date.now()-n.at)/1000)} ago</small></div>`).join(""):"<p>Nothing yet.</p>"}</div><button class="btn" id="ok">Close</button>`); }
