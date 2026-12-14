@@ -1,7 +1,7 @@
 {
-  "web": 5,
+  "web": 6,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/ReFaTrainer.apk",
-  "notes": "13 neue Fragen für Themen mit nur 2 Fragen (Melderegister, EÜR, Skonto-Kredit, BNE, Prozesshindernisse, § 814/818 BGB, Bahnkosten, USt auf Auslagen, § 344 ZPO) – 488 Fragen; Rechtsstand geprüft"
+  "notes": "17 neue Fragen für Themen mit nur 2 Fragen (Anderkonto, Telefonnotiz, Vorstellungsgespräch, Marktformen, Erbquote, Vermögensauskunft, Terminsvertreter u. a.) – 505 Fragen; Themen-Kürzel überlappen nicht mehr; Rechtsstand geprüft"
 }
