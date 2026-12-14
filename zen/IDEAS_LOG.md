@@ -746,3 +746,8 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v237
 ## v237 (5.7)
 - News line when a mechanic family reaches a new mastery milestone (Lv 5, 10, …, 50) and how much its passes now pay.
+
+## v238
+## v238 (5.8)
+- Mini-map: pink marks for stages with the mechanic of the day (×2), next to the orange machine-of-the-week marks.
+- Machine-of-the-week / day stage lists are rebuilt only when the week or day changes instead of every 2 s.

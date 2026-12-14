@@ -1,7 +1,7 @@
 {
-  "web": 237,
+  "web": 238,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v237: v5.7: a news line announces each mechanic mastery milestone (every 5 levels)"
+  "notes": "v238: v5.8: pink marks on the mini-map show today's ×2 mechanic stages; week/day lists rebuilt only when they change (less lag)"
 }
