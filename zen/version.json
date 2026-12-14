@@ -1,7 +1,7 @@
 {
-  "web": 210,
+  "web": 211,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v210: v2.10: 10 new perks that unlock at stages 5–75"
+  "notes": "v211: v3.1: version names roll over – 2.9 → 3.0 … 3.9 → 4.0"
 }

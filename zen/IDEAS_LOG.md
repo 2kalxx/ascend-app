@@ -603,3 +603,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 - Dropper tuning (st 5), Quick nozzles (10), Boss slayer (15), Long burst (20), Essence well (25), Lab assistant (30), Stargazer (40), Rebirth echo (50), Burst battery (60), Zen focus (75).
 - Locked perks show with 🔒 and their stage; a news line announces each unlock. Bonuses add up per level (no runaway); reset on rebirth/ascension like all perks.
 - Assumption: unlock stages, sizes and caps chosen by me.
+
+## v211
+## v211 (v3.1) – version names
+- Version label: every 10 updates the major number goes up (200→2.0, 210→3.0, 220→4.0). v210 now shows as 3.0.

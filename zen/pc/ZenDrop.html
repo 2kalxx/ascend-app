@@ -163,7 +163,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 210; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 211; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 /* v180: names continue past Vg up to Ce (1e303), so money never switches to e-notation halfway */
@@ -1435,7 +1435,7 @@ const SB_PAIR=1.15, sbPairOk=L=>{ const i=2*(L-1); return (S.sbV&&S.sbV[i]>0&&S.
 /* v195: 🎯 stage goals – every stage has one goal (☆ on its title). Done = ★ and its gates pay ×1.1 for good (kept through rebirths).
    Types rotate: own both droppers · reach a gate level · unlock the next stage fast */
 /* v200 = Zen Drop 2.0: versions from 200 on are shown as 2.0, 2.1, 2.2 … */
-function verLabel(v){ v=+v||0; return v>=200?"2."+(v-200):String(v); }
+function verLabel(v){ v=+v||0; return v>=200?Math.floor((v-180)/10)+"."+((v-180)%10):String(v); } /* v211: 200→2.0 … 209→2.9, 210→3.0 … 219→3.9, 220→4.0 */
 /* 🎉 2.0 party: a one-time gift – all gates ×2 for 30 minutes (real time) */
 let v2On=false; setInterval(()=>{ v2On=!!(S&&S.v2End&&Date.now()<S.v2End); },1000);
 (function v2Intro(n){ setTimeout(()=>{ if(!S||S.v2seen) return; if($("layer").innerHTML||$("gxov")||popWait()){ if(n<200) v2Intro(n+1); return; } S.v2seen=1; S.v2End=Date.now()+30*60000; v2On=true; save(true);
