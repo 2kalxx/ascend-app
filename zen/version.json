@@ -1,7 +1,7 @@
 {
-  "web": 214,
+  "web": 215,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v214: v3.4: lock relics so they are never melted"
+  "notes": "v215: v3.5: ⭐ Equip best relics button"
 }

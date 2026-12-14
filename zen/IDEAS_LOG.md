@@ -620,3 +620,8 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v214 (v3.4) – relic locks (5-hour run)
 - 🔒 Lock button on every relic: locked relics can't be selected, melted, or removed when the inventory overflows. Auto-melt only touches new drops.
 - UI-only change, no economy impact.
+
+## v215
+## v215 (v3.5) – daily health check + Equip best
+- 🩺 Health check 14.12: layout 6/6, no errors (fresh, old save, mocked app; all tabs, menu, shop, cards, perks, relics, stats, ascension), rebirth/ascend/transcend fine, 138 balls tracked on a stage-50 save – none stuck, 3-min AUTO runs finite (fresh: stage 3, 1e9/s; stage-50 save: 1e18/s, no jumps). Nothing needed fixing.
+- ⭐ Equip best: one tap equips your 6 strongest relics (highest rarity, then level; different stats first).
