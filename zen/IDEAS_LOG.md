@@ -607,3 +607,11 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v211
 ## v211 (v3.1) – version names
 - Version label: every 10 updates the major number goes up (200→2.0, 210→3.0, 220→4.0). v210 now shows as 3.0.
+
+## v213
+## v213 (v3.3) – relics, stats, cleanup
+- Relics: rarity filter chips, select & melt many (warning for Legendary+ or upgraded relics), auto-melt new relics up to a chosen rarity (warning from Legendary), craft relics with dust (Common 30 … Exotic 2930, ×2.5 per rarity, random stat).
+- Stats 2.0: bar charts for time per stage, stages unlocked per day (14 days) and stage reached per run.
+- Rebirth/Ascension popups list this run's perks that will reset; re-reached stages give a perk again.
+- Cleanup: the dead colour-ball spawn loop is skipped (and its leftover overflow multiplier reset).
+- Balance check: 9-min AUTO run from a fresh save, v211 vs v213: both ~stage 4–5, ~1e9 $/s, finite; early stages take 1–4 min.
