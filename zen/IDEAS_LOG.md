@@ -659,3 +659,9 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 - 1000-stage drop test: mean fall time 28.0 s vs 27.6 s before; no new traps at 180 s (one ball on 762).
 - Note: the test copy never counted portal use (p.use) – earlier 0/0 portal reports were a harness bug.
 - 📰 What's new in ☰; 4.0 popup with a 30-min gates ×2 gift (S.v4seen, S.partyL).
+
+## v221
+- 4.1 mechanic overhaul: TWIST table (kept out of MECH so Workshop+/Factory+ ids don't shift). twistOf(L)=TWK[(L*5+floor(L/12)*7)%12] for L>10.
+- Tide (gravity ±35%, gates +25%), Spark (one gate row ×3 for 2 s), Lucky (8% ×5), Glow (+2%/ball, max +80%), Cascade (+30% per gate, max ×3), Royal (VIP/shiny/mega ×3), Slow-mo (25% slower, +40%), Rush (fast balls ×2), Crowd (20+ balls ×1.6), Lonely (≤5 balls ×2.5), Dice (×0.8–×2.2 per row every 5 s), Heat (up to ×2, cools when idle).
+- All are flat multipliers, nothing compounds. Twist shown under the mechanic line, in the stage info card and the unlock popup.
+- Tests: health check, 3-min fresh AUTO run, stage-50 stuck test 0/134.

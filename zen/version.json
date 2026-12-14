@@ -1,7 +1,7 @@
 {
-  "web": 220,
+  "web": 221,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v220: v4.0: machine overhaul for stages 301-1000 (all 49 machine types), re-measured portals, What's new screen, 4.0 party gift"
+  "notes": "v221: v4.1: twists – every stage 11-1000 gets a second rule (12 twists)"
 }
