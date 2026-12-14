@@ -590,3 +590,10 @@ Shop: Research Lab +25 permanent topics (value/gate/spawn/dropper/boss/offline/e
 
 ## v208
 Removed the leftover colour-ball drop rings (white/cyan/… circles at the top and on spawn stages) – colour balls no longer drop since droppers-only.
+
+## v209
+## v2.9 (v209) – perk caps
+- Every perk has a max level (Faster drops/Rich balls/Rich gates 25, Ball/Stage discount 20, Small obstacles 10, Night shift/VIP Scout 20). Old saves capped once.
+- Perks reset on rebirth and ascension; re-reached stages give a level-up perk again.
+- Small obstacles: obstacles never shrink below 75% size.
+- Assumption: max levels chosen by me.

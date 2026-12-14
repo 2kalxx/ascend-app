@@ -1,7 +1,7 @@
 {
-  "web": 208,
+  "web": 209,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v208: removed the old colour-ball drop rings from the stages"
+  "notes": "v209: v2.9: perks have max levels and reset on rebirth/ascension; obstacles never shrink below 75%"
 }
