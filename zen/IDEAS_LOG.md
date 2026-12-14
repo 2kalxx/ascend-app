@@ -688,3 +688,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 - Pop text (icon ×f) when a twist pays ×2 or more on screen (rate-limited 0.35 s).
 - Heat (red), Glow (warm) and Tide (blue, pulsing) tint their stage; Crowd/Lonely/Spark label turns green with ACTIVE; dice rolls ≥ ×1.9 in gold.
 - Heat cools 2 per 0.5 s instead of 4.
+
+## v226
+- Perks: Twist tuning (all twists +5%/lvl, stage 100, max 20), Four-leaf (Lucky +10%, 150), Heat sink (Heat +10%, 200), Royal court (Royal +10%, 250). They reset like all perks.
+- Ascension tree: Twist weaver (8 ⭐, twists ×1.5) → Storm of twists (20 ⭐, ×2). New fx tw_all in twistM.
