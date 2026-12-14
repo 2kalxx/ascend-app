@@ -704,3 +704,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 - Twist mastery: lifetime passes per twist (S.twP), +1% per 5,000 (max +50%). Instant balls count as passes. Weekly challenge steps raised to 20k/80k/250k.
 - Codex: mastery and % of income per entry. ☰ 🔭 Next stage preview (machine · mechanic · twist · boss).
 - Full 11–1000 drop test with twists (tide/slow gravity): mean fall 27.7 s (11–300) and 28.1 s (301–1000) vs 27.5/27.6 before; every flagged stage finishes at 180 s. Test harness fixes: dyn/draw/audit used s.heat, renamed to s._hm.
+
+## v229
+- Codex Machines tab lists the 5 starter machines of stages 1–5 with descriptions, and machine mastery level (★ per level) for each machine type.
+- Mini-map: orange mark on machine-of-the-week stages.
