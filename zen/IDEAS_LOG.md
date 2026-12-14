@@ -708,3 +708,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v229
 - Codex Machines tab lists the 5 starter machines of stages 1–5 with descriptions, and machine mastery level (★ per level) for each machine type.
 - Mini-map: orange mark on machine-of-the-week stages.
+
+## v230
+- 5.0 popup (S.v50seen; S.v5seen is the v126 intro flag) with 30-min gates ×2 gift and a link to the full What's new list. 4.0 popup no longer shows on 5.0+.
+- 4.0→5.0 run total: machine overhaul 301–1000 + portal re-measure, 12 twists, Codex, 36 twist upgrades, 4 perks, 2 skills, twist mastery, weekly challenge, machine of the week, twist of the day, bookmarks/jump/next preview, owned filter, income by twist/machine, boss log, visuals and labels.
