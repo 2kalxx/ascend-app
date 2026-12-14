@@ -765,3 +765,10 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v242
 ## v242 (6.2)
 - Vertical mechanic markings now carry a small tag near the top of the stage: 🛣️ Lucky Lane and 🔦 Spotlight show their gate multiplier, 🧭 Compass marks its line. Visual only (hidden with the 🧪 Mechanic labels switch).
+
+## v243
+## v243 (6.3)
+- Centrepiece on 994 of 1000 stages (only where all 3 machines still fit): 🌀 Giant Spinner (bar 95–120 px), ⚡ Extreme Spinners (2 crosses at 5–7 rad/s), 🌬️ Large Fan (5 blades), 🫙 Container Cup (stage 8+, holds 100 balls then tips; 40 s safety release).
+- Gap filler: no open drop longer than 200 px (was 380), walls 170 px (was 230).
+- Gates ×1.8 (V243C) to keep income equal: 3 runs each at stage 20, avg log income 11.48 vs 11.51 before; fps 59.7 vs 59.8 at ~1,400 balls.
+- Tests: 3000/3000 machines placed, stuck test 0, health check clean, AUTO run finite.
