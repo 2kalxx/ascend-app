@@ -671,3 +671,8 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 - 49 machine descriptions (MDESC), also shown in the stage info card.
 - cdxG: +1% all gates per machine type reached (max +50%), in gbGlob, cached every 3 s.
 - Trophies: Machinist I–III (10/25/49), Mechanic I–II (10/19), Twister I–II (6/12).
+
+## v223
+- Research: r3<twist> topics, 30 levels, +6% per level on that twist's stages (fx tw_<twist>, through SKM, used in twistM).
+- Workshop+: 12 'twist tune-up' (+6%/lvl), Factory+: 12 'twist plant' (+10%/lvl), new wx kind 'tw'. Appended at the end so existing upgrade ids are unchanged.
+- TWIST table moved above RES so the research list can use it.

@@ -163,7 +163,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 222; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 223; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 /* v180: names continue past Vg up to Ce (1e303), so money never switches to e-notation halfway */
@@ -398,6 +398,10 @@ let sale=null, saleNext=420; /* v87 workshop sale: every 12-18 min one workshop 
 const costWs=(i,l)=>basis(S.unlocked)*0.6*(i>=6?Math.pow(5,l)*Math.pow(1.1,WXN||0):Math.pow(2.2,l))*(i===2?0.8:1)*((WSHOP[i]&&WSHOP[i].cm)||1)*perkCost("stageCost")*(sale&&sale.i===i&&gt<sale.end?0.6:1);
 let SPM=1, SLK=0; // workshop: spinner speed multiplier, slick-ramp push
 /* research lab: pick one research, it finishes on a real-time timer (offline too); levels are permanent */
+const TWIST={tide:["🌊","Tide","Gravity swells and ebbs; gates +25%"],spark:["✨","Spark","One gate row sparks ×3 for 2 s every few seconds"],lucky:["🍀","Lucky","8% of gate passes pay ×5"],glow:["💡","Glow","Gates +2% per ball in this stage (max +80%)"],
+  cascade:["🔗","Cascade","Each gate a ball passes here pays +30% more than the last (max ×3)"],royal:["👑","Royal","VIP, shiny and mega balls pay ×3 here"],slow:["🐢","Slow-mo","Balls fall 25% slower; gates +40%"],rush:["💨","Rush","Fast balls (falling over 420 px/s) pay ×2"],
+  crowd:["👥","Crowd","20+ balls in the stage: gates ×1.6"],lonely:["🌙","Lonely","5 or fewer balls in the stage: gates ×2.5"],dice:["🎲","Dice","Every gate row rolls ×0.8–×2.2 every 5 s"],heat:["🔥","Heat","Every pass heats the stage up: gates up to ×2, cools down when idle"]};
+const TWK=Object.keys(TWIST), twistOf=L=>L>10?TWK[(L*5+Math.floor(L/12)*7)%TWK.length]:null;
 const RES=[
  {id:"off",ic:"🌙",name:"Long nights",max:10,d:l=>`Offline time +${l}h`},
  {id:"vip",ic:"👑",name:"VIP radar",max:15,d:l=>`VIP balls +${15*l}% more often`},
@@ -420,6 +424,7 @@ const RES=[
  ["r2bur","💥","Burst physics",25,"bur",0.04,"⚡ Burst length"],["r2burcd","🔋","Capacitor tech",20,"burcd",-0.02,"⚡ Burst recharge time"],["r2reb","🔄","Rebirth theory",40,"reb",0.04,"Rebirth bonus"],
  ["r2lab","🤖","Lab automation",30,"lab",0.04,"Research speed"],["r2bld","📐","Cost engineering",40,"bld",-0.01,"Stage & workshop costs"],["r2all","🧠","Unified theory",50,"all",0.02,"Values, gates & spawns"]]
  .concat(["I","II","III","IV","V","VI","VII","VIII","IX","X"].map((n,i)=>["r2s"+i,"🗺️","Section survey "+n,30,"sec"+i,0.08,"Gates on stages "+(i*100+1)+"–"+(i*100+100)]))
+ .concat(Object.keys(TWIST).map(k=>["r3"+k,TWIST[k][0],TWIST[k][1]+" studies",30,"tw_"+k,0.06,TWIST[k][1]+" twist stages"])) /* v223 */
  .forEach(([id,ic,name,max,fx,per,txt])=>RES.push({id,ic,name,max,fx,per,d:l=>per<0?`${txt} −${Math.round((1-Math.pow(1+per,l))*100)}%`:`${txt} +${Math.round(per*100*l)}%`}));
 const R=id=>(S.res&&S.res[id])||0;
 /* v134 factory: endless money upgrades in the shop – reset on rebirth like the workshop */
@@ -625,12 +630,9 @@ const MECH={wind:["🌬️","Windy","Gusts push the balls left and right"],float
   rings:["💍","Ring","Golden rings pay cash when a ball flies through"],chroma:["🌈","Chroma","One colour (changes every 10 s) pays ×3 at every gate"]};
 const MECHS2=MECHS.concat(["ice","jelly","shift","rings","chroma"]);
 /* v221 4.1 mechanic overhaul: every stage 11-1000 also gets a TWIST – a second rule on top of its mechanic (kept separate from MECH so Workshop+/Factory+ ids don't shift) */
-const TWIST={tide:["🌊","Tide","Gravity swells and ebbs; gates +25%"],spark:["✨","Spark","One gate row sparks ×3 for 2 s every few seconds"],lucky:["🍀","Lucky","8% of gate passes pay ×5"],glow:["💡","Glow","Gates +2% per ball in this stage (max +80%)"],
-  cascade:["🔗","Cascade","Each gate a ball passes here pays +30% more than the last (max ×3)"],royal:["👑","Royal","VIP, shiny and mega balls pay ×3 here"],slow:["🐢","Slow-mo","Balls fall 25% slower; gates +40%"],rush:["💨","Rush","Fast balls (falling over 420 px/s) pay ×2"],
-  crowd:["👥","Crowd","20+ balls in the stage: gates ×1.6"],lonely:["🌙","Lonely","5 or fewer balls in the stage: gates ×2.5"],dice:["🎲","Dice","Every gate row rolls ×0.8–×2.2 every 5 s"],heat:["🔥","Heat","Every pass heats the stage up: gates up to ×2, cools down when idle"]};
-const TWK=Object.keys(TWIST), twistOf=L=>L>10?TWK[(L*5+Math.floor(L/12)*7)%TWK.length]:null;
 const twCnt=new Int16Array(1002); setInterval(()=>{ try{ twCnt.fill(0); for(const b of balls){ const L=stageAt(b.y); if(L>0&&L<=1000) twCnt[L]++; } }catch(e){} },500);
-function twistM(s,b,q,L){ const t=s.tw; if(!t) return 1; const c=twCnt[L]||0;
+function twistM(s,b,q,L){ const t=s.tw; if(!t) return 1; return twistB(s,b,q,L,t)*SKM("tw_"+t); }
+function twistB(s,b,q,L,t){ const c=twCnt[L]||0;
   switch(t){ case "tide": return 1.25; case "spark": return s.spkT>gt&&s.gates[s.spk]===q?3:1; case "lucky": return Math.random()<0.08?5:1; case "glow": return 1+0.02*Math.min(40,c);
    case "cascade": if(b.casL!==L){ b.casL=L; b.cas=0; } b.cas++; return Math.min(3,1+0.3*(b.cas-1)); case "royal": return b.vip||b.shiny||b.mega?3:1; case "slow": return 1.4; case "rush": return b.vy>420?2:1;
    case "crowd": return c>=20?1.6:1; case "lonely": return c<=5?2.5:1; case "dice": { const i=s.gates.indexOf(q); return 0.8+0.28*(s.dice&&s.dice[i]!=null?s.dice[i]:2.5); } case "heat": s.heat=Math.min(100,(s.heat||0)+1); return 1+(s.heat||0)/100; }
@@ -667,7 +669,9 @@ const WX_ICONS=["⚙️","🔧","🔩","🛠️","🧰","🪛","🪚","⛓️","
   [["pegs","📌","Peg plating","Gold, lava & bell pegs pay +#%"],["rings","💍","Ring polish","Coin rings pay +#%"],["slots","🎰","Slot tuning","Bins & slots pay +#%"],["lucky","🍀","Lucky charms","The lucky gate pays +#%"],["special","👑","Royal welcome","VIP, shiny & mega balls pay +#% at gates"],["instant","⚡","Quick cash-out","Instant (full board) payouts +#%"],["gates","🪙","Gate brass","Normal gate passes pay +#%"]].forEach(([c,ic,n,t])=>add("cat",c,ic,n,0.05,3,t));
   Object.keys(MECH).forEach(m=>add("mech",m,MECH[m][0],MECH[m][1]+" tuning",0.06,1.5,MECH[m][1]+" stages pay +#%"));
   Object.keys(MODNAME).forEach((m,j)=>add("mod",m,WX_ICONS[j%WX_ICONS.length],MODNAME[m]+" tune-up",0.06,1.5,MODNAME[m]+" stages pay +#%"));
-  for(let b=0;b<64;b++){ const a=b*16+1, z=Math.min(NST,b*16+16); add("band",[a,z],"🧱","Stage "+a+"–"+z+" crew",0.05,0.8,"Stages "+a+"–"+z+" pay +#%"); } })();
+  for(let b=0;b<64;b++){ const a=b*16+1, z=Math.min(NST,b*16+16); add("band",[a,z],"🧱","Stage "+a+"–"+z+" crew",0.05,0.8,"Stages "+a+"–"+z+" pay +#%"); }
+  /* v223: one Workshop+ tune-up per twist (appended – ids of older upgrades stay the same) */
+  Object.keys(TWIST).forEach(k=>add("tw",k,TWIST[k][0],TWIST[k][1]+" twist tune-up",0.06,1.5,TWIST[k][1]+" twist stages pay +#%")); })();
 /* v158 🏭 Factory+: 100 more endless factory upgrades. Each level +10% (linear since v160); cost ×5 per level and +10% for every Factory+ level owned */
 (function(){ const fm=(per,l)=>{ const m=1+per*l; /* v160: linear – the compounding version overflowed income to ∞ */ return m<100?"×"+m.toFixed(2):"×"+fmt(m); };
   const add=(kind,t,ic,name,per,c,txt)=>FAC.push({id:"fx"+(FAC.length-4),ic,name,max:1e6,c,fx:{kind,t,per},d:l=>txt.replace("#",fm(per,l))});
@@ -677,12 +681,13 @@ const WX_ICONS=["⚙️","🔧","🔩","🛠️","🧰","🪛","🪚","⛓️","
   const nb=100-(FAC.length-4); for(let b=0;b<nb;b++){ const a=Math.floor(b*NST/nb)+1, z=Math.floor((b+1)*NST/nb); add("band",[a,z],"🛢️","Sector "+a+"–"+z+" refinery",0.1,1.5,"Stages "+a+"–"+z+" pay #"); }
   /* v207: Factory+ machine plants & mechanic labs – one per machine type and stage mechanic */
   Object.keys(MECH).forEach(m=>add("mech",m,MECH[m][0],MECH[m][1]+" plant",0.1,2,MECH[m][1]+" stages pay #"));
-  Object.keys(MODNAME).forEach((m,j)=>add("mod",m,WX_ICONS[j%WX_ICONS.length],MODNAME[m]+" lab",0.1,2,MODNAME[m]+" stages pay #")); })();
+  Object.keys(MODNAME).forEach((m,j)=>add("mod",m,WX_ICONS[j%WX_ICONS.length],MODNAME[m]+" lab",0.1,2,MODNAME[m]+" stages pay #"));
+  Object.keys(TWIST).forEach(k=>add("tw",k,TWIST[k][0],TWIST[k][1]+" twist plant",0.1,2,TWIST[k][1]+" twist stages pay #")); /* v223 */ })();
 const FX_KINDS=[["col","🔥 Chrome furnaces"],["wg","⚡ Gate dynamos"],["cat","🏭 Production lines"],["band","🛢️ Sector refineries"],["mech","⚙️ Machine plants"],["mod","🧪 Mechanic labs"]];
 var FXN=0;
 var WXN=0, WXC=new Float64Array(TYPES.length).fill(1), WXS=new Float64Array(NST+3).fill(1), WXB=new Float64Array(WORLDS.length).fill(1), WXV=new Float64Array(WORLDS.length).fill(1), WXR=new Float64Array(WORLDS.length).fill(1), WXP={};
 const WX_ST=new Map(); function wxStages(e){ let a=WX_ST.get(e); if(a) return a; a=[];
-  for(let L=1;L<=NST;L++){ if(e.kind==="wg"?worldOf(L)===e.t:e.kind==="mech"?mechOf(L)===e.t:e.kind==="mod"?L>10&&sigOf(L)===e.t:e.kind==="band"?L>=e.t[0]&&L<=e.t[1]:false) a.push(L); } WX_ST.set(e,a); return a; }
+  for(let L=1;L<=NST;L++){ if(e.kind==="wg"?worldOf(L)===e.t:e.kind==="mech"?mechOf(L)===e.t:e.kind==="mod"?L>10&&sigOf(L)===e.t:e.kind==="band"?L>=e.t[0]&&L<=e.t[1]:e.kind==="tw"?twistOf(L)===e.t:false) a.push(L); } WX_ST.set(e,a); return a; }
 function wxCalc(){ if(typeof S==="undefined"||!S) return; { let n=0; for(let i=6;i<WSHOP.length;i++) n+=WS(WSHOP[i].id)|0; WXN=n; } WXC.fill(1); WXS.fill(1); WXB.fill(1); WXV.fill(1); WXR.fill(1); WXP={};
   { let n=0; for(let i=4;i<FAC.length;i++){ const u=FAC[i], l=FC(u.id)|0; n+=l; if(!l||!u.fx) continue; const e=u.fx, f=1+e.per*l;
       if(e.kind==="col") WXC[e.t]*=f; else if(e.kind==="cat") WXP[e.t]=(WXP[e.t]||1)*f; else for(const L of wxStages(e)) WXS[L]*=f; } FXN=n; }
@@ -1534,7 +1539,7 @@ let v2On=false; setInterval(()=>{ v2On=!!(S&&S.v2End&&Date.now()<S.v2End); },100
 (function v4Intro(n){ setTimeout(()=>{ if(!S||S.v4seen) return; if(!S.v2seen||$("layer").innerHTML||$("gxov")||popWait()){ if(n<300) v4Intro(n+1); return; } S.v4seen=1; S.partyL="4.0"; S.v2End=Date.now()+30*60000; v2On=true; save(true);
   try{ for(let q=0;q<70;q++) confetti.push({x:W*Math.random(),y:viewH*0.3,vx:(Math.random()-.5)*380,vy:-200-Math.random()*240,c:["#3fd6e8","#ffd400","#ff6bd6","#7CFC9A"][q%4],t:1.8,a:Math.random()*6}); }catch(e){}
   popup(`<div style="font-size:46px">🚀</div><h1>Zen Drop 4.0</h1><p style="text-align:left;font-size:12.5px">• ⚙️ <b>Machine overhaul</b> – stages 301–1000 now use all ${ALLM.length} machine types<br>• 📰 <b>What's new</b> in ☰ lists every update since 3.0<br>• 🗿 Relic filter, melt, craft, fuse, lock and AUTO equip<br>• 📊 Stats 2.0 · 🗺️ Where am I · mini-map boss and dropper marks<br>• ⭐ 10 more perks that unlock with stages</p><p style="margin-top:8px"><b style="color:#ffd400">🎁 4.0 party: all gates ×2 for 30 minutes!</b></p><button class="btn" id="ok">Let's go</button>`); },n?1500:5000); })(0);
-const WHATSNEW=[["5.0","—"],["4.2","📖 Codex: all 49 machines, 19 mechanics and 12 twists with descriptions · +1% gates per machine type reached · 7 new trophies"],["4.1","🌀 Twists: every stage 11–1000 gets a second rule – Tide, Spark, Lucky, Glow, Cascade, Royal, Slow-mo, Rush, Crowd, Lonely, Dice, Heat"],["4.0","⚙️ Machine overhaul for stages 301–1000 · 📰 What's new · 🎁 30-min gates ×2"],["3.9","🗺️ Mini-map shows boss stages, world starts and your droppers"],["3.8","🗺️ Where am I in ☰"],["3.7","🗿 AUTO equips your best relics"],["3.6","🗿 Relic Forge: fuse, reroll, set bonus, codex"],["3.5","⭐ Equip best relics · daily health check"],["3.4","🔒 Lock relics"],["3.3","🗿 Relic filter, melt many, auto-melt, craft · 📊 Stats 2.0 · perk reset list"],["3.1","Version names 3.0, 3.1 …"],["3.0","⭐ 10 new perks unlocking at stages 5–75"]];
+const WHATSNEW=[["5.0","—"],["4.3","🔬 12 twist research topics · 🛠️ 12 twist Workshop+ tune-ups · 🏭 12 twist Factory+ plants"],["4.2","📖 Codex: all 49 machines, 19 mechanics and 12 twists with descriptions · +1% gates per machine type reached · 7 new trophies"],["4.1","🌀 Twists: every stage 11–1000 gets a second rule – Tide, Spark, Lucky, Glow, Cascade, Royal, Slow-mo, Rush, Crowd, Lonely, Dice, Heat"],["4.0","⚙️ Machine overhaul for stages 301–1000 · 📰 What's new · 🎁 30-min gates ×2"],["3.9","🗺️ Mini-map shows boss stages, world starts and your droppers"],["3.8","🗺️ Where am I in ☰"],["3.7","🗿 AUTO equips your best relics"],["3.6","🗿 Relic Forge: fuse, reroll, set bonus, codex"],["3.5","⭐ Equip best relics · daily health check"],["3.4","🔒 Lock relics"],["3.3","🗿 Relic filter, melt many, auto-melt, craft · 📊 Stats 2.0 · perk reset list"],["3.1","Version names 3.0, 3.1 …"],["3.0","⭐ 10 new perks unlocking at stages 5–75"]];
 function showWhatsNew(){ popup(`<h1>📰 What's new</h1><div style="text-align:left;font-size:12.5px;max-height:60vh;overflow:auto">${WHATSNEW.filter(w=>w[1]!=="—").map(w=>`<div style="padding:6px 0;border-bottom:1px solid #ffffff14"><b style="color:#ffd400">v${w[0]}</b> · ${w[1]}</div>`).join("")}</div><button class="btn" id="ok">Close</button>`); }
 function twDraw(s,oy){ const T=TWIST[s.tw]; ctx.font="800 10px system-ui"; ctx.textAlign="left"; ctx.fillStyle="#ffe58a";
   let extra=""; if(s.tw==="heat") extra=" "+Math.round(s.heat||0)+"%"; else if(s.tw==="glow"||s.tw==="crowd"||s.tw==="lonely") extra=" · "+(twCnt[s.L]||0)+" balls";
