@@ -163,7 +163,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 217; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 218; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 /* v180: names continue past Vg up to Ce (1e303), so money never switches to e-notation halfway */
@@ -3283,6 +3283,7 @@ function openMenu(){ const L=$("layer");
     <div class="srow"><span>🌟 Ascension &amp; skill tree<br><small style="color:#9aa0aa;font-size:11px">${(S.pm||1)>=ASC_MIN?"ready: +⭐"+ascGain():"needs ♻️×"+ASC_MIN} · ⭐ ${S.stars||0} to spend</small></span><button class="tg ${(S.pm||1)>=ASC_MIN||S.stars?"on":""}" id="ascB">Open</button></div>
     <div class="srow"><span>🌙 Offline earnings<br><small style="color:#9aa0aa;font-size:11px">${OFFS.some(x=>(S.best||1)<x)?"+1h at stage "+OFFS.find(x=>(S.best||1)<x):"maximum reached"}</small></span><b>up to ${offCap()}h</b></div>
     <div class="srow"><span>Total earned</span><b>${money(S.total)}</b></div>
+    <div class="srow"><span>🗺️ Where am I<br><small style="color:#9aa0aa;font-size:11px">${(()=>{ const U=Math.max(1,S.unlocked), w=WORLDS[worldOf(U)]; let nw=0; for(let L=U+1;L<=NST;L++) if(worldStart(L)){ nw=L; break; } const nb=Math.ceil((U+(isBoss(U)&&bossDone(U)?1:0))/50)*50; return (nw?"next world "+WORLDS[worldOf(nw)].ic+" "+WORLDS[worldOf(nw)].name+" at stage "+nw:"last world")+" · next boss at stage "+Math.min(NST,nb); })()}</small></span><b>${WORLDS[worldOf(Math.max(1,S.unlocked))].ic} ${WORLDS[worldOf(Math.max(1,S.unlocked))].name}</b></div>
     <div class="srow"><span>♻️ Rebirths</span><b>${S.rebirths||0} · ×${mx(S.pm||1)} · best stage ${S.best}</b></div>
     <div class="srow"><span>Version</span><span style="color:#888">app ${NATIVE&&NATIVE.apkVersion?NATIVE.apkVersion():"web"} · v${verLabel(ZEN_WEB_VERSION)} · <button class="tg" id="upd">Check updates</button></span></div><div id="updMsg" style="font-size:12px;color:#9fe3ff;text-align:right;min-height:0;padding:0 4px"></div>
     ${apkUpdate&&NATIVE&&NATIVE.installApk?`<button class="btn" id="inst">📦 Install app update</button>`:""}

@@ -641,3 +641,8 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v217 (v3.7) – AUTO relics (5-hour run)
 - ☰ → AUTO also… → 🗿 Relics (off by default): whenever a relic is added or removed, AUTO equips your 6 best (same logic as ⭐ Equip best). Manual choices stay until the next new relic.
 - Tests: no errors on fresh/old/mocked-app saves, 2-min AUTO run finite (stage 4).
+
+## v218
+## v218 (v3.8) – Where am I (5-hour run)
+- ☰ menu row: current world, the stage where the next world starts and the next boss stage (user asked which stage world 2 opens).
+- UI only; no errors on fresh/old/mocked-app saves.
