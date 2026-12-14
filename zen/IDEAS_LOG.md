@@ -692,3 +692,9 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v226
 - Perks: Twist tuning (all twists +5%/lvl, stage 100, max 20), Four-leaf (Lucky +10%, 150), Heat sink (Heat +10%, 200), Royal court (Royal +10%, 250). They reset like all perks.
 - Ascension tree: Twist weaver (8 ⭐, twists ×1.5) → Storm of twists (20 ⭐, ×2). New fx tw_all in twistM.
+
+## v227
+- 🏭 Machine of the week: ALLM[week%49] stages gates ×1.5 (MOW lookup, in gbLoc), badge under the stage title, shown in the Codex.
+- 🌀 Weekly twist challenge: gate passes on one twist's stages, 3 steps (500/2000/6000) → rift key, essence, card each; counts passes, not money (money is rescaled on big numbers). Trophies Twist challenger I–III.
+- ☰ 🌀 Twist labels switch (S.twHide) hides twist line and tints.
+- Unlock popup shows the machine description.
