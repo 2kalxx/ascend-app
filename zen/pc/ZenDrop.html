@@ -163,7 +163,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 241; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 242; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 /* v180: names continue past Vg up to Ce (1e303), so money never switches to e-notation halfway */
@@ -1602,13 +1602,16 @@ function v6Accent(s,locked){ if(locked||S.eco||!s.mlab) return; ctx.save(); ctx.
   for(const p of s.spins){ if(!p.mf||p.y+p.len<cam||p.y-p.len>cam+viewH) continue; ctx.strokeStyle=MFC[p.mf-1]; ctx.lineWidth=2.5; for(const e of spinEdges(p)){ ctx.beginPath(); ctx.moveTo(e.x1,e.y1); ctx.lineTo(e.x2,e.y2); ctx.stroke(); } }
   if(!S.twHide){ ctx.globalAlpha=0.85; ctx.font="800 9px system-ui"; ctx.textAlign="left"; for(const [y,f,nm] of s.mlab){ if(y<s.oy+60||y<cam-10||y>cam+viewH+10) continue; ctx.fillStyle=MFC[f]; ctx.fillText(MF[f][0]+" "+nm,10,y+2); } }
   ctx.restore(); }
+/* v242: small tags show what the vertical bands/lines on a stage are (Lucky Lane, Spotlight, Compass) */
+function v6Tag(t,x,oy,y0,y1){ const y=Math.max(oy+66,y0+16); if(y>y1-6) return; ctx.save(); ctx.font="800 10px system-ui"; ctx.textAlign="center"; ctx.globalAlpha=0.85; const w=ctx.measureText(t).width+10;
+  ctx.fillStyle="rgba(0,0,0,0.45)"; ctx.fillRect(x-w/2,y-11,w,15); ctx.fillStyle="#fff1b8"; ctx.fillText(t,x,y); ctx.restore(); }
 function v6Draw(s,oy,locked){ v6Accent(s,locked); const y0=Math.max(oy,cam), y1=Math.min(oy+s.h,cam+viewH); if(!s.mk) return;
   if(y1>y0&&!locked&&!S.twHide){ ctx.save(); for(const k of s.mk){ const p=k.p;
     if(p.y0!=null){ const a=oy+p.y0*s.h, z=oy+p.y1*s.h, col={cur:"80,170,255",updr:"170,255,200",plunge:"255,140,90",foam:"230,230,255",hop:"255,220,120"}[k.id]||"255,255,255"; ctx.fillStyle=`rgba(${col},0.06)`; ctx.fillRect(0,a,W,z-a);
       if(k.id==="cur"){ ctx.fillStyle=`rgba(${col},0.35)`; ctx.font="900 12px system-ui"; ctx.textAlign="center"; for(let yy=a+30;yy<z;yy+=90) ctx.fillText(p.a>0?"→":"←",60+((gt*40)%240),yy); } }
-    else if(k.id==="lane"){ ctx.fillStyle="rgba(255,220,90,0.07)"; ctx.fillRect(p.x0,y0,p.w,y1-y0); }
-    else if(k.id==="spot"){ const x=180+140*Math.sin(2*Math.PI*gt/p.T+p.ph); ctx.fillStyle="rgba(255,250,200,0.08)"; ctx.fillRect(x-35,y0,70,y1-y0); }
-    else if(k.id==="comp"){ ctx.strokeStyle="rgba(120,200,255,0.18)"; ctx.setLineDash([6,10]); ctx.beginPath(); ctx.moveTo(p.x,y0); ctx.lineTo(p.x,y1); ctx.stroke(); ctx.setLineDash([]); }
+    else if(k.id==="lane"){ ctx.fillStyle="rgba(255,220,90,0.07)"; ctx.fillRect(p.x0,y0,p.w,y1-y0); v6Tag(KF[k.f][0]+" ×"+p.m.toFixed(1),p.x0+p.w/2,oy,y0,y1); }
+    else if(k.id==="spot"){ const x=180+140*Math.sin(2*Math.PI*gt/p.T+p.ph); ctx.fillStyle="rgba(255,250,200,0.08)"; ctx.fillRect(x-35,y0,70,y1-y0); v6Tag(KF[k.f][0]+" ×"+p.m.toFixed(1),x,oy,y0,y1); }
+    else if(k.id==="comp"){ ctx.strokeStyle="rgba(120,200,255,0.18)"; ctx.setLineDash([6,10]); ctx.beginPath(); ctx.moveTo(p.x,y0); ctx.lineTo(p.x,y1); ctx.stroke(); ctx.setLineDash([]); v6Tag(KF[k.f][0],p.x,oy,y0,y1); }
     else if(k.id==="eddy"){ const cy=oy+p.yf*s.h; ctx.strokeStyle="rgba(200,160,255,0.22)"; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(p.x,cy,p.R,gt*p.d,gt*p.d+4.5); ctx.stroke(); }
     else if(k.id==="fuse"&&s.v6fe>gt){ ctx.fillStyle="rgba(255,120,60,0.08)"; ctx.fillRect(0,y0,W,y1-y0); } } ctx.restore(); }
   if(locked) return; ctx.textAlign="left"; ctx.font="700 9px system-ui"; ctx.fillStyle="#cfd3dc"; ctx.fillText("⚙️ "+s.fams.map(f=>MF[f][0]+" "+MF[f][1]).join(" · "),8,oy+32);

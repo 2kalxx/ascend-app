@@ -761,3 +761,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v241
 ## v241 (6.1)
 - 🧭 Compass: balls aim at their own spot within ±55 px of the line and stop being pulled once within 18 px, so balls no longer stack into one grey column (seen on stage 4 with Foam).
+
+## v242
+## v242 (6.2)
+- Vertical mechanic markings now carry a small tag near the top of the stage: 🛣️ Lucky Lane and 🔦 Spotlight show their gate multiplier, 🧭 Compass marks its line. Visual only (hidden with the 🧪 Mechanic labels switch).

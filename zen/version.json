@@ -1,7 +1,7 @@
 {
-  "web": 241,
+  "web": 242,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v241: v6.1: Compass no longer pulls every ball into one single-file column – each ball drifts to its own spot near the line"
+  "notes": "v242: v6.2: small tags on the vertical bands and lines tell you what they are – 🛣️ Lucky Lane ×, 🔦 Spotlight ×, 🧭 Compass"
 }
