@@ -725,3 +725,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v232
 ### v232 (5.2)
 - Every piece of a machine remembers its machine family: coloured rim (25 hues) and a small name tag (e.g. '🔷 Amber Skew Lattice') where each machine starts. Tags hide with ☰ Mechanic labels; colours off in power saving.
+
+## v233
+## v233 (5.3)
+- Each gate pass and instant payout now uses only the strongest of the stage's 3 mechanics instead of multiplying all 3 (no stacking, keeps money from running away).
