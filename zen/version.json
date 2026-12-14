@@ -1,7 +1,7 @@
 {
-  "web": 219,
+  "web": 220,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v219: v3.9: mini-map shows boss stages, world starts and your droppers"
+  "notes": "v220: v4.0: machine overhaul for stages 301-1000 (all 49 machine types), re-measured portals, What's new screen, 4.0 party gift"
 }

@@ -652,3 +652,10 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 - Boss stages: red line (gold once beaten). World starts: black line, now also after stage 300.
 - Stages with droppers: cyan mark on the left (green when you own both).
 - Visual only.
+
+## v220
+- 4.0: stages 301–1000 now cycle through all 49 machine types (was 10 repeating). Rotation (L-301)*5+floor/49*3 mod 49, no machine twice in a row.
+- Portals on the 37 portal stages 301–1000 re-measured from ball traffic (131 portals).
+- 1000-stage drop test: mean fall time 28.0 s vs 27.6 s before; no new traps at 180 s (one ball on 762).
+- Note: the test copy never counted portal use (p.use) – earlier 0/0 portal reports were a harness bug.
+- 📰 What's new in ☰; 4.0 popup with a 30-min gates ×2 gift (S.v4seen, S.partyL).
