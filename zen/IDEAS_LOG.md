@@ -676,3 +676,9 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 - Research: r3<twist> topics, 30 levels, +6% per level on that twist's stages (fx tw_<twist>, through SKM, used in twistM).
 - Workshop+: 12 'twist tune-up' (+6%/lvl), Factory+: 12 'twist plant' (+10%/lvl), new wx kind 'tw'. Appended at the end so existing upgrade ids are unchanged.
 - TWIST table moved above RES so the research list can use it.
+
+## v224
+- ☰: 📍 Here row (machine · mechanic · twist of the stage on screen) with 🔖 Bookmark (keeps 5), bookmark chips with ✕, 🎯 Jump to stage input.
+- Droppers list: ⬜ Owned filter next to Affordable.
+- Stats: income share by twist and by machine (last minute), ⚔️ boss log (last 20 wins, S.bossLog).
+- Stage info card: 📖 Codex button.

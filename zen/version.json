@@ -1,7 +1,7 @@
 {
-  "web": 223,
+  "web": 224,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v223: v4.3: 36 twist upgrades – 12 research topics, 12 Workshop+ tune-ups, 12 Factory+ plants"
+  "notes": "v224: v4.4: bookmarks, jump to stage, Here row, owned-only filter, income by twist/machine, boss log"
 }
