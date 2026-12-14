@@ -163,7 +163,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 209; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 210; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 /* v180: names continue past Vg up to Ce (1e303), so money never switches to e-notation halfway */
@@ -235,10 +235,21 @@ const PERKS=[
  {id:"gates",max:25,ic:"🚪",name:"Rich gates",d:"All gate payouts +10%"},
  {id:"hits",max:10,ic:"⚫",name:"Small obstacles",d:"All obstacles 3% smaller (never below 75% size)"},
  {id:"offline",max:20,ic:"🌙",name:"Night shift",d:"Offline earnings +25%"},
- {id:"tap",max:20,ic:"👑",name:"VIP Scout",d:"VIP balls (×10) spawn 50% more often"}];
+ {id:"tap",max:20,ic:"👑",name:"VIP Scout",d:"VIP balls (×10) spawn 50% more often"},
+ /* v210: perks that unlock at stage milestones (bonuses add up per level, no runaway) */
+ {id:"pk_sbv",max:25,at:5,fx:"sbv",per:0.1,ic:"🔧",name:"Dropper tuning",d:"Stage dropper values +10%"},
+ {id:"pk_sbr",max:20,at:10,fx:"sbr",per:0.04,ic:"💨",name:"Quick nozzles",d:"Stage droppers drop 4% faster"},
+ {id:"pk_boss",max:20,at:15,fx:"boss",per:0.15,ic:"🗡️",name:"Boss slayer",d:"Boss damage +15%"},
+ {id:"pk_bur",max:10,at:20,fx:"bur",per:0.05,ic:"🧨",name:"Long burst",d:"⚡ Burst lasts 5% longer"},
+ {id:"pk_ess",max:15,at:25,fx:"ess",per:0.1,ic:"🧪",name:"Essence well",d:"Essence +10%"},
+ {id:"pk_lab",max:15,at:30,fx:"lab",per:0.05,ic:"🔬",name:"Lab assistant",d:"Research 5% faster"},
+ {id:"pk_star",max:20,at:40,fx:"star",per:0.05,ic:"🔭",name:"Stargazer",d:"Stars per ascension +5%"},
+ {id:"pk_reb",max:20,at:50,fx:"reb",per:0.05,ic:"♻️",name:"Rebirth echo",d:"Rebirth bonus +5%"},
+ {id:"pk_burcd",max:10,at:60,fx:"burcd",per:-0.03,ic:"🔋",name:"Burst battery",d:"⚡ Burst recharges 3% faster"},
+ {id:"pk_all",max:25,at:75,fx:"all",per:0.02,ic:"💫",name:"Zen focus",d:"Values, gates & spawns +2%"}];
 const P=id=>(S.perks&&S.perks[id])||0;
 /* v209: every perk has a max level, and perks reset on rebirth and ascension */
-const PMAX=id=>{ const p=PERKS.find(x=>x.id===id); return p?p.max:25; }, pFull=id=>P(id)>=PMAX(id), pOpen=()=>PERKS.filter(p=>!pFull(p.id));
+const PMAX=id=>{ const p=PERKS.find(x=>x.id===id); return p?p.max:25; }, pLock=p=>p.at&&(S.best||1)<p.at, pFull=id=>P(id)>=PMAX(id), pOpen=()=>PERKS.filter(p=>!pFull(p.id)&&!pLock(p));
 function perkCost(id){ return Math.pow(id==="ballCost"?0.88:0.8,P(id))*(id==="stageCost"?(SK("bld1")?0.7:1)*(SK("bld2")?0.7:1)*SKM("bld"):1); }
 
 /* cards: 1 card for every cleared stage, duplicates level them up */
@@ -476,7 +487,7 @@ const MAST2=[["m_val","💰","Value mastery","val",0.05,"values"],["m_gat","🚪
  ["m_bld","🛠️","Builder mastery","bld",-0.01,"stage & workshop costs"],["m_all","💫","Ascendant mastery","all",0.01,"values, gates & spawns"]];
 for(let i=0;i<10;i++) MAST2.push(["m_s"+i,["🌱","🏜️","🧊","🌋","🌊","🍭","⚙️","🌌","🕯️","👑"][i],"Tower section "+["I","II","III","IV","V","VI","VII","VIII","IX","X"][i],"sec"+i,0.06,"gates on stages "+(i*100+1)+"–"+(i*100+100)]);
 const skmL=id=>(S.skm&&S.skm[id])||0, skmCost=(i,l)=>Math.ceil((i<14&&[0,1,3,5].includes(i)?2:1)*Math.pow(SKM_G,l)), skmOpen=()=>SKILLS.filter(k=>SK(k.id)).length>=SKM_OPEN;
-const skmMul=f=>{ let m=1; for(const q of MAST2) if(q[3]===f){ const l=skmL(q[0]); if(l) m*=q[4]<0?Math.pow(1+q[4],l):1+q[4]*l; } for(const r of RES) if(r.fx===f){ const l=R(r.id); if(l) m*=r.per<0?Math.pow(1+r.per,l):1+r.per*l; } return m; };
+const skmMul=f=>{ let m=1; for(const q of MAST2) if(q[3]===f){ const l=skmL(q[0]); if(l) m*=q[4]<0?Math.pow(1+q[4],l):1+q[4]*l; } for(const r of RES) if(r.fx===f){ const l=R(r.id); if(l) m*=r.per<0?Math.pow(1+r.per,l):1+r.per*l; } for(const q of PERKS) if(q.fx===f){ const l=P(q.id); if(l) m*=q.per<0?Math.pow(1+q.per,l):1+q.per*l; } return m; };
 let skmC={}; setInterval(()=>{ skmC={}; },1000); /* cached: SKM runs on every gate pass */
 const SKM=f=>{ const c=skmC[f]; if(c!==undefined) return c; let m=skmMul(f); if(S&&S.skills) for(const k of SKILLS) if(k.fx===f&&S.skills[k.id]) m*=k.x; return skmC[f]=m; };
 /* v78 Transcend: from 3 ascensions – resets ascensions, stars and the skill tree for ✴️ aether; each Transcend opens a new ball colour (21-30) and aether buys the third tree */
@@ -2865,7 +2876,7 @@ function buy(id,quiet,one){
   return n; }
 function unlockNext(sim,quiet){ const L=S.unlocked+1; if(L>NST||S.coins<priceOf(L)||bossBlock()) return false; S.coins-=priceOf(L); S.unlocked=L; if(!sim) stTime(L); if(!sim&&NOCOL) halveDroppers(); gxGain(1); dqUn++; momUp(sim||quiet); if(S.wk) S.wk.st=(S.wk.st||0)+1; if(!sim&&!S.eco) for(let i=0;i<50;i++) confetti.push({x:W/2+(Math.random()-.5)*60,y:viewH*0.25,vx:(Math.random()-.5)*360,vy:-160-Math.random()*260,c:["#ffd400","#ff7a1a","#ff4d5e","#3fd6e8","#a6e33b","#c06bff"][i%6],t:1.6+Math.random()*0.6,a:Math.random()*6});
   if(L<=S.best){ /* already reached before a rebirth: no new card – v209: perks reset each run, so a perk is earned again */ if(pOpen().length) S.pendPerk++; if(!sim){ buzz(40); if(S.sound) [523,784].forEach((f,i)=>setTimeout(()=>tone(f,0.07,0.05),i*90)); save(true); uiList(true); uiTop(); floatText("🔓 Stage "+L+" unlocked again"+(mechOf(L)?" · "+MECH[mechOf(L)][0]+" "+MECH[mechOf(L)][1]:""),innerWidth/2-90,140); } return true; }
-  S.best=L; seaXP(20); S.pendPerk++; S.newCards++; const [card,up]=drawCard();
+  S.best=L; seaXP(20); S.pendPerk++; if(!sim) for(const q of PERKS) if(q.at===L) news("⭐ New perk unlocked: "+q.ic+" "+q.name+" – "+q.d); S.newCards++; const [card,up]=drawCard();
   if(sim){ const p=PERKS[Math.floor(Math.random()*4)]; if(!pFull(p.id)) S.perks[p.id]=P(p.id)+1; S.pendPerk--; return true; }
   buzz(60); if(S.sound) [523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,0.08,0.05),i*100)); save(true); uiList(true); uiTop();
   const nwd=L%15===1?WORLDS[worldOf(L)]:null;
@@ -2939,8 +2950,8 @@ $("perkB").onclick=()=>{ if(S.pendPerk) return choosePerk();
 /* v74: ⭐ star upgrades – every perk can also be bought with money; each purchase of the same perk costs ×3 more (kept through rebirths) */
 const perkUpCost=id=>Math.max(priceOf(Math.min(NST,Math.max(2,S.unlocked))),priceOf(Math.min(NST,S.unlocked+1)))*0.4*Math.pow(3,(S.pbuy&&S.pbuy[id])||0); /* v203: perks follow the live stage price (income + savings) – the tiny fixed price let AUTO buy hundreds of Rich balls and money ran away */
 function showPerks(){ S.pbuy=S.pbuy||{};
-  const L=popup(`<h1>Perks ⭐</h1><p>You get one free perk for every new stage – and you can buy more levels here. Every perk has a max level, and all perks reset on rebirth and ascension.</p>${PERKS.map(p=>{ const c=perkUpCost(p.id), full=pFull(p.id), ok=!full&&S.coins>=c; return `<div class="perk" style="align-items:center"><span class="pi">${p.ic}</span><span style="flex:1"><b>${p.name} ×${P(p.id)}/${p.max}</b><small>${p.d}${S.pbuy[p.id]?` · bought ${S.pbuy[p.id]}`:""}</small></span><button class="btn ${ok?"":"g"}" data-pu="${p.id}" style="width:auto;margin:0;padding:8px 10px;font-size:12px" ${ok?"":"disabled"}>${full?"MAX":"⭐ "+money(c)}</button></div>`; }).join("")}<button class="btn" id="ok">Close</button>`);
-  L.querySelectorAll("[data-pu]").forEach(b=>b.onclick=()=>{ const id=b.dataset.pu, c=perkUpCost(id); if(S.coins<c||pFull(id)) return; S.coins-=c; S.perks[id]=P(id)+1; S.pbuy[id]=(S.pbuy[id]||0)+1; if(id==="hits") for(let i=1;i<STG.length;i++) rebuildStage(i);
+  const L=popup(`<h1>Perks ⭐</h1><p>You get one free perk for every new stage – and you can buy more levels here. Every perk has a max level, and all perks reset on rebirth and ascension.</p>${PERKS.map(p=>{ if(pLock(p)) return `<div class="perk" style="align-items:center;opacity:.45"><span class="pi">🔒</span><span style="flex:1"><b>${p.ic} ${p.name}</b><small>${p.d} · unlocks at stage ${p.at}</small></span></div>`; const c=perkUpCost(p.id), full=pFull(p.id), ok=!full&&S.coins>=c; return `<div class="perk" style="align-items:center"><span class="pi">${p.ic}</span><span style="flex:1"><b>${p.name} ×${P(p.id)}/${p.max}</b><small>${p.d}${S.pbuy[p.id]?` · bought ${S.pbuy[p.id]}`:""}</small></span><button class="btn ${ok?"":"g"}" data-pu="${p.id}" style="width:auto;margin:0;padding:8px 10px;font-size:12px" ${ok?"":"disabled"}>${full?"MAX":"⭐ "+money(c)}</button></div>`; }).join("")}<button class="btn" id="ok">Close</button>`);
+  L.querySelectorAll("[data-pu]").forEach(b=>b.onclick=()=>{ const id=b.dataset.pu, c=perkUpCost(id); if(S.coins<c||pFull(id)||pLock(PERKS.find(x=>x.id===id))) return; S.coins-=c; S.perks[id]=P(id)+1; S.pbuy[id]=(S.pbuy[id]||0)+1; if(id==="hits") for(let i=1;i<STG.length;i++) rebuildStage(i);
     buzz(30); if(S.sound) [659,988].forEach((f,i)=>setTimeout(()=>tone(f,0.06,0.04),i*80)); save(true); uiList(true); uiTop(); showPerks(); }); }
 let cardF="all";
 $("cardB").onclick=()=>{ S.newCards=0; uiTop(); save(true); dustUp(); const nw=S.cardNew||{}, inSet={}; CSETS.forEach((st,i)=>st.cards.forEach(id=>inSet[id]=i));
@@ -3025,7 +3036,7 @@ const AUTO_PRI={value:7,rate:6,gates:5,ballCost:4,stageCost:3,tap:2,offline:1,hi
 function autoPerks(){ const bs=[...document.querySelectorAll("button.perk[data-p]")];
   if(bs.length){ bs.sort((a,b)=>perkScore(a.dataset.p)-perkScore(b.dataset.p)); const p=PERKS.find(x=>x.id===bs[0].dataset.p); bs[0].click(); if(p){ alogAdd("P⭐ Perk: "+p.name); news("🤖 AUTO picked the perk "+p.ic+" "+p.name); } return; }
   if(S.pendPerk>0&&!pOpen().length) S.pendPerk=0; if(S.pendPerk>0&&!document.querySelector("#layer .pop")){ const pool=pOpen().sort(()=>Math.random()-.5).slice(0,3).sort((a,b)=>perkScore(a.id)-perkScore(b.id)), p=pool[0]; S.perks[p.id]=P(p.id)+1; if(p.id==="hits") for(let i=1;i<STG.length;i++) rebuildStage(i); S.pendPerk--; alogAdd("P⭐ Perk: "+p.name); news("🤖 AUTO picked the perk "+p.ic+" "+p.name+" (best of 3)"); save(true); uiTop(); return; }
-  S.pbuy=S.pbuy||{}; let best=null; for(const p of PERKS){ if(p.id==="hits"||pFull(p.id)) continue; const c=perkUpCost(p.id); if(!(c>0)||c>S.coins*0.2) continue; if(!best||c<best.c*0.999||(c<=best.c*1.001&&(AUTO_PRI[p.id]||0)>(AUTO_PRI[best.id]||0))) best={id:p.id,c,p}; }
+  S.pbuy=S.pbuy||{}; let best=null; for(const p of PERKS){ if(p.id==="hits"||pFull(p.id)||pLock(p)) continue; const c=perkUpCost(p.id); if(!(c>0)||c>S.coins*0.2) continue; if(!best||c<best.c*0.999||(c<=best.c*1.001&&(AUTO_PRI[p.id]||0)>(AUTO_PRI[best.id]||0))) best={id:p.id,c,p}; }
   if(best) best=best.p;
   if(best){ const c=perkUpCost(best.id); S.coins-=c; S.perks[best.id]=P(best.id)+1; S.pbuy[best.id]=(S.pbuy[best.id]||0)+1; alogAdd("P⭐ "+best.name+" ×"+P(best.id)); news("🤖 AUTO bought ⭐ "+best.ic+" "+best.name+" (×"+P(best.id)+") for "+money(c)); uiTop(); } }
 function bpDo(k){ const g=bpGain(k), t=TYPES[k]; S.bpm[k]*=g; S.bstar[k]=(S.bstar[k]||0)+1; S.val[k]=1; S.rate[k]=1; save(true); uiList(true); uiTop(); floatText("✨ "+t.name+" ×"+fmt(S.bpm[k]),innerWidth/2-60,innerHeight-260); }

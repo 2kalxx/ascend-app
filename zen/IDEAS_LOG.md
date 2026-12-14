@@ -597,3 +597,9 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 - Perks reset on rebirth and ascension; re-reached stages give a level-up perk again.
 - Small obstacles: obstacles never shrink below 75% size.
 - Assumption: max levels chosen by me.
+
+## v210
+## v2.10 (v210) – 10 new perks
+- Dropper tuning (st 5), Quick nozzles (10), Boss slayer (15), Long burst (20), Essence well (25), Lab assistant (30), Stargazer (40), Rebirth echo (50), Burst battery (60), Zen focus (75).
+- Locked perks show with 🔒 and their stage; a news line announces each unlock. Bonuses add up per level (no runaway); reset on rebirth/ascension like all perks.
+- Assumption: unlock stages, sizes and caps chosen by me.

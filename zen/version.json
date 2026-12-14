@@ -1,7 +1,7 @@
 {
-  "web": 209,
+  "web": 210,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v209: v2.9: perks have max levels and reset on rebirth/ascension; obstacles never shrink below 75%"
+  "notes": "v210: v2.10: 10 new perks that unlock at stages 5–75"
 }
