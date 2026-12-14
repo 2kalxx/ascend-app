@@ -163,7 +163,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 240; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 241; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 /* v180: names continue past Vg up to Ce (1e303), so money never switches to e-notation halfway */
@@ -448,7 +448,7 @@ function kDesc(k){ const p=k.p, dep=()=>"between "+pctS(p.y0)+" and "+pctS(p.y1)
     case "fuse": return "Every "+p.n+" passes light the fuse: 3 s of "+xS(p.m)+" gates"; case "vet": return "Balls older than "+Math.round(p.t)+" s pay "+xS(p.m);
     case "first": return "The first gate each ball passes here pays "+xS(p.m); case "final": return "The bottom gate pays "+xS(p.m);
     case "cur": return "A current pushes balls "+(p.a>0?"right":"left")+" "+dep(); case "updr": return "Gravity −"+pctS(p.f)+" "+dep(); case "plunge": return "Gravity +"+pctS(p.f)+" "+dep();
-    case "foam": return "Thick foam slows the balls "+dep(); case "comp": return "Balls are pulled towards a line "+Math.round(p.x)+" px across"; case "cush": return "Soft walls push balls back to the middle";
+    case "foam": return "Thick foam slows the balls "+dep(); case "comp": return "Balls drift towards a band around "+Math.round(p.x)+" px across"; case "cush": return "Soft walls push balls back to the middle";
     case "zig": return "Stripes every "+Math.round(p.hs)+" px push balls left and right"; case "spread": return "Balls are pushed out towards the walls"; case "damp": return "Every bounce is "+pctS(1-p.e)+" softer";
     case "limit": return "Balls can't go faster than "+Math.round(p.v); case "hop": return "Balls hop upwards now and then "+dep(); case "eddy": return "A swirl turns balls "+(p.d>0?"clockwise":"anti-clockwise")+" at "+pctS(p.yf)+" depth";
     case "tilt": return "The whole stage leans "+(p.a>0?"right":"left"); }
@@ -1587,7 +1587,7 @@ function v6Inst(L){ const K=v6K(L), tp=S.twP||(S.twP={}), wk=S.twc?twcK():-1; le
   return m*SKM("tw_all")*(K.some(k=>k.f===v6Day())?2:1); }
 function v6Phys(b,s,g,dt){ const yr=(b.y-s.oy)/s.h; for(const k of s.mk){ if(k.V) continue; const p=k.p; switch(k.id){
     case "cur": if(yr>p.y0&&yr<p.y1&&!(p.a<0&&b.x<26||p.a>0&&b.x>W-26)) b.vx+=p.a*dt; break; case "updr": if(yr>p.y0&&yr<p.y1) b.vy-=g*p.f*dt; break; case "plunge": if(yr>p.y0&&yr<p.y1) b.vy+=g*p.f*dt; break;
-    case "foam": if(yr>p.y0&&yr<p.y1){ const e=Math.exp(-p.c*dt); b.vx*=e; b.vy*=e; } break; case "comp": b.vx+=(p.x-b.x)*p.k*dt; break;
+    case "foam": if(yr>p.y0&&yr<p.y1){ const e=Math.exp(-p.c*dt); b.vx*=e; b.vy*=e; } break; case "comp": { if(b.co==null) b.co=(Math.random()-.5)*110; const dx=p.x+b.co-b.x; if(Math.abs(dx)>18) b.vx+=dx*p.k*dt; break; } /* v241: each ball aims at its own spot near the line – no more single-file ball columns */
     case "cush": { const d=Math.min(b.x,W-b.x); if(d<50) b.vx+=(b.x<180?1:-1)*p.a*(1-d/50)*dt; break; } case "zig": b.vx+=(Math.floor((b.y-s.oy)/p.hs)%2?1:-1)*p.a*dt; break;
     case "spread": b.vx+=(b.x-180)*p.k*dt; break; case "limit": { const v2=b.vx*b.vx+b.vy*b.vy; if(v2>p.v*p.v){ const f=p.v/Math.sqrt(v2); b.vx*=f; b.vy*=f; } break; }
     case "hop": if(b.hpL!==s.L){ b.hpL=s.L; b.hpN=0; } if(yr>p.y0&&yr<p.y1&&b.vy>0&&b.hpN<3&&Math.random()<p.r*dt){ b.hpN++; b.vy=-p.v; b.vx+=(Math.random()-.5)*120; } break;

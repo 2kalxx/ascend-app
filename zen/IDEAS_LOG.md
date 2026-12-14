@@ -757,3 +757,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 - Zen Drop 6.0 party popup with confetti, a summary of 5.1–5.8 and a 30-minute all-gates ×2 gift; replaces the 5.0 party and 5.1 intro for players who hadn't seen them.
 - What's new entry 6.0.
 - Full 1000-stage drop test (30 balls, 60 s per stage batch): 0 stages with stuck balls.
+
+## v241
+## v241 (6.1)
+- 🧭 Compass: balls aim at their own spot within ±55 px of the line and stop being pulled once within 18 px, so balls no longer stack into one grey column (seen on stage 4 with Foam).

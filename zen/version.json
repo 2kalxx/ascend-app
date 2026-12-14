@@ -1,7 +1,7 @@
 {
-  "web": 240,
+  "web": 241,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v240: v6.0: Zen Drop 6.0 party – all gates ×2 for 30 min, summary of the stage rebuild (3000 machines + 3000 mechanics), full 1000-stage drop test passed"
+  "notes": "v241: v6.1: Compass no longer pulls every ball into one single-file column – each ball drifts to its own spot near the line"
 }
