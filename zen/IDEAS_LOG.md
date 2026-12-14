@@ -738,3 +738,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v235
 ## v235 (5.5)
 - Removed dead code from the old machines and twists (old theme layouts, DESIGN table, twistM/twistB/twInst/twDraw): game file 12 KB smaller.
+
+## v236
+## v236 (5.6)
+- ☰ menu row: 🌟 mechanic of the day (×2) and 🏭 machine of the week (gates ×1.5) with Go buttons that cycle through your unlocked stages that have them.

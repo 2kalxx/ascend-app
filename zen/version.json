@@ -1,7 +1,7 @@
 {
-  "web": 235,
+  "web": 236,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v235: v5.5: cleanup – removed the old machine layouts and twist code (12 KB smaller, loads faster)"
+  "notes": "v236: v5.6: ☰ shows today's ×2 mechanic and the machine of the week, with Go buttons that jump through your stages that have them"
 }

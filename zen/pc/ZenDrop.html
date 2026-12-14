@@ -163,7 +163,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 235; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 236; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 /* v180: names continue past Vg up to Ce (1e303), so money never switches to e-notation halfway */
@@ -3417,6 +3417,7 @@ function openMenu(){ const L=$("layer");
     <div class="srow"><span>🗺️ Where am I<br><small style="color:#9aa0aa;font-size:11px">${(()=>{ const U=Math.max(1,S.unlocked), w=WORLDS[worldOf(U)]; let nw=0; for(let L=U+1;L<=NST;L++) if(worldStart(L)){ nw=L; break; } const nb=Math.ceil((U+(isBoss(U)&&bossDone(U)?1:0))/50)*50; return (nw?"next world "+WORLDS[worldOf(nw)].ic+" "+WORLDS[worldOf(nw)].name+" at stage "+nw:"last world")+" · next boss at stage "+Math.min(NST,nb); })()}</small></span><b>${WORLDS[worldOf(Math.max(1,S.unlocked))].ic} ${WORLDS[worldOf(Math.max(1,S.unlocked))].name}</b></div>
     <div class="srow"><span>📍 Here: stage ${Math.max(1,Math.min(S.unlocked,stageAt(cam+viewH/2)))}<br><small style="color:#9aa0aa;font-size:11px">${(()=>{ const L=Math.max(1,Math.min(S.unlocked,stageAt(cam+viewH/2))); return "⚙️ "+v6MachNames(L)+"<br>🧪 "+v6MechNames(L); })()}</small></span><button class="tg on" id="bmAdd">🔖 Bookmark</button></div>
     ${S.unlocked<NST?`<div class="srow"><span>🔭 Next: stage ${S.unlocked+1}<br><small style="color:#9aa0aa;font-size:11px">${(()=>{ const L=S.unlocked+1; return "⚙️ "+v6MachNames(L)+"<br>🧪 "+v6MechNames(L)+(isBoss(L)?"<br>⚔️ boss":""); })()}</small></span></div>`:""}
+    <div class="srow"><span>🌟 Today ×2: ${KF[v6Day()][0]} ${KF[v6Day()][1]}<br><small style="color:#9aa0aa;font-size:11px">🏭 Week: ${MF[mowK()][0]} ${MF[mowK()][1]} · gates ×1.5</small></span><span><button class="tg on" id="jDay">🌟 Go</button> <button class="tg on" id="jWk">🏭 Go</button></span></div>
     ${(S.bm||[]).length?`<div class="srow"><span>🔖 Bookmarks</span><span>${S.bm.map((L,j)=>`<button class="tg on" data-bm="${L}">${L}</button><button class="tg" data-bmx="${j}" style="padding:2px 6px">✕</button>`).join(" ")}</span></div>`:""}
     <div class="srow"><span>🎯 Jump to stage</span><span><input id="jmpN" type="number" min="1" max="${S.unlocked}" placeholder="1–${S.unlocked}" style="width:78px;background:#1d1e22;color:#fff;border:1px solid #444;border-radius:8px;padding:4px"> <button class="tg on" id="jmpB">Go</button></span></div>
     <div class="srow"><span>♻️ Rebirths</span><b>${S.rebirths||0} · ×${mx(S.pm||1)} · best stage ${S.best}</b></div>
@@ -3427,6 +3428,9 @@ function openMenu(){ const L=$("layer");
     <button class="btn g" id="rst">Start over</button><button class="btn" id="cl">Close</button></div></div>`;
   const q=s=>L.querySelector(s);
   q("#cl").onclick=()=>{ L.innerHTML=""; }; q("#wnB").onclick=()=>showWhatsNew(); q("#cdxB").onclick=()=>showCodex();
+  { const jmp=fn=>{ const cur=Math.max(1,Math.min(S.unlocked,stageAt(cam+viewH/2))); let L=0; for(let d=1;d<=S.unlocked;d++){ const t=(cur-1+d)%S.unlocked+1; if(fn(t)){ L=t; break; } }
+    if(!L){ floatText("None of your stages have it yet"); return; } $("layer").innerHTML=""; goTo(L); floatText("📍 Stage "+L); };
+  q("#jDay").onclick=()=>jmp(L=>v6K(L).some(k=>k.f===v6Day())); q("#jWk").onclick=()=>jmp(L=>v6M(L).some(m=>m.f===mowK())); }
   q("#bmAdd").onclick=()=>{ const st=Math.max(1,Math.min(S.unlocked,stageAt(cam+viewH/2))); S.bm=(S.bm||[]).filter(x=>x!==st); S.bm.unshift(st); S.bm=S.bm.slice(0,5); save(true); floatText("🔖 Stage "+st+" bookmarked",innerWidth/2-90,140); L.innerHTML=""; };
   L.querySelectorAll("[data-bm]").forEach(b_=>b_.onclick=()=>{ L.innerHTML=""; setFollow(false); goTo(+b_.dataset.bm); });
   L.querySelectorAll("[data-bmx]").forEach(b_=>b_.onclick=()=>{ S.bm.splice(+b_.dataset.bmx,1); save(true); L.innerHTML=""; });
