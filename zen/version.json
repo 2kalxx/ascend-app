@@ -1,7 +1,7 @@
 {
-  "web": 236,
+  "web": 237,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v236: v5.6: ☰ shows today's ×2 mechanic and the machine of the week, with Go buttons that jump through your stages that have them"
+  "notes": "v237: v5.7: a news line announces each mechanic mastery milestone (every 5 levels)"
 }

@@ -742,3 +742,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v236
 ## v236 (5.6)
 - ☰ menu row: 🌟 mechanic of the day (×2) and 🏭 machine of the week (gates ×1.5) with Go buttons that cycle through your unlocked stages that have them.
+
+## v237
+## v237 (5.7)
+- News line when a mechanic family reaches a new mastery milestone (Lv 5, 10, …, 50) and how much its passes now pay.

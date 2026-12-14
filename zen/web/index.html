@@ -163,7 +163,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 236; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 237; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 /* v180: names continue past Vg up to Ce (1e303), so money never switches to e-notation halfway */
@@ -458,6 +458,9 @@ const v6MechNames=L=>v6K(L).map(k=>KF[k.f][0]+" "+KF[k.f][1]).join(" · "), v6Ma
 /* v234: 🆕 marks a machine or mechanic family you meet for the first time */
 function v6New(L,me){ const seen=new Set(); for(let j=1;j<L;j++) for(const x of (me?v6K(j):v6M(j))) seen.add(x.f); if(seen.size>=(me?KF:MF).length) return me?v6MechNames(L):v6MachNames(L);
   return (me?v6K(L):v6M(L)).map(x=>{ const F=(me?KF:MF)[x.f]; return F[0]+" "+F[1]+(seen.has(x.f)?"":' <b style="color:#ffd36b">🆕</b>'); }).join(" · "); }
+/* v237: news + small confetti when a mechanic reaches a new mastery milestone (every 5 levels) */
+setInterval(()=>{ try{ if(!S||!S.twP) return; const m=S.mlv||(S.mlv={}); for(let f=0;f<KF.length;f++){ const lv=twMastLv(f), st=Math.floor(lv/5)*5;
+    if(m[f]===undefined){ m[f]=st; continue; } if(st>m[f]){ m[f]=st; news("⭐ "+KF[f][0]+" "+KF[f][1]+" mastery Lv "+st+" – its passes pay +"+st+"%"); } } }catch(e){} },5000);
 const TWIST={tide:["🌊","Tide","Gravity swells and ebbs; gates +25%"],spark:["✨","Spark","One gate row sparks ×3 for 2 s every few seconds"],lucky:["🍀","Lucky","8% of gate passes pay ×5"],glow:["💡","Glow","Gates +2% per ball in this stage (max +80%)"],
   cascade:["🔗","Cascade","Each gate a ball passes here pays +30% more than the last (max ×3)"],royal:["👑","Royal","VIP, shiny and mega balls pay ×3 here"],slow:["🐢","Slow-mo","Balls fall 25% slower; gates +40%"],rush:["💨","Rush","Fast balls (falling over 420 px/s) pay ×2"],
   crowd:["👥","Crowd","20+ balls in the stage: gates ×1.6"],lonely:["🌙","Lonely","5 or fewer balls in the stage: gates ×2.5"],dice:["🎲","Dice","Every gate row rolls ×0.8–×2.2 every 5 s"],heat:["🔥","Heat","Every pass heats the stage up: gates up to ×2, cools down when idle"]};
