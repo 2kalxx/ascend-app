@@ -1,7 +1,7 @@
 {
-  "web": 213,
+  "web": 214,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v213: v3.3: relic filter, multi-melt with warnings, auto-melt, crafting; Stats 2.0 charts; perk list before rebirth/ascend; colour-ball cleanup"
+  "notes": "v214: v3.4: lock relics so they are never melted"
 }

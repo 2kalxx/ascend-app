@@ -615,3 +615,8 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 - Rebirth/Ascension popups list this run's perks that will reset; re-reached stages give a perk again.
 - Cleanup: the dead colour-ball spawn loop is skipped (and its leftover overflow multiplier reset).
 - Balance check: 9-min AUTO run from a fresh save, v211 vs v213: both ~stage 4–5, ~1e9 $/s, finite; early stages take 1–4 min.
+
+## v214
+## v214 (v3.4) – relic locks (5-hour run)
+- 🔒 Lock button on every relic: locked relics can't be selected, melted, or removed when the inventory overflows. Auto-melt only touches new drops.
+- UI-only change, no economy impact.
