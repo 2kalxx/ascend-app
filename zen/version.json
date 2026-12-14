@@ -1,7 +1,7 @@
 {
-  "web": 234,
+  "web": 235,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v234: v5.4: 🆕 marks new machine/mechanic families on unlock; stage info shows mechanic mastery + 🌟 ×2 today"
+  "notes": "v235: v5.5: cleanup – removed the old machine layouts and twist code (12 KB smaller, loads faster)"
 }

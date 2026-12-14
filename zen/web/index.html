@@ -163,7 +163,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 234; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 235; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 /* v180: names continue past Vg up to Ce (1e303), so money never switches to e-notation halfway */
@@ -701,17 +701,12 @@ function twcGain(sim){ const c=S.twc; if(!c||c.got>=TWC_N.length) return; c.n++;
 trGroup("twc","🌀","Twist challenger",()=>S.twcN||0,[1,6,30],g=>g===1?"Finish a twist challenge step":"Finish "+g+" twist challenge steps");
 /* v225: 🌟 twist of the day (one twist pays ×2 today) + pops when a twist pays ×2 or more */
 const twDay=()=>v6Day(); let twPopT=0;
-function twistM(s,b,q,L){ const t=s.tw; if(!t) return 1; const f=twistB(s,b,q,L,t); if(f>=2&&gt>twPopT&&b.y>cam&&b.y<cam+viewH){ twPopT=gt+0.35; pops.push({x:b.x,y:q.y-22,t:0.9,txt:TWIST[t][0]+"×"+(f<10?f.toFixed(1):Math.round(f))}); } return f*SKM("tw_"+t)*SKM("tw_all")*twMast(t)*(t===twDay()?2:1); }
+
 /* v228: instant (full board) dropper payouts get half of their stage's average twist bonus and count as a pass for mastery and the weekly challenge */
 const TWAVG={tide:1.25,spark:1.1,lucky:1.32,cascade:1.5,royal:1.1,slow:1.4,rush:1.3,dice:1.5};
-function twInst(L){ const t=twistOf(L); if(!t) return 1; const c=twCnt[L]||0; const a=TWAVG[t]||(t==="glow"?1+0.02*Math.min(40,c):t==="crowd"?(c>=20?1.6:1):t==="lonely"?(c<=5?2.5:1):t==="heat"?1+((STG[L]&&STG[L].heat)||0)/100:1);
-  const tp=S.twP||(S.twP={}); tp[t]=(tp[t]||0)+1; if(S.twc&&t===twcK()) twcGain(false); return (1+0.5*(a-1))*SKM("tw_"+t)*SKM("tw_all")*twMast(t)*(t===twDay()?2:1); }
+
 const twMastLv=t=>Math.min(50,Math.floor(((S.twP&&S.twP[typeof t==="number"?"k"+t:t])||0)/5000)), twMast=t=>1+0.01*twMastLv(t); /* v228 */
-function twistB(s,b,q,L,t){ const c=twCnt[L]||0;
-  switch(t){ case "tide": return 1.25; case "spark": return s.spkT>gt&&s.gates[s.spk]===q?3:1; case "lucky": return Math.random()<0.08?5:1; case "glow": return 1+0.02*Math.min(40,c);
-   case "cascade": if(b.casL!==L){ b.casL=L; b.cas=0; } b.cas++; return Math.min(3,1+0.3*(b.cas-1)); case "royal": return b.vip||b.shiny||b.mega?3:1; case "slow": return 1.4; case "rush": return b.vy>420?2:1;
-   case "crowd": return c>=20?1.6:1; case "lonely": return c<=5?2.5:1; case "dice": { const i=s.gates.indexOf(q); return 0.8+0.28*(s.dice&&s.dice[i]!=null?s.dice[i]:2.5); } case "heat": s.heat=Math.min(100,(s.heat||0)+1); return 1+(s.heat||0)/100; }
-  return 1; }
+
 setInterval(()=>{ try{ for(let L=11;L<=Math.min(1000,(S.unlocked||1));L++){ const s=STG[L]; if(!s||!s.tw) continue;
   if(s.tw==="spark"&&!(s.spkT>gt-3)){ s.spk=Math.floor(Math.random()*s.gates.length); s.spkT=gt+2; }
   if(s.tw==="dice"&&!(s.diceT>gt)){ s.diceT=gt+5; s.dice=s.gates.map(()=>Math.floor(Math.random()*6)); }
@@ -847,37 +842,7 @@ function buildStage(L){
   const FUN=(y,c,nk)=>{ S_(0,y,c-nk/2,y+85,14); S_(W,y,c+nk/2,y+85,14); if(b.mech==="gold") C_(c,y+97,11,{gold:1}); }; // golden stage: a gold peg sits right under every neck // funnel from both walls; the neck sits left, middle or right
   const SLUICE=y=>{ /* funnel into a 96 px chimney with a timed hatch: only a few balls drop at a time */ S_(0,y,132,y+80,14); S_(W,y,228,y+80,14); S_(132,y+80,132,y+120,12); S_(228,y+80,228,y+120,12);
     b.movs.push({x1:132,y1:oy+y+130,x2:228,y2:oy+y+130,dx:106,dy:0,w:12,per:2.2,open:0.55,ph:y/100,mode:"gate",p:0,vx:0,vy:0,cur:{x1:132,y1:oy+y+130,x2:228,y2:oy+y+130,w:12}}); };
-  const DESIGN={
-   // v88: stages 1-5 are five brand-new machines (user request) – rollers, mangles, rocking trays, revolving doors, pop-up pins
-   1:[200,(y,i)=>{ /* v104 TURBO CHUTES (user request: stage 1 must take huge streams): 5 straight lanes with turbo boosters push every ball down fast, 2 gold coin rings per lane pay as balls fly through, then ALL balls cross one ×5 band across the middle of the stage – no funnel neck, nothing can queue */
-      for(const x of [72,144,216,288]) S_(x,y+12,x,y+118,8); (b.boosts=b.boosts||[]); (b.crings=b.crings||[]);
-      for(let l=0;l<5;l++){ const x1=l*72+(l?6:2), x2=(l+1)*72-(l<4?6:2); b.boosts.push({x1,x2,y1:oy+y+14,y2:oy+y+116}); for(const yy of [40,92]) b.crings.push({x:(x1+x2)/2,y:oy+y+yy,w:(x2-x1)/2,lit:0}); }
-      b.bins.push({y:oy+y+160,xs:[0,W],m:[5],wide:1}); }],
-   /* v110 (user request: 5,000 balls at fast spawns must not get stuck, more profit): stages 2-5 lose their funnel necks – every ball still crosses ONE multiplier, now a band across the whole stage, and gold coin rings + boosters move big streams fast */
-   2:[230,(y,i)=>{ /* MANGLE ROLLERS: three rollers (golden one in the middle) with wide gaps, coin rings under every gap, a booster band, then ALL balls cross one ×4 band */
-      S_(0,y,44,y+40,12); S_(W,y,W-44,y+40,12); const o_=i%2?-1:1; ROLL(180-90*o_,y+90,22,4.5*o_); ROLL(180,y+90,22,-4.5*o_); b.circ[b.circ.length-1].gold=1; ROLL(180+90*o_,y+90,22,-4.5*o_);
-      (b.boosts=b.boosts||[]); (b.crings=b.crings||[]); b.boosts.push({x1:2,x2:W-2,y1:oy+y+120,y2:oy+y+170}); for(const [x,w] of [[45,34],[135,22],[225,22],[315,34]]) b.crings.push({x,y:oy+y+130,w,lit:0});
-      b.bins.push({y:oy+y+195,xs:[0,W],m:[4],wide:1}); }],
-   3:[230,(y,i)=>{ const L_=i%2===0; /* TILT TRAYS: a rocking tray flings the balls onto gold pegs, a coin ring across the stage, then ALL balls cross one ×4 band */
-      S_(0,y+10,48,y+40,12); S_(W,y+10,W-48,y+40,12); TRAY(L_?110:250,y+80,70,0.45,2.1,i*1.3); C_(L_?250:110,y+105,11,{gold:1}); C_(180,y+150,9,{gold:1});
-      (b.boosts=b.boosts||[]); (b.crings=b.crings||[]); b.boosts.push({x1:2,x2:W-2,y1:oy+y+165,y2:oy+y+200}); b.crings.push({x:180,y:oy+y+180,w:172,lit:0});
-      b.bins.push({y:oy+y+210,xs:[0,W],m:[4],wide:1}); }],
-   4:[260,(y,i)=>{ /* REVOLVING DOORS: a round housing with wide doors and a four-arm rotor, a coin ring under it, then ALL balls cross one ×5 band */
-      const cx=180, cy=y+120, R0=70, N=24; /* v110: no wall guides – the outer lanes stay open, the door only takes the middle */
-      for(let j=0;j<N;j++){ const a0=j*2*Math.PI/N, a1=(j+1)*2*Math.PI/N, m=(a0+a1)/2; if(Math.abs(m-3*Math.PI/2)<0.95||Math.abs(m-Math.PI/2)<0.95) continue; S_(cx+Math.cos(a0)*R0,cy+Math.sin(a0)*R0,cx+Math.cos(a1)*R0,cy+Math.sin(a1)*R0,10); }
-      PLUS(cx,cy,40,i%2?2.4:-2.4,i*0.4,10); (b.boosts=b.boosts||[]); (b.crings=b.crings||[]); b.boosts.push({x1:2,x2:W-2,y1:oy+cy+84,y2:oy+cy+120}); b.crings.push({x:180,y:oy+cy+100,w:172,lit:0});
-      b.bins.push({y:oy+cy+130,xs:[0,W],m:[5],wide:1}); }],
-   5:[320,(y,i)=>{ /* POP-UP PINS: rows of pins rise and sink in a wave (every third one golden), a coin ring, then ALL balls cross one ×4 band */
-      S_(0,y,50,y+35,12); S_(W,y,W-50,y+35,12); for(let r_=0;r_<5;r_++){ const yy=y+60+r_*40; for(let x=r_%2?55:30;x<=W-25;x+=50) b.circ.push({x:MX(x),y:oy+yy,r:7,lit:0,pop:1,ph:r_*0.45+i*0.3,gold:(r_+Math.round(x/50))%3===0?1:0}); }
-      (b.boosts=b.boosts||[]); (b.crings=b.crings||[]); b.boosts.push({x1:2,x2:W-2,y1:oy+y+250,y2:oy+y+290}); b.crings.push({x:180,y:oy+y+265,w:172,lit:0});
-      b.bins.push({y:oy+y+300,xs:[0,W],m:[4],wide:1}); }],
-   6:[260,(y,i)=>{ XB(i%2?250:110,y+90,70,i%2?-1.2:1.2); XB(i%2?110:250,y+180,70,i%2?1.2:-1.2,Math.PI/4); C_(i%2?60:300,y+45,15,{bump:1}); C_(i%2?300:60,y+235,15,{bump:1}); }], // bumper crosses
-   7:[240,(y,i)=>{ [45,135,225,315].forEach((x,j)=>PLUS(x,y+60,42,(j%2?-1:1)*1.6,j%2?Math.PI/4:0,9)); PLUS(80,y+175,24,i%2?-1.8:1.8,0,9); PLUS(280,y+175,24,i%2?1.8:-1.8,0,9); BAR(180,y+175,48,i%2?2:-2); }], // gear wall
-   8:[640,(y,i)=>{ S_(120,y,120,y+455,14); S_(240,y,240,y+455,14); for(let j=0;j<4;j++) for(const [x,q] of [[60,0],[180,1],[300,2]]) BAR(x,y+70+j*110,50,((j+q)%2?-1:1)*1.8,j*0.7);
-       for(const x of [60,180,300]) CUP(x,y+508,{fix:x<180?-1:x>180?1:0}); }], // paddle lanes into three cups
-   9:[300,(y,i)=>{ FAN(180,y+110,82,6,i%2?0.8:-0.8); FAN(55,y+240,46,5,1.5); FAN(305,y+240,46,5,-1.5); FAN(180,y+255,28,5,i%2?-2:2); }], // star fans
-   10:[390,(y,i)=>{ FAN(95,y+95,78,3,1.2); FAN(265,y+95,78,3,-1.2,Math.PI/3); S_(0,y+190,48,y+225,12); S_(W,y+190,W-48,y+225,12); for(const x of [60,180,300]) CUP(x,y+290,{fix:x<180?-1:x>180?1:0}); }] // twin turbines + spill row
-  };
+  
   /* movers: segments that slide (timed hatches, pistons, sliding bars) */
   const MOV=(x1,y1,x2,y2,dx,dy,o)=>b.movs.push(Object.assign({x1,y1:oy+y1,x2,y2:oy+y2,dx,dy,w:12,per:3,open:0.4,ph:r()*10,mode:"gate",p:0,vx:0,vy:0,cur:{x1,y1:oy+y1,x2,y2:oy+y2,w:12}},o||{}));
   const BELT=(k_)=>{ const g=b.segs[b.segs.length-1], dx=g.x2-g.x1, dy=g.y2-g.y1, l=Math.hypot(dx,dy)||1, d=dy<0?-1:1; g.belt=[dx/l*d,dy/l*d]; g.beltK=k_||0.5; b.ownBelt=1; }; // the last ramp becomes a conveyor towards its low end
@@ -1024,37 +989,9 @@ function buildStage(L){
   const fams=cust?cust.rows.map(x=>parseInt(String(x).slice(1))).filter(f=>f>=0&&f<MF.length):b.mm.map(m=>m.f);
   const mkB=fams.map((f,i)=>V6B[f](rng((cust?f*977+i*31:b.mm[i].id)*7919+L*131+rsd*7777+5))); b.mpl=fams.map(()=>0); b.fams=fams;
   b.mlab=[]; zones.forEach(([y0,y1],zi)=>{ let y=y0+16, j=zi, miss=0; while(miss<mkB.length){ const i=j%mkB.length, m=mkB[i]; if(y+m.h<=y1-6){ const n0=[b.circ.length,b.segs.length,b.polys.length,b.spins.length,b.movs.length]; m.f(y); for(const [a,n] of [[b.circ,n0[0]],[b.segs,n0[1]],[b.polys,n0[2]],[b.spins,n0[3]],[b.movs,n0[4]]]) for(let t=n;t<a.length;t++) a[t].mf=fams[i]+1; b.mlab.push([oy+y,fams[i],cust?MF[fams[i]][1]:b.mm[i].name]); b.mpl[i]++; y+=m.h+24; miss=0; } else miss++; j++; } }); /* v232: pieces remember their machine (colour + name tag) */
-  if(false) for(const [y0,y1] of zones){ if(y1-y0<60) continue;
-    switch(th.id){
-      case "dots": { const rows=[]; for(let y=y0+20,i=0;y<=y1-20;y+=74,i++) rows.push([y,i]);
-        for(const [y,i] of rows){ if(i%4===3&&v%2===1){ for(const x of (i%8===3?[90,180,270]:[135,225])){ S_(x,y-6,x,y+30,7); b.circ.push({x:MX(x),y:oy+y-14,r:13*k,lit:0}); } }
-          else if(i%4===3){ for(const x of (i%8===3?[60,180,300]:[120,240])) b.spins.push({x:MX(x),y:oy+y,len:34*k,a:r()*6,w:(r()<.5?-1:1)*0.15,kind:"plus",th:14*k}); }
-          else { const dx=Math.max(84,88/dens), o=i%2?dx/2:0; for(let x=W/2-Math.ceil((W/2)/dx)*dx+o;x<=W+dx/2;x+=dx) C_(x,y,24); } } break; }
-      case "tri": for(let y=y0+30;y<=y1-150;y+=250){ S_(0,y,90,y+55,14); S_(W,y,W-90,y+55,14); if(v%2) hexa(W/2,y+95,58); else tri(W/2,y+95,62); POLY([[0,y+150],[78*k,y+185],[0,y+220]]); POLY([[W,y+150],[W-78*k,y+185],[W,y+220]]); } break;
-      case "spikes": for(let y=y0+20,i=0;y<=y1-20;y+=Math.max(58,70/dens),i++) for(let x=(i%2?33:0)-0;x<=W+20;x+=66) tri(x,y,15); break;
-      case "shelves": { S_(60,y0+60,W/2,y0+10,14); S_(W/2,y0+10,W-60,y0+60,14); for(let y=y0+140,i=0;y<=y1-20;y+=95,i++){ if(i%3===2){ const o=(i%2)*52; for(let x=-52+o;x<W;x+=104) if(x+56>4&&x<W-4) S_(Math.max(0,x),y+((x/104|0)%2?5:0),Math.min(W,x+56),y+((x/104|0)%2?0:5),12); } else if(i%2) S_(W-200,y,W-60,y,14); else S_(60,y,200,y,14); } break; }
-      case "cups": for(let y=y0+20,i=0;y<=y1-80;y+=120,i++){ if(i%2===0){ S_(0,y,44,y+30,12); S_(44,y+30,212,y+72,12); if(v%2){ S_(238,y+20,254,y+70,10); S_(316,y+20,306,y+70,10); } else C_(300,y+50,13); } else { S_(W,y,W-44,y+30,12); S_(W-44,y+30,W-212,y+72,12); if(v%2){ S_(W-238,y+20,W-254,y+70,10); S_(W-316,y+20,W-306,y+70,10); } else C_(60,y+50,13); } } break;
-      case "green": { let cnt=0; for(let y=y0+20,i=0;y<=y1-20;y+=70,i++){ if(i%5===4&&y+130<y1){ b.spins.push({x:MX(i%10===4?150:210),y:oy+y+50,len:80*k,a:r()*6,w:(r()<.5?-1:1)*0.5,kind:"xballs",br:20*k}); y+=110; continue; }
-          const dx=Math.max(80,80/dens), o=i%2?dx/2:0; for(let x=W/2-Math.ceil((W/2)/dx)*dx+o;x<=W+dx/2;x+=dx){ const rad=(cnt++%3===0)?22:14; C_(x,y,rad,{bump:1}); } } break; }
-      case "diamonds": for(let y=y0+50,i=0;y<=y1-50;y+=150,i++){ for(const x of (i%2?[180]:[90,270])) if(v%2) hexa(x,y,44); else diamond(x,y,42,42); if(i%2===1&&y+125<y1){ const neck=Math.max(66,78-v*2); S_(0,y+58,W/2-neck/2,y+92,14); S_(W,y+58,W/2+neck/2,y+92,14); } } break; // funnels with a narrow neck → jams
-      case "lanes": { // three lanes; long ramps push the side lanes into a middle tank whose floor opens when the tank is full
-        const Hc=640, yB=y1-Hc-110, yF=y1-30;
-        S_(120,y0,120,yB-50,14); S_(240,y0,240,yB-50,14);
-        for(let y=y0+120,i=0;y<=yB-160;y+=170,i++){ if(i%2){ S_(120,y,70,y+50,12); S_(W,y,W-48,y+42,12); } else { S_(240,y,290,y+50,12); S_(0,y,48,y+42,12); } }
-        S_(0,yB-70,128,yB+36,14); S_(W,yB-70,W-128,yB+36,14);           // ramps from both walls into the tank
-        S_(120,yB+30,120,yF,14); S_(240,yB+30,240,yF,14);               // tank walls
-        b.doors.push({x1:MX(120)<MX(240)?MX(120):MX(240),x2:Math.max(MX(120),MX(240)),y:oy+yF,top:oy+yB+40,rampY0:oy+yB-70,rampK:106/128,open:false,cnt:0,closedT:0,openT:0,pile:[],pileN:[]});
-        break; }
-      case "stars": for(let y=y0+70,i=0;y<=y1-70;y+=170,i++){ if(i%3===1&&v%2) b.spins.push({x:MX(i%2?110:250),y:oy+y,len:62*k,a:r()*6,w:(r()<.5?-1:1)*0.35,kind:"plus",th:14*k}); else if(i%3===1) C_(i%2?100:260,y,64); else for(const x of (i%2?[180]:[95,265])) star(x,y,56,40,8,r()*1); } break;
-      case "slants": { const gap=Math.max(70,84-v*2); for(let y=y0+20,i=0;y<=y1-100;y+=125,i++){ if(i%2) S_(W,y,gap,y+80,14); else S_(0,y,W-gap,y+80,14); } break; } // zig-zag: balls roll across every ramp and queue at the narrow gaps
-      case "trifield": for(let y=y0+25,i=0;y<=y1-20;y+=58,i++) for(let x=(i%2?32:0)-0;x<=W+20;x+=64) tri(x,y,19); break;
-      case "thin": for(let y=y0+20,i=0;y<=y1-60;y+=118,i++){ if(i%3===2){ S_(0,y-6,W/2-36,y+50,8); S_(W,y-6,W/2+36,y+50,8); } else if(i%2) S_(W,y,90,y+74,8); else S_(0,y,W-90,y+74,8); } break; // tilted ledges: back and forth, with small funnels
-      case "arrows": for(let y=y0+40,i=0;y<=y1-50;y+=125,i++){ if(i%3===2&&v%2){ for(let j=0;j<3;j++){ S_(110+j*50,y-30+j*26,150+j*50,y-24+j*26,10); } } else if(i%3===2){ diamond(W/2,y,110,26); } else if(i%2) POLY([[W,y-30],[W-170*k,y],[W,y+30]]); else POLY([[0,y-30],[170*k,y],[0,y+30]]); } break;
-    } }
+  
   // small wall wedges so no ball can slide down along the edges
-  if(false){ const near=(x,y)=>b.circ.some(c=>Math.hypot(c.x-x,c.y-y)<c.r+30)||b.segs.some(sg=>ptSeg(x,y,sg)<30+sg.w/2);
-    for(const side of [0,1]) for(let y=90+r()*40;y<h-90;y+=120+r()*40){ if(gy.some(g=>Math.abs(g-y)<95)) continue; const X=side?W:0, d=side?-1:1, pts=[[X,y],[X+d*34,y+30],[X,y+60]];
-      if(pts.some(([x,yy])=>near(x,oy+yy))||near(X+d*18,oy+y+30)) continue; const id=b.polys.length+1, P2=pts.map(([x,yy])=>[x,oy+yy]); b.polys.push({pts:P2,id}); for(let i=0;i<3;i++){ const a=P2[i], c=P2[(i+1)%3]; b.segs.push({x1:a[0],y1:a[1],x2:c[0],y2:c[1],w:5,lit:0,poly:id}); } } }
+  
   // fill straight drop channels: no ball may fall far along a wall or down an open column (wall wedges at the edges, small pegs inside)
   if(true) /* v231: every stage · v110: stages 1-5 are built for big streams (no wedges/filler pegs) · v105: stage 1 (Turbo Chutes) is built for straight drops – no wall wedges or filler pegs (user request) */ { const R=7, BH=32, bands=[]; /* v75: y-bands so the hit test only looks at nearby pieces (same result, many times faster) */
     const addB=(t,o,y0,y1)=>{ for(let i=Math.max(0,Math.floor((y0-oy)/BH));i<=Math.floor((y1-oy)/BH);i++) (bands[i]=bands[i]||[]).push([t,o]); };
@@ -1622,14 +1559,7 @@ let v2On=false; setInterval(()=>{ v2On=!!(S&&S.v2End&&Date.now()<S.v2End); },100
   popup(`<div style="font-size:46px">🎉</div><h1>Zen Drop 5.0</h1><p style="text-align:left;font-size:12.5px">• ⚙️ <b>Machine overhaul</b>: stages 301–1000 use all 49 machines, portals re-measured<br>• 🌀 <b>Twists</b>: a second rule on every stage 11–1000 (12 kinds), with research, Workshop+, Factory+, perks, skills, mastery and a weekly challenge<br>• 📖 <b>Codex</b> of every machine, mechanic and twist<br>• 🏭 Machine of the week · 🌟 Twist of the day<br>• 🔖 Bookmarks · 🎯 Jump to stage · 🔭 Next-stage preview · 📊 income by twist & machine · ⚔️ boss log</p><p style="margin-top:8px"><b style="color:#ffd400">🎁 5.0 party: all gates ×2 for 30 minutes!</b></p><button class="btn" id="ok">Let's go</button><button class="btn g" id="wn5">📰 Full list</button>`,{wn5:()=>showWhatsNew()}); },n?1500:5000); })(0);
 const WHATSNEW=[["5.1","🏗️ Every stage rebuilt: 3 machines + 3 mechanics of its own on all 1000 stages (3000 unique machines, 3000 unique mechanics – the old ones are gone) · Workshop, Factory, research, perks & skills now boost the new families · 📜 Codex tab 'This stage'"],["5.0","🎉 Zen Drop 5.0 party: all gates ×2 for 30 minutes · 100+ changes since 4.0 – see below"],["4.9","🔰 5 starter machines in the Codex · ⚙️ machine mastery stars in the Codex · 🗺️ machine-of-the-week stages marked orange on the mini-map"],["4.8","🌀 Twists now also boost ⚡ instant dropper payouts (half their average bonus) · Twist mastery: +1% per 5,000 passes (max +50%) · 📖 Codex shows mastery and income share · 🔭 Next-stage preview in ☰"],["4.7","🏭 Machine of the week (gates ×1.5) · 🌀 Weekly twist challenge, 3 steps with keys, essence and cards · 3 trophies · 🌀 Twist labels switch in ☰ · machine description in the unlock popup"],["4.6","⭐ 4 twist perks (stages 100–250) · 🌟 2 twist skills in the Ascension tree: Twist weaver ×1.5, Storm of twists ×2"],["4.5","🌟 Twist of the day ×2 · twist pops when a twist pays ×2+ · Heat, Glow and Tide tint their stage · ACTIVE label for Crowd, Lonely and Spark · gold dice for high rolls"],["4.4","🔖 Stage bookmarks · 🎯 Jump to stage · 📍 Here: machine, mechanic & twist · ⬜ Owned-only dropper filter · 📊 Income by twist & by machine · ⚔️ Boss log · 📖 Codex link in the stage card"],["4.3","🔬 12 twist research topics · 🛠️ 12 twist Workshop+ tune-ups · 🏭 12 twist Factory+ plants"],["4.2","📖 Codex: all 49 machines, 19 mechanics and 12 twists with descriptions · +1% gates per machine type reached · 7 new trophies"],["4.1","🌀 Twists: every stage 11–1000 gets a second rule – Tide, Spark, Lucky, Glow, Cascade, Royal, Slow-mo, Rush, Crowd, Lonely, Dice, Heat"],["4.0","⚙️ Machine overhaul for stages 301–1000 · 📰 What's new · 🎁 30-min gates ×2"],["3.9","🗺️ Mini-map shows boss stages, world starts and your droppers"],["3.8","🗺️ Where am I in ☰"],["3.7","🗿 AUTO equips your best relics"],["3.6","🗿 Relic Forge: fuse, reroll, set bonus, codex"],["3.5","⭐ Equip best relics · daily health check"],["3.4","🔒 Lock relics"],["3.3","🗿 Relic filter, melt many, auto-melt, craft · 📊 Stats 2.0 · perk reset list"],["3.1","Version names 3.0, 3.1 …"],["3.0","⭐ 10 new perks unlocking at stages 5–75"]];
 function showWhatsNew(){ popup(`<h1>📰 What's new</h1><div style="text-align:left;font-size:12.5px;max-height:60vh;overflow:auto">${WHATSNEW.filter(w=>w[1]!=="—").map(w=>`<div style="padding:6px 0;border-bottom:1px solid #ffffff14"><b style="color:#ffd400">v${w[0]}</b> · ${w[1]}</div>`).join("")}</div><button class="btn" id="ok">Close</button>`); }
-function twDraw(s,oy){ const T=TWIST[s.tw];
-  { const y0=Math.max(oy,cam), y1=Math.min(oy+s.h,cam+viewH); if(y1>y0){ let col=null, a=0;
-    if(s.tw==="heat"&&s.heat>0){ col="255,90,40"; a=0.12*s.heat/100; } else if(s.tw==="glow"){ col="255,240,150"; a=0.0025*Math.min(40,twCnt[s.L]||0); } else if(s.tw==="tide"){ col="80,170,255"; a=0.05+0.04*Math.sin(gt*0.6+s.ph); }
-    if(col){ ctx.fillStyle=`rgba(${col},${a.toFixed(3)})`; ctx.fillRect(0,y0,W,y1-y0); } } } ctx.font="800 10px system-ui"; ctx.textAlign="left"; ctx.fillStyle="#ffe58a";
-  let extra=""; if(s.tw==="heat") extra=" "+Math.round(s.heat||0)+"%"; else if(s.tw==="glow"||s.tw==="crowd"||s.tw==="lonely") extra=" · "+(twCnt[s.L]||0)+" balls";
-  const act=(s.tw==="crowd"&&(twCnt[s.L]||0)>=20)||(s.tw==="lonely"&&(twCnt[s.L]||0)<=5)||(s.tw==="spark"&&s.spkT>gt); if(act) ctx.fillStyle="#7dff9a"; ctx.fillText("Twist: "+T[0]+" "+T[1]+extra+(act?" · ACTIVE":"")+(s.tw===twDay()?" · 🌟 ×2 today":""),8,oy+72);
-  if(s.tw==="spark"&&s.spkT>gt&&s.gates[s.spk]){ const g_=s.gates[s.spk]; ctx.save(); ctx.globalAlpha=0.25+0.2*Math.sin(gt*20); ctx.fillStyle="#ffe14a"; ctx.fillRect(0,g_.y-12,W,24); ctx.restore(); }
-  if(s.tw==="dice"&&s.dice) s.gates.forEach((g_,i)=>{ ctx.font="900 11px system-ui"; ctx.fillStyle=s.dice[i]>=4?"#ffd400":"#fff"; ctx.fillText("🎲×"+(0.8+0.28*s.dice[i]).toFixed(1),6,g_.y-8); }); }
+
 /* v231 6.0 mechanics at runtime: gate pay (V families), ball motion (P families), instant payouts, drawing */
 function v6Gate(s,b,q,L,sim){ const K=s.mk; if(!K) return 1; let m=1; const gi=s.gates.indexOf(q), ng=s.gates.length;
   if(!(gt-(s.v6w||0)<1)){ s.v6r=s.v6c||0; s.v6c=0; s.v6w=gt; } s.v6c=(s.v6c||0)+1; const first=b.v6L!==L; b.v6L=L; const tp=S.twP||(S.twP={}), wk=S.twc?twcK():-1;

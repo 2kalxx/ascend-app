@@ -734,3 +734,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v234 (5.4)
 - Unlock popup marks machine and mechanic families you meet for the first time with 🆕.
 - Stage info card shows each mechanic's mastery level (⭐ Lv x/50) and a 🌟 ×2 today tag for the mechanic of the day.
+
+## v235
+## v235 (5.5)
+- Removed dead code from the old machines and twists (old theme layouts, DESIGN table, twistM/twistB/twInst/twDraw): game file 12 KB smaller.
