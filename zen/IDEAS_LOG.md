@@ -729,3 +729,8 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v233
 ## v233 (5.3)
 - Each gate pass and instant payout now uses only the strongest of the stage's 3 mechanics instead of multiplying all 3 (no stacking, keeps money from running away).
+
+## v234
+## v234 (5.4)
+- Unlock popup marks machine and mechanic families you meet for the first time with 🆕.
+- Stage info card shows each mechanic's mastery level (⭐ Lv x/50) and a 🌟 ×2 today tag for the mechanic of the day.

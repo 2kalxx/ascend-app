@@ -1,7 +1,7 @@
 {
-  "web": 233,
+  "web": 234,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v233: v5.3: mechanics no longer stack – each gate uses only the strongest of the stage's 3 mechanics"
+  "notes": "v234: v5.4: 🆕 marks new machine/mechanic families on unlock; stage info shows mechanic mastery + 🌟 ×2 today"
 }
