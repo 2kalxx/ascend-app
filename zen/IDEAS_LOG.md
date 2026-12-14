@@ -625,3 +625,14 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v215 (v3.5) – daily health check + Equip best
 - 🩺 Health check 14.12: layout 6/6, no errors (fresh, old save, mocked app; all tabs, menu, shop, cards, perks, relics, stats, ascension), rebirth/ascend/transcend fine, 138 balls tracked on a stage-50 save – none stuck, 3-min AUTO runs finite (fresh: stage 3, 1e9/s; stage-50 save: 1e18/s, no jumps). Nothing needed fixing.
 - ⭐ Equip best: one tap equips your 6 strongest relics (highest rarity, then level; different stats first).
+
+## v216
+## v216 (v3.6) – 🗿 Relic Forge (weekly big update)
+- Relic toasts: every new relic (or auto-melt) shows a self-closing 5 s toast.
+- 🧩 Set bonus: 3 equipped relics of the same stat give +10%, each extra +10% (adds up).
+- 🎲 Reroll a relic's stat for 5×(1+rarity) dust.
+- ⚗️ Fuse 3 unlocked, unequipped relics of one rarity into 1 of the next (up to Extraordinary); confirm for upgraded or Legendary+ results.
+- Legendary+ relics level to 15 (others 10).
+- 📜 Codex: best rarity found per stat.
+- Trophies: Forgemaster (craft), Alchemist (fuse), Smelter (melt).
+- Tests: fresh/old/mocked-app saves error-free, 3-min AUTO run finite (stage 4, ~1e9/s, same pace as before).

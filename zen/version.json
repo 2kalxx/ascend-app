@@ -1,7 +1,7 @@
 {
-  "web": 215,
+  "web": 216,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v215: v3.5: ⭐ Equip best relics button"
+  "notes": "v216: v3.6 Relic Forge: drop toasts, set bonuses, reroll, 3→1 fusion, Lv 15 cap for Legendary+, codex, 3 trophy groups"
 }
