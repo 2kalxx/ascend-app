@@ -99,7 +99,7 @@ nav button.on{color:var(--acc2)}
 (function(){
 "use strict";
 /* ---------- constants ---------- */
-const ASCEND_WEB_VERSION = 6; // bump on every web update (read by the Android app too)
+const ASCEND_WEB_VERSION = 7; // bump on every web update (read by the Android app too)
 const PROGRAM_DAYS = 66;
 const LS_KEY = "ascend_state_v1";
 const CATS = {
@@ -804,12 +804,30 @@ function renderProgress(){
     <div class="item"><span style="font-size:20px">${esc(h.emoji)}</span><span style="flex:1">${esc(h.name)}</span>
     <span class="chip">🔥 ${habitStreak(h)}</span><span class="chip">${habitRate(h)}%</span></div>`).join("") : '<p class="mut">No quests yet.</p>'}
   </div>
+  ${moodTrendCard()}
   <h2>Recent journal</h2>
   <div class="card hlist">${(()=>{ const ks=Object.keys(state.log).filter(k=>state.log[k].note||state.log[k].mood!=null).sort().reverse().slice(0,10);
     return ks.length? ks.map(k=>`<div class="item" style="align-items:flex-start"><span style="font-size:20px">${state.log[k].mood!=null?MOODS[state.log[k].mood]:"📝"}</span><span style="flex:1"><b class="small">${esc(fmtDay(k))}</b><br><span class="small mut" style="white-space:pre-wrap">${esc(state.log[k].note||"")}</span></span></div>`).join("") : '<p class="mut">No entries yet.</p>'; })()}
   </div>`;
 }
 
+function moodTrendCard(){
+  const t=todayKey(), days=[]; let sum=0, n=0;
+  for(let i=13;i>=0;i--){ const k=addDays(t,-i), lg=state.log[k]||{}, m=(typeof lg.mood==="number"&&lg.mood>=0&&lg.mood<MOODS.length)?lg.mood:null;
+    if(m!=null){ sum+=m; n++; } days.push([k,m]); }
+  const avg = n? sum/n : null;
+  const cols=["#f87171","#fb923c","#fbbf24","#a3e635","#34d399"];
+  return `<h2>Mood · last 14 days</h2><div class="card">
+    ${n?`<div class="row between small" style="margin-bottom:10px"><span class="mut">Average</span><span>${MOODS[Math.round(avg)]} <b>${(avg+1).toFixed(1)}</b><span class="mut"> / 5 · ${n} day${n>1?"s":""} logged</span></span></div>`:`<p class="small mut" style="margin-bottom:10px">Pick a mood in the Today journal to see your trend here.</p>`}
+    <div id="moodtrend" style="display:flex;align-items:flex-end;gap:4px;height:70px">${days.map(([k,m])=>`<div title="${esc(fmtDay(k))}${m!=null?" "+MOODS[m]:""}" style="flex:1;height:${m!=null?Math.round((m+1)/5*100):6}%;border-radius:4px 4px 2px 2px;background:${m!=null?cols[m]:"var(--line)"};${k===t?"outline:1px solid var(--acc2);outline-offset:1px":""}"></div>`).join("")}</div>
+    <div class="row between small mut" style="margin-top:6px;font-size:10px"><span>${esc(fmtDay(days[0][0]))}</span><span>Today</span></div>
+  </div>`;
+}
+function journalText(){
+  const ks=Object.keys(state.log||{}).filter(k=>{ const l=state.log[k]; return l&&((l.note&&String(l.note).trim())||(typeof l.mood==="number"&&MOODS[l.mood])); }).sort();
+  return ks.map(k=>{ const l=state.log[k], m=(typeof l.mood==="number"&&MOODS[l.mood])?" "+MOODS[l.mood]:"";
+    return k+" ("+fmtDay(k)+")"+m+(l.note&&String(l.note).trim()?"\n"+String(l.note).trim():""); }).join("\n\n");
+}
 let statView="now";
 function lifeStatsCard(){
   if(!state.assess) return `<h2>Life stats</h2><div class="card"><p class="small mut" style="margin-bottom:10px">Take the 2-minute assessment to see your Before / After 66 days stats.</p><button class="btn full" id="takeq2">Get my life stats</button></div>`;
@@ -990,6 +1008,7 @@ function renderSettings(){
   <div class="card">
     <p class="small mut" style="margin-bottom:10px">Copy your data to keep a backup, or paste a backup to restore it.</p>
     <div class="row"><button class="btn ghost full" id="cp">Copy backup</button><button class="btn ghost full" id="rs">Restore…</button></div>
+    <button class="btn ghost full" id="cpj" style="margin-top:8px">📝 Copy all journal entries</button>
   </div>
   <h2>Start over</h2>
   <div class="card">
@@ -1025,6 +1044,13 @@ function bindSettings(){
     const txt=JSON.stringify(state);
     try{ await navigator.clipboard.writeText(txt); toast("Backup copied – paste it into a note"); }
     catch(e){ sheet('<h2 style="margin-top:0">Your backup</h2><p class="small mut" style="margin-bottom:8px">Select all and copy this text:</p><textarea rows="8" readonly>'+esc(txt)+'</textarea><button class="btn full" style="margin-top:10px" data-x>Done</button>', s=>{ s.querySelector("[data-x]").onclick=closeSheet; const ta=s.querySelector("textarea"); ta.focus(); ta.select(); }); }
+  };
+  $app.querySelector("#cpj").onclick=async()=>{
+    const txt=journalText();
+    if(!txt){ toast("No journal entries yet"); return; }
+    const all="Ascend journal\n\n"+txt;
+    try{ await navigator.clipboard.writeText(all); toast("Journal copied ✓"); }
+    catch(e){ sheet('<h2 style="margin-top:0">Your journal</h2><p class="small mut" style="margin-bottom:8px">Select all and copy this text:</p><textarea rows="10" readonly>'+esc(all)+'</textarea><button class="btn full" style="margin-top:10px" data-x>Done</button>', s=>{ s.querySelector("[data-x]").onclick=closeSheet; const ta=s.querySelector("textarea"); ta.focus(); ta.select(); }); }
   };
   $app.querySelector("#rs").onclick=()=>sheet('<h2 style="margin-top:0">Restore backup</h2><textarea id="rt" rows="8" placeholder="Paste backup here"></textarea><button class="btn full" style="margin-top:10px" id="rok">Restore</button>', s=>{
     s.querySelector("#rok").onclick=()=>{
