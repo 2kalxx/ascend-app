@@ -646,3 +646,9 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v218 (v3.8) – Where am I (5-hour run)
 - ☰ menu row: current world, the stage where the next world starts and the next boss stage (user asked which stage world 2 opens).
 - UI only; no errors on fresh/old/mocked-app saves.
+
+## v219
+## v219 (v3.9) – mini-map markers
+- Boss stages: red line (gold once beaten). World starts: black line, now also after stage 300.
+- Stages with droppers: cyan mark on the left (green when you own both).
+- Visual only.
