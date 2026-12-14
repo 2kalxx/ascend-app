@@ -682,3 +682,9 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 - Droppers list: ⬜ Owned filter next to Affordable.
 - Stats: income share by twist and by machine (last minute), ⚔️ boss log (last 20 wins, S.bossLog).
 - Stage info card: 📖 Codex button.
+
+## v225
+- 🌟 Twist of the day: one twist kind pays ×2 (rotates daily by local date), shown on its stages and in the Codex.
+- Pop text (icon ×f) when a twist pays ×2 or more on screen (rate-limited 0.35 s).
+- Heat (red), Glow (warm) and Tide (blue, pulsing) tint their stage; Crowd/Lonely/Spark label turns green with ACTIVE; dice rolls ≥ ×1.9 in gold.
+- Heat cools 2 per 0.5 s instead of 4.
