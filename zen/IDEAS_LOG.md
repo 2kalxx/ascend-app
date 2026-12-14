@@ -712,3 +712,12 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v230
 - 5.0 popup (S.v50seen; S.v5seen is the v126 intro flag) with 30-min gates ×2 gift and a link to the full What's new list. 4.0 popup no longer shows on 5.0+.
 - 4.0→5.0 run total: machine overhaul 301–1000 + portal re-measure, 12 twists, Codex, 36 twist upgrades, 4 perks, 2 skills, twist mastery, weekly challenge, machine of the week, twist of the day, bookmarks/jump/next preview, owned filter, income by twist/machine, boss log, visuals and labels.
+
+## v231
+### v231 (5.1) – every stage rebuilt
+- Removed all old machines, mechanics, twists and world effects.
+- New: 25 machine families × 120 variants and 31 mechanic families × ~97 variants; stage L gets slots n=3(L-1)+i → 3000 unique machines and 3000 unique mechanics, none repeats on another stage, 3 distinct families of each per stage.
+- Mechanics: 18 pay at gates (Bullseye, Lucky Lane, Spotlight, Fuse…), 13 move balls (Current, Updraft, Eddy, Tilt…).
+- Workshop+/Factory+/research/perks/skills retargeted by position (ids unchanged): mech → mechanic families 0–18, tw → 19–30, mod → machine family j%25 on stages 1–500 / 501–1000. Twist mastery progress moved to the matching families.
+- Codex: Machines / Mechanics / This stage. Stage builder uses the new families (old custom stages reset).
+- Drop test 1–1000: star shapes trapped balls → replaced by convex shards; after fix 0 stuck stages in re-test.
