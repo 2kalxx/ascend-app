@@ -1,7 +1,7 @@
 {
-  "web": 231,
+  "web": 232,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v231: v5.1: every stage rebuilt – 3 unique machines + 3 unique mechanics on all 1000 stages"
+  "notes": "v232: v5.2: every machine has its own colour and a name tag on the stage"
 }

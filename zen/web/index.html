@@ -163,7 +163,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 231; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 232; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 /* v180: names continue past Vg up to Ce (1e303), so money never switches to e-notation halfway */
@@ -1020,7 +1020,7 @@ function buildStage(L){
   const rsd=(S&&S.remix&&S.remix[L])||0, cust=S&&S.cust&&S.cust.L===L&&S.cust.rows&&S.cust.rows.length?S.cust:null; if(cust) b.name="🏗️ My Stage";
   const fams=cust?cust.rows.map(x=>parseInt(String(x).slice(1))).filter(f=>f>=0&&f<MF.length):b.mm.map(m=>m.f);
   const mkB=fams.map((f,i)=>V6B[f](rng((cust?f*977+i*31:b.mm[i].id)*7919+L*131+rsd*7777+5))); b.mpl=fams.map(()=>0); b.fams=fams;
-  zones.forEach(([y0,y1],zi)=>{ let y=y0+16, j=zi, miss=0; while(miss<mkB.length){ const i=j%mkB.length, m=mkB[i]; if(y+m.h<=y1-6){ m.f(y); b.mpl[i]++; y+=m.h+24; miss=0; } else miss++; j++; } });
+  b.mlab=[]; zones.forEach(([y0,y1],zi)=>{ let y=y0+16, j=zi, miss=0; while(miss<mkB.length){ const i=j%mkB.length, m=mkB[i]; if(y+m.h<=y1-6){ const n0=[b.circ.length,b.segs.length,b.polys.length,b.spins.length,b.movs.length]; m.f(y); for(const [a,n] of [[b.circ,n0[0]],[b.segs,n0[1]],[b.polys,n0[2]],[b.spins,n0[3]],[b.movs,n0[4]]]) for(let t=n;t<a.length;t++) a[t].mf=fams[i]+1; b.mlab.push([oy+y,fams[i],cust?MF[fams[i]][1]:b.mm[i].name]); b.mpl[i]++; y+=m.h+24; miss=0; } else miss++; j++; } }); /* v232: pieces remember their machine (colour + name tag) */
   if(false) for(const [y0,y1] of zones){ if(y1-y0<60) continue;
     switch(th.id){
       case "dots": { const rows=[]; for(let y=y0+20,i=0;y<=y1-20;y+=74,i++) rows.push([y,i]);
@@ -1652,7 +1652,16 @@ function v6Phys(b,s,g,dt){ const yr=(b.y-s.oy)/s.h; for(const k of s.mk){ if(k.V
     case "hop": if(b.hpL!==s.L){ b.hpL=s.L; b.hpN=0; } if(yr>p.y0&&yr<p.y1&&b.vy>0&&b.hpN<3&&Math.random()<p.r*dt){ b.hpN++; b.vy=-p.v; b.vx+=(Math.random()-.5)*120; } break;
     case "eddy": { if(b.eL!==s.L){ b.eL=s.L; b.eT=0; } const dx=b.x-p.x, dy=b.y-(s.oy+p.yf*s.h), d=Math.hypot(dx,dy); if(d<p.R&&d>4&&(b.eT+=dt)<3){ const f=p.a*(1-d/p.R)*p.d; b.vx+=-dy/d*f*dt; b.vy+=dx/d*f*dt; } break; }
     case "tilt": if(!(p.a<0&&b.x<26||p.a>0&&b.x>W-26)) b.vx+=p.a*dt; break; } } }
-function v6Draw(s,oy,locked){ const y0=Math.max(oy,cam), y1=Math.min(oy+s.h,cam+viewH); if(!s.mk) return;
+const MFC=MF.map((_,f)=>`hsl(${Math.round(f*360/MF.length)},85%,64%)`);
+function v6Accent(s,locked){ if(locked||S.eco||!s.mlab) return; ctx.save(); ctx.globalAlpha=0.75; ctx.lineCap="round";
+  for(const c of s.circ){ if(!c.mf||c.y+c.r<cam||c.y-c.r>cam+viewH) continue; ctx.strokeStyle=MFC[c.mf-1]; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(c.x,c.y,c.r-1,0,7); ctx.stroke(); }
+  for(const pg of s.polys){ if(!pg.mf||pg.pts[0][1]<cam-60||pg.pts[0][1]>cam+viewH+60) continue; ctx.strokeStyle=MFC[pg.mf-1]; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(pg.pts[0][0],pg.pts[0][1]); for(let i=1;i<pg.pts.length;i++) ctx.lineTo(pg.pts[i][0],pg.pts[i][1]); ctx.closePath(); ctx.stroke(); }
+  for(const g of s.segs){ if(!g.mf||g.poly||Math.max(g.y1,g.y2)<cam||Math.min(g.y1,g.y2)>cam+viewH) continue; ctx.strokeStyle=MFC[g.mf-1]; ctx.lineWidth=2.5; ctx.beginPath(); ctx.moveTo(g.x1,g.y1); ctx.lineTo(g.x2,g.y2); ctx.stroke(); }
+  for(const m of s.movs){ if(!m.mf) continue; const c=m.cur; if(Math.max(c.y1,c.y2)<cam||Math.min(c.y1,c.y2)>cam+viewH) continue; ctx.strokeStyle=MFC[m.mf-1]; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(c.x1,c.y1); ctx.lineTo(c.x2,c.y2); ctx.stroke(); }
+  for(const p of s.spins){ if(!p.mf||p.y+p.len<cam||p.y-p.len>cam+viewH) continue; ctx.strokeStyle=MFC[p.mf-1]; ctx.lineWidth=2.5; for(const e of spinEdges(p)){ ctx.beginPath(); ctx.moveTo(e.x1,e.y1); ctx.lineTo(e.x2,e.y2); ctx.stroke(); } }
+  if(!S.twHide){ ctx.globalAlpha=0.85; ctx.font="800 9px system-ui"; ctx.textAlign="left"; for(const [y,f,nm] of s.mlab){ if(y<s.oy+60||y<cam-10||y>cam+viewH+10) continue; ctx.fillStyle=MFC[f]; ctx.fillText(MF[f][0]+" "+nm,10,y+2); } }
+  ctx.restore(); }
+function v6Draw(s,oy,locked){ v6Accent(s,locked); const y0=Math.max(oy,cam), y1=Math.min(oy+s.h,cam+viewH); if(!s.mk) return;
   if(y1>y0&&!locked&&!S.twHide){ ctx.save(); for(const k of s.mk){ const p=k.p;
     if(p.y0!=null){ const a=oy+p.y0*s.h, z=oy+p.y1*s.h, col={cur:"80,170,255",updr:"170,255,200",plunge:"255,140,90",foam:"230,230,255",hop:"255,220,120"}[k.id]||"255,255,255"; ctx.fillStyle=`rgba(${col},0.06)`; ctx.fillRect(0,a,W,z-a);
       if(k.id==="cur"){ ctx.fillStyle=`rgba(${col},0.35)`; ctx.font="900 12px system-ui"; ctx.textAlign="center"; for(let yy=a+30;yy<z;yy+=90) ctx.fillText(p.a>0?"→":"←",60+((gt*40)%240),yy); } }

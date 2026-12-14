@@ -721,3 +721,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 - Workshop+/Factory+/research/perks/skills retargeted by position (ids unchanged): mech → mechanic families 0–18, tw → 19–30, mod → machine family j%25 on stages 1–500 / 501–1000. Twist mastery progress moved to the matching families.
 - Codex: Machines / Mechanics / This stage. Stage builder uses the new families (old custom stages reset).
 - Drop test 1–1000: star shapes trapped balls → replaced by convex shards; after fix 0 stuck stages in re-test.
+
+## v232
+### v232 (5.2)
+- Every piece of a machine remembers its machine family: coloured rim (25 hues) and a small name tag (e.g. '🔷 Amber Skew Lattice') where each machine starts. Tags hide with ☰ Mechanic labels; colours off in power saving.
