@@ -751,3 +751,9 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v238 (5.8)
 - Mini-map: pink marks for stages with the mechanic of the day (×2), next to the orange machine-of-the-week marks.
 - Machine-of-the-week / day stage lists are rebuilt only when the week or day changes instead of every 2 s.
+
+## v240
+## v240 (6.0)
+- Zen Drop 6.0 party popup with confetti, a summary of 5.1–5.8 and a 30-minute all-gates ×2 gift; replaces the 5.0 party and 5.1 intro for players who hadn't seen them.
+- What's new entry 6.0.
+- Full 1000-stage drop test (30 balls, 60 s per stage batch): 0 stages with stuck balls.
