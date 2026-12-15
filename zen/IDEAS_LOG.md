@@ -893,3 +893,8 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v264 (8.4)
 - New machines: 🪅 Zig Bumpers, ⚙️ Gear Train, 🎪 Bumper Arch.
 - Drop test stages 11–260: 15 stuck stages (v263: 15). Runaway check with rebirth × up to 1e100: money stays finite.
+
+## v265
+## v265 (8.5)
+- New pay mechanics (stages above 150): 💎 Gem (1% of passes ×25), 🎰 Slot (rolls ×1/×2/×3/×5 every 20 s), 🌗 Eclipse (20 s ×0.6, then 20 s ×1.9). Stage pill shows roll/countdown.
+- During a ⚔️ trial, AUTO prefers that stage's dropper upgrades (×4–6 priority). Layouts unchanged.

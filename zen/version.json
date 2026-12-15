@@ -1,7 +1,7 @@
 {
-  "web": 264,
+  "web": 265,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v264: v8.4: 3 new machines – Zig Bumpers, Gear Train, Bumper Arch"
+  "notes": "v265: v8.5: new mechanics Gem, Slot, Eclipse; AUTO focuses trial stages"
 }

@@ -163,7 +163,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 264; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 265; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 /* v180: names continue past Vg up to Ce (1e303), so money never switches to e-notation halfway */
@@ -643,7 +643,8 @@ const MECH={wind:["🌬️","Windy","Gusts push the balls left and right"],float
   ice:["🧊","Icy","Ramps are slippery ice – balls slide fast"],jelly:["🍮","Jelly","Everything round is wobbly jelly"],shift:["↔️","Shifting","Moving walls slide back and forth"],
   rings:["💍","Ring","Golden rings pay cash when a ball flies through"],chroma:["🌈","Chroma","One colour (changes every 10 s) pays ×3 at every gate"],
   clover:["🍀","Clover","Every gate pass has a 7% chance to pay ×7"],rush:["🏃","Rush Hour","Every 30 s the gates pay ×4 for 6 seconds"],tide:["🌊","Tidal","Gate pay rises and falls like the tide (×0.4 – ×1.6, 20 s cycle)"],
-  center:["🎯","Bullseye","The middle of every gate pays ×2.5, the sides only ×0.6"],echo:["🔁","Echo","Every 6th gate pass on this stage pays ×4"],fresh:["🌱","Fresh","The first gate of this stage pays ×2"]};
+  center:["🎯","Bullseye","The middle of every gate pays ×2.5, the sides only ×0.6"],echo:["🔁","Echo","Every 6th gate pass on this stage pays ×4"],fresh:["🌱","Fresh","The first gate of this stage pays ×2"],
+  gem:["💎","Gem","1% of gate passes pay ×25"],slot:["🎰","Slot","Every 20 s the stage rolls a gate multiplier: ×1, ×2, ×3 or ×5"],eclipse:["🌗","Eclipse","20 s dim (×0.6), then 20 s eclipse (×1.9)"]};
 const MECHS2=MECHS.concat(["ice","jelly","shift","rings","chroma"]);
 /* v221 4.1 mechanic overhaul: every stage 11-1000 also gets a TWIST – a second rule on top of its mechanic (kept separate from MECH so Workshop+/Factory+ ids don't shift) */
 const twCnt=new Int16Array(1002); setInterval(()=>{ try{ twCnt.fill(0); for(const b of balls){ const L=stageAt(b.y); if(L>0&&L<=1000) twCnt[L]++; } }catch(e){} },500);
@@ -739,14 +740,17 @@ setInterval(()=>{ try{ wxCalc(); }catch(e){} },1000);
 const EARLY_MECH=[null,"gold","belt","wind","flip","boost"], EARLY_NAME=[null,"Turbo Chutes","Mangle Rollers","Tilt Trays","Revolving Doors","Pop-up Pins"]; /* v88: five brand-new machines */
 const nmIdx=L=>Math.floor((L-11)/10)*2+(L%10===8?1:0), isNewM=L=>L>10&&(L%10===2||L%10===8);
 /* v259+: extra pay mechanics on about 1 in 6 stages above 150 (they only change what gates pay, never the layout) */
-const MECHS3=["clover","rush","tide","center","echo","fresh"]; const isM3=L=>L>NOLD&&(L*7)%17<3; const mechOf=L=>isM3(L)?MECHS3[Math.floor(L/17)%MECHS3.length]:mechOf0(L);
+const MECHS3=["clover","rush","tide","center","echo","fresh","gem","slot","eclipse"]; const isM3=L=>L>NOLD&&(L*7)%17<3; const mechOf=L=>isM3(L)?MECHS3[Math.floor(L/17)%MECHS3.length]:mechOf0(L);
 const mx3=(s,b,L,q,sec,sim)=>{ const m=s.mech; if(m==="clover"){ if(Math.random()<0.07+0.01*WST("clover")){ if(!sim&&b.y>cam&&b.y<cam+viewH&&Math.random()<0.3) pops.push({x:b.x,y:q.y-22,t:1,txt:"🍀×7"}); return 7; } return 1; }
   if(m==="rush") return rushOn(L)?4:1; if(m==="tide") return 1+0.6*Math.sin(gt*Math.PI/10+L);
-  if(m==="center") return sec===1?2.5:0.6; if(m==="echo"){ echoN[L]++; if(echoN[L]%(6-WST("echo"))===0){ if(!sim&&b.y>cam&&b.y<cam+viewH) pops.push({x:b.x,y:q.y-22,t:1,txt:"🔁×4"}); return 4; } return 1; } if(m==="fresh") return q===s.gates[0]?2:1; return 1; };
+  if(m==="center") return sec===1?2.5:0.6; if(m==="echo"){ echoN[L]++; if(echoN[L]%(6-WST("echo"))===0){ if(!sim&&b.y>cam&&b.y<cam+viewH) pops.push({x:b.x,y:q.y-22,t:1,txt:"🔁×4"}); return 4; } return 1; } if(m==="fresh") return q===s.gates[0]?2:1;
+  if(m==="gem"){ if(Math.random()<0.01){ if(!sim&&b.y>cam&&b.y<cam+viewH) pops.push({x:b.x,y:q.y-22,t:1.2,txt:"💎×25",big:1}); return 25; } return 1; } if(m==="slot") return slotM(L); if(m==="eclipse") return eclOn(L)?1.9:0.6; return 1; };
+const SLOTV=[1,1,2,3,5], slotM=L=>SLOTV[Math.floor(rng(Math.floor((gt+L*1.3)/20)*7919+L)()*SLOTV.length)], eclOn=L=>((gt+L*2.1)%40)>=20;
 const rushOn=L=>((gt+L*3.7)%30)<6+WST("rush");
 /* v262: live status pill on a stage's title line – trial progress, trial reward, rush hour, echo counter */
 const stPill=(L,s)=>{ const t=S.tr; if(t&&t.L===L) return ["⚔️ TRIAL "+Math.floor(t.got)+"/"+t.need+" · "+Math.max(0,Math.ceil((t.end-Date.now())/1000))+"s","#c2307a",1];
   if(S.trB&&S.trB.L===L&&Date.now()<S.trB.end) return ["🏅 TRIAL WON ×2","#2f8a4a",0]; if(s.mech==="rush"&&rushOn(L)) return ["🏃 RUSH ×4 · "+Math.ceil(6+WST("rush")-((gt+L*3.7)%30))+"s","#d9481a",1];
+   if(s.mech==="slot"){ const m_=slotM(L); return ["🎰 ×"+m_+" · "+Math.ceil(20-((gt+L*1.3)%20))+"s",m_>=3?"#c28a00":"#5a5b63",m_>=3?1:0]; } if(s.mech==="eclipse") return eclOn(L)?["🌗 ECLIPSE ×1.9 · "+Math.ceil(40-((gt+L*2.1)%40))+"s","#6a3ad9",1]:["🌗 ×0.6 · eclipse in "+Math.ceil(20-((gt+L*2.1)%40))+"s","#3a3b44",0];
   if(s.mech==="echo") return ["🔁 "+((echoN[L]|0)%(6-WST("echo")))+"/"+(6-WST("echo")),"#3a6ad9",0]; return null; };
 const echoN=new Float64Array(1002);
 const mechOf0=L=>L>NOLD?MECHS2[((L-151)*3+Math.floor((L-151)/19))%MECHS2.length]:L<=5?EARLY_MECH[L]:isNewM(L)?MECHS[(nmIdx(L)%8+3*Math.floor(nmIdx(L)/8))%MECHS.length]:L>10&&L%10===5?MECHS[((L-15)/10)%MECHS.length]:L>10?MECHS[(roundOf(L)+(L-11)%MODLIST.length)%MECHS.length]:null;
@@ -3304,7 +3308,7 @@ let autoT=0;
 // AUTO: buys the cheapest thing (upgrade or next stage) as soon as it is affordable – no cooldown
 /* smart AUTO: estimates how much income an upgrade adds from the last minute of stats (ball types + stages) */
 function autoShares(){ const st=new Float64Array(NST+2), ty=new Float64Array(TYPES.length); let tot=0; for(const a of stBk) for(let L=1;L<=S.unlocked;L++){ st[L]+=a[L]; tot+=a[L]; } for(const a of tyBk) for(let k=0;k<TYPES.length;k++) ty[k]+=a[k]; if(!(tot>0)) return null; for(let L=1;L<=S.unlocked;L++) st[L]/=tot; let tt=0; for(let k=0;k<TYPES.length;k++) tt+=ty[k]; if(tt>0) for(let k=0;k<TYPES.length;k++) ty[k]/=tt; return {st,ty}; }
-function autoGain(id,sh){ const g0=autoGain0(id,sh), t=id[0], P_=S.autoP; return P_==="stage"?g0*(t==="g"||t==="o"||t==="w"?3:t==="v"||t==="r"?0.5:1):P_==="ball"?g0*(t==="v"||t==="r"||t==="u"?3:t==="g"||t==="o"?0.5:1):g0; }
+function autoGain(id,sh){ let g0=autoGain0(id,sh); const t=id[0], P_=S.autoP; if(S.tr&&S.tr.L&&(t==="s"||t==="x"||t==="y")&&sbL(+id.slice(1))===S.tr.L) g0*=t==="y"?6:4; /* v265: during a ⚔️ trial AUTO prefers that stage's droppers */ return P_==="stage"?g0*(t==="g"||t==="o"||t==="w"?3:t==="v"||t==="r"?0.5:1):P_==="ball"?g0*(t==="v"||t==="r"||t==="u"?3:t==="g"||t==="o"?0.5:1):g0; }
 function autoGain0(id,sh){ if(id==="next") return 1; const t=id[0], k=+id.slice(1);
   if(t==="u") return 1; if(t==="v"){ const l=S.val[k]; return (sh.ty[k]||0.001)*(0.2+((l+1)%MS_STEP===0&&msN(k)<MS_MAX?0.5:0)); }
   if(t==="r"){ const r=S.rate[k]; return (sh.ty[k]||0.001)*(spawnTime(r)/spawnTime(r+1)-1); }
