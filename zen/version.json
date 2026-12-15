@@ -1,7 +1,7 @@
 {
-  "web": 258,
+  "web": 259,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v258: v7.8: live updates – new versions install within about a minute while playing"
+  "notes": "v259: v7.9: all droppers drop at the same time on every stage; 3 new mechanics (Clover, Rush Hour, Tidal)"
 }

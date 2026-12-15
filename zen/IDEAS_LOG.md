@@ -861,3 +861,9 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v258
 ## v258 (7.8)
 - Live updates: every 45 s while visible the game reads version.json (?t= cache-bust, no CDN delay). If newer: save, then AppNative.checkUpdates() – the app downloads index.html and reloads the page at once (applyUpdateResult → loadPage). Once per version per session. Web/PC: news line only.
+
+## v259
+## v259 (7.9)
+- Droppers: every due dropper now drops a real ball in the same tick (up to 80/tick, ball limit still applies). Before only 10 real balls per tick went to the first droppers in stage order, so stages 6+ mostly paid instantly. Test: 24 droppers all ~25 balls in 20 s (before: only stages 1–5 dropped).
+- Bonus balls (rain, sleigh, tap…) start at the stage of the dropper they're skinned as.
+- New pay mechanics on ~1 in 6 stages above 150: 🍀 Clover (7% ×7), 🏃 Rush Hour (×4 for 6 s every 30 s), 🌊 Tidal (×0.4–×1.6 wave). Layouts unchanged.
