@@ -1,7 +1,7 @@
 {
-  "web": 257,
+  "web": 258,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v257: v7.7: managers only spend while AUTO is on (👷 switch in AUTO also…), settings menu categories"
+  "notes": "v258: v7.8: live updates – new versions install within about a minute while playing"
 }

@@ -857,3 +857,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 - 👷 Managers: auto-buying only runs while AUTO is on and the new 'AUTO also… → 👷 Managers' switch is on (default on). One shared 15%/3 s budget; news line per buy round. Gate bonus always active.
 - ☰ menu: category tabs (All, Sound, Display, AUTO, Progress, Map, Save & info), last tab remembered.
 - Verified wheel, chest, dice cash all go through pay() into the balance.
+
+## v258
+## v258 (7.8)
+- Live updates: every 45 s while visible the game reads version.json (?t= cache-bust, no CDN delay). If newer: save, then AppNative.checkUpdates() – the app downloads index.html and reloads the page at once (applyUpdateResult → loadPage). Once per version per session. Web/PC: news line only.
