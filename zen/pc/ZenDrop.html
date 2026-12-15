@@ -163,7 +163,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 262; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 263; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 /* v180: names continue past Vg up to Ce (1e303), so money never switches to e-notation halfway */
@@ -354,13 +354,14 @@ const gateBoost=L=>gbLoc(L)*gbGlob()*(S.trB&&S.trB.L===L&&Date.now()<S.trB.end?2
 /* v260 ⚔️ Stage trials: every 8 min one of your busy stages gets a 90 s challenge – pass enough balls through its gates (Burst, buying its droppers and speed help). Win: cash + that stage's gates ×2 for 10 min */
 const TR_EVERY=480000, TR_LEN=90000, TR_WIN=600000; const trPass=new Float64Array(1002), trPrev=new Float64Array(1002); let trRate=new Float64Array(1002), trK=0;
 function trTick(){ const now=Date.now(); trK++; if(trK%30===0){ for(let L=1;L<=Math.min(NST,S.unlocked);L++){ trRate[L]=(trPass[L]-trPrev[L])/30; trPrev[L]=trPass[L]; } }
-  const t=S.tr; if(t&&t.L){ if(t.got>=t.need){ S.tr=null; S.trW=(S.trW||0)+1; S.trS=(S.trS||0)+1; S.trB={L:t.L,end:now+TR_WIN+120000*WST("win")}; const v=nxPay(30); news("✅ Trial won! Stage "+t.L+": +"+money(v)+" · its gates ×2 for 10 min"); if(S.sound) [523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,0.08,0.05),i*90)); try{ for(let i=0;i<30;i++) confetti.push({x:W*Math.random(),y:viewH*0.3,vx:(Math.random()-.5)*300,vy:-150-Math.random()*200,c:["#ffd400","#6be38f","#5ab4ff","#ff7a63"][i%4],t:1.6,a:Math.random()*6}); }catch(e){} save(true); }
-    else if(now>t.end){ S.tr=null; S.trS=0; S.trF=(S.trF||0)+1; news("❌ Trial on stage "+t.L+" failed – "+Math.floor(t.got)+"/"+t.need+" balls. Next one in 8 min"); } return; }
+  const t=S.tr; if(t&&t.L){ if(t.got>=t.need){ S.tr=null; S.trW=(S.trW||0)+1; S.trS=(S.trS||0)+1; S.trBest=Math.max(S.trBest||0,S.trS); S.trB={L:t.L,end:now+TR_WIN+120000*WST("win")}; const sk=S.trS, v=nxPay(30*(1+0.25*Math.min(8,sk-1))); news("✅ Trial won! Stage "+t.L+": +"+money(v)+" · its gates ×2 for "+Math.round((TR_WIN+120000*WST("win"))/60000)+" min"+(sk>1?" · 🔥 streak "+sk+" (cash +"+Math.round(25*Math.min(8,sk-1))+"%)":""));
+    /* v263: streak milestones */ if(sk===3||sk===5||sk===10||(sk>10&&sk%5===0)){ const e=sk>=10?10:sk>=5?5:3; S.ess=(S.ess||0)+e; S.food=(S.food||0)+2*e; news("🔥 Trial streak "+sk+"! +"+e+" 🧪 essence · +"+2*e+" 🍖 food"); } if(S.sound) [523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,0.08,0.05),i*90)); try{ for(let i=0;i<30;i++) confetti.push({x:W*Math.random(),y:viewH*0.3,vx:(Math.random()-.5)*300,vy:-150-Math.random()*200,c:["#ffd400","#6be38f","#5ab4ff","#ff7a63"][i%4],t:1.6,a:Math.random()*6}); }catch(e){} save(true); }
+    else if(now>t.end){ const lost=S.trS||0; S.tr=null; S.trS=0; S.trF=(S.trF||0)+1; news("❌ Trial on stage "+t.L+" failed – "+Math.floor(t.got)+"/"+t.need+" balls"+(lost>1?" · 🔥 streak of "+lost+" lost":"")+". Next one in 8 min"); } return; }
   if(document.hidden||S.unlocked<3||trK<35) return; if(!(S.trN>0)) S.trN=now+120000; if(now<S.trN) return; S.trN=now+TR_EVERY;
   const ok=[]; for(let L=1;L<=Math.min(NST,S.unlocked);L++) if(trRate[L]>=0.3) ok.push(L); if(!ok.length) return; const L=ok[Math.floor(Math.random()*ok.length)];
   const need=Math.ceil(trRate[L]*TR_LEN/1000*1.3*(1-0.04*WST("need")))+5; S.tr={L,need,got:0,end:now+TR_LEN}; news("⚔️ Trial! Stage "+L+": pass "+need+" balls through its gates in 90 s"); if(S.sound) tone(392,0.12,0.06); }
 setInterval(()=>{ try{ trTick(); }catch(e){} },1000);
-const trialLine=()=>{ const t=S.tr, now=Date.now(); if(t&&t.L) return "⚔️ Trial · stage "+t.L+" · "+Math.floor(t.got)+"/"+t.need+" · "+Math.max(0,Math.ceil((t.end-now)/1000))+"s"; if(S.trB&&now<S.trB.end) return "🏅 Stage "+S.trB.L+" gates ×2 · "+Math.ceil((S.trB.end-now)/60000)+"m"; return ""; }; /* v122 rift, v123 Christmas tree */
+const trialLine=()=>{ const t=S.tr, now=Date.now(); if(t&&t.L) return "⚔️ Trial · stage "+t.L+" · "+Math.floor(t.got)+"/"+t.need+" · "+Math.max(0,Math.ceil((t.end-now)/1000))+"s"+(S.trS>0?" · 🔥"+S.trS:""); if(S.trB&&now<S.trB.end) return "🏅 Stage "+S.trB.L+" gates ×2 · "+Math.ceil((S.trB.end-now)/60000)+"m"; return ""; }; /* v122 rift, v123 Christmas tree */
 const shrinkOf=L=>(1-0.04*stOf(L).o)*Math.max(0.75,Math.pow(0.97,Math.min(P("hits"),10))); /* v209: obstacles never shrink below 75% */
 
 /* ================= Zen Drop 2.0: 10 worlds × 15 stages, a boss at the end of every world, the workshop ================= */
@@ -1682,6 +1683,9 @@ function showCodex(tab){ cdxCalc(); tab=tab||S.cdxT||"m"; S.cdxT=tab; const sn=c
 trGroup("cxm","⚙️","Machinist",()=>cdxSeen?cdxSeen.m.size:0,[10,25,49],g=>"Reach "+g+" machine types");
 trGroup("cxe","🧪","Mechanic",()=>cdxSeen?cdxSeen.me.size:0,[10,19],g=>"Reach "+g+" stage mechanics");
 trGroup("cxt","🌀","Twister",()=>cdxSeen?cdxSeen.tw.size:0,[6,12],g=>"Reach "+g+" twists");
+/* v263: ⚔️ stage trial trophies */
+trGroup("trw","⚔️","Trial champion",()=>S.trW||0,[1,10,50,200],g=>g===1?"Win a stage trial":"Win "+g+" stage trials");
+trGroup("trs","🔥","Trial streak",()=>S.trBest||0,[3,5,10],g=>"Win "+g+" trials in a row");
 const SG_X=1.1, sgType=L=>L%3, sgG=L=>Math.min(GMAX,2+Math.floor(L/40)), sgT=L=>Math.round((3+L/10)*60), sgDone=L=>!!(S.sg&&S.sg[L]);
 function sgText(L){ const t=sgType(L); return t===0?"🔗 Own both droppers of this stage":t===1?"🚪 Gate level "+sgG(L)+" on this stage":"⏱️ Unlock stage "+(L+1)+" within "+fmtT(sgT(L))+" of opening this one"; }
 /* v202: 👑 world crowns – every 🎯 goal of a world ★ → that world's gates ×1.2 for good (goals are kept through rebirths, so crowns are too) */
