@@ -163,7 +163,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 263; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 264; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 /* v180: names continue past Vg up to Ce (1e303), so money never switches to e-notation halfway */
@@ -995,7 +995,11 @@ function buildStage(L){
    /* v261 new machines */
    q=>{ const d=q()<.5?1:-1, w=2+q()*0.8; return {h:170,f:y=>{ FAN(70,y+55,24,5,d*w,q()*3); FAN(290,y+55,24,5,-d*w,q()*3); FAN(180,y+112,24,5,d*w,q()*3); C_(180,y+28,8); C_(122,y+124,7); C_(238,y+124,7); }}; },
    q=>{ const dy=36+q()*6, dx=44+q()*6, rows=4+Math.floor(q()*2); return {h:rows*dy+40,f:y=>{ for(let i=0;i<rows;i++) for(let j=0;j<=i;j++) C_(180+(j-i/2)*dx,y+22+i*dy,7); }}; },
-   q=>{ const R=96, w=(q()<.5?-1:1)*(1.2+q()*0.5), a0=q()*0.8; return {h:2*R+44,f:y=>{ const cy=y+R+22; PLUS(180,cy,48,w,0,10); for(let j=0;j<8;j++){ const a=a0+j*Math.PI/4; C_(180+Math.cos(a)*R,cy+Math.sin(a)*R*0.9,7); } }}; }];
+   q=>{ const R=96, w=(q()<.5?-1:1)*(1.2+q()*0.5), a0=q()*0.8; return {h:2*R+44,f:y=>{ const cy=y+R+22; PLUS(180,cy,48,w,0,10); for(let j=0;j<8;j++){ const a=a0+j*Math.PI/4; C_(180+Math.cos(a)*R,cy+Math.sin(a)*R*0.9,7); } }}; },
+   /* v264 new machines */
+   q=>{ const rows=3+Math.floor(q()*2), dy=58+q()*8, o=q()<.5?0:1; return {h:rows*dy+30,f:y=>{ for(let i=0;i<rows;i++){ const xs=(i+o)%2?[120,240]:[60,180,300]; for(const x of xs) C_(x,y+26+i*dy,12,{bump:1}); } }}; },
+   q=>{ const len=30+q()*6, w=1.8+q()*0.8, d=q()<.5?1:-1; return {h:150,f:y=>{ [80,180,280].forEach((x,i)=>PLUS(x,y+50,len,(i%2?-1:1)*d*w,i*0.4,9)); C_(130,y+118,7); C_(230,y+118,7); }}; },
+   q=>{ const R=110+q()*20, n=7; return {h:R*0.6+80,f:y=>{ for(let j=0;j<n;j++){ const a=Math.PI*(0.08+0.84*j/(n-1)); C_(180-Math.cos(a)*R,y+R*0.6+30-Math.sin(a)*R*0.55,11,{bump:1}); } C_(180,y+R*0.6+40,8); }}; }];
   /* v245: the 6.x machines (25 layouts) and the 6.3 centrepieces (giant spinner, extreme spinners, large fan, 100-ball container cup) join the classic machine rotation */
 
   const SHAPES=[(x,y)=>C_(x,y,16),(x,y)=>tri(x,y,20),(x,y)=>diamond(x,y,24,24),(x,y)=>hexa(x,y,22),(x,y)=>star(x,y,24,17,7,0),(x,y)=>C_(x,y,13,{bump:1}),(x,y)=>diamond(x,y,34,14)];
@@ -2129,7 +2133,7 @@ function step(dt,sim){ tankN=tankBalls(); statTick(dt);
 }
 let pops=[];
 /* ================= v104: 🔮 Mega ball · 🏁 Grand Prix · ⚙️ Contraptions · 🐙 Kraken · 🏦 Vault heist ================= */
-const MEGA_PAY=25; const NBN=["🔷 Skew Lattice","🔻 Chevron Cascade","🔆 Rotor Line","☂️ Umbrella Arcs","Spring Fork","🌀 Twin Rotors","🎢 Roller Stair","〰️ Bobbing Bars","💠 Prism Diamond","💍 Gem Ring","✴️ Shard Scatter","🍴 Fork Divider","✨ Bumper Constellation","🐚 Shell Coil","🌊 Wave Shelf","🏓 Wall Ricochet","⬡ Hex Drift","➗ Slash Posts","👑 Crown Bumpers","🪁 Kite Tumble","🪐 Orbit Bars","🪜 Split Steps","🧩 Puzzle Field","🧬 Double Helix","Jet Columns","🌀 Giant Spinner","⚡ Extreme Spinners","🌬️ Large Fan","🫙 Container Cup","🌸 Flower Field","🎳 Pin Triangle","🎠 Carousel"]; /* v248: names of the NEWB machines, same order */ const V245C=3.5; /* v245: mixed layouts earn less – gates ×3.5 (measured) so income matches 6.4 */ let megaNext=90, shakeT=0;
+const MEGA_PAY=25; const NBN=["🔷 Skew Lattice","🔻 Chevron Cascade","🔆 Rotor Line","☂️ Umbrella Arcs","Spring Fork","🌀 Twin Rotors","🎢 Roller Stair","〰️ Bobbing Bars","💠 Prism Diamond","💍 Gem Ring","✴️ Shard Scatter","🍴 Fork Divider","✨ Bumper Constellation","🐚 Shell Coil","🌊 Wave Shelf","🏓 Wall Ricochet","⬡ Hex Drift","➗ Slash Posts","👑 Crown Bumpers","🪁 Kite Tumble","🪐 Orbit Bars","🪜 Split Steps","🧩 Puzzle Field","🧬 Double Helix","Jet Columns","🌀 Giant Spinner","⚡ Extreme Spinners","🌬️ Large Fan","🫙 Container Cup","🌸 Flower Field","🎳 Pin Triangle","🎠 Carousel","🪅 Zig Bumpers","⚙️ Gear Train","🎪 Bumper Arch"]; /* v248: names of the NEWB machines, same order */ const V245C=3.5; /* v245: mixed layouts earn less – gates ×3.5 (measured) so income matches 6.4 */ let megaNext=90, shakeT=0;
 const v104Rate=()=>Math.max(S.avg||0,rateNow||0);
 /* 🏁 Grand Prix: every 30 min 8 numbered racers drop together; pick a favourite (or it's picked for you) */
 const GP_COL=["#ff4d5e","#ff9a2a","#ffd400","#a6e33b","#3fd6e8","#3fa8ff","#c06bff","#ff7fd1"], GP_NAME=["Blaze","Tango","Sunny","Lime","Splash","Bolt","Plum","Rosie"], GP_EVERY=1800;

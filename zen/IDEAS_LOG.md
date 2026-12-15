@@ -888,3 +888,8 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v263 (8.3)
 - Trial streaks: each win in a row +25% trial cash (max +200%); streak 3/5/10/every 5 after → +3/5/10 essence and ×2 food. Failing loses the streak (shown in news). Status line shows 🔥streak.
 - Trophies: ⚔️ Trial champion I–IV (1/10/50/200 wins), 🔥 Trial streak I–III (3/5/10 in a row).
+
+## v264
+## v264 (8.4)
+- New machines: 🪅 Zig Bumpers, ⚙️ Gear Train, 🎪 Bumper Arch.
+- Drop test stages 11–260: 15 stuck stages (v263: 15). Runaway check with rebirth × up to 1e100: money stays finite.
