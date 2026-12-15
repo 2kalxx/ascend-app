@@ -804,3 +804,9 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 - 🩺 Health check: layout 6/6, no page errors (fresh/old/app saves, rebirth/ascend/transcend/reload), 129 sampled stages 0 stuck, 3-min AUTO finite and same pace as 6.4, pc copy + version.json match. Nothing to fix.
 - 📋 Stage info card now lists the new 6.x machines on that stage (🆕 New machines: …); 592 stages have at least one.
 - Layouts unchanged (identical build counts to 6.7).
+
+## v249
+## v6.9 (v249) – user request
+- 🎲 Dice board updates in place while the die rolls and moves (before: the whole popup was rebuilt every step, so it blinked). Roll buttons keep the board open.
+- New buttons 🎲 ×5 and 🎲 All: throw several dice at once; results are summed up (cash rolls counted, max 7 lines + 'N more').
+- Tests: 0 popup rebuilds during a roll, ×5 and All; health check clean.
