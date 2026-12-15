@@ -898,3 +898,8 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v265 (8.5)
 - New pay mechanics (stages above 150): 💎 Gem (1% of passes ×25), 🎰 Slot (rolls ×1/×2/×3/×5 every 20 s), 🌗 Eclipse (20 s ×0.6, then 20 s ×1.9). Stage pill shows roll/countdown.
 - During a ⚔️ trial, AUTO prefers that stage's dropper upgrades (×4–6 priority). Layouts unchanged.
+
+## v266
+## v266 (8.6)
+- New perks: 🏅 Trial champion (st 300, trial cash +15%/lv), 🎰 Fortune gears (st 400, new mechanics +5%/lv), 🏁 Clear crew (st 500, clears −3%/lv), 🧬 Gene splicer (st 600, hybrids +10%/lv), 🚧 Toll saver (st 750, tolls −3%/lv).
+- Additive per level / capped reductions (max −26%); reset on rebirth like all perks.
