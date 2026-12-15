@@ -851,3 +851,9 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 - Spare fps go to graphics first, more balls only at the top level. Auto FPS limit never goes below 60 (was 45).
 - The fps counter shows the current level (e.g. '60 fps · 🎨1.75×').
 - Simulated S20 FE: settles at the lowest level (~44–47 fps in the harsher simulation ≈ 60 on the phone); simulated faster phone: 58 fps at 1.75×. Health check clean, 0 stuck, AUTO finite.
+
+## v257
+## v257 (7.7)
+- 👷 Managers: auto-buying only runs while AUTO is on and the new 'AUTO also… → 👷 Managers' switch is on (default on). One shared 15%/3 s budget; news line per buy round. Gate bonus always active.
+- ☰ menu: category tabs (All, Sound, Display, AUTO, Progress, Map, Save & info), last tab remembered.
+- Verified wheel, chest, dice cash all go through pay() into the balance.

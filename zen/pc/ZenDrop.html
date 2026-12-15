@@ -163,7 +163,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 256; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 257; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 /* v180: names continue past Vg up to Ce (1e303), so money never switches to e-notation halfway */
@@ -1845,14 +1845,16 @@ function showEx(){ exTick(); const ex=nxS().ex; const tot=ex.sh.reduce((a,s,i)=>
 let WL0=null; function wl0(){ if(WL0) return WL0; WL0=[]; for(let L=1;L<=NST;L++) if(L===1||worldStart(L)) WL0.push(L); return WL0; }
 const mgLv=w=>nxS().mg[w]|0, MG_MAX=10, mgCost=(w,l)=>zs(Math.max(1e4,PRICES[Math.max(2,wl0()[w])]||1e4))*8*Math.pow(6,l);
 const MG_PERK=[[1,"world gates +10% per level"],[2,"auto-unlocks the world's droppers"],[4,"auto-upgrades dropper values"],[6,"auto-upgrades stage gates"],[8,"auto-upgrades dropper speed"]];
-function mgTick(){ const n=nxS(), ws=wl0(), U=Math.min(S.unlocked,NST); for(const w in n.mg){ const lv=n.mg[w]|0, L0=ws[w]; if(!lv||!(L0<=U)) continue; const L1=Math.min(U,(ws[+w+1]||NST+1)-1), budget=S.coins*0.15; let spent=0;
+/* v257: managers only buy while AUTO is on (and "👷 Managers" is on in AUTO also…); one shared 15% budget per tick; each buy round posts a news line */
+function mgTick(){ if(!S.auto||!autoX("mgr")) return; const n=nxS(), ws=wl0(), U=Math.min(S.unlocked,NST), B0=S.coins*0.15; let tot=0, nb=0; for(const w in n.mg){ const lv=n.mg[w]|0, L0=ws[w]; if(!lv||!(L0<=U)) continue; const L1=Math.min(U,(ws[+w+1]||NST+1)-1), budget=B0-tot; let spent=0; if(!(budget>0)) break;
     const opt=[]; for(let L=L0;L<=L1;L++) for(let d=0;d<2;d++){ const i=2*(L-1)+d; if(!sbO(i)){ if(lv>=2) opt.push(["s"+i,sbCostU(i)]); } else { if(lv>=4) opt.push(["x"+i,sbCostV(i,S.sbV[i]|0)]); if(lv>=8&&(S.sbR[i]|0)<RMAX) opt.push(["y"+i,sbCostR(i,S.sbR[i]|0)]); } }
     if(lv>=6&&!(S.chal&&S.chal.id==="noup")) for(let L=L0;L<=L1;L++){ const st=stOf(L); if(st.g<GMAX) opt.push(["g"+L,costGate(L,st.g)]); }
-    opt.sort((a,b)=>a[1]-b[1]); for(const [id,c] of opt){ if(spent+c>budget||S.coins<c) break; if(buy(id,true,"1")){ spent+=c; } } } }
+    opt.sort((a,b)=>a[1]-b[1]); for(const [id,c] of opt){ if(spent+c>budget||S.coins<c) break; if(buy(id,true,"1")){ spent+=c; nb++; } } tot+=spent; }
+  if(nb) news("👷 Managers bought "+nb+" upgrade"+(nb>1?"s":"")+" for "+money(tot)); }
 function showMgr(){ const n=nxS(), ws=wl0(), best=Math.max(S.best||1,S.unlocked); const rows=ws.map((L0,w)=>{ if(L0>best) return ""; const lv=mgLv(w), c=mgCost(w,lv), wd=WORLDS[w]||WORLDS[WORLDS.length-1];
     return `<div style="display:flex;align-items:center;gap:6px;background:#1c1d21;border-radius:10px;padding:5px 6px;margin:4px 0;text-align:left;border-left:3px solid ${wd.col}"><div style="font-size:22px">${lv?"👷":"🪑"}</div><div style="flex:1;font-size:11px"><b style="color:${wd.col}">${wd.ic} World ${w+1}</b> ${lv?`· Lv ${lv}/${MG_MAX}`:"· no manager"}<br><small style="color:#9aa0aa">${lv?"gates +"+lv*10+"%"+(MG_PERK.filter(p=>p[0]>1&&lv>=p[0]).length?" · "+MG_PERK.filter(p=>p[0]>1&&lv>=p[0]).map(p=>p[1].replace("auto-","")).join(", "):""):"stages "+L0+"+"}</small></div>
       ${lv<MG_MAX?`<button class="btn ${S.coins>=c?"":"g"}" data-mg="${w}" style="margin:0;padding:5px 8px;font-size:10.5px;width:96px">${lv?"Train":"Hire"}<br>${money(c)}</button>`:`<b style="color:#ffd400;font-size:11px">MAX</b>`}</div>`; }).join("");
-  const L=popup(`<div style="font-size:40px">👷</div><h1>Managers</h1><p style="font-size:12px">Hire a manager for a world – kept forever, also after rebirths. Lv 1: gates +10%/Lv · Lv 2: auto-unlocks the world's droppers · Lv 4: dropper values · Lv 6: stage gates · Lv 8: dropper speed. They spend at most 15% of your money every few seconds.</p><div style="max-height:50vh;overflow:auto;margin-top:6px">${rows}</div><button class="btn" id="ok" style="background:#3a3b41">Close</button>`);
+  const L=popup(`<div style="font-size:40px">👷</div><h1>Managers</h1><p style="font-size:12px">Hire a manager for a world – kept forever, also after rebirths. Lv 1: gates +10%/Lv · Lv 2: auto-unlocks the world's droppers · Lv 4: dropper values · Lv 6: stage gates · Lv 8: dropper speed. Their auto-buying (Lv 2+) only runs while 🤖 AUTO is on (switch: ☰ → AUTO also… → 👷 Managers) and spends at most 15% of your money every 3 seconds. The gate bonus always works.</p><div style="max-height:50vh;overflow:auto;margin-top:6px">${rows}</div><button class="btn" id="ok" style="background:#3a3b41">Close</button>`);
   L.querySelectorAll("[data-mg]").forEach(b=>b.onclick=()=>{ const w=+b.dataset.mg, lv=mgLv(w), c=mgCost(w,lv); if(S.coins<c||lv>=MG_MAX) return; S.coins-=c; n.mg[w]=lv+1; nxCalc(); if(S.sound) tone(720,0.06,0.04); news("👷 World "+(w+1)+" manager → Lv "+(lv+1)); save(true); showMgr(); }); }
 /* ---------- 🌠 STAR FORGE + METEOR SHOWERS ---------- */
 const SF=[{id:"val",ic:"✨",n:"Stellar values",d:l=>"values +"+5*l+"%",max:50},{id:"spd",ic:"☄️",n:"Comet drops",d:l=>"drop speed +"+3*l+"%",max:30},{id:"gate",ic:"🌌",n:"Nebula gates",d:l=>"gates +"+5*l+"%",max:40},
@@ -3251,7 +3253,7 @@ function autoGain0(id,sh){ if(id==="next") return 1; const t=id[0], k=+id.slice(
   if(t==="u") return 1; if(t==="v"){ const l=S.val[k]; return (sh.ty[k]||0.001)*(0.2+((l+1)%MS_STEP===0&&msN(k)<MS_MAX?0.5:0)); }
   if(t==="r"){ const r=S.rate[k]; return (sh.ty[k]||0.001)*(spawnTime(r)/spawnTime(r+1)-1); }
   if(t==="s"||t==="x"||t==="y") return sbGain(t,k); if(t==="f"&&FAC[k]&&FAC[k].fx) return wxGain(k,sh,1); if(t==="f") return k===0?0.15:k===1?0.05/(1+0.05*FC("hop")):0.004; if(t==="w"&&k>=6&&WSHOP[k]&&WSHOP[k].wx) return wxGain(k,sh); if(t==="g") return (sh.st[k]||0.0005)*0.25/(1+0.25*stOf(k).g); if(t==="o") return (sh.st[k]||0.0005)*0.03+0.0005; return 0.005; }
-const autoX=k=>{ const o=S.autoX||{}; return o[k]===undefined?(k==="res"||k==="kd"||k==="perk"||k==="bp"):!!o[k]; }; let autoXT=0;
+const autoX=k=>{ const o=S.autoX||{}; return o[k]===undefined?(k==="res"||k==="kd"||k==="perk"||k==="bp"||k==="mgr"):!!o[k]; }; let autoXT=0;
 /* v141 smarter AUTO: research, rift runs (when the keys are full), card dust and the Kingdom – each can be switched off in ☰ */
 /* v155: AUTO picks ⭐ Level Up perks (best of the 3 offered) and buys star upgrades with spare money (≤20 % of cash, best perk first) */
 const AUTO_PRI={value:7,rate:6,gates:5,ballCost:4,stageCost:3,tap:2,offline:1,hits:0}, perkScore=id=>P(id)-(AUTO_PRI[id]||0)*0.01;
@@ -3413,6 +3415,23 @@ $("ballCount").onclick=()=>isDesk()?bcInfo():(S.bcOpen=!S.bcOpen,$("ballCount").
     bc.style.left=left+"px"; bc.style.transform="none"; bc.style.maxWidth=maxW+"px"; const r=bc.getBoundingClientRect(), nb=$("news"); if(nb){ nb.style.left=r.left+"px"; nb.style.top=(r.bottom+4)+"px"; nb.style.maxWidth=maxW+"px"; } };
   setInterval(place,500); addEventListener("resize",place); place(); $("news").onclick=showNews; /* v202: re-place the news line as soon as the status box changes size (it could cover the news for up to 0.5 s) */ try{ if(typeof ResizeObserver!=="undefined") new ResizeObserver(()=>place()).observe(bc); }catch(e){} }
 const bcInfo=()=>popup(`<div style="font-size:36px">⚡</div><h1>Ball limit</h1><p>The board holds up to <b>${ballCap().toLocaleString("de-DE")}</b> balls – as many as your ${isDesk()?"PC":"phone"} moves smoothly (it adjusts itself). When it's full, most new balls pay their value <b>instantly</b> (⚡) and a slow trickle keeps dropping at the top, so you lose nothing.</p><p style="margin-top:8px">Tip: 🧱 shrinking obstacles in the STAGES tab makes balls flow faster, so more of them fit on the board.</p><button class="btn" id="ok">OK</button>`);
+/* v257: ☰ settings menu sorted into category tabs (last tab is remembered) */
+const MCATS=[["all","📋 All"],["snd","🔊 Sound"],["gfx","🖥️ Display"],["auto","🤖 AUTO"],["prog","📈 Progress"],["map","🧭 Map"],["save","💾 Save & info"]];
+function menuCat(t){ t=t.toLowerCase();
+  if(/^(🎵|🎼|🔔|📳)|music|tracks|sounds|vibration/.test(t)) return "snd";
+  if(/^🤖|auto also|auto profile/.test(t)) return "auto";
+  if(/twist label|power saving|fullscreen|fps limit|drop speed limit|ball limit|numbers|graphics/.test(t)) return "gfx";
+  if(/where am i|here: stage|next: stage|bookmark|jump to stage|of the day|of the week/.test(t)) return "map";
+  if(/how to play|cloud sync|save backup|what's new|^version/.test(t)) return "save";
+  return "prog"; }
+function menuCats(L){ const sh=L.querySelector(".sh"); if(!sh) return; let last="prog"; const rows=[];
+  for(const el of [...sh.children]){ if(el.tagName==="H2"||el.tagName==="P"||el.id==="rst"||el.id==="cl") continue;
+    if(el.classList.contains("srow")){ const sp=el.querySelector("span"); last=menuCat((sp?sp.textContent:el.textContent).trim()); } el.dataset.mc=last; rows.push(el); }
+  if(!rows.length) return; const bar=document.createElement("div"); bar.className="mcBar"; bar.style.cssText="display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 4px;position:sticky;top:-1px;z-index:2;background:inherit;padding:4px 0";
+  const have=new Set(rows.map(r=>r.dataset.mc)); bar.innerHTML=MCATS.filter(([k])=>k==="all"||have.has(k)).map(([k,n])=>`<button class="tg" data-mcat="${k}" style="margin:0">${n}</button>`).join("");
+  const p=sh.querySelector("p"); (p||sh.querySelector("h2")).after(bar);
+  const pick=k=>{ if(k!=="all"&&!have.has(k)) k="all"; S.menuCat=k; rows.forEach(r=>{ r.style.display=(k==="all"||r.dataset.mc===k)?"":"none"; }); bar.querySelectorAll("[data-mcat]").forEach(b=>b.classList.toggle("on",b.dataset.mcat===k)); };
+  bar.querySelectorAll("[data-mcat]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); pick(b.dataset.mcat); }); pick(S.menuCat||"snd"); }
 function openMenu(){ const L=$("layer");
   L.innerHTML=`<div class="menu"><div class="sh"><h2>Zen Drop</h2><p style="color:#9aa0aa;font-size:12px;margin-top:4px">${NST} stages stacked on top of each other. Balls fall through every stage you own – scroll the board to see them all. Unlock the next stage with money.</p>
     <div class="srow"><span>🎵 Music${S.music&&MUSIC.track?`<br><small style="color:#9aa0aa;font-size:11px">now: ${MUSIC.track}</small>`:""}</span><button class="tg ${S.music?"on":""}" id="tm">${S.music?"On":"Off"}</button></div>
@@ -3431,7 +3450,7 @@ function openMenu(){ const L=$("layer");
     <div class="srow"><span>🏗️ Stage builder<br><small style="color:#9aa0aa;font-size:11px">build your own stage from your machines</small></span><button class="tg on" id="bld">Open</button></div>
     <div class="srow"><span>⚡ Ball limit<br><small style="color:#9aa0aa;font-size:11px">${S.capMode>0?"fixed – may stutter on slow phones":"Auto: adjusts to your "+(isDesk()?"PC":"phone")+" · now "+ballCap().toLocaleString("de-DE")}</small></span><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${[[0,"Auto"],[1500,"1.5k"],[3000,"3k"],[5000,"5k"]].map(([k,n])=>`<button class="tg ${(S.capMode||0)===k?"on":""}" data-cm="${k}">${n}</button>`).join("")}</span></div>
     <div class="srow"><span>🔢 Numbers<br><small style="color:#9aa0aa;font-size:11px">${fmt(1234567890123)}</small></span><span style="display:flex;gap:4px">${[["short","1.2T"],["sci","1.2e12"]].map(([k,n])=>`<button class="tg ${S.nf===k?"on":""}" data-nf="${k}">${n}</button>`).join("")}</span></div>
-    <div class="srow"><span>🤖 AUTO also…<br><small style="color:#9aa0aa;font-size:11px">extra jobs while AUTO is on</small></span><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${[["res","🔬 Research"],["perk","⭐ Perks"],["rift","🌀 Rifts"],["dust","✨ Dust cards"],["kd","🏰 Kingdom"],["bur","⚡ Burst"],["rel","🗿 Relics"],["dice","🎲 Dice"]].map(([k,n])=>`<button class="tg ${autoX(k)?"on":""}" data-ax="${k}">${n}</button>`).join("")}</span></div>
+    <div class="srow"><span>🤖 AUTO also…<br><small style="color:#9aa0aa;font-size:11px">extra jobs while AUTO is on</small></span><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${[["res","🔬 Research"],["perk","⭐ Perks"],["rift","🌀 Rifts"],["dust","✨ Dust cards"],["kd","🏰 Kingdom"],["bur","⚡ Burst"],["rel","🗿 Relics"],["dice","🎲 Dice"],["mgr","👷 Managers"]].map(([k,n])=>`<button class="tg ${autoX(k)?"on":""}" data-ax="${k}">${n}</button>`).join("")}</span></div>
     <div class="srow"><span>🤖 AUTO profile<br><small style="color:#9aa0aa;font-size:11px">what AUTO prefers to buy</small></span><span style="display:flex;gap:4px">${[["stage","Stages"],["bal","Balanced"],["ball","Balls"]].map(([k,n])=>`<button class="tg ${S.autoP===k?"on":""}" data-ap="${k}">${n}</button>`).join("")}</span></div>
     <div class="srow"><span>🌟 Ascension &amp; skill tree<br><small style="color:#9aa0aa;font-size:11px">${(S.pm||1)>=ASC_MIN?"ready: +⭐"+ascGain():"needs ♻️×"+ASC_MIN} · ⭐ ${S.stars||0} to spend</small></span><button class="tg ${(S.pm||1)>=ASC_MIN||S.stars?"on":""}" id="ascB">Open</button></div>
     <div class="srow"><span>🌙 Offline earnings<br><small style="color:#9aa0aa;font-size:11px">${OFFS.some(x=>(S.best||1)<x)?"+1h at stage "+OFFS.find(x=>(S.best||1)<x):"maximum reached"}</small></span><b>up to ${offCap()}h</b></div>
@@ -3447,7 +3466,7 @@ function openMenu(){ const L=$("layer");
     <div class="srow"><span>Version</span><span style="color:#888">app ${NATIVE&&NATIVE.apkVersion?NATIVE.apkVersion():"web"} · v${verLabel(ZEN_WEB_VERSION)} · <button class="tg" id="upd">Check updates</button></span></div><div id="updMsg" style="font-size:12px;color:#9fe3ff;text-align:right;min-height:0;padding:0 4px"></div>
     ${apkUpdate&&NATIVE&&NATIVE.installApk?`<button class="btn" id="inst">📦 Install app update</button>`:""}
     <button class="btn g" id="rst">Start over</button><button class="btn" id="cl">Close</button></div></div>`;
-  const q=s=>L.querySelector(s);
+  const q=s=>L.querySelector(s); menuCats(L);
   q("#cl").onclick=()=>{ L.innerHTML=""; }; q("#wnB").onclick=()=>showWhatsNew(); q("#cdxB").onclick=()=>showCodex();
   q("#bmAdd").onclick=()=>{ const st=Math.max(1,Math.min(S.unlocked,stageAt(cam+viewH/2))); S.bm=(S.bm||[]).filter(x=>x!==st); S.bm.unshift(st); S.bm=S.bm.slice(0,5); save(true); floatText("🔖 Stage "+st+" bookmarked",innerWidth/2-90,140); L.innerHTML=""; };
   L.querySelectorAll("[data-bm]").forEach(b_=>b_.onclick=()=>{ L.innerHTML=""; setFollow(false); goTo(+b_.dataset.bm); });
