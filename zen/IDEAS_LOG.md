@@ -871,3 +871,11 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v260
 ## v260 (8.0)
 - ⚔️ Stage trials: every 8 min (first after 2 min) a stage with ≥0.3 gate passes/s gets a 90 s trial: pass rate×90×1.3+5 balls through its first gate. Win: nxPay(30) cash + that stage's gates ×2 for 10 min (gateBoost). Status box line shows progress/timer. Counters S.trW/S.trF/S.trS (streak).
+
+## v261
+## v261 (8.1)
+- 🧬 Breeding lab breeds stage droppers (value Lv 25+); hybrid balls drop from the higher parent's stage, worth both parents' drops × trait. Old colour hybrids keep dropping.
+- 🌳 Family tree: your droppers by world (Lv, speed, value per ball, hybrids). 📖 Collection: per world bought/seen/shiny + ball pictures.
+- ⛓️ Heavy stages counted colour value levels (stuck at 1 since v174 → machines crawled forever); now best dropper value level.
+- New machines: 🌸 Flower Field, 🎳 Pin Triangle, 🎠 Carousel (drop test comparable to v260).
+- New mechanics: 🎯 Bullseye, 🔁 Echo, 🌱 Fresh. Stage title pill: trial progress, trial win ×2, rush hour countdown, echo counter.
