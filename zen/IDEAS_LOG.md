@@ -879,3 +879,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 - ⛓️ Heavy stages counted colour value levels (stuck at 1 since v174 → machines crawled forever); now best dropper value level.
 - New machines: 🌸 Flower Field, 🎳 Pin Triangle, 🎠 Carousel (drop test comparable to v260).
 - New mechanics: 🎯 Bullseye, 🔁 Echo, 🌱 Fresh. Stage title pill: trial progress, trial win ×2, rush hour countdown, echo counter.
+
+## v262
+## v262 (8.2)
+- Workshop+ ⚔️ Trial & mechanic gear (×5/level rule, timers): Trial training (−4% balls needed/Lv, max 5), Trophy shelf (+2 min win boost/Lv), Four-leaf clover (+1% ×7 chance/Lv), Overtime (+1 s Rush Hour/Lv), Resonance (Echo every 5th/4th). AUTO values them low (0.002).

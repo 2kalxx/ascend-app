@@ -163,7 +163,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 261; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 262; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 /* v180: names continue past Vg up to Ce (1e303), so money never switches to e-notation halfway */
@@ -354,11 +354,11 @@ const gateBoost=L=>gbLoc(L)*gbGlob()*(S.trB&&S.trB.L===L&&Date.now()<S.trB.end?2
 /* v260 ⚔️ Stage trials: every 8 min one of your busy stages gets a 90 s challenge – pass enough balls through its gates (Burst, buying its droppers and speed help). Win: cash + that stage's gates ×2 for 10 min */
 const TR_EVERY=480000, TR_LEN=90000, TR_WIN=600000; const trPass=new Float64Array(1002), trPrev=new Float64Array(1002); let trRate=new Float64Array(1002), trK=0;
 function trTick(){ const now=Date.now(); trK++; if(trK%30===0){ for(let L=1;L<=Math.min(NST,S.unlocked);L++){ trRate[L]=(trPass[L]-trPrev[L])/30; trPrev[L]=trPass[L]; } }
-  const t=S.tr; if(t&&t.L){ if(t.got>=t.need){ S.tr=null; S.trW=(S.trW||0)+1; S.trS=(S.trS||0)+1; S.trB={L:t.L,end:now+TR_WIN}; const v=nxPay(30); news("✅ Trial won! Stage "+t.L+": +"+money(v)+" · its gates ×2 for 10 min"); if(S.sound) [523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,0.08,0.05),i*90)); try{ for(let i=0;i<30;i++) confetti.push({x:W*Math.random(),y:viewH*0.3,vx:(Math.random()-.5)*300,vy:-150-Math.random()*200,c:["#ffd400","#6be38f","#5ab4ff","#ff7a63"][i%4],t:1.6,a:Math.random()*6}); }catch(e){} save(true); }
+  const t=S.tr; if(t&&t.L){ if(t.got>=t.need){ S.tr=null; S.trW=(S.trW||0)+1; S.trS=(S.trS||0)+1; S.trB={L:t.L,end:now+TR_WIN+120000*WST("win")}; const v=nxPay(30); news("✅ Trial won! Stage "+t.L+": +"+money(v)+" · its gates ×2 for 10 min"); if(S.sound) [523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,0.08,0.05),i*90)); try{ for(let i=0;i<30;i++) confetti.push({x:W*Math.random(),y:viewH*0.3,vx:(Math.random()-.5)*300,vy:-150-Math.random()*200,c:["#ffd400","#6be38f","#5ab4ff","#ff7a63"][i%4],t:1.6,a:Math.random()*6}); }catch(e){} save(true); }
     else if(now>t.end){ S.tr=null; S.trS=0; S.trF=(S.trF||0)+1; news("❌ Trial on stage "+t.L+" failed – "+Math.floor(t.got)+"/"+t.need+" balls. Next one in 8 min"); } return; }
   if(document.hidden||S.unlocked<3||trK<35) return; if(!(S.trN>0)) S.trN=now+120000; if(now<S.trN) return; S.trN=now+TR_EVERY;
   const ok=[]; for(let L=1;L<=Math.min(NST,S.unlocked);L++) if(trRate[L]>=0.3) ok.push(L); if(!ok.length) return; const L=ok[Math.floor(Math.random()*ok.length)];
-  const need=Math.ceil(trRate[L]*TR_LEN/1000*1.3)+5; S.tr={L,need,got:0,end:now+TR_LEN}; news("⚔️ Trial! Stage "+L+": pass "+need+" balls through its gates in 90 s"); if(S.sound) tone(392,0.12,0.06); }
+  const need=Math.ceil(trRate[L]*TR_LEN/1000*1.3*(1-0.04*WST("need")))+5; S.tr={L,need,got:0,end:now+TR_LEN}; news("⚔️ Trial! Stage "+L+": pass "+need+" balls through its gates in 90 s"); if(S.sound) tone(392,0.12,0.06); }
 setInterval(()=>{ try{ trTick(); }catch(e){} },1000);
 const trialLine=()=>{ const t=S.tr, now=Date.now(); if(t&&t.L) return "⚔️ Trial · stage "+t.L+" · "+Math.floor(t.got)+"/"+t.need+" · "+Math.max(0,Math.ceil((t.end-now)/1000))+"s"; if(S.trB&&now<S.trB.end) return "🏅 Stage "+S.trB.L+" gates ×2 · "+Math.ceil((S.trB.end-now)/60000)+"m"; return ""; }; /* v122 rift, v123 Christmas tree */
 const shrinkOf=L=>(1-0.04*stOf(L).o)*Math.max(0.75,Math.pow(0.97,Math.min(P("hits"),10))); /* v209: obstacles never shrink below 75% */
@@ -687,7 +687,7 @@ const ALLM=["harp","bell","mills","snowman","lantern","pinwheel","bowling","hone
 const sigOf=L=>isContra(L)?"contra":L>TOWER2?ALLM[((L-301)*5+Math.floor((L-301)/ALLM.length)*3)%ALLM.length]:L>TOWER2&&L%10===0?"harp":L>TOWER2&&L%10===3?"bell":L>TOWER2&&L%10===9?"mills":L>TOWER2&&L%10===6?"snowman":L>TOWER2&&L%10===4?"lantern":L>TOWER2&&L%10===1?"pinwheel":L>TOWER2&&L%10===2?"bowling":L>TOWER2&&L%10===7?"honey":L>TOWER2&&L%10===8?"geyser":L>TOWER2&&L%10===5?"candycane":L>NOLD&&[1,4,7].includes(L%10)?NEW8[(Math.floor((L-151)/10)*3+[1,4,7].indexOf(L%10))%NEW8.length]:L>10&&L%10===0?NEW3[(L/10-2)%3]:L>10&&L%10===5?"ferris":L>10&&(L%10===2||L%10===8)?NEWM[(Math.floor((L-11)/10)*2+(L%10===8?1:0))%NEWM.length]:MODLIST[(L-11)%MODLIST.length], roundOf=L=>Math.floor((L-11)/MODLIST.length);
 /* v155 🛠️ Workshop+ : 250 extra workshop upgrades, every one with its own target – 30 ball colours, 20 world gate forges, 20 boss siege kits,
    20 dropper nozzle sets, 20 turbo feeders, 7 cash types, 19 stage mechanics, 50 machines, 64 stage crews. 10 levels each, reset by rebirth like the workshop. */
-const WX_KINDS=[["col","🎨 Colour lacquers"],["wg","🚪 World gate forges"],["boss","⚔️ Siege kits"],["sbv","🏗️ Dropper nozzles"],["sbr","💨 Turbo feeders"],["cat","💵 Cash tuning"],["mech","🧪 Mechanic tuning"],["mod","⚙️ Machine tuning"],["band","🧱 Stage crews"]];
+const WX_KINDS=[["tri","⚔️ Trial & mechanic gear"],["col","🎨 Colour lacquers"],["wg","🚪 World gate forges"],["boss","⚔️ Siege kits"],["sbv","🏗️ Dropper nozzles"],["sbr","💨 Turbo feeders"],["cat","💵 Cash tuning"],["mech","🧪 Mechanic tuning"],["mod","⚙️ Machine tuning"],["band","🧱 Stage crews"]];
 const WX_ICONS=["⚙️","🔧","🔩","🛠️","🧰","🪛","🪚","⛓️","🧲","🔗"];
 (function(){ const add=(kind,t,ic,name,per,cm,txt)=>WSHOP.push({id:"x"+(WSHOP.length-6),ic,name,max:10,cm,wx:{kind,t,per},d:l=>txt.replace("#",Math.round(per*100*l))});
   TYPES.forEach((ty,k)=>add("col",k,"🎨",ty.name+" lacquer",0.06,1,ty.name+" balls are worth +#%"));
@@ -701,6 +701,9 @@ const WX_ICONS=["⚙️","🔧","🔩","🛠️","🧰","🪛","🪚","⛓️","
   for(let b=0;b<64;b++){ const a=b*16+1, z=Math.min(NST,b*16+16); add("band",[a,z],"🧱","Stage "+a+"–"+z+" crew",0.05,0.8,"Stages "+a+"–"+z+" pay +#%"); }
   /* v223: one Workshop+ tune-up per twist (appended – ids of older upgrades stay the same) */
   Object.keys(TWIST).forEach(k=>add("tw",k,TWIST[k][0],TWIST[k][1]+" twist tune-up",0.06,1.5,TWIST[k][1]+" twist stages pay +#%")); })();
+/* v262: ⚔️ trial & mechanic gear (Workshop+, appended – older ids unchanged) */
+const WXT={}; [["need","⚔️","Trial training",5,"Stage trials need "+"#"+"% fewer balls",4],["win","🏅","Trophy shelf",5,"Trial wins boost the stage +# min longer",2],["clover","🍀","Four-leaf clover",5,"🍀 Clover stages: ×7 chance +#%",1],["rush","🏃","Overtime",4,"🏃 Rush Hour lasts +# s longer",1],["echo","🔁","Resonance",2,"🔁 Echo: every 6th pass → every (6−#)th",1]].forEach(([t,ic,name,max,txt,per])=>{ WXT[t]="x"+(WSHOP.length-6); WSHOP.push({id:WXT[t],ic,name,max,cm:2,wx:{kind:"tri",t,per:0},d:l=>txt.replace("#",per*l)}); });
+const WST=t=>WS(WXT[t])|0;
 /* v158 🏭 Factory+: 100 more endless factory upgrades. Each level +10% (linear since v160); cost ×5 per level and +10% for every Factory+ level owned */
 (function(){ const fm=(per,l)=>{ const m=1+per*l; /* v160: linear – the compounding version overflowed income to ∞ */ return m<100?"×"+m.toFixed(2):"×"+fmt(m); };
   const add=(kind,t,ic,name,per,c,txt)=>FAC.push({id:"fx"+(FAC.length-4),ic,name,max:1e6,c,fx:{kind,t,per},d:l=>txt.replace("#",fm(per,l))});
@@ -721,9 +724,9 @@ function wxCalc(){ if(typeof S==="undefined"||!S) return; { let n=0; for(let i=6
   { let n=0; for(let i=4;i<FAC.length;i++){ const u=FAC[i], l=FC(u.id)|0; n+=l; if(!l||!u.fx) continue; const e=u.fx, f=1+e.per*l;
       if(e.kind==="col") WXC[e.t]*=f; else if(e.kind==="cat") WXP[e.t]=(WXP[e.t]||1)*f; else for(const L of wxStages(e)) WXS[L]*=f; } FXN=n; }
   for(let i=6;i<WSHOP.length;i++){ const u=WSHOP[i], l=WS(u.id); if(!l) continue; const e=u.wx, f=1+e.per*l;
-    if(e.kind==="col") WXC[e.t]*=f; else if(e.kind==="boss") WXB[e.t]*=f; else if(e.kind==="sbv") WXV[e.t]*=f; else if(e.kind==="sbr") WXR[e.t]*=f; else if(e.kind==="cat") WXP[e.t]=(WXP[e.t]||1)*f;
+    if(e.kind==="tri") continue; if(e.kind==="col") WXC[e.t]*=f; else if(e.kind==="boss") WXB[e.t]*=f; else if(e.kind==="sbv") WXV[e.t]*=f; else if(e.kind==="sbr") WXR[e.t]*=f; else if(e.kind==="cat") WXP[e.t]=(WXP[e.t]||1)*f;
     else for(const L of wxStages(e)) WXS[L]*=f; } }
-function wxGain(i,sh,fx){ const u=fx?FAC[i]:WSHOP[i], e=fx?u.fx:u.wx, l=fx?FC(u.id):WS(u.id), g=e.per/(1+e.per*l); let s=0;
+function wxGain(i,sh,fx){ const u=fx?FAC[i]:WSHOP[i], e=fx?u.fx:u.wx, l=fx?FC(u.id):WS(u.id); if(e.kind==="tri") return 0.002; const g=e.per/(1+e.per*l); let s=0;
   if(e.kind==="col") s=sh.ty[e.t]||0;
   else if(e.kind==="cat"){ let tot=0; for(const k in IB) if(k!=="bonus") tot+=IB[k]; s=tot>0?(IB[e.t]||0)/tot:0; }
   else if(e.kind==="boss") s=isBoss(S.unlocked)&&!bossDone(S.unlocked)&&worldOf(S.unlocked)===e.t?0.4:0;
@@ -736,14 +739,14 @@ const EARLY_MECH=[null,"gold","belt","wind","flip","boost"], EARLY_NAME=[null,"T
 const nmIdx=L=>Math.floor((L-11)/10)*2+(L%10===8?1:0), isNewM=L=>L>10&&(L%10===2||L%10===8);
 /* v259+: extra pay mechanics on about 1 in 6 stages above 150 (they only change what gates pay, never the layout) */
 const MECHS3=["clover","rush","tide","center","echo","fresh"]; const isM3=L=>L>NOLD&&(L*7)%17<3; const mechOf=L=>isM3(L)?MECHS3[Math.floor(L/17)%MECHS3.length]:mechOf0(L);
-const mx3=(s,b,L,q,sec,sim)=>{ const m=s.mech; if(m==="clover"){ if(Math.random()<0.07){ if(!sim&&b.y>cam&&b.y<cam+viewH&&Math.random()<0.3) pops.push({x:b.x,y:q.y-22,t:1,txt:"🍀×7"}); return 7; } return 1; }
+const mx3=(s,b,L,q,sec,sim)=>{ const m=s.mech; if(m==="clover"){ if(Math.random()<0.07+0.01*WST("clover")){ if(!sim&&b.y>cam&&b.y<cam+viewH&&Math.random()<0.3) pops.push({x:b.x,y:q.y-22,t:1,txt:"🍀×7"}); return 7; } return 1; }
   if(m==="rush") return rushOn(L)?4:1; if(m==="tide") return 1+0.6*Math.sin(gt*Math.PI/10+L);
-  if(m==="center") return sec===1?2.5:0.6; if(m==="echo"){ echoN[L]++; if(echoN[L]%6===0){ if(!sim&&b.y>cam&&b.y<cam+viewH) pops.push({x:b.x,y:q.y-22,t:1,txt:"🔁×4"}); return 4; } return 1; } if(m==="fresh") return q===s.gates[0]?2:1; return 1; };
-const rushOn=L=>((gt+L*3.7)%30)<6;
+  if(m==="center") return sec===1?2.5:0.6; if(m==="echo"){ echoN[L]++; if(echoN[L]%(6-WST("echo"))===0){ if(!sim&&b.y>cam&&b.y<cam+viewH) pops.push({x:b.x,y:q.y-22,t:1,txt:"🔁×4"}); return 4; } return 1; } if(m==="fresh") return q===s.gates[0]?2:1; return 1; };
+const rushOn=L=>((gt+L*3.7)%30)<6+WST("rush");
 /* v262: live status pill on a stage's title line – trial progress, trial reward, rush hour, echo counter */
 const stPill=(L,s)=>{ const t=S.tr; if(t&&t.L===L) return ["⚔️ TRIAL "+Math.floor(t.got)+"/"+t.need+" · "+Math.max(0,Math.ceil((t.end-Date.now())/1000))+"s","#c2307a",1];
-  if(S.trB&&S.trB.L===L&&Date.now()<S.trB.end) return ["🏅 TRIAL WON ×2","#2f8a4a",0]; if(s.mech==="rush"&&rushOn(L)) return ["🏃 RUSH ×4 · "+Math.ceil(6-((gt+L*3.7)%30))+"s","#d9481a",1];
-  if(s.mech==="echo") return ["🔁 "+((echoN[L]|0)%6)+"/6","#3a6ad9",0]; return null; };
+  if(S.trB&&S.trB.L===L&&Date.now()<S.trB.end) return ["🏅 TRIAL WON ×2","#2f8a4a",0]; if(s.mech==="rush"&&rushOn(L)) return ["🏃 RUSH ×4 · "+Math.ceil(6+WST("rush")-((gt+L*3.7)%30))+"s","#d9481a",1];
+  if(s.mech==="echo") return ["🔁 "+((echoN[L]|0)%(6-WST("echo")))+"/"+(6-WST("echo")),"#3a6ad9",0]; return null; };
 const echoN=new Float64Array(1002);
 const mechOf0=L=>L>NOLD?MECHS2[((L-151)*3+Math.floor((L-151)/19))%MECHS2.length]:L<=5?EARLY_MECH[L]:isNewM(L)?MECHS[(nmIdx(L)%8+3*Math.floor(nmIdx(L)/8))%MECHS.length]:L>10&&L%10===5?MECHS[((L-15)/10)%MECHS.length]:L>10?MECHS[(roundOf(L)+(L-11)%MODLIST.length)%MECHS.length]:null;
 const stageName=L=>S&&S.cust&&S.cust.L===L&&L>10?"🏗️ My Stage":L<=5?MECH[mechOf(L)][1]+" "+EARLY_NAME[L]:L>10?MECH[mechOf(L)][1]+" "+MODNAME[sigOf(L)]:themeOf(L).name+(variantOf(L)?" "+ROMAN[variantOf(L)]:"");
