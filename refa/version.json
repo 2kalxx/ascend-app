@@ -1,7 +1,7 @@
 {
-  "web": 6,
+  "web": 7,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/ReFaTrainer.apk",
-  "notes": "17 neue Fragen für Themen mit nur 2 Fragen (Anderkonto, Telefonnotiz, Vorstellungsgespräch, Marktformen, Erbquote, Vermögensauskunft, Terminsvertreter u. a.) – 505 Fragen; Themen-Kürzel überlappen nicht mehr; Rechtsstand geprüft"
+  "notes": "14 neue Fragen: Zustellung (§§ 172, 180, 181, 182, 189 ZPO), Arrest & einstweilige Verfügung, Insolvenz (§§ 18, 88 InsO), Beratungshilfe & PKH – 519 Fragen; Rechtsstand geprüft"
 }
