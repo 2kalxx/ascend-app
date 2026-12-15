@@ -1,7 +1,7 @@
 {
-  "web": 271,
+  "web": 272,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v271: v9.1: Ball discount perk → Dropper discount"
+  "notes": "v272: v9.2: boss button shows 'sizing up' while HP is measured"
 }

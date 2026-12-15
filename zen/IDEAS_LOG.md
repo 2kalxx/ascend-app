@@ -927,3 +927,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v271
 ## v271 (9.1)
 - ⭐ perk 🏷️ Ball discount (only cut old colour-ball prices) is now Dropper discount: dropper upgrades −6% per level (max 20 → ×0.29).
+
+## v272
+## v272 (9.2)
+- Boss button: '⚔️ … sizing up your army… Ns' during the 15 s HP measurement, then % HP and ⏱ time left (test: 94% · 3m 55s).
