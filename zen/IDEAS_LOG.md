@@ -780,3 +780,11 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 - Classic machines (Tumble Drum, Ferris Wheel, Paddles, Seesaw, Tipping Cup, Windmills, Offset Funnels, Ball Cross) join the rotation on 846 stages once all 3 new machines are placed; filler dots only for drops over 280 px.
 - Mechanics no longer push nearly-still balls (pinning on slopes); Offset Funnels steeper; Flippers dropped (trapped balls).
 - Tests: 3000/3000 placed, 0 stuck after re-test, income avg log 11.41 vs 11.41 (6.3), fps 59.8.
+
+## v245
+## v6.5 (v245)
+- Undid the 6.x machine/mechanic overhaul: stages are built from the classic 5.0 machines and mechanics again.
+- Every other extra machine slot on a stage is one of the new 6.x machines (23 types, incl. Giant/Extreme Spinners, Large Fan, Container Cup).
+- Save migration: twist research keys mapped back, 6.x editor stages reset.
+- Container cups release after 40 s even when balls bounce inside (jelly).
+- Gates pay ×3.5 so income matches 6.4 (measured: log rate 11.0 vs 11.0), fps 60.
