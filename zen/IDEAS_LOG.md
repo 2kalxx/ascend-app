@@ -810,3 +810,8 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 - 🎲 Dice board updates in place while the die rolls and moves (before: the whole popup was rebuilt every step, so it blinked). Roll buttons keep the board open.
 - New buttons 🎲 ×5 and 🎲 All: throw several dice at once; results are summed up (cash rolls counted, max 7 lines + 'N more').
 - Tests: 0 popup rebuilds during a roll, ×5 and All; health check clean.
+
+## v250
+## v7.0 (v250) – 5-hour run
+- New switch ☰ → AUTO also… → 🎲 Dice (off by default): when you reach 15 dice, AUTO throws them all at once, no popup; the result goes to the news line.
+- Tests: throws at 15, not at 14, nothing when off; health check clean; AUTO run finite.

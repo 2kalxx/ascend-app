@@ -1,7 +1,7 @@
 {
-  "web": 249,
+  "web": 250,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v249: v6.9: dice board no longer blinks, new Roll ×5 and Roll All"
+  "notes": "v250: v7.0: AUTO can throw your dice when they hit the 15 cap"
 }
