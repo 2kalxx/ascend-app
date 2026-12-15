@@ -907,3 +907,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v267
 ## v267 (8.7)
 - 🌠 Comets: from stage 5, every 4–8 min a random unlocked stage gets gates ×5 for 45 s. Shown in the status box, stage pill and news.
+
+## v268
+## v268 (8.8)
+- Workshop+ gear: 🌠 Comet catcher (comets +5 s/lv, max 6), ☄️ Comet magnet (comets 8% more often/lv, max 5), 💎 Gem polish (Gem ×25 chance +0.2%/lv, max 5). Timed, ×5 per level like all Workshop+.
