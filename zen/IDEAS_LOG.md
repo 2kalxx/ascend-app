@@ -798,3 +798,9 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v6.7 (v247)
 - Container Cups (40 s safety tip) now show the seconds left next to their fill count, e.g. 🫙 37/100 · 23s.
 - Visual only; health check clean, layout 6/6.
+
+## v248
+## v6.8 (v248) – daily run
+- 🩺 Health check: layout 6/6, no page errors (fresh/old/app saves, rebirth/ascend/transcend/reload), 129 sampled stages 0 stuck, 3-min AUTO finite and same pace as 6.4, pc copy + version.json match. Nothing to fix.
+- 📋 Stage info card now lists the new 6.x machines on that stage (🆕 New machines: …); 592 stages have at least one.
+- Layouts unchanged (identical build counts to 6.7).

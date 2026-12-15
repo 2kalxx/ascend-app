@@ -1,7 +1,7 @@
 {
-  "web": 247,
+  "web": 248,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v247: v6.7: Container Cups show a countdown until they tip anyway"
+  "notes": "v248: v6.8: stage info lists the new machines on each stage"
 }

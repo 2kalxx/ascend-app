@@ -163,7 +163,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 247; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 248; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 /* v180: names continue past Vg up to Ce (1e303), so money never switches to e-notation halfway */
@@ -970,7 +970,7 @@ function buildStage(L){
   const SHAPES=[(x,y)=>C_(x,y,16),(x,y)=>tri(x,y,20),(x,y)=>diamond(x,y,24,24),(x,y)=>hexa(x,y,22),(x,y)=>star(x,y,24,17,7,0),(x,y)=>C_(x,y,13,{bump:1}),(x,y)=>diamond(x,y,34,14)];
   const cust=S.cust&&S.cust.L===L&&S.cust.rows&&S.cust.rows.length&&L>NEWL?S.cust:null; if(cust) b.name="🏗️ My Stage";
   if(L>NEWL){ const sig=sigOf(L), q=rng(L*104729+7), shape=SHAPES[Math.floor(q()*SHAPES.length)], main=MODS[sig](q), pool=MODLIST.filter(m=>m!==sig&&!FUNNELS.includes(m));
-    const extras=[0,1,2].map(()=>pool[Math.floor(q()*pool.length)]), qn=rng(L*7919+13), NB=NEWB.filter((_,i)=>i!==4&&i!==24), nb0=Math.floor(qn()*NB.length); let ec=0; /* Spring Fork trampolines and Jet Columns boosts kept balls bouncing on classic stages */
+    const extras=[0,1,2].map(()=>pool[Math.floor(q()*pool.length)]), qn=rng(L*7919+13), NB=NEWB.filter((_,i)=>i!==4&&i!==24), NBI=NEWB.map((_,i)=>i).filter(i=>i!==4&&i!==24), nb0=Math.floor(qn()*NB.length); let ec=0, nbk=-1; /* Spring Fork trampolines and Jet Columns boosts kept balls bouncing on classic stages */
     for(const [y0,y1] of zones){ let y=y0+10, n=0;
       const CON={zig:[90,(y,j)=>{ if(j%2) S_(W,y+10,120,y+70,14); else S_(0,y+10,W-120,y+70,14); }],
         funnel:[110,(y,j)=>{ const c=j%2?125:235; S_(0,y+5,c-42,y+75,14); S_(W,y+5,c+42,y+75,14); }],
@@ -979,7 +979,7 @@ function buildStage(L){
         steps:[125,(y,j)=>{ for(let t=0;t<3;t++){ const x0=40+t*100; if(j%2) S_(W-x0,y+10+t*38,W-x0-80,y+28+t*38,12); else S_(x0,y+10+t*38,x0+80,y+28+t*38,12); } }],
         spinfun:[150,(y,j)=>{ const c=j%2?130:230; S_(0,y+5,c-45,y+70,14); S_(W,y+5,c+45,y+70,14); BAR(c,y+112,27,(j%2?1:-1)*2.4); /* v154: 27 (was 32) – no longer clips the next machine's first bar */ }]};
       const con=CON[cust&&CON[cust.conn]?cust.conn:b.sty.conn];
-      while(true){ const isMain=n%2===0, m=cust?MODS[MODS[cust.rows[n%cust.rows.length]]?cust.rows[n%cust.rows.length]:sig](q):isMain?main:((ec++)%2===1?NB[(nb0+(ec>>1)*7)%NB.length](qn):MODS[extras[(ec>>1)%3]](q)); if(y+m.h>y1) { if(!cust&&!isMain&&y+main.h<=y1){ main.f(y); y+=main.h; } break; } m.f(y); y+=m.h; n++;
+      while(true){ nbk=-1; const isMain=n%2===0, m=cust?MODS[MODS[cust.rows[n%cust.rows.length]]?cust.rows[n%cust.rows.length]:sig](q):isMain?main:((ec++)%2===1?NB[(nbk=(nb0+(ec>>1)*7)%NB.length)](qn):MODS[extras[(ec>>1)%3]](q)); if(y+m.h>y1) { if(!cust&&!isMain&&y+main.h<=y1){ main.f(y); y+=main.h; } break; } m.f(y); y+=m.h; n++; if(nbk>=0){ const nm=NBN[NBI[nbk]]; b.nwm=b.nwm||[]; if(!b.nwm.includes(nm)) b.nwm.push(nm); } /* v248: remember which new machines this stage got */
         if(con[0]&&y+con[0]+60<=y1){ con[1](y,n); y+=con[0]; }
         if(y+70<=y1&&n%2===1) q(); /* keeps the random sequence (machine sizes) as before */
         if(y+76<=y1&&n%2===1&&b.sty.conn!=="steps"&&b.sty.conn!=="spinfun"){ /* v69: moving fillers instead of static shapes, placed beside the stream so they never plug a gap */
@@ -1661,7 +1661,7 @@ setTimeout(()=>{ const e=$("coinT"); if(!e) return; e.style.cursor="pointer"; e.
 function showStageInfo(L){ const st=stOf(L), m=mechOf(L), pb=S.stPB&&S.stPB[L]; let e=0, tot=0; for(const a of stBk){ e+=a[L]||0; for(let j=1;j<=S.unlocked;j++) tot+=a[j]||0; }
   const i0=2*(L-1), d=[i0,i0+1].map(i=>sbO(i)?`${sbSideN(i)} Lv ${S.sbV[i]|0} · ${money(skR[i]>0?skR[i]:sbInc(i))}/s`:`${sbSideN(i)} 🔒`).join("<br>");
   const row=(a,b)=>`<div class="sbar"><span class="n">${a}</span><b>${b}</b></div>`;
-  popup(`<div style="font-size:30px">${WORLDS[worldOf(L)].ic}</div><h1>Stage ${L} · ${stageName(L)}</h1>${m?`<p style="font-size:12px">${MECH[m][0]} <b>${MECH[m][1]}</b> – ${MECH[m][2]}</p>`:""}${L>10&&MDESC[sigOf(L)]?`<p style="font-size:12px">⚙️ <b>${MODNAME[sigOf(L)]}</b> – ${MDESC[sigOf(L)]}</p>`:""}${twistOf(L)?`<p style="font-size:12px">${TWIST[twistOf(L)][0]} Twist: <b>${TWIST[twistOf(L)][1]}</b> – ${TWIST[twistOf(L)][2]}</p>`:""}
+  popup(`<div style="font-size:30px">${WORLDS[worldOf(L)].ic}</div><h1>Stage ${L} · ${stageName(L)}</h1>${m?`<p style="font-size:12px">${MECH[m][0]} <b>${MECH[m][1]}</b> – ${MECH[m][2]}</p>`:""}${L>10&&MDESC[sigOf(L)]?`<p style="font-size:12px">⚙️ <b>${MODNAME[sigOf(L)]}</b> – ${MDESC[sigOf(L)]}</p>`:""}${(()=>{ const nw=(getStage(L)||{}).nwm; return nw&&nw.length?`<p style="font-size:12px">🆕 New machines: <b>${nw.join(", ")}</b></p>`:""; })()}${twistOf(L)?`<p style="font-size:12px">${TWIST[twistOf(L)][0]} Twist: <b>${TWIST[twistOf(L)][1]}</b> – ${TWIST[twistOf(L)][2]}</p>`:""}
    <div style="margin-top:8px">${row("🌍 World",(worldOf(L)+1)+" · "+WORLDS[worldOf(L)].name)}${row("🚪 Gate level",st.g+" / "+GMAX)}${row("🧱 Smaller obstacles",st.o+" / "+OMAX)}${row("💵 Share of income",tot>0?Math.round(100*e/tot)+"%":"–")}${row("⏱️ Best time",pb>=0?fmtT(pb):"–")}${row("🔗 Pair bonus",sbPairOk(L)?"gates +15%":"own both droppers")}${(()=>{ const w=worldOf(L), p=wcProg(w); return row("👑 World crown",WCR&&WCR[w]?"gates ×"+WC_X+" ✔":p[0]+" / "+p[1]+" ★"); })()}${row((sgDone(L)?"★":"☆")+" Goal",sgDone(L)?"done · gates ×1.1":sgText(L))}${L===hotL?row("🔥 Hot stage","gates ×"+HOT_MULT):""}${isBoss(L)?row("⚔️ Boss",bossDone(L)?"beaten":"not yet"):""}${isToll(L)?row("🎟️ Toll stage","yes"):""}</div>
    <p style="margin-top:8px;font-size:12px;text-align:left"><b>🏗️ Droppers</b><br>${d}</p>
    <button class="btn" id="sgo">📍 Go to stage</button><button class="btn g" id="scx">📖 Codex</button><button class="btn" id="ok" style="background:#3a3b41">Close</button>`,{sgo:()=>{ $("layer").innerHTML=""; setFollow(false); goTo(L); },scx:()=>showCodex()}); }
@@ -2080,7 +2080,7 @@ function step(dt,sim){ tankN=tankBalls(); statTick(dt);
 }
 let pops=[];
 /* ================= v104: 🔮 Mega ball · 🏁 Grand Prix · ⚙️ Contraptions · 🐙 Kraken · 🏦 Vault heist ================= */
-const MEGA_PAY=25; const V245C=3.5; /* v245: mixed layouts earn less – gates ×3.5 (measured) so income matches 6.4 */ let megaNext=90, shakeT=0;
+const MEGA_PAY=25; const NBN=["🔷 Skew Lattice","🔻 Chevron Cascade","🔆 Rotor Line","☂️ Umbrella Arcs","Spring Fork","🌀 Twin Rotors","🎢 Roller Stair","〰️ Bobbing Bars","💠 Prism Diamond","💍 Gem Ring","✴️ Shard Scatter","🍴 Fork Divider","✨ Bumper Constellation","🐚 Shell Coil","🌊 Wave Shelf","🏓 Wall Ricochet","⬡ Hex Drift","➗ Slash Posts","👑 Crown Bumpers","🪁 Kite Tumble","🪐 Orbit Bars","🪜 Split Steps","🧩 Puzzle Field","🧬 Double Helix","Jet Columns","🌀 Giant Spinner","⚡ Extreme Spinners","🌬️ Large Fan","🫙 Container Cup"]; /* v248: names of the NEWB machines, same order */ const V245C=3.5; /* v245: mixed layouts earn less – gates ×3.5 (measured) so income matches 6.4 */ let megaNext=90, shakeT=0;
 const v104Rate=()=>Math.max(S.avg||0,rateNow||0);
 /* 🏁 Grand Prix: every 30 min 8 numbered racers drop together; pick a favourite (or it's picked for you) */
 const GP_COL=["#ff4d5e","#ff9a2a","#ffd400","#a6e33b","#3fd6e8","#3fa8ff","#c06bff","#ff7fd1"], GP_NAME=["Blaze","Tango","Sunny","Lime","Splash","Bolt","Plum","Rosie"], GP_EVERY=1800;
