@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0d14">
 <title>ReFa Prüfungstrainer</title>
-<meta name="claude:search" content="Lern-App für die Abschlussprüfung zur Rechtsanwaltsfachangestellten mit Multiple-Choice-Quiz, Karteikarten und einem Fristenrechner-Trainer. Alle 122 Themen der Bereiche GL, WiSo, Rechtsanwendung sowie Vergütung und Kosten, mit Paragraphen und Erklärungen. Dunkles, mobiles Design mit Tagesziel, Serie und Statistik.">
+<meta name="claude:search" content="Lern-App für die Abschlussprüfung zur Rechtsanwaltsfachangestellten mit Multiple-Choice-Quiz, Fallaufgaben zur Kanzlei Justus & Brück, Probeprüfung mit Zeitlimit und Notenschlüssel, Karteikarten und einem Fristenrechner-Trainer. Alle 122 Themen der Bereiche GL, WiSo, Rechtsanwendung sowie Vergütung und Kosten, mit Paragraphen und Erklärungen. Dunkles, mobiles Design mit Tagesziel, Serie und Statistik.">
 <style>
 :root{--bg:#0b0d14;--card:#151826;--card2:#1d2133;--line:#2a2f45;--txt:#eef0f8;--mut:#8e94b0;--acc:#5b8cff;--acc2:#8fb0ff;--ok:#3ddc84;--bad:#ff5a6a;--gold:#ffc94d}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -23,7 +23,7 @@ h1{font-size:22px;font-weight:800}h2{font-size:16px;font-weight:700;margin:22px 
 .btn.full{width:100%}.btn:disabled{opacity:.4}
 .bar{height:7px;background:#07080d;border-radius:99px;overflow:hidden}.bar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--acc2))}
 nav{position:fixed;left:0;right:0;bottom:0;background:rgba(11,13,20,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:10}
-nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mut);padding:4px 10px}
+nav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;color:var(--mut);padding:4px 0;white-space:nowrap}
 nav button .i{font-size:21px}nav button.on{color:var(--acc2)}
 .cat{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:9px;width:100%;text-align:left}
 .cat .ic{font-size:24px;min-width:36px;flex-shrink:0;text-align:center;white-space:nowrap}
@@ -45,7 +45,7 @@ nav button .i{font-size:21px}nav button.on{color:var(--acc2)}
 <div class="wrap" id="app"></div>
 <nav id="nav"></nav>
 <script>
-const REFA_WEB_VERSION = 7; // bump on every web update (the Android app reads this)
+const REFA_WEB_VERSION = 8; // bump on every web update (the Android app reads this)
 const NATIVE = (typeof window.AppNative!=="undefined") ? window.AppNative : null;
 let apkUpdate=0;
 
@@ -673,12 +673,262 @@ function newFrist(){
   return{t,start,res:calcFrist(start,t)};
 }
 
+// ---------- Fallaufgaben: Kanzlei Justus & Brück ----------
+// Aufgabentypen: mc (Auswahl, a[0] richtig), num (Zahl), date (TT.MM.JJJJ), text (Musterlösung + Selbstcheck)
+const KANZLEI="Justus & Brück Rechtsanwälte PartG mbB · RAin Dr. Jana Justus · RA Tobias Brück · Georgstraße 18, 30159 Hannover";
+const FAELLE=[
+{id:"F1",ic:"🚗",t:"Weber ./. Autohaus Krause GmbH",sub:"Kaufrecht · Gewährleistung · Beratung & Aufforderungsschreiben",az:"Az. 214/26 B",
+sv:["Am Dienstag, 15.09.2026, kommt Frau Lena Weber (34, Verwaltungsangestellte, Podbielskistraße 40, 30177 Hannover) zu RA Brück.",
+"Sie hat am Samstag, 14.03.2026, bei der Autohaus Krause GmbH, Hannoversche Straße 5, 29221 Celle, einen gebrauchten VW Golf für 8.000 € gekauft. Das Auto wurde ihr am selben Tag übergeben. Im Kaufvertrag steht: „Gekauft wie gesehen – unter Ausschluss jeder Gewährleistung.“",
+"Am 02.09.2026 fällt das Getriebe aus. Eine Werkstatt bestätigt schriftlich einen Schaden, der schon beim Kauf angelegt war. Der Geschäftsführer der Krause GmbH lehnt jede Reparatur ab.",
+"Frau Weber hat keine Rechtsschutzversicherung. RA Brück führt zunächst ein Erstberatungsgespräch und wird danach mit der außergerichtlichen Vertretung beauftragt."],
+q:[
+{t:"mc",q:"Welche Art von Kaufvertrag liegt vor?",a:["Ein Verbrauchsgüterkauf (§ 474 BGB)","Ein Handelskauf unter Kaufleuten (§ 343 HGB)","Ein privater Kauf ohne besondere Regeln","Ein Werkvertrag"],e:"Frau Weber kauft als Verbraucherin (§ 13 BGB) von einem Unternehmer (§ 14 BGB) eine bewegliche Sache."},
+{t:"mc",q:"Wie ist die Klausel „Gekauft wie gesehen – unter Ausschluss jeder Gewährleistung“ zu bewerten?",a:["Die Krause GmbH kann sich nicht darauf berufen (§ 476 Abs. 1 BGB)","Sie ist bei Gebrauchtwagen immer wirksam","Sie ist wirksam, weil Frau Weber unterschrieben hat","Sie schließt nur die Minderung aus"],e:"Beim Verbrauchsgüterkauf sind Abweichungen von §§ 433 ff. BGB zum Nachteil des Verbrauchers vor Mitteilung des Mangels unwirksam."},
+{t:"mc",q:"Welches Recht muss Frau Weber zuerst geltend machen?",a:["Nacherfüllung mit angemessener Fristsetzung (§§ 437 Nr. 1, 439 BGB)","Sofortigen Rücktritt","Minderung des Kaufpreises","Schadensersatz statt der Leistung ohne Frist"],e:"Vorrang der Nacherfüllung. Frau Weber wählt zwischen Reparatur und Lieferung eines gleichwertigen Fahrzeugs. Erst nach erfolglosem Fristablauf: Rücktritt, Minderung oder Schadensersatz."},
+{t:"mc",q:"Die Krause GmbH behauptet, Frau Weber habe das Getriebe selbst beschädigt. Wer muss was beweisen?",a:["Es wird vermutet, dass der Mangel schon bei Übergabe vorlag – der Verkäufer muss das Gegenteil beweisen (§ 477 BGB)","Frau Weber muss beweisen, dass der Mangel schon bei Übergabe vorlag","Niemand – das Gericht ermittelt von Amts wegen","Die Werkstatt muss als Partei beweisen"],e:"Der Mangel zeigte sich innerhalb eines Jahres nach Gefahrübergang (knapp 6 Monate) → Beweislastumkehr."},
+{t:"num",q:"Für die Erstberatung wurde keine Gebühr vereinbart. Wie viel darf RA Brück Frau Weber als Verbraucherin höchstens berechnen (netto, ohne Auslagen)?",v:190,u:"€",e:"§ 34 Abs. 1 S. 3 RVG: erstes Beratungsgespräch höchstens 190 € zzgl. Auslagen und USt. Die Gebühr wird auf die spätere Geschäftsgebühr angerechnet (§ 34 Abs. 2 RVG)."},
+{t:"num",q:"RA Brück schreibt die Krause GmbH an (Gegenstandswert 8.000 €, 1,3 Geschäftsgebühr). Wie hoch ist die Rechnung inkl. PTK und 19 % USt? (Anrechnung der Beratungsgebühr hier außer Acht lassen)",v:848.35,u:"€",e:"1,3 GG Nr. 2300 VV aus 8.000 € = 692,90 € + PTK Nr. 7002 = 20,00 € → 712,90 € + 19 % USt 135,45 € = 848,35 €."},
+{t:"date",q:"Wann verjähren die Mängelansprüche von Frau Weber, wenn nichts unternommen wird?",v:"14.03.2028",e:"§ 438 Abs. 1 Nr. 3, Abs. 2 BGB: 2 Jahre ab Ablieferung (14.03.2026). Ende mit Ablauf des 14.03.2028 (Dienstag), §§ 187 Abs. 1, 188 Abs. 2 BGB. Eine Verkürzung auf 1 Jahr bei Gebrauchtwaren wäre nur bei ausdrücklicher, gesonderter Vereinbarung möglich (§ 476 Abs. 2 BGB) – liegt hier nicht vor."},
+{t:"mc",q:"Kommt es zur Klage auf Rückzahlung von 8.000 €: Welches Gericht ist sachlich zuständig?",a:["Das Amtsgericht (Streitwert bis 10.000 €)","Das Landgericht","Das Oberlandesgericht","Das Handelsgericht"],e:"§ 23 Nr. 1 GVG n. F. (seit 01.01.2026 bis 10.000 €). Vor dem Amtsgericht besteht kein Anwaltszwang."},
+{t:"text",q:"Nenne die wesentlichen Inhalte des Aufforderungsschreibens an die Krause GmbH.",m:["Bestellung für Frau Weber + Originalvollmacht beifügen (§ 174 BGB)","Sachverhalt: Kauf 14.03.2026, Getriebeschaden 02.09.2026, Werkstattbestätigung","Mangel und Hinweis auf Unwirksamkeit des Gewährleistungsausschlusses (§ 476 BGB)","Aufforderung zur Nacherfüllung mit konkreter, angemessener Frist (z. B. 14 Tage)","Androhung von Rücktritt/gerichtlichen Schritten nach Fristablauf"]}
+]},
+{id:"F2",ic:"📨",t:"Elektro Sommer GmbH ./. Hofmann",sub:"Verzug · Mahnverfahren · Kosten mit Anrechnung",az:"Az. 233/26 J",
+sv:["Mandantin ist die Elektro Sommer GmbH, Vahrenwalder Straße 120, 30165 Hannover, vertreten durch den Geschäftsführer Marc Sommer.",
+"Sie hat für den Privatkunden Jonas Hofmann, Lister Meile 77, 30161 Hannover, die Elektrik seiner Wohnung erneuert. Die Rechnung vom 01.07.2026 über 3.000 € lautet: „zahlbar bis 15.07.2026“. Herr Hofmann zahlt nicht.",
+"RAin Dr. Justus hat Herrn Hofmann bereits mit einem Aufforderungsschreiben (1,3 Geschäftsgebühr) eine Frist bis 30.09.2026 gesetzt – ohne Erfolg. Die Mandantin will jetzt einen Titel. Die Einwendungen von Herrn Hofmann sind nicht bekannt, deshalb soll das Mahnverfahren durchgeführt werden."],
+q:[
+{t:"mc",q:"Seit wann ist Herr Hofmann in Verzug?",a:["Seit dem 16.07.2026 – eine Mahnung war entbehrlich (§ 286 Abs. 2 Nr. 1 BGB)","Erst seit Zugang des Anwaltsschreibens","Erst seit Zustellung des Mahnbescheids","Erst 30 Tage nach Rechnungszugang"],e:"Leistungszeit nach dem Kalender bestimmt („bis 15.07.2026“) → Verzug ab dem Folgetag ohne Mahnung."},
+{t:"mc",q:"Welchen Verzugszins kann die Mandantin verlangen?",a:["5 Prozentpunkte über dem Basiszinssatz","9 Prozentpunkte über dem Basiszinssatz","5 % fest","9 Prozentpunkte über dem Basiszinssatz plus 40 € Pauschale"],e:"§ 288 Abs. 1 BGB – Herr Hofmann ist Verbraucher. 9 Prozentpunkte und 40 € Pauschale gibt es nur, wenn kein Verbraucher beteiligt ist (§ 288 Abs. 2, 5 BGB)."},
+{t:"mc",q:"An welches Gericht richtest du den Mahnantrag?",a:["Amtsgericht Uelzen (zentrales Mahngericht Niedersachsen)","Amtsgericht Hannover","Landgericht Hannover","Amtsgericht am Wohnsitz von Herrn Hofmann"],e:"§ 689 Abs. 2, 3 ZPO: Gericht am allgemeinen Gerichtsstand des Antragstellers; Niedersachsen hat das Mahnverfahren beim AG Uelzen konzentriert."},
+{t:"mc",q:"In welcher Form stellt die Kanzlei den Antrag?",a:["Nur in maschinell lesbarer Form (z. B. über das beA / Online-Mahnantrag)","Auf dem Papiervordruck per Post","Per Fax","Mündlich zu Protokoll"],e:"§ 690 Abs. 3 S. 2 ZPO."},
+{t:"num",q:"Wie hoch ist die Gerichtsgebühr für den Mahnbescheid bei 3.000 € (1,0-Gebühr GKG = 125,50 €)?",v:62.75,u:"€",e:"KV 1100 GKG: 0,5-Gebühr = 62,75 € (Mindestgebühr 38 € ist überschritten)."},
+{t:"date",q:"Der Mahnbescheid wird Herrn Hofmann am Freitag, 06.11.2026, zugestellt. Wann endet die Widerspruchsfrist?",v:"20.11.2026",e:"2 Wochen (§ 692 Abs. 1 Nr. 3 ZPO); Ereignistag zählt nicht mit, Ende am gleichbenannten Wochentag (§ 188 Abs. 2 BGB) → Freitag, 20.11.2026."},
+{t:"mc",q:"Herr Hofmann reagiert nicht. Was tust du?",a:["Antrag auf Vollstreckungsbescheid stellen – nach Ablauf der Widerspruchsfrist und binnen 6 Monaten","Sofort Klage beim AG Hannover einreichen","Nichts – der Vollstreckungsbescheid ergeht von Amts wegen","Einen neuen Mahnbescheid beantragen"],e:"§§ 699 Abs. 1, 701 ZPO: Ohne Antrag binnen 6 Monaten seit Zustellung entfällt die Wirkung des Mahnbescheids."},
+{t:"num",q:"Berechne die Anwaltsvergütung für das Mahnverfahren bis zum Vollstreckungsbescheid (Wert 3.000 €, 1,0 = 235,50 €) – mit Anrechnung der vorherigen 1,3 Geschäftsgebühr, inkl. PTK und USt.",v:262.00,u:"€",e:"1,0 VG Nr. 3305 = 235,50 € − Anrechnung 0,65 GG (Vorbem. 3 Abs. 4 VV) = 153,08 € → 82,42 € + 0,5 VB-Gebühr Nr. 3308 = 117,75 € + PTK 20,00 € (aus den Gebühren vor Anrechnung) = 220,17 € + 19 % USt 41,83 € = 262,00 €."},
+{t:"mc",q:"Herr Hofmann legt am 25.11.2026 doch noch Widerspruch ein – ein Vollstreckungsbescheid ist noch nicht verfügt. Folge?",a:["Der Widerspruch ist beachtlich; auf Antrag Abgabe an das AG Hannover","Der Widerspruch ist verspätet und unbeachtlich","Er wird als Einspruch gegen den VB behandelt","Das Mahngericht entscheidet jetzt durch Urteil"],e:"§ 694 Abs. 1 ZPO: Widerspruch möglich, solange der VB nicht verfügt ist. Abgabe nur auf Antrag (§ 696 ZPO) an das im Mahnbescheid bezeichnete Gericht – allgemeiner Gerichtsstand von Herrn Hofmann = AG Hannover."},
+{t:"text",q:"Nach der Abgabe: Was muss die Kanzlei jetzt veranlassen?",m:["Anspruchsbegründung in Form einer Klageschrift binnen 2 Wochen nach Aufforderung (§ 697 Abs. 1 ZPO)","Restliche Gerichtskosten einzahlen: 3,0-Gebühr abzüglich der 0,5-Mahngebühr","Frist im Fristenkalender mit Vorfrist notieren","Verfahrensgebühr Nr. 3100 entsteht, die 3305 wird darauf angerechnet","Verjährung bleibt durch den Mahnbescheid gehemmt (§ 204 Abs. 1 Nr. 3 BGB)"]}
+]},
+{id:"F3",ic:"⏰",t:"Lange ./. Nordbau GmbH – Berufung",sub:"Rechtsmittel · Fristen · Wiedereinsetzung",az:"Az. 158/26 J",
+sv:["Die Kanzlei vertritt Frau Petra Lange in einem Bauprozess gegen die Nordbau GmbH vor dem Landgericht Hannover (Az. 8 O 112/26). Die Klage über 24.000 € wurde mit Urteil vom 20.10.2026 abgewiesen.",
+"Das vollständige Urteil kommt über das beA. RAin Dr. Justus nimmt es zur Kenntnis und gibt am Donnerstag, 29.10.2026, das elektronische Empfangsbekenntnis ab.",
+"Frau Lange möchte das Urteil auf jeden Fall angreifen. Du sollst die Fristen notieren (Feiertage: Niedersachsen)."],
+q:[
+{t:"mc",q:"Welches Gericht ist für die Berufung zuständig?",a:["Das Oberlandesgericht Celle","Das Landgericht Hannover","Der Bundesgerichtshof","Das Amtsgericht Hannover"],e:"§ 119 Abs. 1 Nr. 2 GVG: Berufung gegen Urteile des LG → OLG. Für Hannover ist das OLG Celle zuständig. Es besteht Anwaltszwang (§ 78 Abs. 1 ZPO)."},
+{t:"mc",q:"Wann gilt das Urteil als zugestellt?",a:["Am 29.10.2026 – dem im eEB angegebenen Datum","Am 20.10.2026 – Tag der Verkündung","Am dritten Tag nach Eingang im beA","Erst mit Rechtskraft"],e:"§ 173 Abs. 3 ZPO: Maßgeblich ist der Zeitpunkt, an dem der Anwalt das Dokument empfangsbereit entgegennimmt; das eEB weist ihn nach."},
+{t:"mc",q:"Ist die Berufung ohne Zulassung statthaft?",a:["Ja, der Wert der Beschwer (24.000 €) übersteigt 1.000 €","Nein, sie muss immer zugelassen werden","Nur wenn das LG sie zulässt","Nein, erst ab 25.000 €"],e:"§ 511 Abs. 2 Nr. 1 ZPO n. F. (seit 01.01.2026: mehr als 1.000 €). 25.000 € betrifft die Nichtzulassungsbeschwerde zum BGH."},
+{t:"date",q:"Wann endet die Berufungsfrist?",v:"30.11.2026",e:"1 Monat ab Zustellung (§ 517 ZPO) → 29.11.2026. Das ist ein Sonntag → Ablauf des nächsten Werktags, Montag, 30.11.2026 (§ 222 Abs. 2 ZPO)."},
+{t:"date",q:"Wann endet die Berufungsbegründungsfrist?",v:"29.12.2026",e:"2 Monate ab Zustellung des vollständigen Urteils (§ 520 Abs. 2 ZPO) → Dienstag, 29.12.2026. Achtung: Sie läuft ab der Zustellung, nicht ab dem verschobenen Ende der Berufungsfrist."},
+{t:"date",q:"Welche Vorfrist (1 Woche) trägst du für die Begründungsfrist ein?",v:"22.12.2026",e:"Eine Woche vor dem 29.12.2026 → Dienstag, 22.12.2026. Haupt- und Vorfrist werden beide notiert."},
+{t:"mc",q:"RAin Dr. Justus schafft die Begründung wegen eines Großverfahrens nicht rechtzeitig. Was ist möglich?",a:["Vor Fristablauf Verlängerung beantragen – ohne Einwilligung des Gegners bis zu 1 Monat","Nichts, die Begründungsfrist ist eine Notfrist","Die Frist einfach um 2 Wochen überschreiten","Beim Gegner um Verlängerung bitten – das reicht"],e:"§ 520 Abs. 2 S. 2, 3 ZPO: Verlängerung durch den Vorsitzenden, wenn kein Verzug entsteht oder erhebliche Gründe dargelegt werden. Der Antrag muss vor Fristablauf eingehen."},
+{t:"date",q:"Andere Variante: Eine sonst zuverlässige ReFa hat die Berufungsfrist falsch notiert. Der Fehler fällt am Dienstag, 01.12.2026, auf. Bis wann muss Wiedereinsetzung beantragt werden?",v:"15.12.2026",e:"§ 234 Abs. 1, 2 ZPO: 2 Wochen ab Behebung des Hindernisses (Kenntnis am 01.12.2026) → Dienstag, 15.12.2026."},
+{t:"text",q:"Was gehört zum Wiedereinsetzungsantrag – und warum hat er hier Aussicht auf Erfolg?",m:["Berufung innerhalb der Antragsfrist nachholen (§ 236 Abs. 2 ZPO)","Gründe darlegen und glaubhaft machen, z. B. eidesstattliche Versicherung der ReFa (§ 294 ZPO)","Darlegen, dass Fristenkontrolle ordnungsgemäß organisiert und überwacht ist","Büroversehen einer zuverlässigen Kraft ist kein Anwaltsverschulden → wird der Partei nicht zugerechnet (§ 85 Abs. 2 ZPO, § 233 ZPO)"]}
+]},
+{id:"F4",ic:"🔨",t:"Sommer GmbH ./. Kraft – Vollstreckung",sub:"Zwangsvollstreckung · PfÜB · Rechtsbehelfe",az:"Az. 097/26 B",
+sv:["Für die Elektro Sommer GmbH liegt ein Urteil des AG Hannover vom 10.08.2026 gegen Herrn Dennis Kraft, Ihme-Ufer 3, 30449 Hannover, vor: 6.200 € nebst Zinsen. Bis heute sind 310 € Zinsen und 290 € bisherige Vollstreckungskosten aufgelaufen – insgesamt 6.800 €.",
+"Herr Kraft zahlt nicht. Bekannt ist: Er arbeitet als Lagerist bei der Logistik Nord GmbH in Langenhagen, hat ein Konto bei der Sparkasse Hannover und ist laut Grundbuch Eigentümer einer kleinen Eigentumswohnung.",
+"RA Brück bittet dich, die Vollstreckung vorzubereiten."],
+q:[
+{t:"mc",q:"Welche allgemeinen Voraussetzungen müssen vorliegen?",a:["Titel, Klausel, Zustellung","Titel, Mahnung, Fristsetzung","Rechtskraft, Klausel, Vorschuss","Urteil, Rechtskraftzeugnis, Antrag"],e:"Vollstreckbare Ausfertigung (§§ 724, 725 ZPO) und Zustellung des Titels (§ 750 ZPO). Rechtskraft ist nicht nötig – vorläufige Vollstreckbarkeit genügt."},
+{t:"mc",q:"Wer erteilt die einfache Vollstreckungsklausel für das Urteil?",a:["Der Urkundsbeamte der Geschäftsstelle des AG Hannover","Der Rechtspfleger","Der Gerichtsvollzieher","Der Richter, der das Urteil erlassen hat"],e:"§ 724 Abs. 2 ZPO. Qualifizierte Klauseln (z. B. Rechtsnachfolge) erteilt der Rechtspfleger."},
+{t:"mc",q:"Wie greifst du am besten auf den Lohn von Herrn Kraft zu?",a:["Pfändungs- und Überweisungsbeschluss beim Vollstreckungsgericht (AG Hannover) beantragen","Gerichtsvollzieher mit Sachpfändung beauftragen","Zwangshypothek eintragen lassen","Den Arbeitgeber anschreiben und Zahlung verlangen"],e:"§§ 828, 829, 835 ZPO, amtliches Formular. Vollstreckungsgericht ist das AG am Wohnsitz des Schuldners (§ 828 Abs. 2 ZPO); zuständig ist der Rechtspfleger."},
+{t:"mc",q:"Wer ist hier der Drittschuldner – und wann wird die Pfändung wirksam?",a:["Die Logistik Nord GmbH; mit Zustellung des Beschlusses an sie","Herr Kraft; mit Erlass des Beschlusses","Die Elektro Sommer GmbH; mit Antragstellung","Die Sparkasse; mit Zustellung an Herrn Kraft"],e:"§ 829 Abs. 3 ZPO. Der Drittschuldner muss sich binnen 2 Wochen erklären (§ 840 ZPO)."},
+{t:"num",q:"Berechne die Anwaltsrechnung für den PfÜB-Antrag (Wert 6.800 €, 1,0-Gebühr Stufe bis 7.000 € = 473,50 €) inkl. PTK und USt.",v:202.85,u:"€",e:"0,3 VG Nr. 3309 VV = 142,05 € + PTK 20 % = 28,41 € → 170,46 € + 19 % USt 32,39 € = 202,85 €. Wert: Forderung inkl. Nebenforderungen (§ 25 Abs. 1 Nr. 1 RVG)."},
+{t:"num",q:"Welche Gerichtsgebühr fällt für den PfÜB-Antrag an?",v:24,u:"€",e:"Festgebühr KV 2111 GKG. Alle Vollstreckungskosten trägt der Schuldner (§ 788 ZPO)."},
+{t:"mc",q:"Kann die Eigentumswohnung von Herrn Kraft gesichert werden?",a:["Ja, Zwangssicherungshypothek beim Grundbuchamt – Forderung über 750 €","Nein, Wohnungen sind unpfändbar","Ja, aber nur durch den Gerichtsvollzieher","Nur mit Zustimmung von Herrn Kraft"],e:"§§ 866, 867 ZPO. Die Hypothek sichert den Rang; verwertet wird später durch Zwangsversteigerung."},
+{t:"mc",q:"Der Gerichtsvollzieher pfändet in der Wohnung einen Fernseher. Die Lebensgefährtin von Herrn Kraft legt eine Rechnung vor: Er gehört ihr. Was kann sie tun?",a:["Drittwiderspruchsklage nach § 771 ZPO","Erinnerung nach § 766 ZPO","Vollstreckungsabwehrklage nach § 767 ZPO","Einspruch nach § 339 ZPO"],e:"Ein Dritter mit einem die Veräußerung hinderndes Recht (Eigentum) wehrt sich mit § 771 ZPO."},
+{t:"num",q:"Zusätzlich soll Herr Kraft die Vermögensauskunft abgeben. Welcher Gegenstandswert gilt für die Anwaltsgebühr höchstens?",v:2000,u:"€",e:"§ 25 Abs. 1 Nr. 4 RVG: höchstens 2.000 €. Die Vermögensauskunft ist eine besondere Angelegenheit (§ 18 Abs. 1 Nr. 16 RVG)."}
+]},
+{id:"F5",ic:"📜",t:"Nachlass Brandt",sub:"Erbquoten · Pflichtteil · Testament",az:"Az. 301/26 J",
+sv:["Frau Monika Brandt kommt in die Kanzlei. Ihr Ehemann Klaus Brandt ist am 03.06.2026 verstorben. Die Eheleute lebten im gesetzlichen Güterstand der Zugewinngemeinschaft.",
+"Aus der Ehe stammen drei Kinder: Anna, Ben und Clara. Der Nachlass hat nach Abzug der Schulden einen Wert von 360.000 €.",
+"Frau Brandt ist unsicher, ob es ein Testament gibt. Später findet sie ein Schriftstück, in dem ihr Mann sie zur Alleinerbin einsetzt. Ben ist damit nicht einverstanden und meldet sich noch im Jahr 2026."],
+q:[
+{t:"text",q:"Angenommen, es gibt kein Testament: Wer erbt gesetzlich?",m:["Die Kinder als Erben 1. Ordnung (§ 1924 BGB) zu gleichen Teilen","Die Ehefrau neben Kindern zu 1/4 (§ 1931 Abs. 1 BGB)","Erhöhung um 1/4 als pauschaler Zugewinnausgleich (§§ 1931 Abs. 3, 1371 Abs. 1 BGB) → Ehefrau 1/2","Die Kinder teilen sich die andere Hälfte → je 1/6"]},
+{t:"num",q:"Ohne Testament: Wie viel Euro entfallen auf Frau Brandt?",v:180000,u:"€",e:"1/4 + 1/4 = 1/2 von 360.000 € = 180.000 €."},
+{t:"num",q:"Ohne Testament: Wie viel Euro entfallen auf jedes Kind?",v:60000,u:"€",e:"Die andere Hälfte (180.000 €) geteilt durch 3 = 60.000 € (je 1/6)."},
+{t:"mc",q:"Das Testament ist am PC geschrieben und nur eigenhändig unterschrieben. Ist es wirksam?",a:["Nein, ein eigenhändiges Testament muss vollständig handschriftlich sein – es ist formnichtig","Ja, die Unterschrift genügt","Ja, wenn zwei Zeugen unterschreiben","Ja, wenn es datiert ist"],e:"§ 2247 Abs. 1, § 125 BGB. Alternativ gibt es das notarielle Testament (§ 2232 BGB)."},
+{t:"num",q:"Das Testament ist vollständig handgeschrieben und wirksam. Ben verlangt seinen Pflichtteil. Wie hoch ist er?",v:30000,u:"€",e:"Gesetzlicher Erbteil von Ben = 1/6 (Ehefrau erhält 1/2 inkl. Zugewinnviertel). Pflichtteil = Hälfte davon = 1/12 von 360.000 € = 30.000 € (§ 2303 BGB) – als Geldanspruch gegen die Erbin."},
+{t:"date",q:"Ben kennt Erbfall und Testament seit 2026. Wann verjährt sein Pflichtteilsanspruch?",v:"31.12.2029",e:"Regelverjährung 3 Jahre (§ 195 BGB), Beginn mit Schluss des Jahres der Kenntnis (§ 199 Abs. 1 BGB): 31.12.2026 + 3 Jahre → Ablauf 31.12.2029."},
+{t:"mc",q:"Ein englischsprachiger Cousin fragt nach dem „compulsory portion“. Was meint er?",a:["Den Pflichtteil","Den Erbschein","Die Erbschaftsteuer","Den Nachlass"],e:"Estate = Nachlass · heir = Erbe · certificate of inheritance = Erbschein."}
+]},
+{id:"F6",ic:"🗂️",t:"Kanzleialltag bei Justus & Brück",sub:"GL · Datenschutz · Fremdgeld · Steuer · Organisation",az:"Büro",
+sv:["Ein ganz normaler Tag im November 2026. In der Kanzlei arbeiten neben den beiden Partnern drei ReFas und die Auszubildende Mia (geboren am 12.02.2010).",
+"Auf deinem Tisch liegen: ein Anruf eines Unbekannten, ein Zahlungseingang der Autohaus Krause GmbH über 6.000 € für Frau Weber, die Unterlagen für die Umsatzsteuervoranmeldung Oktober (Honorarumsätze netto 48.000 €, Vorsteuer 2.350 €, keine Dauerfristverlängerung), die Rechnung für einen neuen Kopierer und die Urlaubsplanung."],
+q:[
+{t:"mc",q:"Ein Anrufer fragt: „Ist Frau Lena Weber bei Ihnen Mandantin?“ Wie reagierst du?",a:["Keine Auskunft – schon das Bestehen eines Mandats unterliegt der Verschwiegenheit","„Ja, aber mehr darf ich nicht sagen.“","Auskunft, wenn der Anrufer seinen Namen nennt","Auskunft, wenn er Anwalt ist"],e:"§ 43a Abs. 2 BRAO, § 2 BORA, § 203 StGB, DSGVO."},
+{t:"mc",q:"Was geschieht mit den 6.000 € für Frau Weber?",a:["Unverzüglich an Frau Weber weiterleiten (oder auf ein Anderkonto)","Bis zum Monatsende auf dem Geschäftskonto lassen","Mit künftigen Honoraren verrechnen","Bis zum Abschluss des Mandats behalten"],e:"Fremdgeld: § 43a Abs. 5 BRAO, § 4 BORA. Verrechnung nur mit fälliger, abgerechneter Vergütung."},
+{t:"num",q:"Für die Auszahlung der 6.000 € fällt eine Hebegebühr an. Wie hoch ist sie (netto, ohne Auslagen)?",v:42.50,u:"€",e:"Nr. 1009 VV RVG: 1 % aus 2.500 € = 25,00 € + 0,5 % aus 3.500 € = 17,50 € → 42,50 €."},
+{t:"num",q:"Wie hoch ist die Umsatzsteuer-Zahllast für Oktober 2026?",v:6770,u:"€",e:"19 % von 48.000 € = 9.120 € − Vorsteuer 2.350 € = 6.770 €."},
+{t:"date",q:"Bis wann muss die Umsatzsteuervoranmeldung für Oktober 2026 abgegeben werden?",v:"10.11.2026",e:"§ 18 Abs. 1 UStG: bis zum 10. Tag nach Ablauf des Voranmeldungszeitraums – Dienstag, 10.11.2026, elektronisch über ELSTER."},
+{t:"num",q:"Der Kopierer wurde im Juli 2026 für 4.200 € netto gekauft, Nutzungsdauer 7 Jahre. Wie hoch ist die AfA für 2026?",v:300,u:"€",e:"4.200 ÷ 7 = 600 € pro Jahr; Juli bis Dezember = 6 Monate → 600 × 6/12 = 300 € (§ 7 Abs. 1 EStG, zeitanteilig)."},
+{t:"num",q:"Die Rechnung für Bürobedarf über 1.785 € brutto erlaubt 2 % Skonto bei Zahlung in 10 Tagen. Wie viel überweist du?",v:1749.30,u:"€",e:"1.785 € × 98 % = 1.749,30 €. Skonto lohnt sich fast immer (effektiver Jahreszins meist über 30 %)."},
+{t:"num",q:"Wie viele Werktage Urlaub stehen der Auszubildenden Mia 2026 mindestens zu?",v:30,u:"Werktage",e:"Mia ist zu Beginn des Jahres 2026 erst 15 Jahre alt (noch nicht 16) → 30 Werktage (§ 19 Abs. 2 Nr. 1 JArbSchG)."},
+{t:"text",q:"Gegenanwalt Dr. Fuchs ruft an und bittet in der Sache Lange um Zustimmung zu einer Fristverlängerung. Weder RAin Dr. Justus noch RA Brück sind da. Was notierst du – und was sagst du?",m:["Datum, Uhrzeit, Name und Rückrufnummer des Anrufers","Aktenzeichen / Mandat (Lange ./. Nordbau GmbH) und das genaue Anliegen","Dringlichkeit und ggf. betroffene Frist","Vermerk: „Keine Zusage erteilt, Rückruf durch RA erbeten“ + dein Kürzel","Keine Zusage und keine Rechtsauskunft – nur der Anwalt entscheidet"]}
+]},
+{id:"F7",ic:"💥",t:"Yilmaz ./. Ott – Verkehrsunfall",sub:"Zuständigkeit · Beweis · Prozesskosten",az:"Az. 266/26 B",
+sv:["Herr Murat Yilmaz, Hannover, wurde am 12.05.2026 in Hildesheim unverschuldet in einen Verkehrsunfall verwickelt. Unfallgegner ist Herr Sven Ott, wohnhaft in Peine. Der Schaden am Fahrzeug beträgt laut Gutachten 5.000 €.",
+"Die Versicherung des Gegners zahlt nicht, weil Herr Ott behauptet, Herr Yilmaz sei zu schnell gefahren. Beifahrer war der Bruder von Herrn Yilmaz.",
+"RA Brück erhebt Klage über 5.000 €. Im Termin schließen die Parteien nach Verhandlung einen Vergleich. RA Brück fährt mit dem eigenen Pkw zum Gericht (35 km einfache Strecke)."],
+q:[
+{t:"mc",q:"Bei welchem Gericht kann die Klage erhoben werden?",a:["AG Hildesheim (Unfallort) oder AG Peine (Wohnsitz) – der Kläger wählt","Nur beim AG Hannover (Wohnsitz des Klägers)","Nur beim LG Hildesheim","Nur beim AG Peine"],e:"Sachlich: AG (bis 10.000 €). Örtlich: § 32 ZPO (unerlaubte Handlung, Tatort) und §§ 12, 13 ZPO (Wohnsitz) – Wahlrecht nach § 35 ZPO."},
+{t:"mc",q:"Darf Herr Yilmaz die Klage vor dem Amtsgericht auch ohne Anwalt führen?",a:["Ja, vor dem AG besteht grundsätzlich kein Anwaltszwang","Nein, ab 5.000 € besteht Anwaltszwang","Nein, im Zivilprozess immer Anwaltszwang","Nur mit Erlaubnis des Gerichts"],e:"§ 78 Abs. 1 ZPO: Anwaltszwang vor LG, OLG, BGH; Vor dem AG grundsätzlich nicht (Ausnahmen z. B. in Familiensachen)."},
+{t:"mc",q:"Der Bruder soll als Zeuge aussagen. Muss er?",a:["Nein, er hat ein Zeugnisverweigerungsrecht (Seitenlinie 2. Grades)","Ja, Geschwister haben kein Verweigerungsrecht","Nur wenn er nicht Beifahrer war","Er darf gar nicht als Zeuge benannt werden"],e:"§ 383 Abs. 1 Nr. 3 ZPO: Verwandte in der Seitenlinie bis zum 3. Grad."},
+{t:"mc",q:"Mit welchem Beweismittel beweist man die Schadenshöhe am besten?",a:["Sachverständigengutachten","Parteivernehmung von Herrn Yilmaz","Zeugnis des Bruders","Augenschein durch den Richter am Unfallort"],e:"Beweismittel SAPUZ; Sachverständige: §§ 402 ff. ZPO."},
+{t:"num",q:"Berechne die Vergütung von RA Brück für das Klageverfahren mit Termin und Vergleich (Wert 5.000 €, 1,0 = 354,50 €) inkl. PTK und USt – ohne Fahrtkosten.",v:1500.29,u:"€",e:"1,3 VG Nr. 3100 = 460,85 € + 1,2 TG Nr. 3104 = 425,40 € + 1,0 EG Nr. 1003 (anhängig) = 354,50 € + PTK 20,00 € = 1.260,75 € + 19 % USt 239,54 € = 1.500,29 €."},
+{t:"num",q:"Wie hoch sind die Fahrtkosten für die Fahrt zum Termin (0,42 € je km)?",v:29.40,u:"€",e:"Hin und zurück 70 km × 0,42 € = 29,40 € (Nr. 7003 VV RVG). Dazu Abwesenheitsgeld nach Nr. 7005 VV."},
+{t:"mc",q:"Welche Wirkung hat der Vergleich auf die Gerichtsgebühren?",a:["Die 3,0-Verfahrensgebühr ermäßigt sich auf 1,0 (KV 1211 GKG)","Keine – es bleibt bei 3,0","Es fallen gar keine Gerichtsgebühren mehr an","Sie erhöht sich auf 4,0"],e:"Ermäßigung auch bei Klagerücknahme oder Anerkenntnisurteil."},
+{t:"mc",q:"Herr Ott zahlt den Vergleichsbetrag nicht. Kann Herr Yilmaz daraus vollstrecken?",a:["Ja, der Prozessvergleich ist ein Vollstreckungstitel (§ 794 Abs. 1 Nr. 1 ZPO)","Nein, er muss erneut klagen","Nur nach einem Mahnverfahren","Nur wenn Herr Ott zustimmt"],e:"Wie beim Urteil braucht er Klausel und Zustellung."}
+]}
+];
+if(!S.fall) S.fall={};
+let fall=null; // {id}
+function parseNum(s){s=String(s).replace(/[€\s]/g,"").replace(/[^\d.,-]/g,"");if(!s)return NaN;
+  if(s.includes(","))s=s.replace(/\./g,"").replace(",",".");else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,"");return parseFloat(s)}
+const fmtNum=(v,u)=>v.toLocaleString("de-DE",{minimumFractionDigits:u==="€"&&v%1?2:0,maximumFractionDigits:2})+(u?" "+u:"");
+function fallProg(f){const r=S.fall[f.id]||{};const done=Object.keys(r).length,ok=Object.values(r).filter(x=>x.ok).length;return{done,ok,n:f.q.length}}
+function fallRec(f,i,ok,val){S.fall[f.id]=S.fall[f.id]||{};if(S.fall[f.id][i])return;S.fall[f.id][i]={ok,v:val};
+  rollDay();S.dayCount++;S.xp+=ok?15:3;S.hist[S.day]=(S.hist[S.day]||0)+1;save();vib(ok?20:120)}
+function faelle(){
+  if(fall)return fallView();
+  const tot=FAELLE.reduce((a,f)=>{const p=fallProg(f);return[a[0]+p.ok,a[1]+p.n]},[0,0]);
+  $("#app").innerHTML=`<h1 style="margin:6px 0 4px">Fallaufgaben</h1><p class="mut small" style="margin-bottom:10px">Prüfungsnah: Sachverhalt lesen, Aufgaben lösen – wie in der Abschlussprüfung.</p>
+  <div class="card small" style="margin-bottom:14px"><b>⚖️ Ausbildungskanzlei</b><div class="mut" style="margin-top:4px">${esc(KANZLEI)}</div><div class="tiny mut" style="margin-top:6px">${tot[0]}/${tot[1]} Aufgaben richtig gelöst</div></div>
+  ${FAELLE.map(f=>{const p=fallProg(f);return `<button class="cat" data-f="${f.id}"><span class="ic">${f.ic}</span><div style="flex:1"><b>${esc(f.t)}</b><div class="tiny mut">${esc(f.sub)}</div><div class="tiny mut">${f.q.length} Aufgaben · ${p.done?p.ok+"/"+p.done+" richtig":"neu"}</div><div class="bar" style="margin-top:6px"><i style="width:${p.done/p.n*100}%"></i></div></div><span class="mut">›</span></button>`}).join("")}`;
+  document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{fall={id:b.dataset.f};fallView();window.scrollTo(0,0)});
+}
+function fallView(){
+  const f=FAELLE.find(x=>x.id===fall.id),r=S.fall[f.id]||{},p=fallProg(f),y=window.scrollY;
+  const task=(q,i)=>{const a=r[i],head=`<div class="row between" style="margin-bottom:6px"><span class="tag">Aufgabe ${i+1}</span><span class="tiny mut">${{mc:"Auswahl",num:"Rechnen",date:"Frist/Datum",text:"Freitext"}[q.t]}</span></div><p style="font-weight:700;margin-bottom:10px">${esc(q.q)}</p>`;
+    let body="";
+    if(q.t==="mc"){const ord=fall["o"+i]||(fall["o"+i]=shuffle([0,1,2,3]));
+      body=ord.map(k=>`<button class="opt ${a?(k===0?"ok":a.v===k?"bad":""):""}" data-i="${i}" data-k="${k}" ${a?"disabled":""}>${esc(q.a[k])}</button>`).join("")}
+    else if(q.t==="num"||q.t==="date"){
+      body=`<div class="row"><input id="in${i}" ${q.t==="date"?'type="date"':'inputmode="decimal" placeholder="Ergebnis'+(q.u?" in "+esc(q.u):"")+'"'} ${a?"disabled":""} value="${a?esc(q.t==="date"?isoOf(a.v):a.v):""}">${a?"":`<button class="btn" style="flex:none" data-chk="${i}">Prüfen</button>`}</div>`}
+    else{body=a?"":`<textarea id="in${i}" rows="4" style="width:100%;font:inherit;color:var(--txt);background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:11px 12px;outline:none" placeholder="Deine Lösung (Stichpunkte) …"></textarea><button class="btn ghost full" style="margin-top:8px" data-show="${i}">Musterlösung zeigen</button>`;
+      if(fall["s"+i]&&!a)body=`<div class="expl"><b>Musterlösung:</b><ul style="margin:6px 0 0 18px">${q.m.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div><p class="small mut" style="margin-bottom:8px">Vergleiche mit deiner Lösung – hattest du die wesentlichen Punkte?</p><div class="row"><button class="btn ghost" style="flex:1" data-self="${i}" data-ok="0">❌ Eher nicht</button><button class="btn" style="flex:1" data-self="${i}" data-ok="1">✅ Ja, gewusst</button></div>`}
+    let fb="";
+    if(a){if(q.t==="text")fb=`<div class="expl">${a.ok?"✅ <b>Gewusst.</b>":"📖 <b>Merken:</b>"}<ul style="margin:6px 0 0 18px">${q.m.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`;
+      else{const sol=q.t==="num"?fmtNum(q.v,q.u):q.t==="date"?q.v:"";fb=`<div class="expl">${a.ok?"✅ <b>Richtig!</b>":"❌ <b>Leider falsch.</b>"+(sol?" Lösung: <b>"+esc(sol)+"</b>.":"")} ${esc(q.e)}</div>`}}
+    return `<div class="card" style="margin-bottom:10px">${head}${body}${fb}</div>`};
+  $("#app").innerHTML=`<button class="mut" id="bk" style="margin:6px 0 8px">‹ Alle Fälle</button>
+  <div class="row between"><h1 style="font-size:19px">${f.ic} ${esc(f.t)}</h1><span class="tag">${esc(f.az)}</span></div>
+  <p class="tiny mut" style="margin:4px 0 12px">${p.done}/${p.n} bearbeitet · ${p.ok} richtig</p>
+  <details class="card" style="margin-bottom:14px" ${p.done?"":"open"}><summary style="font-weight:800;cursor:pointer">📄 Sachverhalt</summary><div style="margin-top:10px">${f.sv.map(x=>`<p style="margin-bottom:8px">${esc(x)}</p>`).join("")}</div><p class="tiny mut">${esc(KANZLEI)}</p></details>
+  ${f.q.map(task).join("")}
+  ${p.done===p.n?`<div class="card center" style="margin:6px 0 10px"><div style="font-size:40px">${p.ok/p.n>=.8?"🏆":p.ok/p.n>=.5?"💪":"📖"}</div><h2 style="margin:6px 0">${p.ok} / ${p.n} richtig</h2><p class="mut small">${p.ok/p.n>=.8?"Prüfungsreif!":"Lies die Erläuterungen und versuche den Fall später nochmal."}</p></div>`:""}
+  <button class="btn ghost full" id="rs" style="margin-bottom:10px">↺ Fall neu starten</button>`;
+  window.scrollTo(0,y);
+  $("#bk").onclick=()=>{fall=null;faelle();window.scrollTo(0,0)};
+  $("#rs").onclick=()=>{delete S.fall[f.id];save();fall={id:f.id};fallView();window.scrollTo(0,0)};
+  document.querySelectorAll(".opt[data-i]").forEach(b=>b.onclick=()=>{const i=+b.dataset.i,k=+b.dataset.k;fallRec(f,i,k===0,k);fallView()});
+  document.querySelectorAll("[data-chk]").forEach(b=>b.onclick=()=>{const i=+b.dataset.chk,q=f.q[i],v=$("#in"+i).value;
+    if(!v){toast(q.t==="date"?"Bitte Datum wählen":"Bitte Ergebnis eingeben");return}
+    if(q.t==="date"){const[yy,mm,dd]=v.split("-"),g=dd+"."+mm+"."+yy;fallRec(f,i,g===q.v,g)}
+    else{const n=parseNum(v);if(isNaN(n)){toast("Bitte eine Zahl eingeben");return}fallRec(f,i,Math.abs(n-q.v)<0.006,v)}
+    fallView()});
+  document.querySelectorAll("[data-show]").forEach(b=>b.onclick=()=>{fall["s"+b.dataset.show]=1;fallView()});
+  document.querySelectorAll("[data-self]").forEach(b=>b.onclick=()=>{fallRec(f,+b.dataset.self,b.dataset.ok==="1","");fallView()});
+}
+
+
+// ---------- Probeprüfung (Aufbau nach § 7 ff. ReNoPatAusbV) ----------
+const EXAM_PARTS={GL:{min:60,n:20,w:15},RAW:{min:150,n:40,w:30},VK:{min:90,n:25,w:30},WiSo:{min:60,n:20,w:10}};
+if(!S.exams) S.exams=[];
+let exam=null;
+const EXKEY="refa_exam_run";
+function persistExam(){try{if(exam&&!exam.done)localStorage.setItem(EXKEY,JSON.stringify(exam));else localStorage.removeItem(EXKEY)}catch(e){}}
+try{const e=JSON.parse(localStorage.getItem(EXKEY)||"null");if(e&&!e.done&&e.items&&e.items.length)exam=e}catch(e){}
+function taskArea(f,q){if(f.id==="F6")return "GL";if(q.t==="num"&&q.u==="€"&&f.id!=="F5")return "VK";return "RAW"}
+function gradeOf(p){return p>=92?[1,"sehr gut"]:p>=81?[2,"gut"]:p>=67?[3,"befriedigend"]:p>=50?[4,"ausreichend"]:p>=30?[5,"mangelhaft"]:[6,"ungenügend"]}
+function buildPart(ar,short){
+  const P=EXAM_PARTS[ar],n=short?Math.round(P.n/2):P.n;
+  const ft=[];FAELLE.forEach(f=>f.q.forEach((q,i)=>{if(q.t!=="text"&&taskArea(f,q)===ar)ft.push({k:"f",f:f.id,i})}));
+  const nf=Math.min(ft.length,ar==="WiSo"?0:Math.round(n*(ar==="VK"?.4:.25)));
+  // Themen breit streuen: pro Thema höchstens eine Frage, solange möglich
+  const byT={};shuffle(Q.filter(q=>areaOf(q[0])===ar)).forEach(q=>(byT[q[0]]=byT[q[0]]||[]).push(q));
+  const qs=[];let round=0;while(qs.length<n-nf&&round<10){shuffle(Object.keys(byT)).forEach(t=>{if(qs.length<n-nf&&byT[t][round])qs.push({k:"q",id:byT[t][round].id})});round++}
+  return shuffle([...shuffle(ft).slice(0,nf),...qs]).map(x=>({...x,ar,o:shuffle([0,1,2,3]),a:null}));
+}
+function itemData(it){if(it.k==="q"){const q=Q.find(x=>x.id===it.id);return{t:"mc",q:q[1],a:q[2],e:q[3],lab:topicLabel(q[0])}}
+  const f=FAELLE.find(x=>x.id===it.f),q=f.q[it.i];return{...q,lab:"Fall: "+f.t,f}}
+function itemOk(it){const d=itemData(it);if(it.a===null||it.a==="")return false;
+  if(d.t==="mc")return it.a===0;if(d.t==="date")return it.a===d.v;return Math.abs(parseNum(it.a)-d.v)<0.006}
+function startExam(parts,short){const items=[];parts.forEach(p=>items.push(...buildPart(p,short)));
+  const min=parts.reduce((a,p)=>a+EXAM_PARTS[p].min,0)*(short?.5:1);
+  exam={parts,short,items,i:0,end:Date.now()+min*60000,min,done:false,showSv:false};persistExam();view="exam";render()}
+let examTimer=null;
+function examTick(){clearInterval(examTimer);examTimer=setInterval(()=>{if(view!=="exam"||!exam||exam.done){clearInterval(examTimer);return}
+  const el=$("#tm");const left=exam.end-Date.now();if(left<=0){finishExam(true);return}if(el){const m=left/60000|0,s=(left/1000|0)%60;el.textContent=`⏱ ${m}:${String(s).padStart(2,"0")}`;el.style.color=left<300000?"var(--bad)":""}},1000)}
+function examStart(){
+  const hist=S.exams.slice(-5).reverse();
+  $("#app").innerHTML=`<h1 style="margin:6px 0 4px">Probeprüfung</h1><p class="mut small" style="margin-bottom:12px">Wie die schriftliche Abschlussprüfung: feste Zeit, keine Lösungen während der Prüfung, Bewertung nach dem 100-Punkte-Schlüssel. Bestanden ab 50 Punkten.</p>
+  <div class="seg" id="len"><button data-s="0" class="${exam&&exam.short?"":"on"}">Originalzeit</button><button data-s="1" class="${exam&&exam.short?"on":""}">Kurz (½ Zeit, ½ Fragen)</button></div>
+  ${Object.keys(EXAM_PARTS).map(a=>{const P=EXAM_PARTS[a];return `<button class="cat" data-ex="${a}"><span class="ic">${AREAS[a].ic}</span><div style="flex:1"><b>${esc(AREAS[a].n)}</b><div class="tiny mut">${P.min} Min. · ${P.n} Aufgaben · Gewichtung ${P.w} %</div></div><span class="mut">›</span></button>`}).join("")}
+  <button class="btn full" id="all" style="margin-top:6px">📝 Gesamte schriftliche Prüfung (alle 4 Bereiche · 6 Std.)</button>
+  <p class="tiny mut" style="margin-top:10px">Die mündliche Prüfung „Mandantenbetreuung“ (15 %, Fachgespräch) wird hier nicht simuliert. Die Aufgaben sind eigene Übungsaufgaben im Stil der Prüfung – keine Original-Prüfungsaufgaben.</p>
+  ${hist.length?`<h2>Letzte Ergebnisse</h2>${hist.map(h=>{const g=gradeOf(h.p);return `<div class="card row between" style="margin-bottom:8px;padding:11px 14px"><span class="small">${esc(h.d)} · ${esc(h.l)}</span><b style="color:${h.p>=50?"var(--ok)":"var(--bad)"}">${h.p} P. · Note ${g[0]}</b></div>`}).join("")}`:""}`;
+  let short=!!(exam&&exam.short);
+  document.querySelectorAll("#len button").forEach(b=>b.onclick=()=>{short=b.dataset.s==="1";document.querySelectorAll("#len button").forEach(x=>x.classList.toggle("on",x===b))});
+  document.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>startExam([b.dataset.ex],short));
+  $("#all").onclick=()=>startExam(["GL","RAW","VK","WiSo"],short);
+}
+function examView(){
+  if(!exam){examStart();return}
+  if(exam.done){examResult();return}
+  const it=exam.items[exam.i],d=itemData(it),answered=exam.items.filter(x=>x.a!==null&&x.a!=="").length;
+  let body="";
+  if(d.t==="mc")body=it.o.map(k=>`<button class="opt" data-k="${k}" style="${it.a===k?"border-color:var(--acc);background:#16204a":""}">${esc(d.a[k])}</button>`).join("");
+  else if(d.t==="date")body=`<input type="date" id="ein" value="${it.a?isoOf(it.a):""}">`;
+  else body=`<input id="ein" inputmode="decimal" placeholder="Ergebnis${d.u?" in "+esc(d.u):""}" value="${esc(it.a||"")}">`;
+  $("#app").innerHTML=`<div class="row between" style="margin:6px 0 10px"><button id="x" class="mut">✕ Abbrechen</button><b id="tm">⏱</b><span class="mut small">${exam.i+1}/${exam.items.length}</span></div>
+  <div class="bar" style="margin-bottom:12px"><i style="width:${answered/exam.items.length*100}%"></i></div>
+  <span class="tag">${AREAS[it.ar].ic} ${esc(it.ar)} · ${esc(d.lab)}</span>
+  ${d.f?`<details class="card small" style="margin-top:10px" ${exam.showSv?"open":""} id="sv"><summary style="font-weight:700;cursor:pointer">📄 Sachverhalt ${esc(d.f.az)}</summary><div style="margin-top:8px">${d.f.sv.map(x=>`<p style="margin-bottom:6px">${esc(x)}</p>`).join("")}</div></details>`:""}
+  <h2 style="font-size:17px;line-height:1.35">${esc(d.q)}</h2>${body}
+  <div class="row" style="margin-top:12px"><button class="btn ghost" style="flex:1" id="pv" ${exam.i?"":"disabled"}>‹ Zurück</button><button class="btn" style="flex:1" id="nx">${exam.i<exam.items.length-1?"Weiter ›":"Abgeben"}</button></div>
+  <h2>Übersicht</h2><div style="display:grid;grid-template-columns:repeat(8,1fr);gap:5px">${exam.items.map((x,j)=>`<button data-j="${j}" style="padding:7px 0;border-radius:8px;font-size:12px;background:${j===exam.i?"var(--acc)":x.a!==null&&x.a!==""?"#1c2546":"var(--card2)"};color:${j===exam.i?"#08102a":"var(--txt)"};border:1px solid var(--line)">${j+1}</button>`).join("")}</div>
+  <button class="btn ghost full" style="margin-top:14px" id="ab">✔ Prüfung abgeben (${answered}/${exam.items.length} beantwortet)</button>`;
+  examTick();const left=exam.end-Date.now();$("#tm").textContent=`⏱ ${left/60000|0}:${String((left/1000|0)%60).padStart(2,"0")}`;
+  const keep=()=>{setTimeout(persistExam,0);const e=$("#ein");if(e){const v=e.value;if(d.t==="date"){if(v){const[y,m,dd]=v.split("-");it.a=dd+"."+m+"."+y}else it.a=null}else it.a=v.trim()||null}
+    const sv=$("#sv");if(sv)exam.showSv=sv.open};
+  const go=j=>{keep();exam.i=j;persistExam();examView();window.scrollTo(0,0)};
+  document.querySelectorAll(".opt[data-k]").forEach(b=>b.onclick=()=>{it.a=+b.dataset.k;keep();persistExam();examView()});
+  $("#pv").onclick=()=>go(exam.i-1);
+  $("#nx").onclick=()=>exam.i<exam.items.length-1?go(exam.i+1):(keep(),confirmFinish());
+  document.querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>go(+b.dataset.j));
+  $("#ab").onclick=()=>{keep();confirmFinish()};
+  let armed=false;$("#x").onclick=e=>{if(!armed){armed=true;e.target.textContent="Nochmal tippen = abbrechen";setTimeout(()=>{armed=false;if(e.target.isConnected)e.target.textContent="✕ Abbrechen"},3000);return}exam=null;persistExam();view="home";render()};
+}
+function confirmFinish(){const open=exam.items.filter(x=>x.a===null||x.a==="").length;
+  if(open&&!exam.warned){exam.warned=true;toast(`Noch ${open} unbeantwortet – nochmal tippen zum Abgeben`);setTimeout(()=>{if(exam)exam.warned=false},3000);return}finishExam(false)}
+function finishExam(timeout){clearInterval(examTimer);exam.done=true;persistExam();exam.timeout=timeout;exam.used=Math.min(exam.min,Math.round((Date.now()-(exam.end-exam.min*60000))/60000));
+  exam.res={};exam.parts.forEach(p=>{const l=exam.items.filter(x=>x.ar===p),ok=l.filter(itemOk).length;exam.res[p]={ok,n:l.length,p:Math.round(ok/l.length*100)}});
+  const ws=exam.parts.reduce((a,p)=>a+EXAM_PARTS[p].w,0);exam.total=Math.round(exam.parts.reduce((a,p)=>a+exam.res[p].p*EXAM_PARTS[p].w,0)/ws);
+  rollDay();exam.items.forEach(it=>{if(it.k==="q"){const q=Q.find(x=>x.id===it.id);record(q,itemOk(it))}});
+  S.xp+=exam.total;S.exams.push({d:fmt(new Date()),l:exam.parts.length>1?"Gesamt":AREAS[exam.parts[0]].s+(exam.short?" (kurz)":""),p:exam.total});S.exams=S.exams.slice(-30);save();
+  if(timeout)toast("⏱ Zeit abgelaufen – Prüfung abgegeben");view="exam";render()}
+function examResult(){
+  const g=gradeOf(exam.total);
+  const wrong=exam.items.filter(x=>!itemOk(x));
+  $("#app").innerHTML=`<div class="card center" style="margin-top:14px"><div style="font-size:46px">${exam.total>=81?"🏆":exam.total>=50?"✅":"📖"}</div>
+  <h1>${exam.total} von 100 Punkten</h1><p style="margin:6px 0;font-weight:700;color:${exam.total>=50?"var(--ok)":"var(--bad)"}">Note ${g[0]} – ${g[1]}</p>
+  <p class="mut small">${exam.parts.length>1?"Gewichtet nach GL 15 · RAW 30 · VK 30 · WiSo 10 (ohne mündliche Prüfung)":esc(AREAS[exam.parts[0]].n)} · ${exam.used} von ${exam.min} Min.${exam.timeout?" · Zeit abgelaufen":""}</p></div>
+  ${exam.parts.length>1?`<h2>Prüfungsbereiche</h2>${exam.parts.map(p=>{const r=exam.res[p],gg=gradeOf(r.p);return `<div class="card" style="margin-bottom:8px;padding:12px 14px"><div class="row between"><span>${AREAS[p].ic} ${esc(AREAS[p].n)}</span><b style="color:${r.p>=50?"var(--ok)":"var(--bad)"}">${r.p} P. · ${gg[0]}</b></div><div class="bar" style="margin-top:6px"><i style="width:${r.p}%;background:${AREAS[p].c}"></i></div></div>`}).join("")}
+  <p class="tiny mut">Hinweis: In der echten Prüfung ist u. a. bestanden, wer im Gesamtergebnis, in mindestens drei Bereichen und in „Rechtsanwendung“ mindestens ausreichend ist und in keinem Bereich „ungenügend“ hat (§ 9 ReNoPatAusbV).</p>`:""}
+  <h2>Deine Fehler (${wrong.length})</h2>
+  ${wrong.length?wrong.map(it=>{const d=itemData(it),sol=d.t==="mc"?d.a[0]:d.t==="num"?fmtNum(d.v,d.u):d.v,yours=it.a===null||it.a===""?"– keine Antwort –":d.t==="mc"?d.a[it.a]:it.a;
+    return `<div class="card" style="margin-bottom:9px"><span class="tag">${esc(it.ar)} · ${esc(d.lab)}</span><p style="font-weight:700;margin:8px 0 6px">${esc(d.q)}</p><p class="small" style="color:var(--bad)">Deine Antwort: ${esc(yours)}</p><p class="small" style="color:var(--ok);margin-top:3px">Richtig: ${esc(sol)}</p><div class="expl" style="margin-bottom:0">${esc(d.e||"")}</div></div>`}).join(""):`<p class="mut">Keine Fehler – stark! 🎉</p>`}
+  <button class="btn full" id="nw" style="margin-top:6px">Neue Probeprüfung</button><button class="btn ghost full" style="margin-top:9px" id="hm">Zur Startseite</button>`;
+  $("#nw").onclick=()=>{exam=null;view="exam";render()};$("#hm").onclick=()=>{exam=null;view="home";render()};
+}
+
 // ---------- Views ----------
 let view="home",quiz=null,flash=null,frist=null;
-const TABS=[["home","🏠","Start"],["learn","📚","Lernen"],["frist","⏰","Fristen"],["cards","🃏","Karten"],["stats","📊","Statistik"]];
+const TABS=[["home","🏠","Start"],["learn","📚","Lernen"],["faelle","⚖️","Fälle"],["frist","⏰","Fristen"],["cards","🃏","Karten"],["stats","📊","Statistik"],["settings","⚙️","Optionen"]];
 function nav(){$("#nav").innerHTML=TABS.map(([k,i,l])=>`<button class="${view===k?"on":""}" data-v="${k}"><span class="i">${i}</span>${l}</button>`).join("");
-  document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{view=b.dataset.v;quiz=null;flash=null;if(view==="learn")learnArea=null;render()})}
-function render(){rollDay();nav();({home,learn,frist:fristView,cards,stats,quizV:quizView})[view]();window.scrollTo(0,0)}
+  document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{view=b.dataset.v;quiz=null;flash=null;if(view==="learn")learnArea=null;if(view==="faelle")fall=null;render()})}
+function render(){if(pendingUpd&&!busyNow())applyUpdate();rollDay();nav();({home,learn,frist:fristView,cards,stats,quizV:quizView,faelle,exam:examView,settings})[view]();window.scrollTo(0,0)}
 
 function home(){
   const all=catStats(),pct=Math.round(all.m/all.n*100),dg=Math.min(100,Math.round(S.dayCount/S.goal*100));
@@ -694,11 +944,13 @@ function home(){
   ${apkUpdate?`<button class="btn full" style="margin-top:12px;background:var(--gold)" id="inst">⬇ Neue App-Version installieren</button>`:""}
   <button class="btn full" style="margin-top:14px" id="go">▶ Schnell-Quiz (10 Fragen)</button>
   <button class="btn ghost full" style="margin-top:9px" id="wr" ${wrong?"":"disabled"}>🔁 Fehler wiederholen (${wrong})</button>
+  <button class="btn ghost full" style="margin-top:9px" id="ex">📝 ${exam&&!exam.done?"⏱ Probeprüfung fortsetzen":"Probeprüfung (Abschlussprüfung simulieren)"}</button>
+  <button class="btn ghost full" style="margin-top:9px" id="fa">⚖️ Fallaufgaben – Kanzlei Justus &amp; Brück</button>
   <button class="btn ghost full" style="margin-top:9px" id="fr">⏰ Frist berechnen üben</button>
   <h2>Als Nächstes üben</h2>
   ${Object.keys(TOPICS).map(t=>({t,r:accOf(t),s:catStats(t)})).sort((a,b)=>(a.r<0?2:a.r)-(b.r<0?2:b.r)||(STARS.includes(b.t)-STARS.includes(a.t))).slice(0,4).map(({t,s,r})=>itemBtn(t,s,r)).join("")}
 `;
-  $("#go").onclick=()=>startQuiz(null,10);if(apkUpdate)$("#inst").onclick=()=>{try{NATIVE.installApk()}catch(e){}};$("#wr").onclick=()=>startQuiz(null,15,true);$("#fr").onclick=()=>{view="frist";render()};
+  $("#go").onclick=()=>startQuiz(null,10);if(apkUpdate)$("#inst").onclick=()=>{try{NATIVE.installApk()}catch(e){}};$("#wr").onclick=()=>startQuiz(null,15,true);$("#fr").onclick=()=>{view="frist";render()};$("#fa").onclick=()=>{view="faelle";fall=null;render()};$("#ex").onclick=()=>{view="exam";render()};
   bindCats();
 }
 function itemBtn(sel,s,r,opts){opts=opts||{};const isT=/\d$/.test(sel),A=AREAS[areaOf(sel)]||{ic:"🎯",c:"var(--acc)"};
@@ -775,23 +1027,64 @@ function stats(){
   <div class="stats"><div class="stat"><b>${tot[1]}</b><span class="tiny mut">Antworten</span></div><div class="stat"><b>${tot[1]?Math.round(tot[0]/tot[1]*100):0}%</b><span class="tiny mut">richtig</span></div><div class="stat"><b>${S.fr.ok}/${S.fr.n}</b><span class="tiny mut">Fristen</span></div></div>
   <h2>Letzte 14 Tage</h2><div class="card"><div class="row" style="align-items:flex-end;height:90px;gap:4px">${last.map(([d,v])=>`<div style="flex:1;text-align:center"><div style="height:${v/mx*70}px;background:var(--acc);border-radius:4px 4px 0 0;min-height:${v?3:0}px"></div><div class="tiny mut">${d.getDate()}</div></div>`).join("")}</div></div>
   <h2>Prüfungsbereiche</h2>${Object.keys(AREAS).map(a=>{const s=catStats(a),r=accOf(a);return `<div class="card" style="margin-bottom:8px;padding:12px 14px"><div class="row between"><span>${AREAS[a].ic} ${AREAS[a].n}</span><span class="small mut">${s.m}/${s.n}${r>=0?" · "+Math.round(r*100)+"%":""}</span></div><div class="bar" style="margin-top:6px"><i style="width:${s.m/s.n*100}%;background:${AREAS[a].c}"></i></div></div>`}).join("")}
-  <h2>Einstellungen</h2><div class="card"><label class="small mut">Tagesziel (Fragen)</label><select id="goal" style="margin-top:6px">${[10,20,30,50].map(g=>`<option ${S.goal===g?"selected":""}>${g}</option>`).join("")}</select>
-  <label class="small mut" style="display:block;margin-top:12px">Dein Name (für Erinnerungen)</label><input id="nm" style="margin-top:6px" value="${esc(S.name)}" placeholder="z. B. Alex">
-  ${NATIVE?`<div class="row between" style="margin-top:14px"><label class="row small"><input type="checkbox" id="rm" style="width:auto" ${S.rem.m.on?"checked":""}> Morgen-Erinnerung</label><input type="time" id="rmt" style="width:120px" value="${S.rem.m.t}"></div>
-  <div class="row between" style="margin-top:9px"><label class="row small"><input type="checkbox" id="re" style="width:auto" ${S.rem.e.on?"checked":""}> Abend (nur wenn noch nicht gelernt)</label><input type="time" id="ret" style="width:120px" value="${S.rem.e.t}"></div>`:""}
-  <button class="btn bad ghost full" style="margin-top:12px" id="reset">Fortschritt zurücksetzen</button></div>
-  <p class="tiny mut center" style="margin:16px 0">ReFa Trainer ${esc(NATIVE&&NATIVE.apkVersion?NATIVE.apkVersion():"web")} · Inhalt v${REFA_WEB_VERSION} · ${Q.length} Fragen · Rechtsstand 12/2026${NATIVE&&NATIVE.checkUpdates?' · <button id="upd" style="color:var(--acc2)">Nach Updates suchen</button>':""}</p>`;
+  <h2>Probeprüfungen</h2>${S.exams&&S.exams.length?S.exams.slice(-5).reverse().map(h=>`<div class="card row between" style="margin-bottom:8px;padding:11px 14px"><span class="small">${esc(h.d)} · ${esc(h.l)}</span><b style="color:${h.p>=50?"var(--ok)":"var(--bad)"}">${h.p} P. · Note ${gradeOf(h.p)[0]}</b></div>`).join(""):`<p class="mut small">Noch keine Probeprüfung geschrieben.</p>`}
+  <button class="btn ghost full" style="margin:14px 0" id="toset">⚙️ Einstellungen & Version</button>`;
+  $("#toset").onclick=()=>{view="settings";render()};
+}
+// ---------- Einstellungen & Version ----------
+const CHANGELOG=[[8,"Neu: Fallaufgaben „Kanzlei Justus & Brück“ (7 Fälle, 61 Aufgaben) · Probeprüfung mit Zeitlimit, Punkten und Note · Optionen-Tab mit Version & Update-Button · automatische Updates"],[7,"14 neue Fragen: Zustellung, Arrest & einstweilige Verfügung, Insolvenz, Beratungshilfe & PKH – 519 Fragen"],[6,"Weitere Fragen für Themen mit wenigen Fragen"],[3,"Erinnerungen, Tagesziel & Serie"],[1,"Erste Version: Quiz zu allen 122 Themen, Fristen-Trainer, Karteikarten"]];
+const UPD_URL="https://raw.githubusercontent.com/2kalxx/ascend-app/main/refa/version.json";
+let webLatest=null,webCheck="idle",lastCheck=0,pendingUpd=false;
+if(S.auto===undefined)S.auto=true;
+function busyNow(){return (view==="exam"&&exam&&!exam.done)||view==="quizV"||(view==="faelle"&&!!fall)}
+function applyUpdate(){if(!S.auto||!webLatest||webLatest<=REFA_WEB_VERSION)return;
+  let g={};try{g=JSON.parse(localStorage.getItem("refa_upd_try")||"{}")}catch(e){}
+  if(g.v===webLatest&&Date.now()-g.t<600000)return; // Schutz vor Endlos-Neuladen
+  if(busyNow()){pendingUpd=true;return}
+  pendingUpd=false;try{localStorage.setItem("refa_upd_try",JSON.stringify({v:webLatest,t:Date.now()}))}catch(e){}
+  save();toast("✨ Update auf v"+webLatest+" wird geladen …");setTimeout(()=>{if(NATIVE&&NATIVE.checkUpdates){try{NATIVE.checkUpdates()}catch(e){location.reload()}}else location.reload()},900)}
+function autoCheck(){if(!S.auto||Date.now()-lastCheck<5*60000)return;checkWeb(false)}
+function checkWeb(manual){webCheck="busy";if(view==="settings")settings();
+  lastCheck=Date.now();(NATIVE?fetch(UPD_URL+"?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject()).then(j=>"REFA_WEB_VERSION = "+(+j.web||0)):fetch(location.href.split("#")[0],{cache:"no-store"}).then(r=>r.ok?r.text():Promise.reject())).then(t=>{const m=t.match(/REFA_WEB_VERSION\s*=\s*(\d+)/);if(!m)throw 0;webLatest=+m[1];webCheck="ok";
+    if(manual)toast(webLatest>REFA_WEB_VERSION?"✨ Neue Version v"+webLatest+" verfügbar":"✅ Du hast die neueste Version");else applyUpdate()}).catch(()=>{webCheck="fail"}).finally(()=>{if(view==="settings")settings()})}
+function settings(){
+  const apk=NATIVE&&NATIVE.apkVersion?NATIVE.apkVersion():null,newer=webLatest&&webLatest>REFA_WEB_VERSION;
+  const latest=webCheck==="busy"?"wird geprüft …":webCheck==="ok"?"v"+webLatest+(newer?" – Update verfügbar":" – aktuell ✅"):webCheck==="fail"?"nicht prüfbar – „Aktualisieren“ lädt die neueste":"–";
+  $("#app").innerHTML=`<h1 style="margin:6px 0 14px">Einstellungen</h1>
+  <div class="card"><div class="row between"><b>📦 Version</b>${newer||apkUpdate?'<span class="tag" style="background:#3a2d0a;color:var(--gold)">Update</span>':'<span class="tag" style="background:#0f2a1c;color:var(--ok)">aktuell</span>'}</div>
+  <div class="small" style="margin-top:10px;display:grid;grid-template-columns:auto 1fr;gap:5px 14px">
+   <span class="mut">Installiert</span><b>Inhalt v${REFA_WEB_VERSION}</b>
+   <span class="mut">Neueste</span><b style="color:${newer?"var(--gold)":""}">${esc(latest)}</b>
+   ${apk?`<span class="mut">App (Android)</span><b>${esc(apk)}${apkUpdate?' → <span style="color:var(--gold)">neue Version'+(apkUpdate!==1&&apkUpdate!==true?" "+esc(apkUpdate):"")+"</span>":""}</b>`:""}
+   <span class="mut">Fragen</span><b>${Q.length} + ${FAELLE.reduce((a,f)=>a+f.q.length,0)} Fallaufgaben</b>
+   <span class="mut">Rechtsstand</span><b>12/2026</b></div>
+  ${apkUpdate?`<button class="btn full" style="margin-top:14px;background:var(--gold)" id="inst">⬇ Neue App-Version installieren</button>`:""}
+  <button class="btn full" style="margin-top:${apkUpdate?9:14}px" id="upd">${newer?"✨ Jetzt auf v"+webLatest+" aktualisieren":"🔄 Nach Updates suchen"}</button>
+  <button class="btn ghost full" style="margin-top:9px" id="rl">↻ App neu laden</button>
+  <label class="row between small" style="margin-top:14px"><span>🔄 Automatisch aktualisieren<br><span class="tiny mut">Lädt neue Versionen sofort – nie während Prüfung, Quiz oder Fall</span></span><input type="checkbox" id="au" style="width:auto;transform:scale(1.3)" ${S.auto?"checked":""}></label></div>
+  <h2>Lernen</h2><div class="card"><label class="small mut">Tagesziel (Fragen)</label><select id="goal" style="margin-top:6px">${[10,20,30,50].map(g=>`<option ${S.goal===g?"selected":""}>${g}</option>`).join("")}</select>
+  <label class="small mut" style="display:block;margin-top:12px">Dein Name (für Erinnerungen)</label><input id="nm" style="margin-top:6px" value="${esc(S.name)}" placeholder="z. B. Alex"></div>
+  ${NATIVE?`<h2>Erinnerungen</h2><div class="card"><div class="row between"><label class="row small"><input type="checkbox" id="rm" style="width:auto" ${S.rem.m.on?"checked":""}> Morgen-Erinnerung</label><input type="time" id="rmt" style="width:120px" value="${S.rem.m.t}"></div>
+  <div class="row between" style="margin-top:9px"><label class="row small"><input type="checkbox" id="re" style="width:auto" ${S.rem.e.on?"checked":""}> Abend (nur wenn noch nicht gelernt)</label><input type="time" id="ret" style="width:120px" value="${S.rem.e.t}"></div></div>`:""}
+  <h2>Was ist neu?</h2><div class="card small">${CHANGELOG.map(([v,t])=>`<p style="margin-bottom:8px"><span class="tag">v${v}</span> ${v===REFA_WEB_VERSION?'<span class="tiny mut">(installiert)</span> ':""}${esc(t)}</p>`).join("")}</div>
+  <h2>Daten</h2><div class="card"><button class="btn bad ghost full" id="reset">Fortschritt zurücksetzen</button></div>
+  <p class="tiny mut center" style="margin:16px 0">ReFa Trainer · Kanzlei Justus & Brück ist fiktiv · Übungsaufgaben, keine Original-Prüfungsaufgaben</p>`;
   $("#goal").onchange=e=>{S.goal=+e.target.value;save();toast("Tagesziel: "+S.goal)};
   $("#nm").onchange=e=>{S.name=e.target.value.trim().slice(0,30);save()};
-  if(NATIVE){const up=()=>{S.rem={m:{on:$("#rm").checked,t:$("#rmt").value||"08:00"},e:{on:$("#re").checked,t:$("#ret").value||"19:00"}};save();if(S.rem.m.on||S.rem.e.on){try{NATIVE.askPermission()}catch(e){}}toast("Erinnerungen gespeichert")};["#rm","#rmt","#re","#ret"].forEach(s=>$(s).onchange=up);
-    if($("#upd"))$("#upd").onclick=()=>{try{NATIVE.checkUpdates();toast("Suche nach Updates …")}catch(e){}}}
+  if(NATIVE){const up=()=>{S.rem={m:{on:$("#rm").checked,t:$("#rmt").value||"08:00"},e:{on:$("#re").checked,t:$("#ret").value||"19:00"}};save();if(S.rem.m.on||S.rem.e.on){try{NATIVE.askPermission()}catch(e){}}toast("Erinnerungen gespeichert")};["#rm","#rmt","#re","#ret"].forEach(s=>$(s).onchange=up)}
+  if(apkUpdate)$("#inst").onclick=()=>{try{NATIVE.installApk()}catch(e){}};
+  $("#upd").onclick=()=>{if(NATIVE&&NATIVE.checkUpdates){try{NATIVE.checkUpdates()}catch(e){}toast(newer?"✨ Update wird geladen …":"Suche nach Updates …");if(!newer)checkWeb(true);return}if(newer){location.reload();return}toast("Suche nach Updates …");checkWeb(true)};
+  $("#rl").onclick=()=>location.reload();$("#au").onchange=e=>{S.auto=e.target.checked;save();toast(S.auto?"Auto-Update an":"Auto-Update aus");if(S.auto){lastCheck=0;autoCheck()}};
   let armed=false;$("#reset").onclick=e=>{if(!armed){armed=true;e.target.textContent="Nochmal tippen zum Löschen";setTimeout(()=>{armed=false;if(e.target.isConnected)e.target.textContent="Fortschritt zurücksetzen"},3000);return}try{localStorage.removeItem(KEY)}catch(_){}location.reload()};
+  if(webCheck==="idle")checkWeb(false);
 }
-window.ascendApkUpdate=function(v){apkUpdate=v;if(view==="home")render()};
+window.ascendApkUpdate=function(v){apkUpdate=v;if(S.auto&&v&&S.apkAuto!==String(v)&&!busyNow()){S.apkAuto=String(v);save();try{NATIVE.installApk()}catch(e){}}if(view==="home"||view==="settings")render()};
 window.ascendToast=function(m){toast(m)};
-window.refaBack=function(){if(view==="learn"&&learnArea){learnArea=null;render();return "closed"}if(view==="home")return "none";view="home";quiz=null;flash=null;render();return "closed"};
+window.refaBack=function(){if(view==="faelle"&&fall){fall=null;render();return "closed"}if(view==="learn"&&learnArea){learnArea=null;render();return "closed"}if(view==="home")return "none";view="home";quiz=null;flash=null;render();return "closed"};
 try{const seen=+localStorage.getItem("refa_seen_ver")||0;if(seen&&seen<REFA_WEB_VERSION)setTimeout(()=>toast("✨ ReFa Trainer wurde aktualisiert"),400);localStorage.setItem("refa_seen_ver",String(REFA_WEB_VERSION))}catch(e){}
 render();report();
+setTimeout(autoCheck,2500);setInterval(autoCheck,30*60000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")autoCheck()});
 </script>
 </body>
 </html>

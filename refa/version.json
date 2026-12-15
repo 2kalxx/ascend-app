@@ -1,7 +1,7 @@
 {
-  "web": 7,
+  "web": 8,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/ReFaTrainer.apk",
-  "notes": "14 neue Fragen: Zustellung (§§ 172, 180, 181, 182, 189 ZPO), Arrest & einstweilige Verfügung, Insolvenz (§§ 18, 88 InsO), Beratungshilfe & PKH – 519 Fragen; Rechtsstand geprüft"
+  "notes": "Fallaufgaben Kanzlei Justus & Brück (7 Fälle, 61 Aufgaben), Probeprüfung mit Zeitlimit & Note, Optionen-Tab mit Version/Update-Button, automatische Updates"
 }

@@ -6,6 +6,9 @@ Lern-App für die Abschlussprüfung Rechtsanwaltsfachangestellte/r (RAK Oldenbur
 - Fragenformat in `web/index.html`: `["RAW17", Frage, [richtig, falsch, falsch, falsch], Erklärung]`; Themennamen in `TOPICS`, Bereiche in `AREAS`.
 - **Wiederholung**: falsche Fragen kommen bevorzugt wieder (1/3/7/14/30 Tage), „gemeistert“ nach 3× richtig.
 - **Fristen-Trainer**: unendlich viele Rechenfälle (§§ 187, 188 BGB, § 222 ZPO) mit Feiertagen in Niedersachsen.
+- **Fallaufgaben** (Kanzlei Justus & Brück): 7 Fälle mit Sachverhalt und Auswahl-, Rechen-, Fristen- und Freitextaufgaben (`FAELLE` in `web/index.html`).
+- **Probeprüfung**: GL 60 / RAW 150 / VK 90 / WiSo 60 Min., Gewichtung 15/30/30/10, 100-Punkte-Schlüssel; laufende Prüfung übersteht Neuladen.
+- **Optionen**: Version, Update-Button, Auto-Update (prüft `version.json`, lädt nie mitten in Prüfung/Quiz/Fall).
 - **Karteikarten**, Tagesziel, Serie, XP, Statistik, Morgen-/Abend-Erinnerung (Android).
 
 ## Updates
