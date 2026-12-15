@@ -903,3 +903,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v266 (8.6)
 - New perks: 🏅 Trial champion (st 300, trial cash +15%/lv), 🎰 Fortune gears (st 400, new mechanics +5%/lv), 🏁 Clear crew (st 500, clears −3%/lv), 🧬 Gene splicer (st 600, hybrids +10%/lv), 🚧 Toll saver (st 750, tolls −3%/lv).
 - Additive per level / capped reductions (max −26%); reset on rebirth like all perks.
+
+## v267
+## v267 (8.7)
+- 🌠 Comets: from stage 5, every 4–8 min a random unlocked stage gets gates ×5 for 45 s. Shown in the status box, stage pill and news.

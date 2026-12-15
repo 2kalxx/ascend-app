@@ -163,7 +163,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 266; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 267; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 /* v180: names continue past Vg up to Ce (1e303), so money never switches to e-notation halfway */
@@ -356,7 +356,11 @@ var sbWM=null; /* v147: 🏗️ world dropper mastery (set in sbSync) */
    A gate still pays gbLoc × gbGlob, so income is unchanged. */
 const gbLoc=L=>SKM("sec"+Math.min(9,Math.floor((L-1)/100)))*(WXS&&WXS[L]||1)*(sbWM?sbWM[worldOf(L)]||1:1)*(sbPairOk(L)?SB_PAIR:1)*(sgDone(L)?SG_X:1)*(WCR&&WCR[worldOf(L)]?WC_X:1)*(v2On?2:1)*(nxGB?nxGB[L]||1:1)*GXS[0][L]*(L>TOWER2?1+0.05*R("endl"):1)*(MLV[L]||1)*(REL.w[WORLDS[worldOf(L)].fx]||1)*(L>NOLD?(WORLDS[worldOf(L)].fx==="neon"?1.25:WORLDS[worldOf(L)].fx==="void"?2:1):1)*(1+0.1*mastLv(L))*(L>135?1.5:1)*(wxIn(L)?wx.g:1)*(isHeavy(L)&&heavyOk(L)?1.5:1)*(1+0.25*stOf(L).g)*riftGB(L)*v124GB(L)*(MOW[L]?1.5:1);
 const gbGlob=()=>(nxG||1)*momG()*odG()*strkG()*dnG*festG*seaG()*REL.g*(1+0.01*Math.max(0,(S.best||1)-TOWER2))*SETB.g*(AE("ae3")?3:1)*(1+0.05*((S.aby&&S.aby.n)||0))*(SK("gat1")?1.5:1)*(SK("gat2")?2:1)*SKM("gat")*SKM("all")*(1+0.1*P("gates"))*(1+0.1*C("gm"))*(1+0.25*C("gg"))*(1+0.25*C("inf"))*(1+0.5*C("om"))*riftPerm()*xmG()*kdG()*cdxG;
-const gateBoost=L=>gbLoc(L)*gbGlob()*(S.trB&&S.trB.L===L&&Date.now()<S.trB.end?2:1);
+const gateBoost=L=>gbLoc(L)*gbGlob()*(S.trB&&S.trB.L===L&&Date.now()<S.trB.end?2:1)*(S.cmt&&S.cmt.L===L&&Date.now()<S.cmt.end?5:1);
+/* v267: 🌠 comet – every ~6 min a random stage gets gates ×5 for 45 s */
+const CMT_EVERY=360000, CMT_LEN=45000;
+setInterval(()=>{ if(!S||!(S.unlocked>=5)) return; const now=Date.now(); if(!S.cmtN) S.cmtN=now+60000+Math.random()*CMT_EVERY; if(S.cmt&&now>=S.cmt.end){ news("🌠 Comet over · stage "+S.cmt.L); S.cmt=null; }
+  if(!S.cmt&&now>=S.cmtN){ const L=1+Math.floor(Math.random()*S.unlocked); S.cmt={L,end:now+CMT_LEN,got:0}; S.cmtN=now+CMT_EVERY*(0.7+0.6*Math.random()); S.cmtC=(S.cmtC||0)+1; news("🌠 A comet hit stage "+L+"! Its gates pay ×5 for 45 s"); } },1000);
 /* v260 ⚔️ Stage trials: every 8 min one of your busy stages gets a 90 s challenge – pass enough balls through its gates (Burst, buying its droppers and speed help). Win: cash + that stage's gates ×2 for 10 min */
 const TR_EVERY=480000, TR_LEN=90000, TR_WIN=600000; const trPass=new Float64Array(1002), trPrev=new Float64Array(1002); let trRate=new Float64Array(1002), trK=0;
 function trTick(){ const now=Date.now(); trK++; if(trK%30===0){ for(let L=1;L<=Math.min(NST,S.unlocked);L++){ trRate[L]=(trPass[L]-trPrev[L])/30; trPrev[L]=trPass[L]; } }
@@ -367,7 +371,7 @@ function trTick(){ const now=Date.now(); trK++; if(trK%30===0){ for(let L=1;L<=M
   const ok=[]; for(let L=1;L<=Math.min(NST,S.unlocked);L++) if(trRate[L]>=0.3) ok.push(L); if(!ok.length) return; const L=ok[Math.floor(Math.random()*ok.length)];
   const need=Math.ceil(trRate[L]*TR_LEN/1000*1.3*(1-0.04*WST("need")))+5; S.tr={L,need,got:0,end:now+TR_LEN}; news("⚔️ Trial! Stage "+L+": pass "+need+" balls through its gates in 90 s"); if(S.sound) tone(392,0.12,0.06); }
 setInterval(()=>{ try{ trTick(); }catch(e){} },1000);
-const trialLine=()=>{ const t=S.tr, now=Date.now(); if(t&&t.L) return "⚔️ Trial · stage "+t.L+" · "+Math.floor(t.got)+"/"+t.need+" · "+Math.max(0,Math.ceil((t.end-now)/1000))+"s"+(S.trS>0?" · 🔥"+S.trS:""); if(S.trB&&now<S.trB.end) return "🏅 Stage "+S.trB.L+" gates ×2 · "+Math.ceil((S.trB.end-now)/60000)+"m"; return ""; }; /* v122 rift, v123 Christmas tree */
+const trialLine=()=>{ const t=S.tr, now=Date.now(); if(S.cmt&&now<S.cmt.end&&!(t&&t.L)) return "🌠 Comet · stage "+S.cmt.L+" gates ×5 · "+Math.ceil((S.cmt.end-now)/1000)+"s"; if(t&&t.L) return "⚔️ Trial · stage "+t.L+" · "+Math.floor(t.got)+"/"+t.need+" · "+Math.max(0,Math.ceil((t.end-now)/1000))+"s"+(S.trS>0?" · 🔥"+S.trS:""); if(S.trB&&now<S.trB.end) return "🏅 Stage "+S.trB.L+" gates ×2 · "+Math.ceil((S.trB.end-now)/60000)+"m"; return ""; }; /* v122 rift, v123 Christmas tree */
 const shrinkOf=L=>(1-0.04*stOf(L).o)*Math.max(0.75,Math.pow(0.97,Math.min(P("hits"),10))); /* v209: obstacles never shrink below 75% */
 
 /* ================= Zen Drop 2.0: 10 worlds × 15 stages, a boss at the end of every world, the workshop ================= */
@@ -754,7 +758,7 @@ const mx3=(s,b,L,q,sec,sim)=>{ const m=s.mech; if(m==="clover"){ if(Math.random(
 const SLOTV=[1,1,2,3,5], slotM=L=>SLOTV[Math.floor(rng(Math.floor((gt+L*1.3)/20)*7919+L)()*SLOTV.length)], eclOn=L=>((gt+L*2.1)%40)>=20;
 const rushOn=L=>((gt+L*3.7)%30)<6+WST("rush");
 /* v262: live status pill on a stage's title line – trial progress, trial reward, rush hour, echo counter */
-const stPill=(L,s)=>{ const t=S.tr; if(t&&t.L===L) return ["⚔️ TRIAL "+Math.floor(t.got)+"/"+t.need+" · "+Math.max(0,Math.ceil((t.end-Date.now())/1000))+"s","#c2307a",1];
+const stPill=(L,s)=>{ const t=S.tr; if(S.cmt&&S.cmt.L===L&&Date.now()<S.cmt.end) return ["🌠 COMET ×5 · "+Math.ceil((S.cmt.end-Date.now())/1000)+"s","#d97a00",1]; if(t&&t.L===L) return ["⚔️ TRIAL "+Math.floor(t.got)+"/"+t.need+" · "+Math.max(0,Math.ceil((t.end-Date.now())/1000))+"s","#c2307a",1];
   if(S.trB&&S.trB.L===L&&Date.now()<S.trB.end) return ["🏅 TRIAL WON ×2","#2f8a4a",0]; if(s.mech==="rush"&&rushOn(L)) return ["🏃 RUSH ×4 · "+Math.ceil(6+WST("rush")-((gt+L*3.7)%30))+"s","#d9481a",1];
    if(s.mech==="slot"){ const m_=slotM(L); return ["🎰 ×"+m_+" · "+Math.ceil(20-((gt+L*1.3)%20))+"s",m_>=3?"#c28a00":"#5a5b63",m_>=3?1:0]; } if(s.mech==="eclipse") return eclOn(L)?["🌗 ECLIPSE ×1.9 · "+Math.ceil(40-((gt+L*2.1)%40))+"s","#6a3ad9",1]:["🌗 ×0.6 · eclipse in "+Math.ceil(20-((gt+L*2.1)%40))+"s","#3a3b44",0];
   if(s.mech==="echo") return ["🔁 "+((echoN[L]|0)%(6-WST("echo")))+"/"+(6-WST("echo")),"#3a6ad9",0]; return null; };
