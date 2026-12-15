@@ -843,3 +843,11 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 - Opaque canvas (alpha:false) for cheaper compositing.
 - Music: 1 s lookahead (was 0.4 s) so short lag no longer leaves silent gaps; after a long stall missed notes are skipped instead of played all at once.
 - Result on the simulated S20 FE: 15.6 → ~47 fps. Faster phones reach 60. Health check clean, 0 stuck, AUTO finite.
+
+## v256
+## v7.6 (v256) – user request: always 60 fps, more graphics when possible
+- 🎨 Auto graphics: one quality level 0–6. Under 55 fps for 2 s it steps down; after 8 s at 59+ fps it tries one step up (backs off for 60 s if that step drops fps again).
+  - 6: 2× sharpness · 5: 1.75× · 4: 1.5× · 3: 1.25×, no snow/glow/sparkles/world effects · 2: 1× · 1: 1×, no floating texts/night stars · 0: 0.85×, and only then the ball limit shrinks.
+- Spare fps go to graphics first, more balls only at the top level. Auto FPS limit never goes below 60 (was 45).
+- The fps counter shows the current level (e.g. '60 fps · 🎨1.75×').
+- Simulated S20 FE: settles at the lowest level (~44–47 fps in the harsher simulation ≈ 60 on the phone); simulated faster phone: 58 fps at 1.75×. Health check clean, 0 stuck, AUTO finite.

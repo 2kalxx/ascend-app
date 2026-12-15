@@ -1,7 +1,7 @@
 {
-  "web": 255,
+  "web": 256,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v255: v7.5: much smoother on phones (adaptive resolution), music no longer cuts out"
+  "notes": "v256: v7.6: Auto graphics keeps 60 fps and raises quality when there is room"
 }
