@@ -163,7 +163,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 245; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 246; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 /* v180: names continue past Vg up to Ce (1e303), so money never switches to e-notation halfway */
@@ -2922,7 +2922,8 @@ function render(){
     for(const z of s.spirals){ if(z.y2<cam||z.y1>cam+viewH) continue; ctx.save(); ctx.strokeStyle=AC; ctx.globalAlpha=0.16; ctx.lineWidth=3; ctx.beginPath(); for(let y=z.y1;y<=z.y2;y+=4){ const x=180+100*Math.sin((y-z.y1)/62*Math.PI+gt*1.5); if(y===z.y1) ctx.moveTo(x,y); else ctx.lineTo(x,y); } ctx.stroke(); ctx.restore(); }
     for(const c of s.cups){ for(let i=0;i<c.pile.length;i++){ const [x,y]=cupPile(c,i), t=TYPES[c.pile[i]], o=c.pileB&&c.pileB[i]; if(o&&o.sk!==undefined){ ctx.drawImage(sbSpr(o.sk),x-PR*1.66,y-PR*1.66,PR*3.33,PR*3.33); continue; } ctx.fillStyle=t.rainbow?`hsl(${(gt*120)%360},90%,65%)`:t.col; ctx.beginPath(); ctx.arc(x,y,PR,0,Math.PI*2); ctx.fill(); }
       ctx.strokeStyle=OB; ctx.lineWidth=6; ctx.lineJoin="round"; const e=cupEdges(c); ctx.beginPath(); ctx.moveTo(e[0].x1,e[0].y1); for(const q of e) ctx.lineTo(q.x2,q.y2); ctx.stroke();
-      if(!c.st&&c.pile.length){ ctx.fillStyle="#ffd400"; ctx.fillRect(c.x-c.w,c.y+c.h+6,2*c.w*Math.min(1,c.pile.length/cupNeed(c)),3); } }
+      if(!c.st&&c.pile.length){ ctx.fillStyle="#ffd400"; ctx.fillRect(c.x-c.w,c.y+c.h+6,2*c.w*Math.min(1,c.pile.length/cupNeed(c)),3); }
+      if(!c.st&&cupNeed(c)>=20){ /* v246: big cups show how full they are */ ctx.font="800 11px system-ui"; ctx.textAlign="center"; ctx.fillStyle="rgba(0,0,0,.55)"; ctx.fillRect(c.x-30,c.y+c.h+11,60,15); ctx.fillStyle="#ffd400"; ctx.fillText("🫙 "+c.pile.length+"/"+cupNeed(c),c.x,c.y+c.h+22); } }
     for(const d of s.doors){ for(let k=0;k<TYPES.length;k++){ let any=false; ctx.beginPath(); for(let i=0;i<d.pile.length;i++){ if(d.pile[i]!==k||(d.pileB&&d.pileB[i]&&d.pileB[i].sk!==undefined)) continue; const [x,y]=pilePos(d,i); ctx.moveTo(x+PR,y); ctx.arc(x,y,PR,0,Math.PI*2); any=true; } if(any){ ctx.fillStyle=TYPES[k].rainbow?`hsl(${(gt*120)%360},90%,65%)`:TYPES[k].col; ctx.fill(); } } if(d.pileB) for(let i=0;i<d.pile.length;i++){ const o=d.pileB[i]; if(o&&o.sk!==undefined){ const [x,y]=pilePos(d,i); ctx.drawImage(sbSpr(o.sk),x-PR*1.66,y-PR*1.66,PR*3.33,PR*3.33); } }
       if(!d.open){ ctx.fillStyle="#141518"; ctx.fillRect(d.x1,d.y-7,d.x2-d.x1,14); }
       else { ctx.fillStyle="rgba(255,212,0,.35)"; ctx.fillRect(d.x1,d.y-2,d.x2-d.x1,4); } }

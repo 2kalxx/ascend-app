@@ -788,3 +788,8 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 - Save migration: twist research keys mapped back, 6.x editor stages reset.
 - Container cups release after 40 s even when balls bounce inside (jelly).
 - Gates pay ×3.5 so income matches 6.4 (measured: log rate 11.0 vs 11.0), fps 60.
+
+## v246
+## v6.6 (v246)
+- Cups that need 20+ balls (incl. the 100-ball Container Cup) show a small 🫙 n/need label under their fill bar.
+- Visual only; health check clean, layout 6/6.
