@@ -163,7 +163,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 272; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 273; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 /* v180: names continue past Vg up to Ce (1e303), so money never switches to e-notation halfway */
@@ -656,7 +656,8 @@ const MECH={wind:["🌬️","Windy","Gusts push the balls left and right"],float
   rings:["💍","Ring","Golden rings pay cash when a ball flies through"],chroma:["🌈","Chroma","One colour (changes every 10 s) pays ×3 at every gate"],
   clover:["🍀","Clover","Every gate pass has a 7% chance to pay ×7"],rush:["🏃","Rush Hour","Every 30 s the gates pay ×4 for 6 seconds"],tide:["🌊","Tidal","Gate pay rises and falls like the tide (×0.4 – ×1.6, 20 s cycle)"],
   center:["🎯","Bullseye","The middle of every gate pays ×2.5, the sides only ×0.6"],echo:["🔁","Echo","Every 6th gate pass on this stage pays ×4"],fresh:["🌱","Fresh","The first gate of this stage pays ×2"],
-  gem:["💎","Gem","1% of gate passes pay ×25"],slot:["🎰","Slot","Every 20 s the stage rolls a gate multiplier: ×1, ×2, ×3 or ×5"],eclipse:["🌗","Eclipse","20 s dim (×0.6), then 20 s eclipse (×1.9)"]};
+  gem:["💎","Gem","1% of gate passes pay ×25"],slot:["🎰","Slot","Every 20 s the stage rolls a gate multiplier: ×1, ×2, ×3 or ×5"],eclipse:["🌗","Eclipse","20 s dim (×0.6), then 20 s eclipse (×1.9)"],
+  owl:["🦉","Night owl","Gates pay ×2.5 at night, ×0.8 otherwise"],dice:["🎲","Dice","Every pass rolls ×0.5, ×1, ×1, ×2 or ×3"],combo:["🔗","Combo","Middle-section passes in a row pay up to ×2.5"]};
 const MECHS2=MECHS.concat(["ice","jelly","shift","rings","chroma"]);
 /* v221 4.1 mechanic overhaul: every stage 11-1000 also gets a TWIST – a second rule on top of its mechanic (kept separate from MECH so Workshop+/Factory+ ids don't shift) */
 const twCnt=new Int16Array(1002); setInterval(()=>{ try{ twCnt.fill(0); for(const b of balls){ const L=stageAt(b.y); if(L>0&&L<=1000) twCnt[L]++; } }catch(e){} },500);
@@ -751,12 +752,12 @@ setInterval(()=>{ try{ wxCalc(); }catch(e){} },1000);
 const EARLY_MECH=[null,"gold","belt","wind","flip","boost"], EARLY_NAME=[null,"Turbo Chutes","Mangle Rollers","Tilt Trays","Revolving Doors","Pop-up Pins"]; /* v88: five brand-new machines */
 const nmIdx=L=>Math.floor((L-11)/10)*2+(L%10===8?1:0), isNewM=L=>L>10&&(L%10===2||L%10===8);
 /* v259+: extra pay mechanics on about 1 in 6 stages above 150 (they only change what gates pay, never the layout) */
-const MECHS3=["clover","rush","tide","center","echo","fresh","gem","slot","eclipse"]; const isM3=L=>L>NOLD&&(L*7)%17<3; const mechOf=L=>isM3(L)?MECHS3[Math.floor(L/17)%MECHS3.length]:mechOf0(L);
+const MECHS3=["clover","rush","tide","center","echo","fresh","gem","slot","eclipse","owl","dice","combo"]; const isM3=L=>L>NOLD&&(L*7)%17<3; const mechOf=L=>isM3(L)?MECHS3[Math.floor(L/17)%MECHS3.length]:mechOf0(L);
 const mx3=(s,b,L,q,sec,sim)=>{ const m=s.mech; if(m==="clover"){ if(Math.random()<0.07+0.01*WST("clover")){ if(!sim&&b.y>cam&&b.y<cam+viewH&&Math.random()<0.3) pops.push({x:b.x,y:q.y-22,t:1,txt:"🍀×7"}); return 7; } return 1; }
   if(m==="rush") return rushOn(L)?4:1; if(m==="tide") return 1+0.6*Math.sin(gt*Math.PI/10+L);
   if(m==="center") return sec===1?2.5:0.6; if(m==="echo"){ echoN[L]++; if(echoN[L]%(6-WST("echo"))===0){ if(!sim&&b.y>cam&&b.y<cam+viewH) pops.push({x:b.x,y:q.y-22,t:1,txt:"🔁×4"}); return 4; } return 1; } if(m==="fresh") return q===s.gates[0]?2:1;
-  if(m==="gem"){ if(Math.random()<0.01+0.002*WST("gem")){ if(!sim&&b.y>cam&&b.y<cam+viewH) pops.push({x:b.x,y:q.y-22,t:1.2,txt:"💎×25",big:1}); return 25; } return 1; } if(m==="slot") return slotM(L); if(m==="eclipse") return eclOn(L)?1.9:0.6; return 1; };
-const SLOTV=[1,1,2,3,5], slotM=L=>SLOTV[Math.floor(rng(Math.floor((gt+L*1.3)/20)*7919+L)()*SLOTV.length)], eclOn=L=>((gt+L*2.1)%40)>=20;
+  if(m==="gem"){ if(Math.random()<0.01+0.002*WST("gem")){ if(!sim&&b.y>cam&&b.y<cam+viewH) pops.push({x:b.x,y:q.y-22,t:1.2,txt:"💎×25",big:1}); return 25; } return 1; } if(m==="slot") return slotM(L); if(m==="owl") return dnP===3?2.5:0.8; if(m==="dice") return DICEV[Math.floor(Math.random()*5)]; if(m==="combo") return 1+0.3*Math.min(5,b.cmb||0); if(m==="eclipse") return eclOn(L)?1.9:0.6; return 1; };
+const DICEV=[0.5,1,1,2,3], SLOTV=[1,1,2,3,5], slotM=L=>SLOTV[Math.floor(rng(Math.floor((gt+L*1.3)/20)*7919+L)()*SLOTV.length)], eclOn=L=>((gt+L*2.1)%40)>=20;
 const rushOn=L=>((gt+L*3.7)%30)<6+WST("rush");
 /* v262: live status pill on a stage's title line – trial progress, trial reward, rush hour, echo counter */
 const stPill=(L,s)=>{ const t=S.tr; if(S.cmt&&S.cmt.L===L&&Date.now()<S.cmt.end) return ["🌠 COMET ×5 · "+Math.ceil((S.cmt.end-Date.now())/1000)+"s","#d97a00",1]; if(t&&t.L===L) return ["⚔️ TRIAL "+Math.floor(t.got)+"/"+t.need+" · "+Math.max(0,Math.ceil((t.end-Date.now())/1000))+"s","#c2307a",1];
@@ -2243,7 +2244,7 @@ const riftCnt=new Float64Array(NST+2), riftRate=new Float64Array(NST+2); let rif
 function riftBusy(){ let L=0, r=0; for(let i=1;i<=S.unlocked;i++){ if(isBoss(i)&&!bossDone(i)) continue; if(riftRate[i]>r){ r=riftRate[i]; L=i; } } return [L,r]; }
 function riftHp(u,f){ return Math.max(15,u.base)*Math.pow(1.32,f-1)*(riftAf(f)==="fort"?1.5:1)*(f%10===0?2:1); }
 function riftFloor(u,f){ u.fl=f; u.af=riftAf(f); u.hp=riftHp(u,f); u.dmg=0; }
-function riftStart(){ const r=S.rift; if(r.run||r.k<1||(S.rush&&S.rush.run)) return false; const [L,rate]=riftBusy(); if(!L) return false; r.k--; if(r.k<riftCap()&&r.kt<Date.now()-riftIv()) r.kt=Date.now();
+function riftStart(){ const r=S.rift; if(r.run||r.k<1) return false; const [L,rate]=riftBusy(); if(!L) return false; r.k--; if(r.k<riftCap()&&r.kt<Date.now()-riftIv()) r.kt=Date.now();
   const u=r.run={L,base:rate*8,left:60+10*riftA("time"),clr:0,fl:1,hp:0,dmg:0,af:"",loot:{sh:0,inc:0,food:0,ess:0,rd:0,cards:[],rel:[]}}; riftFloor(u,1); save(true); return true; }
 function riftHit(b,sec,sim){ const u=S.rift.run; if(u.left<=0) return; u.dmg+=riftDmg()*(b.vip||b.shiny||b.mega?(u.af==="royal"?30:10):1)*(u.af==="bull"&&sec===1?2:1); if(u.dmg>=u.hp) riftClear(sim); }
 function riftClear(sim){ const u=S.rift.run, f=u.fl, af=u.af, m=riftLootM(af), lt=u.loot; u.clr=f; u.left+=af==="haste"?15:8;
@@ -2376,7 +2377,7 @@ const RUSH_T=180, RUSH_MED=[[5,"🥉","Bronze"],[10,"🥈","Silver"],[15,"🥇",
 let rushL=0;
 function rushCheck(){ if(!S.rush||typeof S.rush!=="object") S.rush={day:"",used:0,best:0,n:0,med:[0,0,0,0],run:null}; const td=new Date().toDateString(); if(S.rush.day!==td){ S.rush.day=td; S.rush.used=0; } return S.rush; }
 const rushBoss=i=>WORLDS[i%20].boss, rushHp=(u,i)=>Math.max(10,u.base)*Math.pow(1.22,i);
-function rushStart(useKey){ const R_=rushCheck(); if(R_.run||(S.rift&&S.rift.run)) return false; if(R_.used>=1){ if(!useKey||!S.rift||S.rift.k<1) return false; S.rift.k--; } const [L,rate]=riftBusy(); if(!L) return false; R_.used++;
+function rushStart(useKey){ const R_=rushCheck(); if(R_.run) return false; /* v273: may run together with a rift run */ if(R_.used>=1){ if(!useKey||!S.rift||S.rift.k<1) return false; S.rift.k--; } const [L,rate]=riftBusy(); if(!L) return false; R_.used++;
   R_.run={L,base:rate*4,i:0,dmg:0,left:RUSH_T,inc:0}; rushL=L; save(true); return true; }
 function rushHit(b,sec,sim){ const u=S.rush.run; if(!u||u.left<=0||u.i>=20) return; u.dmg+=(b.vip||b.shiny||b.mega?10:1)*riftDmg(); if(u.dmg>=rushHp(u,u.i)){ u.dmg=0; u.inc+=v124Inc(30); const bw=rushBoss(u.i); u.i++; if(!sim) v124Toast(`⚔️ ${bw[0]} ${bw[1]} down! (${u.i}/20)`); if(u.i>=20) rushEnd(sim); } }
 function rushEnd(sim){ const R_=S.rush, u=R_.run; if(!u) return; R_.run=null; rushL=0; R_.n++; const k=u.i, was=R_.best; R_.best=Math.max(R_.best,k); const m=RUSH_MED.filter(x=>k>=x[0]).length, got=[];
@@ -2391,7 +2392,7 @@ function showRush(){ const R_=rushCheck(), u=R_.run, [bL]=riftBusy(), free=R_.us
   let h=`<div style="font-size:40px">⚔️</div><h1>Boss Rush</h1><p style="font-size:13px">All 20 world bosses, one after another, on your busiest stage${bL?` (now stage ${bL})`:""}. You have ${RUSH_T/60} minutes; every gate pass there hits the current boss (VIP/shiny/mega ×10, ⚔️ Rift blade counts) and its gates pay ×1.5. Every boss pays 30 s of income.</p>
    <p>${RUSH_MED.map((m,i)=>`${m[1]} ${m[0]} <small>×${R_.med[i]}</small>`).join(" · ")}<br><small>Silver+: Rush relics (pre-upgraded) · Gold: Legendary+ card · Diamond: Mythic+ card + Lv 5 relic</small></p><p>Record: <b>${R_.best}/20</b> · runs: ${R_.n}</p>`;
   if(u) h+=`<div class="tro" style="display:block"><b>${rushBoss(u.i)[0]} ${rushBoss(u.i)[1]} · ${u.i+1}/20</b><br><small>${Math.ceil(u.left)} s left · stage ${u.L}</small></div>`;
-  else h+=`<button class="btn ${(free||(S.rift&&S.rift.k))&&bL&&!(S.rift&&S.rift.run)?"":"g"}" id="rsGo">${S.rift&&S.rift.run?"Finish your rift first":!bL?"⏳ Measuring your stages…":free?"⚔️ Start (free today)":"⚔️ Start for 🗝️ 1 rift key ("+((S.rift&&S.rift.k)||0)+")"}</button>`;
+  else h+=`<button class="btn ${(free||(S.rift&&S.rift.k))&&bL?"":"g"}" id="rsGo">${!bL?"⏳ Measuring your stages…":free?"⚔️ Start (free today)":"⚔️ Start for 🗝️ 1 rift key ("+((S.rift&&S.rift.k)||0)+")"}</button>`;
   popup(h+`<button class="btn g" id="ok">Close</button>`,{rsGo:()=>{ if(rushStart(true)){ v124Toast("⚔️ Boss Rush on stage "+S.rush.run.L+"!"); if(S.follow&&typeof setFollow==="function") setFollow(false); cam=OY[S.rush.run.L]; clampCam(); } else showRush(); }}); }
 
 /* ---------- 🌦️ Seasons: Spring Bloom (Mar–May), Summer Splash (Jun–Aug), Autumn Harvest (Sep–Nov) – token balls give the season's currency, 6 permanent upgrades each ---------- */
@@ -3336,7 +3337,7 @@ function autoGain0(id,sh){ if(id==="next") return 1; const t=id[0], k=+id.slice(
   if(t==="u") return 1; if(t==="v"){ const l=S.val[k]; return (sh.ty[k]||0.001)*(0.2+((l+1)%MS_STEP===0&&msN(k)<MS_MAX?0.5:0)); }
   if(t==="r"){ const r=S.rate[k]; return (sh.ty[k]||0.001)*(spawnTime(r)/spawnTime(r+1)-1); }
   if(t==="s"||t==="x"||t==="y") return sbGain(t,k); if(t==="f"&&FAC[k]&&FAC[k].fx) return wxGain(k,sh,1); if(t==="f") return k===0?0.15:k===1?0.05/(1+0.05*FC("hop")):0.004; if(t==="w"&&k>=6&&WSHOP[k]&&WSHOP[k].wx) return wxGain(k,sh); if(t==="g") return (sh.st[k]||0.0005)*0.25/(1+0.25*stOf(k).g); if(t==="o") return (sh.st[k]||0.0005)*0.03+0.0005; return 0.005; }
-const autoX=k=>{ const o=S.autoX||{}; return o[k]===undefined?(k==="res"||k==="kd"||k==="perk"||k==="bp"||k==="mgr"):!!o[k]; }; let autoXT=0;
+const autoX=k=>{ const o=S.autoX||{}; return o[k]===undefined?(k==="res"||k==="kd"||k==="perk"||k==="bp"||k==="mgr"||k==="rush"):!!o[k]; }; let autoXT=0;
 /* v141 smarter AUTO: research, rift runs (when the keys are full), card dust and the Kingdom – each can be switched off in ☰ */
 /* v155: AUTO picks ⭐ Level Up perks (best of the 3 offered) and buys star upgrades with spare money (≤20 % of cash, best perk first) */
 const AUTO_PRI={value:7,rate:6,gates:5,ballCost:4,stageCost:3,tap:2,offline:1,hits:0}, perkScore=id=>P(id)-(AUTO_PRI[id]||0)*0.01;
@@ -3348,6 +3349,7 @@ function autoPerks(){ const bs=[...document.querySelectorAll("button.perk[data-p
   if(best){ const c=perkUpCost(best.id); S.coins-=c; S.perks[best.id]=P(best.id)+1; S.pbuy[best.id]=(S.pbuy[best.id]||0)+1; alogAdd("P⭐ "+best.name+" ×"+P(best.id)); news("🤖 AUTO bought ⭐ "+best.ic+" "+best.name+" (×"+P(best.id)+") for "+money(c)); uiTop(); } }
 function bpDo(k){ const g=bpGain(k), t=TYPES[k]; S.bpm[k]*=g; S.bstar[k]=(S.bstar[k]||0)+1; S.val[k]=1; S.rate[k]=1; save(true); uiList(true); uiTop(); floatText("✨ "+t.name+" ×"+fmt(S.bpm[k]),innerWidth/2-60,innerHeight-260); }
 function autoExtras(){   try{ if(autoX("dice")&&S.dice&&S.dice.d>=15&&!diceBusy) boardRollMany(S.dice.d,true); /* v250: AUTO throws the dice once they hit the 15 cap */ if(autoX("bur")&&gt>=burNext&&!document.hidden) burTap(); /* v194 */ if(autoX("perk")) autoPerks(); if(autoX("rift")&&S.rift&&!S.rift.run&&typeof riftOn==="function"&&riftOn()&&S.rift.k>=riftCap()&&riftStart()){ alogAdd("P🌀 Rift run started"); news("🤖 AUTO started a 🌀 rift run"); }
+  if(autoX("rush")&&typeof rushStart==="function"&&(S.best||1)>=15){ const R_=rushCheck(); if(!R_.run&&R_.used<1&&rushStart(false)) news("🤖 AUTO started today's free ⚔️ Boss Rush on stage "+S.rush.run.L); } /* v273: free daily try only – never spends rift keys */
   if(autoX("dust")&&(S.dust||0)>=DUST_COST){ S.dust-=DUST_COST; const [c,up]=drawCard(3); news("🤖 AUTO: card dust → "+c.ic+" "+c.name+(up?" · level "+C(c.id):"")); }
   if(autoX("rel")&&(S.relics||[]).length&&(S.relN0|0)!==S.relics.length){ const before=(S.relEq||[]).join(); relEquipBest(); S.relN0=S.relics.length; if((S.relEq||[]).join()!==before) news("🤖 AUTO equipped your best relics"); }
   if(autoX("kd")&&S.kd&&Date.now()-(S.kd.t||0)>10*60000){ const g=kdCollect(), t=Object.keys(g).filter(k=>g[k]>=1).map(k=>(KR[k]||k)+" "+fmt(g[k])).join(" "); if(t) news("🤖 AUTO collected 🏰 "+t); } }catch(e){} }
@@ -3533,7 +3535,7 @@ function openMenu(){ const L=$("layer");
     <div class="srow"><span>🏗️ Stage builder<br><small style="color:#9aa0aa;font-size:11px">build your own stage from your machines</small></span><button class="tg on" id="bld">Open</button></div>
     <div class="srow"><span>⚡ Ball limit<br><small style="color:#9aa0aa;font-size:11px">${S.capMode>0?"fixed – may stutter on slow phones":"Auto: adjusts to your "+(isDesk()?"PC":"phone")+" · now "+ballCap().toLocaleString("de-DE")}</small></span><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${[[0,"Auto"],[1500,"1.5k"],[3000,"3k"],[5000,"5k"]].map(([k,n])=>`<button class="tg ${(S.capMode||0)===k?"on":""}" data-cm="${k}">${n}</button>`).join("")}</span></div>
     <div class="srow"><span>🔢 Numbers<br><small style="color:#9aa0aa;font-size:11px">${fmt(1234567890123)}</small></span><span style="display:flex;gap:4px">${[["short","1.2T"],["sci","1.2e12"]].map(([k,n])=>`<button class="tg ${S.nf===k?"on":""}" data-nf="${k}">${n}</button>`).join("")}</span></div>
-    <div class="srow"><span>🤖 AUTO also…<br><small style="color:#9aa0aa;font-size:11px">extra jobs while AUTO is on</small></span><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${[["res","🔬 Research"],["perk","⭐ Perks"],["rift","🌀 Rifts"],["dust","✨ Dust cards"],["kd","🏰 Kingdom"],["bur","⚡ Burst"],["rel","🗿 Relics"],["dice","🎲 Dice"],["mgr","👷 Managers"]].map(([k,n])=>`<button class="tg ${autoX(k)?"on":""}" data-ax="${k}">${n}</button>`).join("")}</span></div>
+    <div class="srow"><span>🤖 AUTO also…<br><small style="color:#9aa0aa;font-size:11px">extra jobs while AUTO is on</small></span><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${[["res","🔬 Research"],["perk","⭐ Perks"],["rift","🌀 Rifts"],["rush","⚔️ Boss Rush"],["dust","✨ Dust cards"],["kd","🏰 Kingdom"],["bur","⚡ Burst"],["rel","🗿 Relics"],["dice","🎲 Dice"],["mgr","👷 Managers"]].map(([k,n])=>`<button class="tg ${autoX(k)?"on":""}" data-ax="${k}">${n}</button>`).join("")}</span></div>
     <div class="srow"><span>🤖 AUTO profile<br><small style="color:#9aa0aa;font-size:11px">what AUTO prefers to buy</small></span><span style="display:flex;gap:4px">${[["stage","Stages"],["bal","Balanced"],["ball","Balls"]].map(([k,n])=>`<button class="tg ${S.autoP===k?"on":""}" data-ap="${k}">${n}</button>`).join("")}</span></div>
     <div class="srow"><span>🌟 Ascension &amp; skill tree<br><small style="color:#9aa0aa;font-size:11px">${(S.pm||1)>=ASC_MIN?"ready: +⭐"+ascGain():"needs ♻️×"+ASC_MIN} · ⭐ ${S.stars||0} to spend</small></span><button class="tg ${(S.pm||1)>=ASC_MIN||S.stars?"on":""}" id="ascB">Open</button></div>
     <div class="srow"><span>🌙 Offline earnings<br><small style="color:#9aa0aa;font-size:11px">${OFFS.some(x=>(S.best||1)<x)?"+1h at stage "+OFFS.find(x=>(S.best||1)<x):"maximum reached"}</small></span><b>up to ${offCap()}h</b></div>

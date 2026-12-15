@@ -931,3 +931,8 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v272
 ## v272 (9.2)
 - Boss button: '⚔️ … sizing up your army… Ns' during the 15 s HP measurement, then % HP and ⏱ time left (test: 94% · 3m 55s).
+
+## v273
+## v273 (9.3)
+- ⚔️ Boss Rush: new AUTO toggle (on by default) starts the free daily try (never spends rift keys). Boss Rush and 🌀 rift runs can now run at the same time.
+- New pay mechanics: 🦉 Night owl (×2.5 at night, ×0.8 otherwise), 🎲 Dice (×0.5/1/1/2/3), 🔗 Combo (middle passes in a row up to ×2.5).

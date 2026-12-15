@@ -1,7 +1,7 @@
 {
-  "web": 272,
+  "web": 273,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v272: v9.2: boss button shows 'sizing up' while HP is measured"
+  "notes": "v273: v9.3: Boss Rush in AUTO & alongside rifts; mechanics Night owl, Dice, Combo"
 }
