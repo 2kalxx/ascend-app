@@ -1,7 +1,7 @@
 {
-  "web": 254,
+  "web": 255,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v254: v7.4: dice board shows a live countdown to the next die"
+  "notes": "v255: v7.5: much smoother on phones (adaptive resolution), music no longer cuts out"
 }

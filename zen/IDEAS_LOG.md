@@ -835,3 +835,11 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v7.4 (v254) – 5-hour run
 - 🎲 Dice board: 'Next die in 2m 19s' now counts down live (was a static minute value); at 15 dice it says 'Dice full (15) – roll some!'.
 - Health check clean, AUTO finite.
+
+## v255
+## v7.5 (v255) – user report (video: 21–24 fps, audio gaps), Galaxy S20 FE 5G
+- Measured on a simulated S20 FE (412×915 @2.6×, CPU ÷6): ~70% of each frame was drawing pixels at 2.5× resolution; 15.6 fps at stage 28 with 300 balls (5.0 and 6.4 were 18).
+- Adaptive render resolution: phones draw at most 1.75× and step down to 1× (0.25 steps) under 50 fps, back up after 10 s at 58+. The ball limit only shrinks once the resolution is already at 1×.
+- Opaque canvas (alpha:false) for cheaper compositing.
+- Music: 1 s lookahead (was 0.4 s) so short lag no longer leaves silent gaps; after a long stall missed notes are skipped instead of played all at once.
+- Result on the simulated S20 FE: 15.6 → ~47 fps. Faster phones reach 60. Health check clean, 0 stuck, AUTO finite.
