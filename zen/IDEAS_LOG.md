@@ -825,3 +825,8 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v7.2 (v252) – user request (video: cup tipped after one row)
 - Every cup now fills completely before it tips. The Workshop 'Quick cups' upgrade used to lower the fill target by 7% per level (to 30% at Lv 10); it now only makes cups tip faster (+8%/level, still max 1.3 turns/s).
 - Tests: 130 stages 0 stuck, health check clean, AUTO finite, income unchanged (log 11.3), fps 60.
+
+## v253
+## v7.3 (v253) – 5-hour run
+- When a full cup tips, a small '🥤 Spill ×N' pop floats above it (cups with 4+ balls, max 60 pops on screen).
+- Visual only; health check clean, AUTO finite.
