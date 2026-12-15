@@ -830,3 +830,8 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v7.3 (v253) – 5-hour run
 - When a full cup tips, a small '🥤 Spill ×N' pop floats above it (cups with 4+ balls, max 60 pops on screen).
 - Visual only; health check clean, AUTO finite.
+
+## v254
+## v7.4 (v254) – 5-hour run
+- 🎲 Dice board: 'Next die in 2m 19s' now counts down live (was a static minute value); at 15 dice it says 'Dice full (15) – roll some!'.
+- Health check clean, AUTO finite.

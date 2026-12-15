@@ -1,7 +1,7 @@
 {
-  "web": 253,
+  "web": 254,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v253: v7.3: tipping cups show how many balls they spill"
+  "notes": "v254: v7.4: dice board shows a live countdown to the next die"
 }
