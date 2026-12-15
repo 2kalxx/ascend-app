@@ -820,3 +820,8 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v7.1 (v251) – user request (video: cup flips in ~0.6 s)
 - Cup turn speed capped at 1.3 rad/s (was up to ~4.7 with the Workshop cup upgrade): a half turn now takes 2.4 s or more; the Workshop still speeds slow cups up to that cap.
 - Tests: 133 stages 0 stuck, health check clean, AUTO finite, income unchanged (log 11.3), fps 60.
+
+## v252
+## v7.2 (v252) – user request (video: cup tipped after one row)
+- Every cup now fills completely before it tips. The Workshop 'Quick cups' upgrade used to lower the fill target by 7% per level (to 30% at Lv 10); it now only makes cups tip faster (+8%/level, still max 1.3 turns/s).
+- Tests: 130 stages 0 stuck, health check clean, AUTO finite, income unchanged (log 11.3), fps 60.

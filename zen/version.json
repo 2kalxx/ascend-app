@@ -1,7 +1,7 @@
 {
-  "web": 251,
+  "web": 252,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v251: v7.1: cups tip over slowly again"
+  "notes": "v252: v7.2: cups fill to the top before they tip"
 }

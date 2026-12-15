@@ -163,7 +163,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 251; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 252; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 /* v180: names continue past Vg up to Ce (1e303), so money never switches to e-notation halfway */
@@ -391,7 +391,7 @@ const WSHOP=[
  {id:"spin",ic:"🌀",name:"Spinner motors",max:10,d:l=>`Windmills, fans, bars & wheels turn +${5*l}% faster`},
  {id:"slick",ic:"⛸️",name:"Slick ramps",max:10,d:l=>`Ramps push balls downhill · power ${l}`},
  {id:"bucket",ic:"🎡",name:"Ferris buckets",max:5,d:l=>`Ferris Wheel buckets +${6*l}% wider`},
- {id:"cups",ic:"🥤",name:"Quick cups",max:10,d:l=>`Cups turn when ${100-7*l}% full and spin faster`},
+ {id:"cups",ic:"🥤",name:"Quick cups",max:10,d:l=>`Cups fill to the top, then tip +${8*l}% faster (max 1.3 turns/s)`},
  {id:"hatch",ic:"🚪",name:"Hatch timing",max:10,d:l=>`Hatches & pistons stay open ${8*l}% longer`},
  {id:"gate",ic:"🎯",name:"Wide sweet spot",max:10,d:l=>`Middle gate section +${5*l}% wider`}];
 const WS=id=>(S.ws&&S.ws[id])||0;
@@ -1956,7 +1956,7 @@ const tankCap=d=>Math.floor((d.y-7-(d.top+14))/PROW)*PCOL;
 function pilePos(d,i){ const row=Math.floor(i/PCOL), col=i%PCOL, w=d.x2-d.x1-14; return [d.x1+7+PR+col*((w-2*PR)/(PCOL-1))+(row%2?2:0), d.y-7-PR-row*PROW]; }
 /* ---- tipping cups (stages 1-10): fill up, tip over to one side, spill everything, swing back ---- */
 const NEWL=10;
-const cupCap=c=>c.cols*c.rows, cupNeed=c=>Math.max(1,Math.round(cupCap(c)*(1-0.07*WS("cups"))));
+const cupCap=c=>c.cols*c.rows, cupNeed=c=>Math.max(1,cupCap(c)); /* v252 (user): every cup fills to the top before it tips – Quick cups no longer lowers this */
 function cupPile(c,i){ const row=Math.floor(i/c.cols), col=i%c.cols, lx=-c.w+5+PR+col*13.6+(row%2?2:0), ly=c.h-4-PR-row*12, ca=Math.cos(c.a), sa=Math.sin(c.a); return [c.x+ca*lx-sa*ly, c.y+sa*lx+ca*ly, lx, ly]; }
 function cupEdges(c){ const ca=Math.cos(c.a), sa=Math.sin(c.a), P=[[-c.w,-c.h],[-c.w,c.h],[c.w,c.h],[c.w,-c.h]].map(([x,y])=>[c.x+ca*x-sa*y,c.y+sa*x+ca*y]);
   return [0,1,2].map(i=>({x1:P[i][0],y1:P[i][1],x2:P[i+1][0],y2:P[i+1][1],w:6})); }
