@@ -867,3 +867,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 - Droppers: every due dropper now drops a real ball in the same tick (up to 80/tick, ball limit still applies). Before only 10 real balls per tick went to the first droppers in stage order, so stages 6+ mostly paid instantly. Test: 24 droppers all ~25 balls in 20 s (before: only stages 1–5 dropped).
 - Bonus balls (rain, sleigh, tap…) start at the stage of the dropper they're skinned as.
 - New pay mechanics on ~1 in 6 stages above 150: 🍀 Clover (7% ×7), 🏃 Rush Hour (×4 for 6 s every 30 s), 🌊 Tidal (×0.4–×1.6 wave). Layouts unchanged.
+
+## v260
+## v260 (8.0)
+- ⚔️ Stage trials: every 8 min (first after 2 min) a stage with ≥0.3 gate passes/s gets a 90 s trial: pass rate×90×1.3+5 balls through its first gate. Win: nxPay(30) cash + that stage's gates ×2 for 10 min (gateBoost). Status box line shows progress/timer. Counters S.trW/S.trF/S.trS (streak).

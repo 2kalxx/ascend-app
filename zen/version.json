@@ -1,7 +1,7 @@
 {
-  "web": 259,
+  "web": 260,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v259: v7.9: all droppers drop at the same time on every stage; 3 new mechanics (Clover, Rush Hour, Tidal)"
+  "notes": "v260: v8.0: ⚔️ Stage Trials – timed challenges on your stages"
 }
