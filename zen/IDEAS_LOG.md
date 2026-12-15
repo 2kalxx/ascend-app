@@ -911,3 +911,8 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v268
 ## v268 (8.8)
 - Workshop+ gear: 🌠 Comet catcher (comets +5 s/lv, max 6), ☄️ Comet magnet (comets 8% more often/lv, max 5), 💎 Gem polish (Gem ×25 chance +0.2%/lv, max 5). Timed, ×5 per level like all Workshop+.
+
+## v269
+## v269 (8.9)
+- New machines: 🪜 Staircase, 🌪️ Twin Rollers, 💠 Diamond Grid.
+- Drop test stages 11–260: 11 stuck stages (v268: 12).
