@@ -916,3 +916,10 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v269 (8.9)
 - New machines: 🪜 Staircase, 🌪️ Twin Rollers, 💠 Diamond Grid.
 - Drop test stages 11–260: 11 stuck stages (v268: 12).
+
+## v270
+## v270 (9.0)
+- 🛣️ Milestone road (🎒): every 25 best stages → gates +1% forever (additive, max +40%), cash and a card.
+- ⚔️ Boss HP measured after 15 s of hits → rest of fight 3–5 min at current damage (phases counted). 🐲 Titan raids: same measurement, 5.5 min limit.
+- 🎨 Workshop+ colour lacquers & Factory+ chrome furnaces now boost dropper balls of world 1–30 (same ids, levels kept).
+- Minimap marks comet/trial stages. 🎉 9.0 party: gates ×2 for 30 min.
