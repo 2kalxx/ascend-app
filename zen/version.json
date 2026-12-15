@@ -1,7 +1,7 @@
 {
-  "web": 246,
+  "web": 247,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v246: v6.6: big cups show how full they are"
+  "notes": "v247: v6.7: Container Cups show a countdown until they tip anyway"
 }

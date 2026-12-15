@@ -793,3 +793,8 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v6.6 (v246)
 - Cups that need 20+ balls (incl. the 100-ball Container Cup) show a small 🫙 n/need label under their fill bar.
 - Visual only; health check clean, layout 6/6.
+
+## v247
+## v6.7 (v247)
+- Container Cups (40 s safety tip) now show the seconds left next to their fill count, e.g. 🫙 37/100 · 23s.
+- Visual only; health check clean, layout 6/6.
