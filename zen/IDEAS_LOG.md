@@ -815,3 +815,8 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v7.0 (v250) – 5-hour run
 - New switch ☰ → AUTO also… → 🎲 Dice (off by default): when you reach 15 dice, AUTO throws them all at once, no popup; the result goes to the news line.
 - Tests: throws at 15, not at 14, nothing when off; health check clean; AUTO run finite.
+
+## v251
+## v7.1 (v251) – user request (video: cup flips in ~0.6 s)
+- Cup turn speed capped at 1.3 rad/s (was up to ~4.7 with the Workshop cup upgrade): a half turn now takes 2.4 s or more; the Workshop still speeds slow cups up to that cap.
+- Tests: 133 stages 0 stuck, health check clean, AUTO finite, income unchanged (log 11.3), fps 60.

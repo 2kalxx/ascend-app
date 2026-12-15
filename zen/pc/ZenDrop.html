@@ -163,7 +163,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 250; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 251; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 /* v180: names continue past Vg up to Ce (1e303), so money never switches to e-notation halfway */
@@ -1963,7 +1963,7 @@ function cupEdges(c){ const ca=Math.cos(c.a), sa=Math.sin(c.a), P=[[-c.w,-c.h],[
 function dumpCup(c,push){ for(let i=0;i<c.pile.length;i++){ const [x,y]=cupPile(c,i), k=c.pile[i], vx=-(y-c.y)*c.av+c.dir*push+(Math.random()-.5)*20, vy=(x-c.x)*c.av, o=c.pileB&&c.pileB[i]; if(o){ o.x=x; o.y=y; o.vx=vx; o.vy=vy; o.slow=0; o.st=0; o.stT=0; balls.push(o); continue; } /* v169: the same ball comes out – shape, colour, shiny and value stay */ balls.push({k,x,y,vx,vy,r:radius(k),norm:unN(c.pileN[i]),vip:c.pileN[i]<0,sv:c.pileS&&c.pileS[i]||0,gm:0,slow:0,life:0,st:0,stT:0}); } c.pile=[]; c.pileN=[]; c.pileS=[]; c.pileB=[]; }
 function updCup(c,dt,sim){
   if(c.st===0){ const spc=c.sp>gt-1?1:0, has=c.pile.length+spc+(c.in>gt-1?1:0); c.t=has?c.t+dt:0; if(has>=cupNeed(c)||(c.t>(spc?8:(c.safe||90))&&has)){ /* a racer or mega ball inside: turn after 8 s */ /* v88 (user request): a cup only turns when it is full – the 90 s safety turn just makes sure no ball waits forever */ c.st=1; c.dir=c.fix||-c.dir; c.t=0; if(!sim&&S.sound) tone(300,0.06,0.03); } }
-  else { /* v67: calmer 360° spin – turn to upside down, hold there so every ball falls out, then turn on until upright again */ const sp=Math.min(2.6,c.spd*0.55)*(1+0.08*WS("cups"));
+  else { /* v67: calmer 360° spin – turn to upside down, hold there so every ball falls out, then turn on until upright again */ const sp=Math.min(1.3,c.spd*0.3*(1+0.08*WS("cups"))); /* v251 (user: cups tipped too fast – up to 4.7 rad/s with Workshop): max 1.3 rad/s, a half turn takes 2.4 s or longer */
     if(c.st===1){ c.av=c.dir*sp; c.a+=c.av*dt; if(Math.abs(c.a)>=1.6&&c.pile.length) dumpCup(c,30); if(Math.abs(c.a)>=Math.PI){ c.a=c.dir*Math.PI; c.av=0; c.st=2; c.t=0; } }
     else if(c.st===2){ c.av=0; c.t+=dt; if(c.pile.length) dumpCup(c,0); if(c.t>=0.6) c.st=3; }
     else { c.av=c.dir*sp; c.a+=c.av*dt; if(Math.abs(c.a)>=Math.PI*2){ c.a=0; c.av=0; c.st=0; c.t=0; } } } }
