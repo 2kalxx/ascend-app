@@ -923,3 +923,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 - ⚔️ Boss HP measured after 15 s of hits → rest of fight 3–5 min at current damage (phases counted). 🐲 Titan raids: same measurement, 5.5 min limit.
 - 🎨 Workshop+ colour lacquers & Factory+ chrome furnaces now boost dropper balls of world 1–30 (same ids, levels kept).
 - Minimap marks comet/trial stages. 🎉 9.0 party: gates ×2 for 30 min.
+
+## v271
+## v271 (9.1)
+- ⭐ perk 🏷️ Ball discount (only cut old colour-ball prices) is now Dropper discount: dropper upgrades −6% per level (max 20 → ×0.29).
