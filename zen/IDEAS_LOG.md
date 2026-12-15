@@ -772,3 +772,11 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 - Gap filler: no open drop longer than 200 px (was 380), walls 170 px (was 230).
 - Gates ×1.8 (V243C) to keep income equal: 3 runs each at stage 20, avg log income 11.48 vs 11.51 before; fps 59.7 vs 59.8 at ~1,400 balls.
 - Tests: 3000/3000 machines placed, stuck test 0, health check clean, AUTO run finite.
+
+## v244
+## v244 (6.4)
+- Machine and mechanic families are now assigned from a table: 1000 different machine trios and 1000 different mechanic trios, neighbours share at most one family, every family keeps its number of uses so all 3000+3000 names stay unique (old pattern repeated trios, e.g. stages 4 & 10).
+- Centrepieces vary position (x 150–210), blade count and funnel slope per stage.
+- Classic machines (Tumble Drum, Ferris Wheel, Paddles, Seesaw, Tipping Cup, Windmills, Offset Funnels, Ball Cross) join the rotation on 846 stages once all 3 new machines are placed; filler dots only for drops over 280 px.
+- Mechanics no longer push nearly-still balls (pinning on slopes); Offset Funnels steeper; Flippers dropped (trapped balls).
+- Tests: 3000/3000 placed, 0 stuck after re-test, income avg log 11.41 vs 11.41 (6.3), fps 59.8.
