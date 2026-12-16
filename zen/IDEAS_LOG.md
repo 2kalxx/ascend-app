@@ -951,3 +951,8 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v276 (9.6)
 - 🧪 Extra lab bench now sits at the top of the shop list; AUTO builds it first whenever the workshop is free and it's affordable (user request).
 - Fix: when the next stage was affordable but blocked by a 🏁 clear or toll, AUTO bought nothing at all; now it keeps buying upgrades.
+
+## v277
+## v277 (9.7)
+- 🧪 Extra lab bench now adds slots to research, Workshop and Factory (up to 3 each). Shop shows every running build plus free slots; AUTO fills all of them.
+- Levels you already bought count right away (user had Lv 2 → 3 queues).

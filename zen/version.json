@@ -1,7 +1,7 @@
 {
-  "web": 276,
+  "web": 277,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v276: v9.6: Extra lab bench is first in the shop and AUTO's top priority; AUTO keeps buying while a clear blocks the next stage"
+  "notes": "v277: v9.7: Extra lab bench also gives 3 Workshop and 3 Factory build queues"
 }
