@@ -974,3 +974,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v281
 ## v281 (10.1)
 - Status box: ⏳ Queues n/3 · free · next done in … while any research/workshop/factory job runs. Visual only.
+
+## v282
+## v282 (10.2)
+- 🩺 The red dot on ⬆️ Upgrades only checked the removed colour balls, so it never showed. It now lights up when a dropper upgrade is affordable.

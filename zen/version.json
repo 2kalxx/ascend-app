@@ -1,7 +1,7 @@
 {
-  "web": 281,
+  "web": 282,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v281: v10.1: queue status line (busy queues, free queues, next job done)"
+  "notes": "v282: v10.2: Upgrades red dot works again (droppers)"
 }
