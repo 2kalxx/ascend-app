@@ -936,3 +936,8 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v273 (9.3)
 - ⚔️ Boss Rush: new AUTO toggle (on by default) starts the free daily try (never spends rift keys). Boss Rush and 🌀 rift runs can now run at the same time.
 - New pay mechanics: 🦉 Night owl (×2.5 at night, ×0.8 otherwise), 🎲 Dice (×0.5/1/1/2/3), 🔗 Combo (middle passes in a row up to ×2.5).
+
+## v274
+## v274 (9.4)
+- New machines: 🔀 Splitter, 🌊 Wave Pegs, 🪃 Boomerangs (as ^ shapes so they can't hold balls).
+- Drop test 11–260: more balls left after 60 s (tall stages + container cups that hold balls by design); re-runs at 180 s: every ball exits on 203/251.
