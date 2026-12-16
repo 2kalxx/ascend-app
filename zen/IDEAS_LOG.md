@@ -961,3 +961,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v278 (9.8)
 - User request: research, workshop and factory now share ONE pool of queues (1 + 🧪 Extra lab bench, max 3). All running jobs and free queues are listed at the top of the Shop.
 - AUTO keeps one queue free for workshop/factory when research already runs.
+
+## v279
+## v279 (9.9)
+- New trophy groups: 🌠 Comet chaser (1/10/50 comets), 🛣️ Road tripper (1/10/25/40 milestones), ⚔️ Boss slayer (1/5/20 measured boss fights).

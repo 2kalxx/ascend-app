@@ -1,7 +1,7 @@
 {
-  "web": 278,
+  "web": 279,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v278: v9.8: one shared pool of 3 queues for research, workshop & factory, listed at the top of the shop"
+  "notes": "v279: v9.9: trophies for comets, milestone road and measured boss fights"
 }

@@ -163,7 +163,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 278; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 279; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 /* v180: names continue past Vg up to Ce (1e303), so money never switches to e-notation halfway */
@@ -1725,7 +1725,7 @@ trGroup("cxe","🧪","Mechanic",()=>cdxSeen?cdxSeen.me.size:0,[10,19],g=>"Reach 
 trGroup("cxt","🌀","Twister",()=>cdxSeen?cdxSeen.tw.size:0,[6,12],g=>"Reach "+g+" twists");
 /* v263: ⚔️ stage trial trophies */
 trGroup("trw","⚔️","Trial champion",()=>S.trW||0,[1,10,50,200],g=>g===1?"Win a stage trial":"Win "+g+" stage trials");
-trGroup("trs","🔥","Trial streak",()=>S.trBest||0,[3,5,10],g=>"Win "+g+" trials in a row");
+trGroup("trs","🔥","Trial streak",()=>S.trBest||0,[3,5,10],g=>"Win "+g+" trials in a row"); trGroup("cmt","🌠","Comet chaser",()=>S.cmtC||0,[1,10,50],g=>"See "+g+" comet"+(g>1?"s":"")); trGroup("mrd","🛣️","Road tripper",()=>S.msC||0,[1,10,25,40],g=>"Reach "+g+" milestone"+(g>1?"s":"")+" on the road"); trGroup("bfx","⚔️","Boss slayer",()=>Object.keys(S.bossHP||{}).filter(L=>S.bossDone&&S.bossDone[L]).length,[1,5,20],g=>"Beat "+g+" measured boss fight"+(g>1?"s":"")); /* v279 */
 const SG_X=1.1, sgType=L=>L%3, sgG=L=>Math.min(GMAX,2+Math.floor(L/40)), sgT=L=>Math.round((3+L/10)*60), sgDone=L=>!!(S.sg&&S.sg[L]);
 function sgText(L){ const t=sgType(L); return t===0?"🔗 Own both droppers of this stage":t===1?"🚪 Gate level "+sgG(L)+" on this stage":"⏱️ Unlock stage "+(L+1)+" within "+fmtT(sgT(L))+" of opening this one"; }
 /* v202: 👑 world crowns – every 🎯 goal of a world ★ → that world's gates ×1.2 for good (goals are kept through rebirths, so crowns are too) */
