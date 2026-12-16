@@ -1,7 +1,7 @@
 {
-  "web": 275,
+  "web": 276,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v275: v9.5: up to 3 research at once (Extra lab bench), 6 new research topics"
+  "notes": "v276: v9.6: Extra lab bench is first in the shop and AUTO's top priority; AUTO keeps buying while a clear blocks the next stage"
 }

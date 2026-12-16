@@ -163,7 +163,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 275; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 276; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 /* v180: names continue past Vg up to Ce (1e303), so money never switches to e-notation halfway */
@@ -743,7 +743,7 @@ function wxCalc(){ if(typeof S==="undefined"||!S) return; { let n=0; for(let i=6
   for(let i=6;i<WSHOP.length;i++){ const u=WSHOP[i], l=WS(u.id); if(!l) continue; const e=u.wx, f=1+e.per*l;
     if(e.kind==="tri") continue; if(e.kind==="col") WXV[e.t%WORLDS.length]*=f; else if(e.kind==="boss") WXB[e.t]*=f; else if(e.kind==="sbv") WXV[e.t]*=f; else if(e.kind==="sbr") WXR[e.t]*=f; else if(e.kind==="cat") WXP[e.t]=(WXP[e.t]||1)*f;
     else for(const L of wxStages(e)) WXS[L]*=f; } }
-function wxGain(i,sh,fx){ const u=fx?FAC[i]:WSHOP[i], e=fx?u.fx:u.wx, l=fx?FC(u.id):WS(u.id); if(e.kind==="tri") return 0.002; const g=e.per/(1+e.per*l); let s=0;
+function wxGain(i,sh,fx){ const u=fx?FAC[i]:WSHOP[i], e=fx?u.fx:u.wx, l=fx?FC(u.id):WS(u.id); if(e.kind==="tri") return e.t==="lab"?1:0.002; /* v276: AUTO buys 🧪 Extra lab bench first */ const g=e.per/(1+e.per*l); let s=0;
   if(e.kind==="cat"){ let tot=0; for(const k in IB) if(k!=="bonus") tot+=IB[k]; s=tot>0?(IB[e.t]||0)/tot:0; }
   else if(e.kind==="boss") s=isBoss(S.unlocked)&&!bossDone(S.unlocked)&&worldOf(S.unlocked)===e.t?0.4:0;
   else if(e.kind==="sbv"||e.kind==="sbr"||e.kind==="col"){ const wt=e.kind==="col"?e.t%WORLDS.length:e.t; let t=0; for(const j of sbOwn) if(worldOf(sbL(j))===wt) t+=sbInc(j); s=t/Math.max(rateNow||0,1e-300); }
@@ -3147,7 +3147,8 @@ function uiList(force){ if(listHold){ listPend=true; return; }
     const box=(t,nm)=>{ const c=t==="w"?S.wxT:S.fxT; if(!c) return `<div class="rlab"><b>${nm} is free</b><small>Start one upgrade – it finishes on a timer, also while the app is closed.</small></div>`; const u=t==="w"?WSHOP[c.k]:FAC[c.k], l=(t==="w"?WS(u.id):FC(u.id))+1, left=(c.end-Date.now())/1000, f=Math.max(0,Math.min(1,1-left/Math.max(1,c.tot))); return `<div class="rlab"><b>${u.ic} ${u.name} → Lv ${l}</b><small>${u.d(l)} · ${fmtT(left)} left</small><i><u style="width:${Math.round(f*100)}%"></u></i></div>`; };
     h+=`<div class="hd"><span>🛠️ WORKSHOP · ${WSHOP.length} upgrades</span><span></span><span></span></div>`+box("w","🛠️ Workshop");
     if(sale&&gt<sale.end) h+=`<div class="rlab" style="border:1px solid #ffb020"><b>🏷️ SALE · ${WSHOP[sale.i].ic} ${WSHOP[sale.i].name} −40%</b><small>ends in ${fmtT(sale.end-gt)} · a new sale every 12–18 min</small></div>`;
-    WSHOP.forEach((u,i)=>{ const l=WS(u.id); h+=row("w",i,u,l,costWs(i,l),u.max,l?u.d(l)+(l<u.max?" · next: "+u.d(l+1):""):"Next: "+u.d(1)); });
+    { const lbi=WSHOP.findIndex(u=>u.wx&&u.wx.t==="lab"); const ord=WSHOP.map((u,i)=>i); if(lbi>=0){ ord.splice(lbi,1); ord.unshift(lbi); } /* v276: 🧪 Extra lab bench first (user request) */
+    ord.forEach(i=>{ const u=WSHOP[i], l=WS(u.id); h+=row("w",i,u,l,costWs(i,l),u.max,l?u.d(l)+(l<u.max?" · next: "+u.d(l+1):""):"Next: "+u.d(1)); }); }
     h+=`<div class="hd"><span>🏭 FACTORY · ${FAC.length} endless upgrades</span><span></span><span></span></div>`+box("f","🏭 Factory");
     FAC.forEach((u,i)=>{ const l=FC(u.id); h+=row("f",i,u,l,costFac(i,l),u.max,(l?u.d(l)+" · next: ":"Next: ")+u.d(l+1)); });
     h+=`<p style="color:#9aa0aa;font-size:11px;padding:8px 6px">Workshop and factory each build one upgrade at a time on a timer. They are kept through rebirth and ascension. AUTO starts the best one when a building is free.</p>`;
@@ -3362,7 +3363,8 @@ function autoExtras(){   try{ if(autoX("dice")&&S.dice&&S.dice.d>=15&&!diceBusy)
   if(autoX("rel")&&(S.relics||[]).length&&(S.relN0|0)!==S.relics.length){ const before=(S.relEq||[]).join(); relEquipBest(); S.relN0=S.relics.length; if((S.relEq||[]).join()!==before) news("🤖 AUTO equipped your best relics"); }
   if(autoX("kd")&&S.kd&&Date.now()-(S.kd.t||0)>10*60000){ const g=kdCollect(), t=Object.keys(g).filter(k=>g[k]>=1).map(k=>(KR[k]||k)+" "+fmt(g[k])).join(" "); if(t) news("🤖 AUTO collected 🏰 "+t); } }catch(e){} }
 function autoBuy(dt){ if(!S.auto) return; autoXT+=dt; if(autoXT>=3){ autoXT=0; autoExtras(); } autoT+=dt; if(autoT<0.5) return; autoT=0;
-  if(S.unlocked<NST&&!bossBlock()&&S.coins>=priceOf(S.unlocked+1)){ if(unlockNext(false,true)){ alogAdd("next"); uiList(true); uiTop(); } return; } // next stage first whenever it is affordable
+  if(S.unlocked<NST&&!bossBlock()&&S.coins>=priceOf(S.unlocked+1)&&unlockNext(false,true)){ alogAdd("next"); uiList(true); uiTop(); return; } /* v276: if the unlock is blocked (🏁 clear, toll) AUTO keeps buying upgrades instead of idling */ // next stage first whenever it is affordable
+  if(!S.wxT){ const lbi=WSHOP.findIndex(u=>u.wx&&u.wx.t==="lab"); if(lbi>=0&&WS(WSHOP[lbi].id)<WSHOP[lbi].max&&S.coins>=costWs(lbi,WS(WSHOP[lbi].id))&&buy("w"+lbi,true,"1")){ alogAdd("w"+lbi); news("🤖 AUTO started 🧪 Extra lab bench (priority)"); uiList(true); uiTop(); return; } } /* v276: lab bench first */
   const o=simOpts(); if(S.unlocked<NST&&!bossBlock()) o.push(["next",priceOf(S.unlocked+1)]); o.sort((a,b)=>a[1]-b[1]); if(!o[0]||S.coins<o[0][1]) return;
   let c=o[0]; { const sh=autoShares(); if(sh){ let best=-1; for(const x of o){ if(x[1]>S.coins) break; const v=autoGain(x[0],sh)/Math.max(x[1],1e-300); if(v>best){ best=v; c=x; } } } }
   const ok=c[0]==="next"?unlockNext(false,true):buy(c[0],true,S.mode==="max"?"max":"1"); /* MAX mode: AUTO buys as many levels as it can right away */ if(ok){ alogAdd(c[0]); uiList(true); uiTop(); } }

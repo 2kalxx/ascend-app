@@ -946,3 +946,8 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v275 (9.5)
 - 🧪 Extra lab bench (Workshop+, max 2): +1 research slot per level → up to 3 research at once. AUTO fills every free slot; lab shows all running topics.
 - New research: Trial tactics, Mechanic theory, Genetics, Clear logistics, Toll lobbying, Comet science.
+
+## v276
+## v276 (9.6)
+- 🧪 Extra lab bench now sits at the top of the shop list; AUTO builds it first whenever the workshop is free and it's affordable (user request).
+- Fix: when the next stage was affordable but blocked by a 🏁 clear or toll, AUTO bought nothing at all; now it keeps buying upgrades.
