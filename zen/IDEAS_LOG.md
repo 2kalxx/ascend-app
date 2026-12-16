@@ -983,3 +983,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v283 (10.3)
 - Daily health check: all passed (layout 6/6, no errors, pm 1e100 finite, queue limit holds).
 - When a research/workshop/factory job finishes and AUTO is off: news line '⏳ A queue is free…' and the ⬆️ Upgrades red dot lights up while a queue is free.
+
+## v284
+## v284 (10.4)
+- 🎟️ Toll button now fills up like the 🏁 clear button and shows ⏱ time left, measured from how fast toll balls arrive. Visual only.
