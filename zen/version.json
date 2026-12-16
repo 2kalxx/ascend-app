@@ -1,7 +1,7 @@
 {
-  "web": 280,
+  "web": 281,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v280: v10.0: party + shared queue limit enforced (extra jobs from 9.7 saves cancelled and refunded)"
+  "notes": "v281: v10.1: queue status line (busy queues, free queues, next job done)"
 }

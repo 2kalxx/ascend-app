@@ -970,3 +970,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v280 (10.0)
 - 10.0 party popup, gates ×2 for 30 min.
 - Saves with more running jobs than the shared queue limit get the newest extras cancelled and refunded.
+
+## v281
+## v281 (10.1)
+- Status box: ⏳ Queues n/3 · free · next done in … while any research/workshop/factory job runs. Visual only.
