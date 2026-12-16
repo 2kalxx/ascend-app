@@ -1,20 +1,20 @@
 # ReFa Trainer – Ideen & Update-Log
 
 ## Ideen-Backlog (für die täglichen Updates)
-- Mehr Fragen für Themen mit nur 3 Fragen (siehe Lernen-Liste), v. a. GL und VK
+- Mehr Fragen für Themen mit nur 3 Fragen (siehe Lernen-Liste), v. a. GL4–GL19, WiSo4–WiSo26
 - RVG-Rechenaufgaben als Eingabefeld (Betrag eintippen statt Multiple Choice)
 - Lernzettel-Ansicht pro Thema (Kernwissen + Merksatz aus Alex' Lernzettel)
 - Werte 2027 noch aktualisieren: Basiszinssatz (Jan.), Pfändungsfreigrenze (Juli)
 - Neue Fragen: Büroorganisation & beA, Aktenführung, Datenschutz/Verschwiegenheit (§ 43a BRAO)
-- Fallaufgaben: kurze Sachverhalte mit mehreren Teilfragen (wie in der Prüfung)
 - RVG-Rechner-Übung: Gebühren aus Tabelle berechnen (Wert → Gebühr × Satz + Pauschale + USt)
-- Prüfungssimulation: 60 Min. Timer, gemischte Fragen, Note am Ende
 - Fristen-Trainer: Vorfrist, Wiedereinsetzung, Berufungsbegründung „spätestens 5 Monate“
 - Lernplan bis zur Prüfung, Wochenziel, Abzeichen pro Thema
 - Lückentext-Modus für Paragraphen
 - Dunkel/Hell-Modus, größere Schrift-Option
 
 ## Erledigt
+- 2026-12-16 v9: 12 neue Fragen für Themen mit wenigen Fragen (VK5 ×3, GL13, GL15, GL17, GL18 ×2, GL21, GL23, WiSo7, WiSo21) + 3 Rechtsänderungs-Fragen zur digitalen Zwangsvollstreckung (§§ 754a, 829a, 753a ZPO seit 01.10.2026) – jetzt 534 Fragen
+- v8: Fallaufgaben „Kanzlei Justus & Brück“ (7 Fälle, 61 Aufgaben), Probeprüfung mit Zeitlimit & Note, Optionen-Tab (nachgetragen)
 - 2026-12-15 v7: 14 neue Fragen zu Zustellung (RAW35 ×6: Zustellungsurkunde, Briefkasten, Niederlegung, Prozessbevollmächtigter, Heilung § 189, Amtszustellung), Arrest/einstweilige Verfügung (RAW36 ×3), Insolvenz-Grundlagen (RAW43 ×2), Beratungshilfe & PKH (VK19 ×3) – jetzt 519 Fragen
 - 2026-12-14 v6: 17 neue Fragen für Themen mit nur 2 Fragen (GL7, GL20 ×2, WiSo6, WiSo8 ×2, WiSo9, WiSo15, RAW2, RAW4, RAW28, RAW39, VK2, VK12, VK13, VK22, VK23) – jetzt 505 Fragen, kein Thema mehr unter 3 Fragen; UX: Themen-Kürzel (z. B. „WiSo 20“) überlappen in den Listen nicht mehr mit dem Titel
 - 2026-12-13 v5: 13 neue Fragen für Themen mit nur 2 Fragen (GL4, GL9, GL12, GL14, GL16, WiSo5, WiSo25, RAW20, RAW27 ×2, VK11, VK24, VK26) – jetzt 488 Fragen

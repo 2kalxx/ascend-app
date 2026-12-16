@@ -1,7 +1,7 @@
 {
-  "web": 8,
+  "web": 9,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/ReFaTrainer.apk",
-  "notes": "Fallaufgaben Kanzlei Justus & Brück (7 Fälle, 61 Aufgaben), Probeprüfung mit Zeitlimit & Note, Optionen-Tab mit Version/Update-Button, automatische Updates"
+  "notes": "12 neue Fragen (Anrechnung Mahnverfahren, Büro, Prozentrechnung, Firma, GmbH) + 3 Fragen zur digitalen Zwangsvollstreckung seit 01.10.2026 (§§ 754a, 829a ZPO) – 534 Fragen"
 }
