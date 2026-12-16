@@ -1,7 +1,7 @@
 {
-  "web": 285,
+  "web": 286,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v285: v10.5: toll balls get a pulsing gold ring"
+  "notes": "v286: v10.6: boss button fills up with damage dealt"
 }

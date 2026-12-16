@@ -991,3 +991,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v285
 ## v285 (10.5)
 - While a 🎟️ toll blocks you, balls of the toll colour get a pulsing gold ring (max 120 drawn, off in power saving). Visual only.
+
+## v286
+## v286 (10.6)
+- ⚔️ Boss button now fills up as the boss loses HP, like the 🏁 clear and 🎟️ toll buttons. Visual only.
