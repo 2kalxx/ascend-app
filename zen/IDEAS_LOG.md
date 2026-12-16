@@ -978,3 +978,8 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v282
 ## v282 (10.2)
 - 🩺 The red dot on ⬆️ Upgrades only checked the removed colour balls, so it never showed. It now lights up when a dropper upgrade is affordable.
+
+## v283
+## v283 (10.3)
+- Daily health check: all passed (layout 6/6, no errors, pm 1e100 finite, queue limit holds).
+- When a research/workshop/factory job finishes and AUTO is off: news line '⏳ A queue is free…' and the ⬆️ Upgrades red dot lights up while a queue is free.
