@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RVG Kostenrechner</title>
+<meta name="claude:search" content="Ein RVG-Kostenrechner für Rechtsanwaltsfachangestellte mit Gebühren nach dem KostBRÄG 2025, Vorlagen für Klage, Berufung, Mahnverfahren und Hebegebühr. Dazu ein Fristenrechner nach §§ 187 ff. BGB mit Feiertagen, eine filterbare Übersicht der Rechtsbehelfe und Rechtsmittel der ZPO, eine Gebührentabelle und gespeicherte Rechnungen. Tablet-taugliche App im Stil eines Kanzlei-Werkzeugs mit dunkelblauem Kopfband.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1f7,#070f26);--pan:light-dark(#fff,#0f1a3a);--ink:light-dark(#0b1630,#e8ecf6);--mut:light-dark(#5a6580,#9aa6c4);--line:light-dark(#d5dbe8,#253461);--band:#0b1f4b;--acc:#e0115f;--ok:light-dark(#0a7a4b,#3fd18f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.1;margin:0}
+input,select,button{font:inherit;font-size:16px;color:inherit}
+input,select{background:var(--pan);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+button{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--pan);padding:8px 14px;cursor:pointer;font-weight:500}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.del{color:var(--acc)}
+label{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
+pre,.scroll{overflow-x:auto}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<style>
+header{background:var(--band);color:#fff;padding:18px 16px 0}
+header .in{max-width:1240px;margin:0 auto}
+header h1{font-size:clamp(26px,4vw,40px)}
+header p{margin:4px 0 14px;color:#b9c4e4;font-size:15px}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:#cfd7f0;text-decoration:none;padding:12px 16px;border-radius:10px 10px 0 0;font-weight:700;min-height:44px}
+nav a[aria-current]{background:var(--bg);color:var(--ink)}
+main{max-width:1240px;margin:0 auto;padding:16px}
+section[hidden]{display:none}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.row>div{flex:1 1 160px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:38px;padding:6px 12px;font-size:14px;border-radius:999px}
+.hint{font-size:13px;color:var(--mut)}
+.it{display:grid;grid-template-columns:minmax(0,2.4fr) 80px minmax(0,1.2fr) 110px 44px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
+@media(max-width:600px){.it{grid-template-columns:minmax(0,1fr) 80px;}.it .amt{grid-column:1}.it .x{grid-column:2}}
+.amt{font-weight:700}
+.x{padding:0;min-width:44px;color:var(--acc)}
+.gh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.gh input[type=text]{flex:1 1 200px;font-weight:700}
+.ck{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--ink);margin:0}
+.ck input{width:22px;min-height:22px}
+.bill{font-variant-numeric:tabular-nums}
+.bill table{width:100%;border-collapse:collapse}
+.bill td{padding:5px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.bill .sub td{font-weight:700}
+.bill .tot td{font-weight:800;font-size:20px;border-bottom:0;padding-top:10px;color:var(--acc)}
+.bill .gt td{background:light-dark(#eef1f7,#16234a);font-weight:700}
+.big{font-family:"Red Hat Display";font-size:clamp(30px,5vw,46px);font-weight:800;color:var(--acc);line-height:1}
+.warn{border-left:4px solid var(--acc);padding:8px 12px;background:light-dark(#fff0f5,#2a0f22);border-radius:6px;font-size:14px;margin-top:10px}
+table.t{width:100%;border-collapse:collapse;font-size:15px}
+table.t th{text-align:left;font-size:13px;color:var(--mut);border-bottom:2px solid var(--line);padding:6px}
+table.t td{border-bottom:1px solid var(--line);padding:7px 6px;vertical-align:top}
+tr.hl td{background:light-dark(#ffe3ee,#3a1030)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--band);color:#fff}
+.tag.b{background:var(--acc)}
+.steps{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.steps li{background:light-dark(#eef1f7,#16234a);border-radius:8px;padding:8px 12px}
+.steps li b{color:var(--acc)}
+.dlg{position:fixed;inset:0;background:#0008;display:grid;place-items:center;padding:16px;z-index:9}
+.dlg[hidden]{display:none}
+.dlg .card{max-width:420px;width:100%}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--band);color:#fff;padding:10px 16px;border-radius:10px;z-index:10}
+.toast[hidden]{display:none}
+</style>
+<header><div class="in">
+<h1>RVG Kostenrechner</h1>
+<p>Gebühren nach § 13 RVG in der Fassung des KostBRÄG 2025 (seit 01.06.2025), dazu Fristen und Rechtsbehelfe</p>
+<nav id="nav">
+<a href="#kosten">Kosten</a><a href="#fristen">Fristen</a><a href="#rechtsbehelfe">Rechtsbehelfe</a><a href="#tabelle">Tabelle</a><a href="#gespeichert">Gespeichert</a>
+</nav></div></header>
+<main>
+<div class="warn" id="apkBar" hidden style="margin:0 0 14px">Neue App-Version verfügbar. <a href="#">Jetzt herunterladen und installieren</a></div>
+
+<section id="v-kosten">
+<div class="card">
+<div class="row">
+<div style="flex:2 1 220px"><label for="kTitle">Bezeichnung</label><input id="kTitle" type="text" placeholder="z. B. Costa ./. Hausratversicherung"></div>
+<div><label for="kWert">Gegenstandswert (€)</label><input id="kWert" inputmode="decimal" placeholder="0,00"></div>
+<div style="flex:0 1 150px"><label for="kMode">Gebühren</label><select id="kMode"><option value="w">Wahlanwalt § 13</option><option value="p">PKH § 49</option></select></div>
+<div style="flex:0 1 110px"><label for="kUst">USt.</label><select id="kUst"><option value="19">19 %</option><option value="7">7 %</option><option value="0">keine</option></select></div>
+</div>
+<p class="hint" style="margin:12px 0 6px">Vorlagen</p>
+<div class="chips" id="tpl"></div>
+</div>
+<div class="grid2">
+<div>
+<div id="groups"></div>
+<div class="row"><button id="addG">+ Angelegenheit</button><button id="kSave" class="pri">Speichern</button><button id="kClear" class="del">Eingaben löschen</button></div>
+<p class="hint">Leeres Wertfeld = Gegenstandswert oben. Gebühren werden auf volle Cent gerundet, jede mindestens 15 €. Die Pauschale Nr. 7002 (20 %, höchstens 20 €) zählt pro Angelegenheit und wird aus den Gebühren vor der Anrechnung berechnet.</p>
+</div>
+<div class="card bill" id="bill"></div>
+</div>
+</section>
+
+<section id="v-fristen" hidden>
+<div class="grid2">
+<div class="card">
+<div class="row">
+<div style="flex:2 1 240px"><label for="fArt">Frist</label><select id="fArt"></select></div>
+<div><label for="fDat">Zustellung / Ereignis</label><input id="fDat" type="date"></div>
+</div>
+<div class="row" id="fCustom" style="margin-top:10px">
+<div><label for="fN">Anzahl</label><input id="fN" inputmode="numeric" value="2"></div>
+<div><label for="fU">Einheit</label><select id="fU"><option value="d">Tage</option><option value="w">Wochen</option><option value="m">Monate</option></select></div>
+</div>
+<div class="row" style="margin-top:10px">
+<div><label for="fVerk">Verkündung (optional)</label><input id="fVerk" type="date"></div>
+<div><label for="fLand">Bundesland</label><select id="fLand"></select></div>
+</div>
+<div class="row" style="margin-top:10px">
+<div style="flex:2 1 220px"><label for="fNote">Aktenzeichen / Notiz</label><input id="fNote" type="text" placeholder="z. B. Heiner ./. Martin"></div>
+</div>
+<div class="row" style="margin-top:12px"><button id="fSave" class="pri">In Fristenliste speichern</button><button id="fClear" class="del">Eingaben löschen</button></div>
+</div>
+<div class="card" id="fOut"></div>
+</div>
+<div class="card">
+<h3 style="margin-bottom:8px">So wird gerechnet</h3>
+<ul class="steps">
+<li><b>§ 187 I BGB</b> Der Tag der Zustellung zählt nicht mit. Die Frist beginnt am Folgetag um 0 Uhr.</li>
+<li><b>§ 188 II BGB</b> Wochen- und Monatsfristen enden an dem Tag, der dieselbe Benennung oder Zahl hat wie der Zustellungstag.</li>
+<li><b>§ 188 III BGB</b> Fehlt dieser Tag im Endmonat, endet die Frist am letzten Tag des Monats, z. B. 31.01. + 1 Monat = 28./29.02.</li>
+<li><b>§ 222 II ZPO, § 193 BGB</b> Fällt das Ende auf einen Samstag, Sonntag oder gesetzlichen Feiertag, endet die Frist am nächsten Werktag. Heiligabend und Silvester gelten nicht als Feiertage.</li>
+<li><b>Vorfrist</b> Etwa 1 Woche vor Fristende notieren. Die Erstfrist erst streichen, wenn die Verlängerung bewilligt ist.</li>
+</ul>
+</div>
+</section>
+
+<section id="v-rechtsbehelfe" hidden>
+<div class="card">
+<div class="row">
+<div style="flex:2 1 240px"><label for="rQ">Filter</label><input id="rQ" type="search" placeholder="z. B. Urteil, Beschluss, § 567, Notfrist"></div>
+<div style="flex:0 1 200px"><label for="rArt">Art</label><select id="rArt"><option value="">alle</option><option value="Rechtsmittel">Rechtsmittel</option><option value="Rechtsbehelf">Rechtsbehelf</option></select></div>
+<div style="flex:0 0 auto"><button id="rClear" class="del">Filter löschen</button></div>
+</div>
+<p class="hint">Rechtsmittel haben einen <b>Suspensiveffekt</b> (die Rechtskraft wird gehemmt) und einen <b>Devolutiveffekt</b> (die nächsthöhere Instanz entscheidet). Sonstige Rechtsbehelfe werden in derselben Instanz geprüft.</p>
+<div class="scroll"><table class="t stack" id="rTab"><thead><tr><th>Rechtsbehelf</th><th>Art</th><th>Wogegen / wer</th><th>Frist</th><th></th></tr></thead><tbody></tbody></table></div>
+</div>
+<div class="grid2">
+<div class="card">
+<h3 style="margin-bottom:8px">Ablauf der Berufung</h3>
+<ul class="steps">
+<li><b>1</b> Endurteil von AG, AG‑Familiengericht oder LG (1. Instanz)</li>
+<li><b>2</b> Zustellung an die Parteien; ab hier laufen die Fristen</li>
+<li><b>3</b> Berufungsschrift (§ 519 ZPO) innerhalb von 1 Monat (§ 517), Begründung (§ 520) innerhalb von 2 Monaten (§ 520 II)</li>
+<li><b>4</b> Zulässigkeit: Beschwer über 1.000 € oder Zulassung (§ 511 II), Frist, Form, Berufungsgründe</li>
+<li><b>5</b> Entscheidung: verworfen als unzulässig (§ 522 I), zurückgewiesen (§ 522 II) oder begründet: Abänderung (§ 538 I), Aufhebung und Zurückverweisung (§ 538 II)</li>
+</ul>
+</div>
+<div class="card">
+<h3 style="margin-bottom:8px">Zuständiges Berufungsgericht</h3>
+<table class="t"><tbody>
+<tr><td>Urteil des <b>Amtsgerichts</b></td><td>Landgericht, § 72 I GVG</td></tr>
+<tr><td>Urteil des <b>Landgerichts</b></td><td>Oberlandesgericht, § 119 I Nr. 2 GVG</td></tr>
+<tr><td><b>Familiengericht</b></td><td>Oberlandesgericht, § 119 I Nr. 1 GVG</td></tr>
+</tbody></table>
+<p class="hint">Einlegung beim Berufungsgericht (§ 519 I ZPO). Beide Fristen laufen ab Zustellung, spätestens aber 5 Monate nach Verkündung (§§ 517, 520 II ZPO).</p>
+</div>
+</div>
+</section>
+
+<section id="v-tabelle" hidden>
+<div class="card">
+<div class="row">
+<div><label for="tQ">Gegenstandswert suchen (€)</label><input id="tQ" inputmode="decimal" placeholder="z. B. 4.680,39"></div>
+<div style="flex:0 1 140px"><label for="tR">Eigener Satz</label><input id="tR" inputmode="decimal" value="0,8"></div>
+<div style="flex:0 0 auto"><button id="tClear" class="del">Löschen</button></div>
+</div>
+<p id="tRes" class="hint"></p>
+<div class="scroll"><table class="t" id="tTab"><thead><tr><th>Wert bis</th><th class="num">1,0</th><th class="num">1,2</th><th class="num">1,3</th><th class="num">1,6</th><th class="num" id="tRh">0,8</th><th class="num">PKH 1,0</th></tr></thead><tbody></tbody></table></div>
+<p class="hint">Über 500.000 € je angefangene 50.000 € plus 175,00 €. Die PKH‑Beträge (§ 49 RVG) weichen erst über 4.000 € ab und bleiben über 80.000 € bei 786,00 €.</p>
+</div>
+</section>
+
+<section id="v-gespeichert" hidden>
+<div class="card">
+<div class="row">
+<div style="flex:2 1 240px"><label for="sQ">Filter</label><input id="sQ" type="search" placeholder="Name, Datum, Frist …"></div>
+<div style="flex:0 1 180px"><label for="sT">Typ</label><select id="sT"><option value="">alle</option><option value="kosten">Kostenrechnungen</option><option value="frist">Fristen</option></select></div>
+<div style="flex:0 0 auto"><button id="sAll" class="del">Alles löschen</button></div>
+</div>
+<div class="scroll" style="margin-top:12px"><table class="t stack" id="sTab"><thead><tr><th>Typ</th><th>Bezeichnung</th><th>Ergebnis</th><th>Gespeichert</th><th></th></tr></thead><tbody></tbody></table></div>
+<p class="hint" id="sInfo"></p>
+</div>
+<div class="card" id="appInfo" hidden><h3 style="margin-bottom:6px">App</h3><p class="hint" id="appVer" style="margin:0 0 10px"></p><button id="appUpd">Nach Updates suchen</button></div>
+</section>
+</main>
+
+<div class="dlg" id="dlg" hidden><div class="card"><p id="dlgT" style="margin-top:0"></p><div class="row"><button id="dlgN">Abbrechen</button><button id="dlgY" class="pri">Löschen</button></div></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+var RVG_WEB_VERSION=1;
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r2=x=>Math.round((x+Number.EPSILON)*100)/100;
+const eur=x=>x.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const nf=x=>x.toLocaleString('de-DE',{maximumFractionDigits:2});
+const pn=s=>{s=String(s??'').trim();if(!s)return NaN;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return parseFloat(s)};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const copyText=t=>{if(window.AppNative&&AppNative.copy){AppNative.copy(t);return Promise.resolve()}return navigator.clipboard.writeText(t)};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,1800)};
+const ask=(txt,fn)=>{$('#dlgT').textContent=txt;$('#dlg').hidden=false;$('#dlgY').onclick=()=>{$('#dlg').hidden=true;fn()};};
+$('#dlgN').onclick=()=>$('#dlg').hidden=true;
+
+/* § 13 RVG (KostBRÄG 2025) */
+const ST=[[2000,500,41.5],[10000,1000,59.5],[25000,3000,55],[50000,5000,86],[200000,15000,99.5],[500000,30000,140],[Infinity,50000,175]];
+const fee13=v=>{if(!(v>0))return 0;let f=51.5,lo=500;for(const[hi,st,add]of ST){if(v<=lo)break;const top=Math.min(v,hi);f+=Math.ceil((top-lo)/st-1e-9)*add;lo=hi}return r2(f)};
+const P49=[[5000,319],[6000,330],[7000,341],[8000,352],[9000,363],[10000,374],[13000,389],[16000,404],[19000,419],[22000,434],[25000,449],[30000,488],[35000,527],[40000,566],[45000,605],[50000,644],[65000,692],[80000,739]];
+const fee49=v=>{if(v<=4000)return fee13(v);for(const[w,f]of P49)if(v<=w)return f;return 786};
+const heb=v=>{if(!(v>0))return 0;let f=Math.min(v,2500)*.01;if(v>2500)f+=(Math.min(v,10000)-2500)*.005;if(v>10000)f+=(v-10000)*.0025;return Math.max(1,r2(f))};
+
+/* Gebührenkatalog */
+const CAT=[
+{nr:'2300',t:'Geschäftsgebühr',r:1.3,k:'w',h:'0,5–2,5; über 1,3 nur bei Umfang/Schwierigkeit'},
+{nr:'2100',t:'Prüfung Erfolgsaussicht Rechtsmittel',r:.75,k:'w',h:'0,5–1,0; auf Rechtsmittelverfahren anzurechnen'},
+{nr:'2101',t:'Prüfung Erfolgsaussicht mit Gutachten',r:1.3,k:'w',h:'anzurechnen auf Rechtsmittelverfahren'},
+{nr:'3100',t:'Verfahrensgebühr 1. Instanz',r:1.3,k:'w'},
+{nr:'3101',t:'Verfahrensgebühr, vorzeitige Beendigung',r:.8,k:'w'},
+{nr:'3104',t:'Terminsgebühr 1. Instanz',r:1.2,k:'w'},
+{nr:'3105',t:'Terminsgebühr bei Säumnis',r:.5,k:'w'},
+{nr:'3200',t:'Verfahrensgebühr Berufung',r:1.6,k:'w'},
+{nr:'3201',t:'Verfahrensgebühr Berufung, vorzeitig beendet',r:1.1,k:'w'},
+{nr:'3202',t:'Terminsgebühr Berufung',r:1.2,k:'w'},
+{nr:'3203',t:'Terminsgebühr Berufung bei Säumnis',r:.5,k:'w'},
+{nr:'3206',t:'Verfahrensgebühr Revision',r:1.6,k:'w'},
+{nr:'3208',t:'Verfahrensgebühr Revision (BGH-Anwalt)',r:2.3,k:'w'},
+{nr:'3210',t:'Terminsgebühr Revision',r:1.5,k:'w'},
+{nr:'3305',t:'Verfahrensgebühr Mahnverfahren (Antragsteller)',r:1.0,k:'w'},
+{nr:'3307',t:'Verfahrensgebühr Widerspruch (Antragsgegner)',r:.5,k:'w'},
+{nr:'3308',t:'Verfahrensgebühr Vollstreckungsbescheid',r:.5,k:'w'},
+{nr:'3309',t:'Verfahrensgebühr Zwangsvollstreckung',r:.3,k:'w'},
+{nr:'3310',t:'Terminsgebühr Zwangsvollstreckung',r:.3,k:'w'},
+{nr:'3403',t:'Einzeltätigkeit',r:.8,k:'w'},
+{nr:'3500',t:'Verfahrensgebühr Beschwerde',r:.5,k:'w'},
+{nr:'3513',t:'Terminsgebühr Beschwerde',r:.5,k:'w'},
+{nr:'1000',t:'Einigungsgebühr (nicht anhängig)',r:1.5,k:'w'},
+{nr:'1003',t:'Einigungsgebühr (anhängig, 1. Instanz)',r:1.0,k:'w'},
+{nr:'1004',t:'Einigungsgebühr (Berufung/Revision)',r:1.3,k:'w'},
+{nr:'1008',t:'Erhöhung je weiteren Auftraggeber',r:.3,k:'w',h:'0,3 je Person, höchstens 2,0'},
+{nr:'1009',t:'Hebegebühr (Wert = ausgezahlter Betrag)',r:1,k:'h',h:'1 % / 0,5 % / 0,25 %, mind. 1 €'},
+{nr:'Anr',t:'abzgl. Anrechnung',r:.65,k:'a',h:'Vorbem. 3 IV: ½ der Geschäftsgebühr, höchstens 0,75'},
+{nr:'Frei',t:'Sonstige Gebühr (Betrag)',r:1,k:'f'},
+{nr:'7000',t:'Dokumentenpauschale (Betrag)',r:1,k:'x'},
+{nr:'7003',t:'Fahrtkosten / Auslagen (Betrag)',r:1,k:'x'}];
+const catBy=nr=>CAT.find(c=>c.nr===nr)||CAT[0];
+const it=(nr,r,w)=>({nr,r:r??catBy(nr).r,w:w??''});
+const g=(name,items,p=true)=>({name,p,items});
+
+const TPL=[
+['Außergerichtlich',()=>({g:[g('Außergerichtliche Vertretung',[it('2300')])]})],
+['Klage',()=>({g:[g('Klageverfahren 1. Instanz',[it('3100'),it('3104')])]})],
+['Klage + Vergleich',()=>({g:[g('Klageverfahren 1. Instanz',[it('3100'),it('3104'),it('1003')])]})],
+['Außergerichtlich + Klage',()=>({g:[g('Außergerichtliche Vertretung',[it('2300')]),g('Klageverfahren 1. Instanz',[it('3100'),it('Anr',.65),it('3104')])]})],
+['Mahnverfahren',()=>({g:[g('Mahnverfahren',[it('3305'),it('3308')])]})],
+['Berufung',()=>({g:[g('Berufungsverfahren',[it('3200'),it('3202')])]})],
+['Berufung + Einigung',()=>({g:[g('Berufungsverfahren',[it('3200'),it('3202'),it('1004')])]})],
+['Prüfung + Berufung',()=>({g:[g('Prüfung der Erfolgsaussicht',[it('2100',.75)]),g('Berufungsverfahren',[it('3200'),it('Anr',.75),it('3202')])]})],
+['Zwangsvollstreckung',()=>({g:[g('Zwangsvollstreckung',[it('3309')])]})],
+['Hebegebühr',()=>({g:[g('Hebegebühr',[it('1009')])]})],
+['AB Aufg. 2 Costa',()=>({t:'Aufg. 2: Costa ./. Hausratversicherung (Berufung, Einigung)',v:'4680,39',g:[g('Berufungsverfahren',[it('3200'),it('3202'),it('1004')])]})],
+['AB Aufg. 3 Vogt',()=>({t:'Aufg. 3: Vogt ./. Reiter (Prüfung 0,8 + Berufung, Vergleich)',v:'9500',g:[g('Prüfung der Erfolgsaussicht',[it('2100',.8)]),g('Berufungsverfahren',[it('3200'),it('Anr',.8),it('3202'),it('1004')])]})],
+['AB Aufg. 4 Beier',()=>({t:'Aufg. 4: Beier ./. Derwitt (Gutachten + Berufung)',v:'4106',g:[g('Prüfung mit Gutachten',[it('2101')]),g('Berufungsverfahren',[it('3200'),it('Anr',1.3),it('3202')])]})]
+];
+
+let K=store.get('rvg_k',null)||{t:'',v:'',m:'w',u:'19',g:TPL[1][1]().g};
+const saveK=()=>store.set('rvg_k',K);
+
+const opts=sel=>CAT.map(c=>`<option value="${c.nr}"${c.nr===sel?' selected':''}>${c.nr==='Anr'||c.nr==='Frei'?'':'Nr. '}${c.nr} ${esc(c.t)}</option>`).join('');
+const gw=()=>pn(K.v);
+function calcItem(i){const c=catBy(i.nr);const w=isNaN(pn(i.w))?gw():pn(i.w);const r=pn(String(i.r));const base=K.m==='p'?fee49(w):fee13(w);
+ if(c.k==='w'){if(!(w>0)||isNaN(r))return{a:0,fee:true,w,r,base};return{a:Math.max(15,r2(r*base)),fee:true,w,r,base}}
+ if(c.k==='a'){if(!(w>0)||isNaN(r))return{a:0,anr:true,w,r,base};return{a:-r2(r*base),anr:true,w,r,base}}
+ if(c.k==='h')return{a:heb(w),fee:true,w};
+ if(c.k==='f')return{a:r2(isNaN(r)?0:r),fee:true};
+ return{a:r2(isNaN(r)?0:r),aus:true}}
+function calc(){const G=K.g.map(gr=>{const rows=gr.items.map(i=>({i,c:catBy(i.nr),...calcItem(i)}));const fees=rows.filter(x=>x.fee).reduce((s,x)=>s+x.a,0);const p=gr.p?Math.min(20,r2(fees*.2)):0;const sum=r2(rows.reduce((s,x)=>s+x.a,0)+p);return{gr,rows,p,sum}});
+ const net=r2(G.reduce((s,x)=>s+x.sum,0));const u=+K.u;const ust=r2(net*u/100);return{G,net,u,ust,tot:r2(net+ust)}}
+
+function renderGroups(){$('#groups').innerHTML=K.g.map((gr,gi)=>`<div class="card"><div class="gh"><input type="text" data-gn="${gi}" value="${esc(gr.name)}" aria-label="Angelegenheit"><label class="ck"><input type="checkbox" data-gp="${gi}"${gr.p?' checked':''}>Pauschale 7002</label><button class="x" data-gd="${gi}" aria-label="Angelegenheit entfernen">✕</button></div>
+${gr.items.map((i,ii)=>{const c=catBy(i.nr);const lbl=c.k==='f'||c.k==='x'?'Betrag €':'Satz';return`<div class="it" data-g="${gi}" data-i="${ii}"><select data-f="nr" aria-label="Gebühr">${opts(i.nr)}</select><input data-f="r" inputmode="decimal" value="${esc(String(i.r).replace('.',','))}" aria-label="${lbl}" title="${esc(c.h||lbl)}"${c.k==='h'?' disabled':''}><input data-f="w" inputmode="decimal" value="${esc(i.w)}" placeholder="${c.k==='f'||c.k==='x'?'–':'Wert = GW'}" aria-label="Wert"${c.k==='f'||c.k==='x'?' disabled':''}><span class="amt num" data-amt></span><button class="x" data-del aria-label="Position entfernen">✕</button></div>`}).join('')}
+<div class="row" style="margin-top:8px"><button data-add="${gi}">+ Gebühr</button></div></div>`).join('');renderBill()}
+function renderBill(){const R=calc();
+ document.querySelectorAll('.it').forEach(el=>{const x=R.G[+el.dataset.g]?.rows[+el.dataset.i];if(x)el.querySelector('[data-amt]').textContent=eur(x.a)});
+ const gwv=gw();let h=`<p class="hint" style="margin:0">${esc(K.t||'Kostenrechnung')}</p><div class="big">${eur(R.tot)}</div><p class="hint">Gebühren gem. §§ 2 II, 13 RVG${K.m==='p'?', 49 RVG':''}${gwv>0?' · GW '+eur(gwv):''}</p><table>`;
+ R.G.forEach(({gr,rows,p,sum})=>{if(R.G.length>1)h+=`<tr class="gt"><td colspan="2">${esc(gr.name)}</td></tr>`;
+  rows.forEach(x=>{let d;if(x.c.k==='w')d=`${nf(x.r)} ${esc(x.c.t)} gem. Nr. ${x.c.nr} VV RVG<br><span class="hint">aus ${eur(x.w||0)}</span>`;else if(x.c.k==='a')d=`abzgl. ${nf(x.r)} Anrechnung<br><span class="hint">aus ${eur(x.w||0)}</span>`;else if(x.c.k==='h')d=`Hebegebühr gem. Nr. 1009 VV RVG<br><span class="hint">aus ${eur(x.w||0)}</span>`;else if(x.c.k==='x')d=`${esc(x.c.t.replace(' (Betrag)',''))} gem. Nr. ${x.c.nr} VV RVG`;else d='Sonstige Gebühr';h+=`<tr><td>${d}</td><td class="num">${eur(x.a)}</td></tr>`});
+  if(gr.p)h+=`<tr><td>Post- und Telekommunikationspauschale gem. Nr. 7002 VV RVG</td><td class="num">${eur(p)}</td></tr>`;
+  if(R.G.length>1)h+=`<tr class="sub"><td>Summe</td><td class="num">${eur(sum)}</td></tr>`});
+ h+=`<tr class="sub"><td>Zwischensumme netto</td><td class="num">${eur(R.net)}</td></tr>`;
+ if(R.u)h+=`<tr><td>${R.u} % USt. gem. Nr. 7008 VV RVG</td><td class="num">${eur(R.ust)}</td></tr>`;
+ h+=`<tr class="tot"><td>Gesamtbetrag</td><td class="num">${eur(R.tot)}</td></tr></table><div class="row" style="margin-top:10px"><button id="kCopy">Als Text kopieren</button></div>`;
+ if(!(gwv>0)&&R.G.some(x=>x.rows.some(r=>(r.c.k==='w'||r.c.k==='a'||r.c.k==='h')&&!(r.w>0))))h+=`<div class="warn">Gegenstandswert eintragen, dann rechnet die App.</div>`;
+ $('#bill').innerHTML=h;$('#kCopy').onclick=()=>copyBill(R);saveK()}
+function billText(R){const L=[K.t||'Kostenrechnung',`Gebühren gem. §§ 2 II, 13 RVG${gw()>0?', GW '+eur(gw()):''}`,''];const pad=(a,b)=>a+' '.repeat(Math.max(2,62-a.length-b.length))+b;
+ R.G.forEach(({gr,rows,p,sum})=>{if(R.G.length>1)L.push(gr.name);rows.forEach(x=>{const d=x.c.k==='w'?`${nf(x.r)} ${x.c.t} Nr. ${x.c.nr} VV RVG`:x.c.k==='a'?`abzgl. ${nf(x.r)} Anrechnung`:x.c.k==='h'?'Hebegebühr Nr. 1009 VV RVG':x.c.k==='x'?x.c.t.replace(' (Betrag)','')+' Nr. '+x.c.nr:'Sonstige Gebühr';L.push(pad(d,eur(x.a)))});if(gr.p)L.push(pad('Pauschale Nr. 7002 VV RVG',eur(p)));if(R.G.length>1){L.push(pad('Summe',eur(sum)));L.push('')}});
+ L.push(pad('Zwischensumme netto',eur(R.net)));if(R.u)L.push(pad(R.u+' % USt. Nr. 7008 VV RVG',eur(R.ust)));L.push(pad('Gesamtbetrag',eur(R.tot)));return L.join('\n')}
+function copyBill(R){copyText(billText(R)).then(()=>toast('Kopiert'),()=>toast('Kopieren nicht möglich'))}
+
+function syncHead(){$('#kTitle').value=K.t;$('#kWert').value=K.v;$('#kMode').value=K.m;$('#kUst').value=K.u}
+$('#tpl').innerHTML=TPL.map((t,i)=>`<button data-t="${i}">${esc(t[0])}</button>`).join('');
+$('#tpl').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const o=TPL[+b.dataset.t][1]();K.g=o.g;if(o.t!==undefined)K.t=o.t;if(o.v!==undefined)K.v=o.v;syncHead();renderGroups();toast('Vorlage: '+TPL[+b.dataset.t][0])};
+$('#kTitle').oninput=e=>{K.t=e.target.value;renderBill()};
+$('#kWert').oninput=e=>{K.v=e.target.value;renderBill()};
+$('#kMode').onchange=e=>{K.m=e.target.value;renderBill()};
+$('#kUst').onchange=e=>{K.u=e.target.value;renderBill()};
+$('#groups').addEventListener('input',e=>{const t=e.target;if(t.dataset.gn!==undefined){K.g[+t.dataset.gn].name=t.value;renderBill();return}const row=t.closest('.it');if(!row||t.dataset.f==='nr')return;K.g[+row.dataset.g].items[+row.dataset.i][t.dataset.f]=t.value;renderBill()});
+$('#groups').addEventListener('change',e=>{const t=e.target;if(t.dataset.gp!==undefined){K.g[+t.dataset.gp].p=t.checked;renderBill();return}if(t.dataset.f==='nr'){const row=t.closest('.it');const i=K.g[+row.dataset.g].items[+row.dataset.i];i.nr=t.value;const c=catBy(t.value);i.r=c.k==='f'||c.k==='x'?'':c.r;renderGroups()}});
+$('#groups').addEventListener('click',e=>{const t=e.target;if(t.dataset.add!==undefined){K.g[+t.dataset.add].items.push(it('3100'));renderGroups()}else if(t.dataset.gd!==undefined){K.g.splice(+t.dataset.gd,1);renderGroups()}else if(t.hasAttribute('data-del')){const row=t.closest('.it');K.g[+row.dataset.g].items.splice(+row.dataset.i,1);renderGroups()}});
+$('#addG').onclick=()=>{K.g.push(g('Weitere Angelegenheit',[it('3100')]));renderGroups()};
+$('#kClear').onclick=()=>ask('Alle Eingaben der Kostenrechnung löschen?',()=>{K={t:'',v:'',m:'w',u:'19',g:[g('Angelegenheit',[it('3100')])]};syncHead();renderGroups()});
+
+/* Gespeichert */
+let S=store.get('rvg_s',[]);
+const saveS=()=>store.set('rvg_s',S);
+const now=()=>{const d=new Date();return d.toLocaleDateString('de-DE',DS)+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})};
+$('#kSave').onclick=()=>{const R=calc();S.unshift({id:Date.now(),typ:'kosten',name:K.t||'Kostenrechnung',res:eur(R.tot)+(gw()>0?' · GW '+eur(gw()):''),at:now(),data:JSON.parse(JSON.stringify(K))});saveS();renderS();toast('Gespeichert')};
+function renderS(){const q=$('#sQ').value.trim().toLowerCase(),ty=$('#sT').value;const L=S.filter(s=>(!ty||s.typ===ty)&&(!q||[s.name,s.res,s.at].join(' ').toLowerCase().includes(q)));
+ $('#sTab tbody').innerHTML=L.map(s=>`<tr><td><span class="tag${s.typ==='frist'?' b':''}">${s.typ==='frist'?'Frist':'Kosten'}</span></td><td>${esc(s.name)}</td><td>${esc(s.res)}</td><td>${esc(s.at)}</td><td><div class="row" style="flex-wrap:nowrap"><button data-open="${s.id}">Öffnen</button><button class="x" data-rm="${s.id}" aria-label="Löschen">✕</button></div></td></tr>`).join('');
+ $('#sInfo').textContent=S.length?`${L.length} von ${S.length} Einträgen`:'Noch nichts gespeichert. Kostenrechnungen und Fristen landen hier.'}
+$('#sQ').oninput=renderS;$('#sT').onchange=renderS;
+$('#sTab').onclick=e=>{const o=e.target.dataset.open,rm=e.target.dataset.rm;if(rm){S=S.filter(s=>s.id!=rm);saveS();renderS()}if(o){const s=S.find(x=>x.id==o);if(!s)return;if(s.typ==='kosten'){K=JSON.parse(JSON.stringify(s.data));syncHead();renderGroups();location.hash='kosten'}else{Object.entries(s.data).forEach(([k,v])=>{const el=$('#'+k);if(el)el.value=v});renderF();location.hash='fristen'}}};
+$('#sAll').onclick=()=>ask('Wirklich alle gespeicherten Einträge löschen?',()=>{S=[];saveS();renderS()});
+
+/* Fristen */
+const FR=[
+{id:'ber',t:'Berufung einlegen (1 Monat, § 517 ZPO)',n:1,u:'m',nf:1,max5:1},
+{id:'berb',t:'Berufungsbegründung (2 Monate, § 520 II ZPO)',n:2,u:'m',max5:1},
+{id:'rev',t:'Revision einlegen (1 Monat, § 548 ZPO)',n:1,u:'m',nf:1,max5:1},
+{id:'revb',t:'Revisionsbegründung (2 Monate, § 551 II ZPO)',n:2,u:'m',max5:1},
+{id:'sprung',t:'Sprungrevision (1 Monat, §§ 566 II, 548 ZPO)',n:1,u:'m',nf:1},
+{id:'sb',t:'Sofortige Beschwerde (2 Wochen, § 569 I ZPO)',n:2,u:'w',nf:1},
+{id:'rb',t:'Rechtsbeschwerde (1 Monat, § 575 I ZPO)',n:1,u:'m',nf:1},
+{id:'rbb',t:'Rechtsbeschwerdebegründung (1 Monat, § 575 II ZPO)',n:1,u:'m'},
+{id:'evu',t:'Einspruch gegen Versäumnisurteil (2 Wochen, § 339 I ZPO)',n:2,u:'w',nf:1},
+{id:'evb',t:'Einspruch gegen Vollstreckungsbescheid (2 Wochen, §§ 700, 339 ZPO)',n:2,u:'w',nf:1},
+{id:'wmb',t:'Widerspruch gegen Mahnbescheid (2 Wochen, § 692 I Nr. 3 ZPO)',n:2,u:'w'},
+{id:'eri',t:'Erinnerung (2 Wochen, § 573 ZPO / § 11 II RPflG)',n:2,u:'w',nf:1},
+{id:'anr',t:'Anschlussrevision (1 Monat ab Revisionsbegründung, § 554 II ZPO)',n:1,u:'m'},
+{id:'vb',t:'Antrag Vollstreckungsbescheid (6 Monate, § 701 ZPO)',n:6,u:'m'},
+{id:'va',t:'Verteidigungsanzeige (2 Wochen, § 276 I ZPO)',n:2,u:'w',nf:1},
+{id:'own',t:'Eigene Frist …',n:0,u:'d'}];
+const LAND={NI:['Niedersachsen',['10-31']],BW:['Baden-Württemberg',['01-06','F','11-01']],BY:['Bayern',['01-06','F','11-01']],BE:['Berlin',['03-08']],BB:['Brandenburg',['10-31']],HB:['Bremen',['10-31']],HH:['Hamburg',['10-31']],HE:['Hessen',['F']],MV:['Mecklenburg-Vorpommern',['03-08','10-31']],NW:['Nordrhein-Westfalen',['F','11-01']],RP:['Rheinland-Pfalz',['F','11-01']],SL:['Saarland',['F','08-15','11-01']],SN:['Sachsen',['10-31','B']],ST:['Sachsen-Anhalt',['01-06','10-31']],SH:['Schleswig-Holstein',['10-31']],TH:['Thüringen',['09-20','10-31']]};
+$('#fArt').innerHTML=FR.map(f=>`<option value="${f.id}">${esc(f.t)}</option>`).join('');
+$('#fLand').innerHTML=Object.entries(LAND).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
+const DS={day:'2-digit',month:'2-digit',year:'numeric'};const pad2=n=>String(n).padStart(2,'0');
+const key=d=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const fmt=d=>d.toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'});
+const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const addM=(d,n)=>{const y=d.getFullYear(),m=d.getMonth()+n,last=new Date(y,m+1,0).getDate();return new Date(y,m,Math.min(d.getDate(),last))};
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g2=Math.floor((b-f+1)/3),h=(19*a+b-d-g2+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da)}
+const HC={};
+function hol(y,land){const ck=y+land;if(HC[ck])return HC[ck];const M=new Map(),E=easter(y),add=(d,n)=>M.set(key(d),n),fx=(md,n)=>add(new Date(y,+md.slice(0,2)-1,+md.slice(3)),n);
+ fx('01-01','Neujahr');add(addD(E,-2),'Karfreitag');add(addD(E,1),'Ostermontag');fx('05-01','Tag der Arbeit');add(addD(E,39),'Christi Himmelfahrt');add(addD(E,50),'Pfingstmontag');fx('10-03','Tag der Deutschen Einheit');fx('12-25','1. Weihnachtstag');fx('12-26','2. Weihnachtstag');
+ const NM={'01-06':'Heilige Drei Könige','03-08':'Frauentag','08-15':'Mariä Himmelfahrt','09-20':'Weltkindertag','10-31':'Reformationstag','11-01':'Allerheiligen'};
+ for(const x of LAND[land][1]){if(x==='F')add(addD(E,60),'Fronleichnam');else if(x==='B'){const n=new Date(y,10,22);add(addD(n,-((n.getDay()-3+7)%7)),'Buß- und Bettag')}else fx(x,NM[x])}
+ return HC[ck]=M}
+function shift(d,land){const why=[];while(true){const w=d.getDay(),h=hol(d.getFullYear(),land).get(key(d));if(w===6){why.push(d.toLocaleDateString('de-DE',DS)+' ist Samstag');d=addD(d,1)}else if(w===0){why.push(d.toLocaleDateString('de-DE',DS)+' ist Sonntag');d=addD(d,1)}else if(h){why.push(d.toLocaleDateString('de-DE',DS)+' ist Feiertag ('+h+')');d=addD(d,1)}else return{d,why}}}
+function back(d,land){while(d.getDay()===0||d.getDay()===6||hol(d.getFullYear(),land).get(key(d)))d=addD(d,-1);return d}
+const unitT={d:['Tag','Tage'],w:['Woche','Wochen'],m:['Monat','Monate']};
+function fristEnd(start,n,u){return u==='m'?addM(start,n):u==='w'?addD(start,7*n):addD(start,n)}
+let lastF=null;
+function renderF(){const f=FR.find(x=>x.id===$('#fArt').value);$('#fCustom').hidden=f.id!=='own';const land=$('#fLand').value;const z=pd($('#fDat').value);
+ const n=f.id==='own'?Math.max(0,parseInt($('#fN').value)||0):f.n,u=f.id==='own'?$('#fU').value:f.u;
+ if(!z){$('#fOut').innerHTML='<p class="hint" style="margin:0">Fristende</p><div class="big">–</div><p class="hint">Zustellungsdatum eintragen.</p>';lastF=null;return}
+ let raw=fristEnd(z,n,u);let note='';const vk=pd($('#fVerk').value);
+ if(f.max5&&vk){const cap=addM(vk,5+n);if(cap<raw){raw=cap;note=`Spätestens 5 Monate nach Verkündung (${vk.toLocaleDateString('de-DE',DS)}): Die Frist läuft von dort.`}}
+ const s=shift(raw,land),vf=back(addD(s.d,-7),land);
+ let h=`<p class="hint" style="margin:0">${esc(f.id==='own'?`Eigene Frist: ${n} ${unitT[u][n===1?0:1]}`:f.t)}${f.nf?' <span class="tag b">Notfrist</span>':''}</p><div class="big">${s.d.toLocaleDateString('de-DE',DS)}</div><p style="margin:4px 0 10px"><b>${fmt(s.d)}</b>, 24:00 Uhr</p>
+ <table class="t"><tbody><tr><td>Zustellung</td><td>${fmt(z)}</td></tr><tr><td>Fristbeginn</td><td>${fmt(addD(z,1))}, 0:00 Uhr</td></tr><tr><td>Rechnerisches Ende</td><td>${fmt(raw)}</td></tr><tr><td>Vorfrist</td><td>${fmt(vf)}</td></tr></tbody></table>`;
+ if(s.why.length)h+=`<div class="warn">Verschoben nach § 222 II ZPO / § 193 BGB: ${esc(s.why.join(', '))}.</div>`;
+ if(note)h+=`<div class="warn">${esc(note)}</div>`;
+ if(f.id==='ber'){const b=shift(fristEnd(z,2,'m'),land).d;h+=`<p class="hint" style="margin-top:10px">Mitnotieren: Berufungsbegründung bis <b>${b.toLocaleDateString('de-DE',DS)}</b> (§ 520 II ZPO, ebenfalls ab Zustellung).</p>`}
+ if(f.id==='rev'){const b=shift(fristEnd(z,2,'m'),land).d;h+=`<p class="hint" style="margin-top:10px">Mitnotieren: Revisionsbegründung bis <b>${b.toLocaleDateString('de-DE',DS)}</b> (§ 551 II ZPO).</p>`}
+ if(f.id==='wmb')h+='<p class="hint" style="margin-top:10px">Keine Notfrist: Ein Widerspruch ist noch möglich, solange kein Vollstreckungsbescheid verfügt ist (§ 694 I ZPO).</p>';
+ h+=`<div class="row" style="margin-top:10px"><button id="fCopy">Als Text kopieren</button></div>`;
+ $('#fOut').innerHTML=h;lastF={t:f.id==='own'?`Eigene Frist ${n} ${unitT[u][1]}`:f.t,end:s.d.toLocaleDateString('de-DE',DS),vf:vf.toLocaleDateString('de-DE',DS),z:z.toLocaleDateString('de-DE',DS)};
+ $('#fCopy').onclick=()=>copyText(`${$('#fNote').value?$('#fNote').value+'\n':''}${lastF.t}\nZustellung: ${lastF.z}\nVorfrist: ${lastF.vf}\nFristende: ${lastF.end}`).then(()=>toast('Kopiert'),()=>toast('Kopieren nicht möglich'));
+ store.set('rvg_f',fState())}
+const FIDS=['fArt','fDat','fN','fU','fVerk','fLand','fNote'];
+const fState=()=>Object.fromEntries(FIDS.map(k=>[k,$('#'+k).value]));
+FIDS.forEach(k=>{$('#'+k).addEventListener('input',renderF);$('#'+k).addEventListener('change',renderF)});
+$('#fSave').onclick=()=>{if(!lastF){toast('Erst ein Datum eintragen');return}S.unshift({id:Date.now(),typ:'frist',name:($('#fNote').value?$('#fNote').value+' · ':'')+lastF.t,res:'Ende '+lastF.end+' · Vorfrist '+lastF.vf,at:now(),data:fState()});saveS();renderS();toast('In Fristenliste gespeichert')};
+$('#fClear').onclick=()=>{$('#fDat').value='';$('#fVerk').value='';$('#fNote').value='';$('#fN').value='2';$('#fArt').value='ber';renderF()};
+
+/* Rechtsbehelfe */
+const RB=[
+{n:'Berufung',p:'§ 511 ZPO',a:'Rechtsmittel',g:'Partei mit Beschwer über 1.000 € (§ 511 II Nr. 1) oder bei Zulassung, gegen Endurteile der 1. Instanz',f:'1 Monat ab Zustellung, Notfrist (§ 517); Begründung 2 Monate (§ 520 II)',fid:'ber'},
+{n:'Revision',p:'§ 542 ZPO',a:'Rechtsmittel',g:'gegen Berufungsurteile, wenn zugelassen (§ 543)',f:'1 Monat ab Zustellung, Notfrist (§ 548); Begründung 2 Monate (§ 551 II)',fid:'rev'},
+{n:'Sprungrevision',p:'§ 566 ZPO',a:'Rechtsmittel',g:'gegen erstinstanzliche Endurteile, mit Einwilligung des Gegners und Zulassung durch den BGH',f:'1 Monat ab Zustellung, Notfrist (§§ 566 II, 548)',fid:'sprung'},
+{n:'Sofortige Beschwerde',p:'§ 567 ZPO',a:'Rechtsmittel',g:'gegen erstinstanzliche Beschlüsse von AG/LG, soweit gesetzlich bestimmt (z. B. KFB § 104 III, § 91a II, § 269 V); bei Kosten Beschwerdewert über 200 € (§ 567 II)',f:'2 Wochen ab Zustellung, Notfrist (§ 569 I)',fid:'sb'},
+{n:'Rechtsbeschwerde',p:'§ 574 ZPO',a:'Rechtsmittel',g:'gegen Beschlüsse, wenn gesetzlich bestimmt (z. B. § 522 I 4) oder zugelassen',f:'1 Monat ab Zustellung, Notfrist (§ 575 I); Begründung 1 Monat (§ 575 II)',fid:'rb'},
+{n:'Einspruch',p:'§ 338 ZPO',a:'Rechtsbehelf',g:'säumige Partei gegen ein Versäumnisurteil',f:'2 Wochen ab Zustellung, Notfrist (§ 339 I)',fid:'evu'},
+{n:'Einspruch',p:'§ 700 ZPO',a:'Rechtsbehelf',g:'Antragsgegner gegen den Vollstreckungsbescheid',f:'2 Wochen ab Zustellung, Notfrist (§§ 700 I, 339 I)',fid:'evb'},
+{n:'Widerspruch',p:'§ 694 ZPO',a:'Rechtsbehelf',g:'Antragsgegner gegen den Mahnbescheid',f:'2 Wochen (§ 692 I Nr. 3), keine Notfrist: möglich, bis der VB verfügt ist',fid:'wmb'},
+{n:'Erinnerung',p:'§ 573 ZPO',a:'Rechtsbehelf',g:'gegen Entscheidungen des beauftragten/ersuchten Richters oder des Urkundsbeamten',f:'2 Wochen ab Zustellung, Notfrist (§§ 573 I 3, 569 I)',fid:'eri'},
+{n:'Rechtspflegererinnerung',p:'§ 11 II RPflG',a:'Rechtsbehelf',g:'gegen Entscheidungen des Rechtspflegers, wenn kein Rechtsmittel gegeben ist (z. B. KFB mit Beschwer bis 200 €)',f:'2 Wochen ab Zustellung (§ 11 II RPflG i. V. m. § 569 I)',fid:'eri'},
+{n:'Erinnerung',p:'§ 766 ZPO',a:'Rechtsbehelf',g:'Schuldner, Gläubiger oder Dritte gegen die Art und Weise der Zwangsvollstreckung',f:'unbefristet',fid:''},
+{n:'Anschlussberufung',p:'§ 524 ZPO',a:'Rechtsbehelf',g:'Berufungsbeklagter schließt sich der Berufung des Gegners an',f:'bis Ablauf der gesetzten Frist zur Berufungserwiderung (§ 524 II 2)',fid:''},
+{n:'Anschlussrevision',p:'§ 554 ZPO',a:'Rechtsbehelf',g:'Revisionsbeklagter schließt sich der Revision an',f:'1 Monat ab Zustellung der Revisionsbegründung (§ 554 II 2)',fid:'anr'}];
+function renderR(){const q=$('#rQ').value.trim().toLowerCase(),a=$('#rArt').value;$('#rTab tbody').innerHTML=RB.filter(r=>(!a||r.a===a)&&(!q||[r.n,r.p,r.a,r.g,r.f].join(' ').toLowerCase().includes(q))).map(r=>`<tr><td><b>${esc(r.n)}</b><br><span class="hint">${esc(r.p)}</span></td><td><span class="tag${r.a==='Rechtsbehelf'?' b':''}">${r.a}</span></td><td>${esc(r.g)}</td><td>${esc(r.f)}</td><td>${r.fid?`<button data-fr="${r.fid}">Frist rechnen</button>`:''}</td></tr>`).join('')||'<tr><td colspan="5" class="hint">Kein Treffer.</td></tr>'}
+$('#rQ').oninput=renderR;$('#rArt').onchange=renderR;$('#rClear').onclick=()=>{$('#rQ').value='';$('#rArt').value='';renderR()};
+$('#rTab').onclick=e=>{const f=e.target.dataset.fr;if(f){$('#fArt').value=f;renderF();location.hash='fristen'}};
+
+/* Tabelle */
+const BP=[];{let v=500;BP.push(v);for(const[hi,st]of ST){if(hi===Infinity)break;while(v<hi){v+=st;BP.push(v)}}}
+function renderT(){const q=pn($('#tQ').value),cr=pn($('#tR').value);$('#tRh').textContent=isNaN(cr)?'–':nf(cr);let hit=-1;if(q>0)hit=BP.findIndex(b=>q<=b);
+ $('#tTab tbody').innerHTML=BP.map((b,i)=>{const f=fee13(b);return`<tr${i===hit?' class="hl" id="tHit"':''}><td>${b.toLocaleString('de-DE')} €</td><td class="num">${eur(f)}</td><td class="num">${eur(r2(f*1.2))}</td><td class="num">${eur(r2(f*1.3))}</td><td class="num">${eur(r2(f*1.6))}</td><td class="num">${isNaN(cr)?'–':eur(Math.max(15,r2(f*cr)))}</td><td class="num">${eur(fee49(b))}</td></tr>`}).join('');
+ if(q>0){const f=fee13(q);$('#tRes').innerHTML=`<b>${eur(q)}</b>: 1,0 Gebühr = <b>${eur(f)}</b>${isNaN(cr)?'':` · ${nf(cr)} Gebühr = <b>${eur(Math.max(15,r2(f*cr)))}</b>`} · Hebegebühr = ${eur(heb(q))}${hit<0?' (über 500.000 €, nicht in der Tabelle)':''}`;const el=$('#tHit');if(el)el.scrollIntoView({block:'center'})}else $('#tRes').textContent='Wert eintragen, dann wird die passende Stufe markiert.'}
+$('#tQ').oninput=renderT;$('#tR').oninput=renderT;$('#tClear').onclick=()=>{$('#tQ').value='';renderT()};
+
+/* Navigation */
+const V=['kosten','fristen','rechtsbehelfe','tabelle','gespeichert'];
+function route(){const h=location.hash.slice(1);const v=V.includes(h)?h:'kosten';V.forEach(x=>{$('#v-'+x).hidden=x!==v});document.querySelectorAll('#nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});store.set('rvg_tab',v)}
+addEventListener('hashchange',route);
+
+/* App-Hooks (Android) */
+window.rvgToast=toast;
+window.rvgApkUpdate=url=>{const b=$('#apkBar');b.hidden=false;b.querySelector('a').href=url};
+window.rvgBack=()=>{if(!$('#dlg').hidden){$('#dlg').hidden=true;return'handled'}const h=location.hash.slice(1);if(h&&h!=='kosten'){location.hash='kosten';return'handled'}return'exit'};
+if(window.AppNative){$('#appInfo').hidden=false;try{$('#appVer').textContent=AppNative.version()}catch(e){}$('#appUpd').onclick=()=>{AppNative.checkUpdate();toast('Suche nach Updates …')}}
+
+/* Start */
+const fs=store.get('rvg_f',null);if(fs)FIDS.forEach(k=>{if(fs[k]!==undefined)$('#'+k).value=fs[k]});else{$('#fLand').value='NI'}
+if(!location.hash){const t=store.get('rvg_tab','kosten');if(t!=='kosten')location.hash=t}
+syncHead();renderGroups();renderF();renderR();renderT();renderS();route();
+}
+</script>
+</body>
+</html>

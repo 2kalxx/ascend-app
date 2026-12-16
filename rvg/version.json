@@ -1,0 +1,7 @@
+{
+  "web": 1,
+  "apk": 1,
+  "minApk": 1,
+  "apkPath": "apk/RVGRechner.apk",
+  "notes": "Erste Version: Kostenrechner (RVG nach KostBRÄG 2025), Fristenrechner, Rechtsbehelfe, Gebührentabelle, Gespeichert"
+}

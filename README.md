@@ -19,3 +19,7 @@ cp app/build/outputs/apk/release/app-release.apk ../apk/Ascend.apk
 Bump `versionCode` in `android/app/build.gradle.kts` and `"apk"` in `version.json`. Every APK **must** be signed with this same key or it can't update the installed app.
 
 Install link: https://raw.githubusercontent.com/2kalxx/ascend-app/main/apk/Ascend.apk
+
+## RVG Rechner
+Kostenrechner, Fristen und Rechtsbehelfe für die ReFa-Ausbildung – see `rvg/README.md`.
+Install link: https://raw.githubusercontent.com/2kalxx/ascend-app/main/rvg/apk/RVGRechner.apk
