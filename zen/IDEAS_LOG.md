@@ -987,3 +987,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v284
 ## v284 (10.4)
 - 🎟️ Toll button now fills up like the 🏁 clear button and shows ⏱ time left, measured from how fast toll balls arrive. Visual only.
+
+## v285
+## v285 (10.5)
+- While a 🎟️ toll blocks you, balls of the toll colour get a pulsing gold ring (max 120 drawn, off in power saving). Visual only.

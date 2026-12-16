@@ -1,7 +1,7 @@
 {
-  "web": 284,
+  "web": 285,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v284: v10.4: toll button fills up and shows an ETA"
+  "notes": "v285: v10.5: toll balls get a pulsing gold ring"
 }
