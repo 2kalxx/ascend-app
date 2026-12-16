@@ -1,7 +1,7 @@
 {
-  "web": 274,
+  "web": 275,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v274: v9.4: 3 new machines – Splitter, Wave Pegs, Boomerangs"
+  "notes": "v275: v9.5: up to 3 research at once (Extra lab bench), 6 new research topics"
 }

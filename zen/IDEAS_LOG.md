@@ -941,3 +941,8 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v274 (9.4)
 - New machines: 🔀 Splitter, 🌊 Wave Pegs, 🪃 Boomerangs (as ^ shapes so they can't hold balls).
 - Drop test 11–260: more balls left after 60 s (tall stages + container cups that hold balls by design); re-runs at 180 s: every ball exits on 203/251.
+
+## v275
+## v275 (9.5)
+- 🧪 Extra lab bench (Workshop+, max 2): +1 research slot per level → up to 3 research at once. AUTO fills every free slot; lab shows all running topics.
+- New research: Trial tactics, Mechanic theory, Genetics, Clear logistics, Toll lobbying, Comet science.
