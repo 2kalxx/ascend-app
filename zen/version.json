@@ -1,7 +1,7 @@
 {
-  "web": 277,
+  "web": 278,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v277: v9.7: Extra lab bench also gives 3 Workshop and 3 Factory build queues"
+  "notes": "v278: v9.8: one shared pool of 3 queues for research, workshop & factory, listed at the top of the shop"
 }

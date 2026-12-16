@@ -956,3 +956,8 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v277 (9.7)
 - 🧪 Extra lab bench now adds slots to research, Workshop and Factory (up to 3 each). Shop shows every running build plus free slots; AUTO fills all of them.
 - Levels you already bought count right away (user had Lv 2 → 3 queues).
+
+## v278
+## v278 (9.8)
+- User request: research, workshop and factory now share ONE pool of queues (1 + 🧪 Extra lab bench, max 3). All running jobs and free queues are listed at the top of the Shop.
+- AUTO keeps one queue free for workshop/factory when research already runs.
