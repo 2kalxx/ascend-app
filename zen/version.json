@@ -1,7 +1,7 @@
 {
-  "web": 279,
+  "web": 280,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v279: v9.9: trophies for comets, milestone road and measured boss fights"
+  "notes": "v280: v10.0: party + shared queue limit enforced (extra jobs from 9.7 saves cancelled and refunded)"
 }

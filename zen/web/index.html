@@ -163,7 +163,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 279; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 280; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 /* v180: names continue past Vg up to Ce (1e303), so money never switches to e-notation halfway */
@@ -1678,7 +1678,10 @@ const mrN=()=>Math.min(40,Math.floor(((S&&S.best)||1)/25));
 setInterval(()=>{ if(!S) return; const n=mrN(); if(S.msC==null){ S.msC=n; return; } while(S.msC<n){ S.msC++; const at=S.msC*25, v=nxPay(10+5*Math.min(6,Math.floor(at/100))); drawCard(at%100===0?4:3); news("🛣️ Milestone stage "+at+"! +"+money(v)+", a card and gates +1% forever"); try{ for(let q=0;q<40;q++) confetti.push({x:W*Math.random(),y:viewH*0.3,vx:(Math.random()-.5)*300,vy:-180-Math.random()*200,c:["#ffd400","#3fd6e8"][q%2],t:1.6,a:Math.random()*6}); }catch(e){} } },2000);
 function showRoad(){ const n=mrN(), b=(S.best||1); let r=""; for(let i=1;i<=40;i++){ const at=i*25, ok=i<=n; r+=`<div style="display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:8px;margin:2px 0;background:${ok?"rgba(124,252,154,.13)":i===n+1?"rgba(255,212,0,.13)":"rgba(255,255,255,.04)"}"><b style="width:46px">${ok?"✅":i===n+1?"➡️":"🔒"} ${at}</b><span style="font-size:12px;flex:1;text-align:left">Gates +1% · cash · ${at%100===0?"Epic+ card":"Rare+ card"}</span>${i===n+1?`<small>${Math.max(0,at-b)} to go</small>`:""}</div>`; }
   popup(`<h1>🛣️ Milestone road</h1><p style="font-size:12.5px">Best stage ${b} · ${n}/40 milestones · gates <b>+${n}%</b> forever</p><div style="max-height:52vh;overflow:auto">${r}</div><button class="btn" id="ok">Close</button>`); }
-(function v90Intro(n){ setTimeout(()=>{ if(!S||S.v90seen) return; if(!S.v2seen||$("layer").innerHTML||$("gxov")||popWait()){ if(n<300) v90Intro(n+1); return; } S.v90seen=1; S.partyL="9.0"; S.v2End=Date.now()+30*60000; v2On=true; save(true);
+(function v100Intro(n){ setTimeout(()=>{ if(!S||S.v100seen) return; if(!S.v2seen||$("layer").innerHTML||$("gxov")||popWait()){ if(n<300) v100Intro(n+1); return; } S.v100seen=1; S.partyL="10.0"; S.v90seen=1; S.v2End=Date.now()+30*60000; v2On=true; save(true);
+  try{ for(let q=0;q<90;q++) confetti.push({x:W*Math.random(),y:viewH*0.3,vx:(Math.random()-.5)*420,vy:-220-Math.random()*260,c:["#3fd6e8","#ffd400","#ff6bd6","#7CFC9A","#ff9a3a"][q%5],t:2,a:Math.random()*6}); if(S.sound) [523,659,784,1046,1319,1568].forEach((f,i)=>setTimeout(()=>tone(f,0.1,0.05),i*100)); }catch(e){}
+  popup(`<div style="font-size:46px">🎉🔟</div><h1>Zen Drop 10.0</h1><p style="text-align:left;font-size:12.5px">• ⏳ <b>Shared queues</b>: research, workshop & factory share up to 3 (🧪 Extra lab bench), all at the top of the Shop<br>• ⚔️ Bosses & 🐲 titans size up your damage – every fight takes 3–5 min · Boss Rush in AUTO, runs alongside rifts<br>• 🛣️ Milestone road · 🌠 comets · ⚔️ stage trials with streaks · 🧬 breeding with droppers<br>• 12 new pay mechanics · 12 new machines · 5 late-game perks · 6 research topics · new Workshop+ gear<br>• 🎨 Dropper lacquers & furnaces · 🏷️ Dropper discount · 3 new trophy groups</p><p style="margin-top:8px"><b style="color:#ffd400">🎁 10.0 party: all gates ×2 for 30 minutes!</b></p><button class="btn" id="ok">Let's go</button>`); },n?1500:5000); })(0);
+(function v90Intro(n){ setTimeout(()=>{ if(!S||S.v90seen||ZEN_WEB_VERSION>=280) return; if(!S.v2seen||$("layer").innerHTML||$("gxov")||popWait()){ if(n<300) v90Intro(n+1); return; } S.v90seen=1; S.partyL="9.0"; S.v2End=Date.now()+30*60000; v2On=true; save(true);
   try{ for(let q=0;q<90;q++) confetti.push({x:W*Math.random(),y:viewH*0.3,vx:(Math.random()-.5)*420,vy:-220-Math.random()*260,c:["#3fd6e8","#ffd400","#ff6bd6","#7CFC9A","#ff9a3a"][q%5],t:2,a:Math.random()*6}); if(S.sound) [523,659,784,1046,1319,1568].forEach((f,i)=>setTimeout(()=>tone(f,0.1,0.05),i*100)); }catch(e){}
   popup(`<div style="font-size:46px">🎉</div><h1>Zen Drop 9.0</h1><p style="text-align:left;font-size:12.5px">• 🛣️ <b>Milestone road</b> (🎒): every 25 stages = gates +1% forever, cash and a card<br>• ⚔️ Stage trials with streaks · 🌠 comets · 🧬 breeding with droppers<br>• 🍀🏃🌊🎯🔁🌱💎🎰🌗 9 new mechanics · 9 new machines<br>• ⚔️ <b>Bosses & 🐲 titans</b> size up your damage: every fight now takes 3–5 min<br>• 🎨 Shop: the old colour lacquers & furnaces now boost <b>dropper balls</b> per world (levels kept)<br>• 5 late-game perks · new Workshop+ gear · fair simultaneous dropper spawning</p><p style="margin-top:8px"><b style="color:#ffd400">🎁 9.0 party: all gates ×2 for 30 minutes!</b></p><button class="btn" id="ok">Let's go</button>`); },n?1500:5000); })(0);
 (function v50Intro(n){ setTimeout(()=>{ if(!S||S.v50seen) return; if(!S.v2seen||$("layer").innerHTML||$("gxov")||popWait()){ if(n<300) v50Intro(n+1); return; } S.v50seen=1; S.v4seen=1; S.partyL="5.0"; S.v2End=Date.now()+30*60000; v2On=true; save(true);
@@ -3179,7 +3182,11 @@ function tmCheck(){ for(const t of ["w","f"]){ const slot=t==="w"?"wxT":"fxT", q
   for(const c of done){ const u=t==="w"?WSHOP[c.k]:FAC[c.k]; if(!u) continue;
     if(t==="w"){ if(!S.ws) S.ws={}; S.ws[u.id]=WS(u.id)+1; dqW++; } else { if(!S.fac) S.fac={}; S.fac[u.id]=FC(u.id)+1; } wxCalc(); try{ calcMach(); }catch(e){}
     floatText((t==="w"?"🛠️ ":"🏭 ")+u.name+" Lv "+(t==="w"?WS(u.id):FC(u.id))+" done!",innerWidth/2-100,200); if(S.sound) [659,988].forEach((f,i)=>setTimeout(()=>tone(f,0.07,0.04),i*90)); save(true); if(S.tab==="shop") uiList(true); } } }
-setInterval(()=>{ try{ tmCheck(); }catch(e){} },1000);
+function qTrim(){ /* v280: saves from 9.7 could hold more jobs than the shared pool – cancel the newest extra ones and refund them (user request) */
+  let guard=0; while(qFree()<0&&guard++<10){ const c_=[]; for(const t of ["w","f"]) tmQ(t).forEach((c,j)=>c_.push([t,j,c])); resQ().forEach((c,j)=>c_.push(["r",j,c])); if(!c_.length) break; c_.sort((a,b)=>b[2].end-a[2].end); const [t,j,c]=c_[0];
+    if(t==="r") resQ().splice(j,1); else { tmQ(t).splice(j,1); const u=t==="w"?WSHOP[c.k]:FAC[c.k]; if(u){ const l=t==="w"?WS(u.id):FC(u.id), v=t==="w"?costWs(c.k,l):costFac(c.k,l); if(isFinite(v)&&v>0) S.coins+=v; } }
+    news("⏳ Queue limit is "+qSlots()+": cancelled an extra job and refunded it"); } }
+setInterval(()=>{ try{ tmCheck(); qTrim(); }catch(e){} },1000);
 function buy(id,quiet,one){
   const t=id[0], k=+id.slice(1); let n=0;
   if((t==="w"&&WSHOP[k])||(t==="f"&&FAC[k])) return tmStart(t,k,quiet);

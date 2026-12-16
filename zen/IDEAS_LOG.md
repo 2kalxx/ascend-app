@@ -965,3 +965,8 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v279
 ## v279 (9.9)
 - New trophy groups: 🌠 Comet chaser (1/10/50 comets), 🛣️ Road tripper (1/10/25/40 milestones), ⚔️ Boss slayer (1/5/20 measured boss fights).
+
+## v280
+## v280 (10.0)
+- 10.0 party popup, gates ×2 for 30 min.
+- Saves with more running jobs than the shared queue limit get the newest extras cancelled and refunded.
