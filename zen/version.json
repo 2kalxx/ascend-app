@@ -1,7 +1,7 @@
 {
-  "web": 287,
+  "web": 288,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v287: v10.7: chime + buzz when the next stage becomes affordable"
+  "notes": "v288: v10.8: toll/clear button tap jumps to the stage (no wrong boss popup)"
 }

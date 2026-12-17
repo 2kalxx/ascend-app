@@ -999,3 +999,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v287
 ## v287 (10.7)
 - With AUTO off: a short chime, vibration and button pulse the moment you can afford the next stage (once per stage). Respects sound/vibration settings.
+
+## v288
+## v288 (10.8)
+- 🩺 Tapping the 🎟️ toll or 🏁 clear button opened the boss popup. Now it jumps to the stage that has to be finished and says what's needed. Real boss stages still open the boss panel.
