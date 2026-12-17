@@ -1003,3 +1003,8 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v288
 ## v288 (10.8)
 - 🩺 Tapping the 🎟️ toll or 🏁 clear button opened the boss popup. Now it jumps to the stage that has to be finished and says what's needed. Real boss stages still open the boss panel.
+
+## v289
+## v289 (10.9)
+- Daily health check: all passed (layout 6/6, no errors, pm 1e100 finite, queue limit holds).
+- Mini-map: gold mark on the right for every toll stage you haven't paid yet. Visual only.

@@ -1,7 +1,7 @@
 {
-  "web": 288,
+  "web": 289,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v288: v10.8: toll/clear button tap jumps to the stage (no wrong boss popup)"
+  "notes": "v289: v10.9: unpaid tolls marked on the mini-map"
 }
