@@ -13,6 +13,7 @@
 - Dunkel/Hell-Modus, größere Schrift-Option
 
 ## Erledigt
+- 2026-12-17 v10: 15 neue Fragen für Themen mit nur 3 Fragen (WiSo4 ×2, WiSo10, WiSo13 ×2, WiSo24 ×2, WiSo26, GL5 ×2, GL6, GL19, RAW9, RAW13, RAW21) – jetzt 549 Fragen
 - 2026-12-16 v9: 12 neue Fragen für Themen mit wenigen Fragen (VK5 ×3, GL13, GL15, GL17, GL18 ×2, GL21, GL23, WiSo7, WiSo21) + 3 Rechtsänderungs-Fragen zur digitalen Zwangsvollstreckung (§§ 754a, 829a, 753a ZPO seit 01.10.2026) – jetzt 534 Fragen
 - v8: Fallaufgaben „Kanzlei Justus & Brück“ (7 Fälle, 61 Aufgaben), Probeprüfung mit Zeitlimit & Note, Optionen-Tab (nachgetragen)
 - 2026-12-15 v7: 14 neue Fragen zu Zustellung (RAW35 ×6: Zustellungsurkunde, Briefkasten, Niederlegung, Prozessbevollmächtigter, Heilung § 189, Amtszustellung), Arrest/einstweilige Verfügung (RAW36 ×3), Insolvenz-Grundlagen (RAW43 ×2), Beratungshilfe & PKH (VK19 ×3) – jetzt 519 Fragen

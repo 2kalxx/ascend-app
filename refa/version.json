@@ -1,7 +1,7 @@
 {
-  "web": 9,
+  "web": 10,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/ReFaTrainer.apk",
-  "notes": "12 neue Fragen (Anrechnung Mahnverfahren, Büro, Prozentrechnung, Firma, GmbH) + 3 Fragen zur digitalen Zwangsvollstreckung seit 01.10.2026 (§§ 754a, 829a ZPO) – 534 Fragen"
+  "notes": "15 neue Fragen (BIP, Konjunktur, Gewinnverteilung OHG, Betriebsrat/JAV, Erbquoten, EÜR, Rabatt/Skonto, Gerichtsbarkeiten, Klagearten, Anwaltszwang) – 549 Fragen; Rechtscheck 17.12.2026 ohne Änderungen"
 }
