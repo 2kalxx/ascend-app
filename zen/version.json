@@ -1,7 +1,7 @@
 {
-  "web": 286,
+  "web": 287,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v286: v10.6: boss button fills up with damage dealt"
+  "notes": "v287: v10.7: chime + buzz when the next stage becomes affordable"
 }
