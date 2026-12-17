@@ -1008,3 +1008,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v289 (10.9)
 - Daily health check: all passed (layout 6/6, no errors, pm 1e100 finite, queue limit holds).
 - Mini-map: gold mark on the right for every toll stage you haven't paid yet. Visual only.
+
+## v290
+## v290 (11.0)
+- ☰ 🗺️ Where am I now also shows the next unpaid toll stage. Text only.
