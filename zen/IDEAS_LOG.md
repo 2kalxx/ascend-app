@@ -1012,3 +1012,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v290
 ## v290 (11.0)
 - ☰ 🗺️ Where am I now also shows the next unpaid toll stage. Text only.
+
+## v291
+## v291 (11.1)
+- 🎟️ Paying a toll now bursts gold confetti and buzzes (off in power saving / vibration off). Visual only.
