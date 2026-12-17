@@ -1016,3 +1016,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v291
 ## v291 (11.1)
 - 🎟️ Paying a toll now bursts gold confetti and buzzes (off in power saving / vibration off). Visual only.
+
+## v292
+## v292 (11.2)
+- 🐲 Titan raid status line now says ✓ on track or ⚠ behind, from your damage so far and the time left. Text only.

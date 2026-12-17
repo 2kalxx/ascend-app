@@ -163,7 +163,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 291; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 292; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 /* v180: names continue past Vg up to Ce (1e303), so money never switches to e-notation halfway */
@@ -2683,7 +2683,7 @@ function raidTier(t){ while(raid.tier<t){ raid.tier++; const T=raid.tier, got=[]
 function raidEnd(sim,killed){ if(!raid.on) return; raid.on=false; raid.next=gt+RAID_EVERY; const R_=S.raid||(S.raid={n:0,kills:0,best:0}); R_.n++; if(killed) R_.kills++; const p=Math.min(1,raid.dmg/raid.hp); R_.best=Math.max(R_.best||0,Math.round(p*100)); save(true); if(sim) return; const T=RAID_TT[raid.k];
   bigPop(`<div style="font-size:52px;animation:bossin .6s">${killed?"🏆":T[0]}</div><h1>${killed?T[1]+" defeated!":T[1]+" flew away"}</h1><p>Damage: <b>${Math.round(p*100)}%</b> · reward tier ${raid.tier}/4</p><p style="font-size:12px;color:#9aa0aa">Rewards were paid at every 25%. Next raid in 90 min of play. Titans beaten: ${R_.kills}.</p><button class="btn" id="ok">OK</button>`); }
 function raidTick(dt,sim){ if(!S.raid) S.raid={n:0,kills:0,best:0}; if(raid.on){ raid.t-=dt; if(raid.hitFx>0) raid.hitFx-=dt; if(raid.t<=0) raidEnd(sim,false); return; } if(gt>=raid.next&&S.unlocked>=5&&!document.hidden) raidStart(sim); }
-const raidLine=()=>{ if(raid.on){ const T=RAID_TT[raid.k]; return `${T[0]} RAID ${T[1]} · ${raid.ms?"sizing up…":Math.min(100,Math.floor(100*raid.dmg/raid.hp))+"%"} · ${Math.ceil(raid.t)}s`; } const s=raid.next-gt; return S.unlocked>=5&&s<=60?"🐲 Titan raid in "+Math.max(0,Math.ceil(s))+"s":""; };
+const raidLine=()=>{ if(raid.on){ const T=RAID_TT[raid.k]; return `${T[0]} RAID ${T[1]} · ${raid.ms?"sizing up…":Math.min(100,Math.floor(100*raid.dmg/raid.hp))+"%"} · ${Math.ceil(raid.t)}s${(()=>{ if(raid.ms) return ""; const el=RAID_T-raid.t; if(!(el>20)) return ""; const pj=raid.dmg+raid.dmg/el*Math.max(0,raid.t); return pj>=raid.hp?" · ✓ on track":" · ⚠ behind"; })()}`; /* v292: on-track hint */ } const s=raid.next-gt; return S.unlocked>=5&&s<=60?"🐲 Titan raid in "+Math.max(0,Math.ceil(s))+"s":""; };
 function drawRaid(){ if(!raid.on) return; const T=RAID_TT[raid.k], x=W-58+(raid.hitFx>0?(Math.random()-.5)*6:0), y=cam+viewH*0.42+Math.sin(gt*1.5)*14, p=Math.min(1,raid.dmg/raid.hp); ctx.save(); ctx.globalAlpha=0.92;
   const g=ctx.createRadialGradient(x,y,6,x,y,70); g.addColorStop(0,"rgba(255,80,60,.35)"); g.addColorStop(1,"rgba(255,80,60,0)"); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,70,0,7); ctx.fill();
   ctx.font="64px system-ui"; ctx.textAlign="center"; ctx.fillText(T[0],x,y+22); ctx.fillStyle="rgba(20,10,10,.85)"; roundBox(x-52,y+34,104,24,8); ctx.fill(); ctx.fillStyle="#3a1818"; roundBox(x-46,y+48,92,6,3); ctx.fill(); ctx.fillStyle="#ff5a3d"; roundBox(x-46,y+48,92*(1-p),6,3); ctx.fill();
