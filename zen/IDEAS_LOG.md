@@ -1020,3 +1020,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v292
 ## v292 (11.2)
 - 🐲 Titan raid status line now says ✓ on track or ⚠ behind, from your damage so far and the time left. Text only.
+
+## v293
+## v293 (11.3)
+- 🌀 During a rift run the status line shows your best floors cleared, or 🏅 new record! once you pass it. Text only.

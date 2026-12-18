@@ -163,7 +163,7 @@ body:not(.desk) #top .icon{width:clamp(30px,8.6vw,36px);height:clamp(30px,8.6vw,
 <script>
 (function(){
 "use strict";
-const ZEN_WEB_VERSION = 292; // bump on every web update (the Android app reads this)
+const ZEN_WEB_VERSION = 293; // bump on every web update (the Android app reads this)
 const NATIVE=(typeof window.AppNative!=="undefined")?window.AppNative:null;
 const UNITS=["K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];
 /* v180: names continue past Vg up to Ce (1e303), so money never switches to e-notation halfway */
@@ -2278,7 +2278,7 @@ function riftTick(dt,sim){ const r=S.rift; if(!r) return;
   riftWin+=dt; if(riftWin>=10){ for(let i=1;i<=S.unlocked;i++){ const x=riftCnt[i]/riftWin; riftRate[i]=riftRate[i]?riftRate[i]*0.5+0.5*x:x; riftCnt[i]=0; } riftWin=0; }
   riftKeyT+=dt; if(riftKeyT>=1&&!sim){ riftKeyT=0; const now=Date.now(), iv=riftIv(); if(r.k>=riftCap()) r.kt=now; else while(r.k<riftCap()&&now-r.kt>=iv){ r.k++; r.kt+=iv; } if(r.k>=riftCap()) r.kt=Math.max(r.kt,now-iv); }
   const u=r.run; if(!u) return; if(u.L>S.unlocked){ riftEnd(sim); return; } u.left-=dt; if(u.left<=0) riftEnd(sim); }
-const riftLine=()=>{ const r=S.rift; if(!r||!riftOn()) return ""; const u=r.run; if(u){ const g=riftGd(u.fl); return `🌀 Rift St ${u.L} · F${u.fl} ${g[0]} ${Math.min(99,Math.floor(100*u.dmg/u.hp))}% · ${Math.ceil(u.left)}s · gates ×${u.af==="unst"?4:2}`; } return r.k>0?`🌀 Rift keys 🗝️ ${r.k}/${riftCap()}`:""; };
+const riftLine=()=>{ const r=S.rift; if(!r||!riftOn()) return ""; const u=r.run; if(u){ const g=riftGd(u.fl); return `🌀 Rift St ${u.L} · F${u.fl} ${g[0]} ${Math.min(99,Math.floor(100*u.dmg/u.hp))}% · ${Math.ceil(u.left)}s · gates ×${u.af==="unst"?4:2}${r.best>0?((u.clr||0)>r.best?" · 🏅 new record!":" · best "+r.best+" floors"):""}`; /* v293: rift record in the status line */ } return r.k>0?`🌀 Rift keys 🗝️ ${r.k}/${riftCap()}`:""; };
 function riftNext(){ const r=S.rift; if(r.k>=riftCap()) return "full"; const s=Math.max(0,(r.kt+riftIv()-Date.now())/1000); return Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0"); }
 function showRift(){ const r=S.rift, u=r.run, [bL]=riftBusy(), acts={};
   let h=`<div style="font-size:40px">🌀</div><h1>Rift Dungeons</h1><p>🗝️ <b>${r.k}/${riftCap()}</b> keys <small>(next: ${riftNext()})</small> · 🔮 <b>${Math.floor(r.sh)}</b> shards<br>Record <b>${r.best||0}</b> floors → all gates <b style="color:#c9a3ff">+${Math.min(100,r.best||0)}%</b> · ${r.n||0} runs</p>`;

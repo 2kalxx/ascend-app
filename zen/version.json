@@ -1,7 +1,7 @@
 {
-  "web": 292,
+  "web": 293,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v292: v11.2: titan raid line shows on track / behind"
+  "notes": "v293: v11.3: rift status line shows your record"
 }
