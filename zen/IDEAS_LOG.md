@@ -1041,3 +1041,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v297
 ## v297 (11.7)
 - 🌠 The comet stage gets a soft pulsing orange glow while its ×5 lasts (off in power saving). Visual only.
+
+## v298
+## v298 (11.8)
+- ⚔️ The trial stage gets a soft pulsing pink glow while the trial runs, like the comet stage (off in power saving). Visual only.

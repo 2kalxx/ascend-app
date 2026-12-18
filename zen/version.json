@@ -1,7 +1,7 @@
 {
-  "web": 297,
+  "web": 298,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v297: v11.7: comet stage glows while the comet lasts"
+  "notes": "v298: v11.8: trial stage glows pink while the trial runs"
 }
