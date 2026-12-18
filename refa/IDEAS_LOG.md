@@ -5,7 +5,6 @@
 - RVG-Rechenaufgaben als Eingabefeld (Betrag eintippen statt Multiple Choice)
 - Lernzettel-Ansicht pro Thema (Kernwissen + Merksatz aus Alex' Lernzettel)
 - Werte 2027 noch aktualisieren: Basiszinssatz (Jan.), Pfändungsfreigrenze (Juli)
-- Neue Fragen: Büroorganisation & beA, Aktenführung, Datenschutz/Verschwiegenheit (§ 43a BRAO)
 - RVG-Rechner-Übung: Gebühren aus Tabelle berechnen (Wert → Gebühr × Satz + Pauschale + USt)
 - Fristen-Trainer: Vorfrist, Wiedereinsetzung, Berufungsbegründung „spätestens 5 Monate“
 - Lernplan bis zur Prüfung, Wochenziel, Abzeichen pro Thema
@@ -13,6 +12,7 @@
 - Dunkel/Hell-Modus, größere Schrift-Option
 
 ## Erledigt
+- 2026-12-18 v11: 13 neue Fragen zu Büroorganisation & beA (GL16 ×4, GL8: Eingangsbestätigung, RAW35: eEB), Verschwiegenheit (WiSo17: § 43a Abs. 2 S. 4 BRAO, GL3: § 203 StGB), Datenschutz (GL3 ×3: Art. 6, 12, 17 DSGVO), Aktenführung (GL15 Konfliktprüfung, GL2 Handakte § 50 BRAO) – jetzt 562 Fragen
 - 2026-12-17 v10: 15 neue Fragen für Themen mit nur 3 Fragen (WiSo4 ×2, WiSo10, WiSo13 ×2, WiSo24 ×2, WiSo26, GL5 ×2, GL6, GL19, RAW9, RAW13, RAW21) – jetzt 549 Fragen
 - 2026-12-16 v9: 12 neue Fragen für Themen mit wenigen Fragen (VK5 ×3, GL13, GL15, GL17, GL18 ×2, GL21, GL23, WiSo7, WiSo21) + 3 Rechtsänderungs-Fragen zur digitalen Zwangsvollstreckung (§§ 754a, 829a, 753a ZPO seit 01.10.2026) – jetzt 534 Fragen
 - v8: Fallaufgaben „Kanzlei Justus & Brück“ (7 Fälle, 61 Aufgaben), Probeprüfung mit Zeitlimit & Note, Optionen-Tab (nachgetragen)

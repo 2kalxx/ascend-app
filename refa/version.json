@@ -1,7 +1,7 @@
 {
-  "web": 10,
+  "web": 11,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/ReFaTrainer.apk",
-  "notes": "15 neue Fragen (BIP, Konjunktur, Gewinnverteilung OHG, Betriebsrat/JAV, Erbquoten, EÜR, Rabatt/Skonto, Gerichtsbarkeiten, Klagearten, Anwaltszwang) – 549 Fragen; Rechtscheck 17.12.2026 ohne Änderungen"
+  "notes": "13 neue Fragen zu beA, eEB, Verschwiegenheit (§ 43a BRAO, § 203 StGB), Datenschutz & Handakten-Aufbewahrung – 562 Fragen; Rechtscheck 18.12.2026 ohne Änderungen"
 }
