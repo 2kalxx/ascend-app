@@ -1,7 +1,7 @@
 {
-  "web": 294,
+  "web": 295,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v294: v11.4: Boss Rush line shows your record"
+  "notes": "v295: v11.5: records in 📊 Stats"
 }

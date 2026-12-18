@@ -1028,3 +1028,8 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v294
 ## v294 (11.4)
 - ⚔️ During Boss Rush the status line shows your best bosses beaten, or 🏅 new record! once you pass it. Text only.
+
+## v295
+## v295 (11.5)
+- Daily health check: all passed (layout 6/6, no errors, pm 1e100 finite, queue limit holds).
+- 📊 Stats lists your records: best rift run, best Boss Rush, titans defeated, comets, milestone road. Text only.
