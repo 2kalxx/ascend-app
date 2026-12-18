@@ -1024,3 +1024,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v293
 ## v293 (11.3)
 - 🌀 During a rift run the status line shows your best floors cleared, or 🏅 new record! once you pass it. Text only.
+
+## v294
+## v294 (11.4)
+- ⚔️ During Boss Rush the status line shows your best bosses beaten, or 🏅 new record! once you pass it. Text only.
