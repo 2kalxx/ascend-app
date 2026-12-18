@@ -1,7 +1,7 @@
 {
-  "web": 295,
+  "web": 296,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v295: v11.5: records in 📊 Stats"
+  "notes": "v296: v11.6: 30 s comet warning in the status line"
 }

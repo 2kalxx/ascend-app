@@ -1033,3 +1033,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v295 (11.5)
 - Daily health check: all passed (layout 6/6, no errors, pm 1e100 finite, queue limit holds).
 - 📊 Stats lists your records: best rift run, best Boss Rush, titans defeated, comets, milestone road. Text only.
+
+## v296
+## v296 (11.6)
+- 🌠 The status line warns 30 s before the next comet hits (Comet incoming · Ns). Text only.
