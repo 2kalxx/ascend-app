@@ -1037,3 +1037,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v296
 ## v296 (11.6)
 - 🌠 The status line warns 30 s before the next comet hits (Comet incoming · Ns). Text only.
+
+## v297
+## v297 (11.7)
+- 🌠 The comet stage gets a soft pulsing orange glow while its ×5 lasts (off in power saving). Visual only.
