@@ -2,13 +2,15 @@
 
 Lern-App für die Abschlussprüfung Rechtsanwaltsfachangestellte/r (RAK Oldenburg, 2027).
 
-- **Quiz** mit allen 122 Themen der 4 Prüfungsbereiche (GL 24, WiSo 26, RAW 44, VK 28) nach Alex' Lernzettel – jede Frage mit Paragraph und Erklärung.
+- **Quiz** mit 145 Themen der 4 Prüfungsbereiche (GL 28, WiSo 31, RAW 54, VK 32) nach Alex' Lernzettel – jede Frage mit Paragraph und Erklärung.
 - Fragenformat in `web/index.html`: `["RAW17", Frage, [richtig, falsch, falsch, falsch], Erklärung]`; Themennamen in `TOPICS`, Bereiche in `AREAS`.
 - **Wiederholung**: falsche Fragen kommen bevorzugt wieder (1/3/7/14/30 Tage), „gemeistert“ nach 3× richtig.
 - **Fristen-Trainer**: unendlich viele Rechenfälle (§§ 187, 188 BGB, § 222 ZPO) mit Feiertagen in Niedersachsen.
 - **Fallaufgaben** (Kanzlei Justus & Brück): 7 Fälle mit Sachverhalt und Auswahl-, Rechen-, Fristen- und Freitextaufgaben (`FAELLE` in `web/index.html`).
 - **Probeprüfung**: GL 60 / RAW 150 / VK 90 / WiSo 60 Min., Gewichtung 15/30/30/10, 100-Punkte-Schlüssel; laufende Prüfung übersteht Neuladen.
 - **Optionen**: Version, Update-Button, Auto-Update (prüft `version.json`, lädt nie mitten in Prüfung/Quiz/Fall).
+- **Lernvideos** (Tab 🎬): je Thema „Kurz erklärt“, YouTube-Suche, Links zu Alex' Notizen in Drive (`NOTES` in `web/index.html`).
+- **Was ist neu?**: Fenster erscheint automatisch beim ersten Start einer neuen Version (aus `CHANGELOG`).
 - **Karteikarten**, Tagesziel, Serie, XP, Statistik, Morgen-/Abend-Erinnerung (Android).
 
 ## Updates
