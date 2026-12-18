@@ -1,7 +1,7 @@
 {
-  "web": 12,
+  "web": 13,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/ReFaTrainer.apk",
-  "notes": "Alle 276 Samsung-Notes-Dateien ausgewertet: 588 neue Fragen (1150 gesamt), 23 neue Themen (145), Rechtscheck mit 5 Korrekturen, neuer Tab Lernvideos, Fenster „Was ist neu?“"
+  "notes": "Notariat entfernt. Stand: 1117 Fragen in 143 Themen, aus 276 Samsung-Notes-Dateien ausgewertet und zweifach geprüft; neuer Tab Lernvideos und Fenster „Was ist neu?“"
 }
