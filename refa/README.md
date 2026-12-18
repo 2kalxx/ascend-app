@@ -14,6 +14,7 @@ Lern-App für die Abschlussprüfung Rechtsanwaltsfachangestellte/r (RAK Oldenbur
 - **Karteikarten**, Tagesziel, Serie, XP, Statistik, Morgen-/Abend-Erinnerung (Android).
 
 ## Updates
+- **Freigabe von Alex (18.12.2026): ReFa-Updates ohne Rückfrage selbst mergen** – PR erstellen und direkt squash-mergen (oder direkt nach `main` pushen, wenn erlaubt), damit App/Web das Update sofort bekommen.
 - UI + Fragen: `web/index.html`. Bump `REFA_WEB_VERSION` **and** `"web"` in `version.json` → the app downloads it automatically on next open. No APK rebuild needed.
 - Daily update (08:00) adds ideas from `IDEAS_LOG.md` and checks for law changes (`LAW_LOG.md`).
 - Rechtsstand steht in der App unter Statistik.
