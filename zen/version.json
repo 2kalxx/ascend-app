@@ -1,7 +1,7 @@
 {
-  "web": 310,
+  "web": 311,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v310: v13.0: card album rarity filters"
+  "notes": "v311: v13.1: Upgrades red dot only when a shop upgrade is affordable"
 }
