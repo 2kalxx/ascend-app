@@ -1080,3 +1080,8 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v306
 ## v306 (12.6)
 - 📰 What's new in ☰ now lists every update from 6.6 to 12.6; each new release adds its own line automatically.
+
+## v307
+## v307 (12.7)
+- 🃏 113 new cards in 12 new sets (Arctic, Jungle, Sky, Sports, Robots, Candy, Mythic Beasts, Arcade, Kingdom, Garden, Time, Holiday) – 250 cards in total.
+- Their effects add up together (not multiplied) so money stays safe; each full set gives ×1.5 (Spawns ×1.25), squared at all Lv 10.
