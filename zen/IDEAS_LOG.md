@@ -1117,3 +1117,9 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 - Countdowns in the Shop now tick every second (the list itself still refreshes every 2 s to keep fps up).
 - Every workshop level bought makes all workshop prices ×1.1, every factory level all factory prices ×1.1 – now for all upgrades, not only Workshop+/Factory+.
 - Upgrades red dot: back to the free-queue reminder.
+
+## v314
+- 🩺 Merge Lab counted a stage-dropper ball's value twice when it merged → money ran to e4000+. Fixed; affected saves: dropper levels capped Lv 60/25, money reset.
+- Shop levels from the instant-timer bug (v309–v312) capped at Lv 2 once.
+- +188 research studies, +198 Workshop, +198 Factory upgrades (sectors, worlds, stage bands); their bonuses add up into one factor per stage.
+- Workshop/Factory timers 2 min → 12 h; research capped at 12 h.

@@ -1,7 +1,7 @@
 {
-  "web": 313,
+  "web": 314,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v313: v13.3: shop timers back (2 min–6 h), countdowns tick every second, every buy makes all prices ×1.1"
+  "notes": "v314: v13.4: money bug fixed (Merge Lab doubled dropper values), +584 shop upgrades, timers up to 12 h"
 }
