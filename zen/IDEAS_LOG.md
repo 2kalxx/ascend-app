@@ -1071,3 +1071,8 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v304 (12.4)
 - 💫🎨 Every season now has 2 new trails and 2 new skins of its own (tiers 10, 25, 45, 60 – on top of the normal reward). Already-passed tiers this season grant them at once.
 - 🏛️ Hall of Fame (Season pass button + 🎒): this season, next season preview, classic looks and past seasons – unlocked vs still to get, wear/take off.
+
+## v305
+## v305 (12.5)
+- 🌀 New rift upgrades: 🪜 Rift stairs (+2 s per cleared floor/lv), 🛡️ Guardian bane (−4% guardian HP/lv), 💥 Rift crit (3%/lv chance of ×5 hits), 🔑 Key refund (8%/lv chance to get the key back).
+- ⚔️ Boss Rush upgrades (rift shards): ⏳ Rush clock (+15 s/lv), 🗡️ Rush might (+15% hits/lv), 🩸 Weak spots (−3% boss HP/lv), 💰 Rush bounty (+6 s income per boss/lv), 🎟️ Extra tries (up to 3 free tries a day). All add up per level.
