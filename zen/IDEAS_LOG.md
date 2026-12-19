@@ -1110,3 +1110,10 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v312
 ## v312 (13.2)
 - Shop buttons (research, workshop, factory) show ⚡ instant instead of ⏱ 1s – jobs finish in 9 ms.
+
+## v313
+## v313 (13.3)
+- ⏱ Research, Workshop and Factory timers are back as before 12.9 (2 min up to 6 h, same prices); the 9 ms change is undone.
+- Countdowns in the Shop now tick every second (the list itself still refreshes every 2 s to keep fps up).
+- Every workshop level bought makes all workshop prices ×1.1, every factory level all factory prices ×1.1 – now for all upgrades, not only Workshop+/Factory+.
+- Upgrades red dot: back to the free-queue reminder.
