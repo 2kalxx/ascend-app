@@ -1066,3 +1066,8 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 - 🎄 Christmas tree tier 2 (after the ⭐ star): 7 new ornaments +2% gates each and a 👑 Golden crown ×1.05 + Mythic+ card, until Dec 26.
 - 🎪 Weekly event world never sits above your current world – it plays in your furthest world and moves up when you get there.
 - 🧬 Breeding: 15 min per level (was 30); AUTO breeds by itself (☰ → AUTO also → 🧬 Breeding).
+
+## v304
+## v304 (12.4)
+- 💫🎨 Every season now has 2 new trails and 2 new skins of its own (tiers 10, 25, 45, 60 – on top of the normal reward). Already-passed tiers this season grant them at once.
+- 🏛️ Hall of Fame (Season pass button + 🎒): this season, next season preview, classic looks and past seasons – unlocked vs still to get, wear/take off.
