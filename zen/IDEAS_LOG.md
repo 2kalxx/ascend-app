@@ -1049,3 +1049,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v299
 ## v299 (11.9)
 - ⚔️ The boss stage blocking you gets a soft pulsing red glow until the boss is beaten (off in power saving). Visual only.
+
+## v300
+## v300 (12.0)
+- 🔧 Build boost (asked for on the call): a meter fills over 30 min of play; when full and a research/workshop/factory job is running, it fires by itself and all running jobs tick ×3 for 2 min. Shown in the status box (🔧 % / seconds). Timers only – no income change.

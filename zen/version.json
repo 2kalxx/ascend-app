@@ -1,7 +1,7 @@
 {
-  "web": 299,
+  "web": 300,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v299: v11.9: boss stage glows red until beaten"
+  "notes": "v300: v12.0: 🔧 Build boost – overdrive for research/workshop/factory timers"
 }
