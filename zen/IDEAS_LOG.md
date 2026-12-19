@@ -1060,3 +1060,9 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 - 🎒 Extras button and backpack tabs/entries get a red dot for entries you haven't opened yet.
 - 🗝️ Rift keys can never go above 10 (rewards stacked them past the cap); key cap upgrades stop at 10.
 - Playtest: boss fight measured at ~4m 51s, titan raid ~186 s (limit 330 s), shared queue limit holds.
+
+## v303
+## v303 (12.3)
+- 🎄 Christmas tree tier 2 (after the ⭐ star): 7 new ornaments +2% gates each and a 👑 Golden crown ×1.05 + Mythic+ card, until Dec 26.
+- 🎪 Weekly event world never sits above your current world – it plays in your furthest world and moves up when you get there.
+- 🧬 Breeding: 15 min per level (was 30); AUTO breeds by itself (☰ → AUTO also → 🧬 Breeding).

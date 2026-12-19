@@ -1,7 +1,7 @@
 {
-  "web": 302,
+  "web": 303,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v302: v12.2: 🎂 Cake Day, red dot for new backpack entries, rift keys max 10"
+  "notes": "v303: v12.3: Christmas tree tier 2, event follows your world, AUTO breeding, 15-min breeds"
 }
