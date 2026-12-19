@@ -1106,3 +1106,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v311 (13.1) – daily health check
 - Health check passed: layout 6/6, no errors (fresh/old/app saves), AUTO run finite also with ×1e100 rebirth (log$125.7 after 3 min), queue limit holds, pc copy and version.json match.
 - 🩺 fixed: with instant shop jobs a queue is always free, so the Upgrades red dot was always on with AUTO off. It now lights only when a workshop or factory upgrade is affordable.
+
+## v312
+## v312 (13.2)
+- Shop buttons (research, workshop, factory) show ⚡ instant instead of ⏱ 1s – jobs finish in 9 ms.
