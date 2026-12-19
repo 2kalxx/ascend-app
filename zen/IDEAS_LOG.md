@@ -1045,3 +1045,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v298
 ## v298 (11.8)
 - ⚔️ The trial stage gets a soft pulsing pink glow while the trial runs, like the comet stage (off in power saving). Visual only.
+
+## v299
+## v299 (11.9)
+- ⚔️ The boss stage blocking you gets a soft pulsing red glow until the boss is beaten (off in power saving). Visual only.
