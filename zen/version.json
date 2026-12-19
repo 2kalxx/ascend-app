@@ -1,7 +1,7 @@
 {
-  "web": 309,
+  "web": 310,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v309: v12.9: shop upgrades finish instantly, 50 new cards up to Infinite – 300 cards"
+  "notes": "v310: v13.0: card album rarity filters"
 }
