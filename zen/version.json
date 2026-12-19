@@ -1,7 +1,7 @@
 {
-  "web": 300,
+  "web": 302,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v300: v12.0: 🔧 Build boost – overdrive for research/workshop/factory timers"
+  "notes": "v302: v12.2: 🎂 Cake Day, red dot for new backpack entries, rift keys max 10"
 }

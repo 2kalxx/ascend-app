@@ -1053,3 +1053,10 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v300
 ## v300 (12.0)
 - 🔧 Build boost (asked for on the call): a meter fills over 30 min of play; when full and a research/workshop/factory job is running, it fires by itself and all running jobs tick ×3 for 2 min. Shown in the status box (🔧 % / seconds). Timers only – no income change.
+
+## v302
+## v301–302 (12.1–12.2)
+- 🎂 Cake Day (every 19 Dec): 4% of dropper balls are cake balls worth ×5 with pink rings, party popup + confetti.
+- 🎒 Extras button and backpack tabs/entries get a red dot for entries you haven't opened yet.
+- 🗝️ Rift keys can never go above 10 (rewards stacked them past the cap); key cap upgrades stop at 10.
+- Playtest: boss fight measured at ~4m 51s, titan raid ~186 s (limit 330 s), shared queue limit holds.
