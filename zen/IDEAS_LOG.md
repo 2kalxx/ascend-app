@@ -1085,3 +1085,9 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v307 (12.7)
 - 🃏 113 new cards in 12 new sets (Arctic, Jungle, Sky, Sports, Robots, Candy, Mythic Beasts, Arcade, Kingdom, Garden, Time, Holiday) – 250 cards in total.
 - Their effects add up together (not multiplied) so money stays safe; each full set gives ×1.5 (Spawns ×1.25), squared at all Lv 10.
+
+## v308
+## v308 (12.8)
+- 🚀 Stages 1–10: price is only 24–60 s of income (was ~2 min, savings no longer added), clears need 26–40 balls (was 52–80).
+- 🐗 Mini-boss Bramble Boar at stage 5, 🦂 Stone Scorpion at stage 10: HP measured for a 40–60 s fight, reward 1 min income, 2 essence, 4 food and a card.
+- Test from a fresh game with AUTO: stage 7 after ~3 min (v307: stage 5).
