@@ -1123,3 +1123,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 - Shop levels from the instant-timer bug (v309–v312) capped at Lv 2 once.
 - +188 research studies, +198 Workshop, +198 Factory upgrades (sectors, worlds, stage bands); their bonuses add up into one factor per stage.
 - Workshop/Factory timers 2 min → 12 h; research capped at 12 h.
+
+## v315
+- 🧬 Breeding lab: a pair that already has a hybrid can't be bred again (no more level-ups by re-breeding); AUTO only crosses new pairs. Existing hybrids keep their level.
