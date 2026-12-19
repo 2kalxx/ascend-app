@@ -1,7 +1,7 @@
 {
-  "web": 316,
+  "web": 317,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v316: v13.6: no more stutter every 2 s, every stage gets its own signature machine"
+  "notes": "v317: v13.7: 📅 Daily Cup, 👹 event boss + 7 event cards, 🐶 Pip companion, Weak spots/Guardian bane halved"
 }

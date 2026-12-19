@@ -1131,3 +1131,10 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 - 🐢→🐇 Upgrades list (1,300 rows) no longer rebuilds every 2 s – only when something changed (10 → 2 rebuilds per 20 s); other tabs redraw at most once a second; off-screen rows are skipped.
 - ⭐ 990 signature machines: every stage 11–1000 gets its own machine (25 families × 40 tunings, unique name, shown in the stage info card). Dense layouts, no free falls.
 - Drop test 11–1000: no balls trapped (star shapes replaced by gems after they caught balls).
+
+## v317
+- 📅 Daily Cup (hub): 3-minute run with a daily rule, 3 tries a day, 9 bot rivals, daily rewards for top 6/3/1.
+- 👹 Event boss in the weekly event world: 5-minute fight, damage = event-world gate income; win = event card, 20 min income, essence, food.
+- 7 event cards (only from event bosses, never from normal draws).
+- 🐶 Pip follows balls; each ball it touches ×1.25 (cap ×64). Toggle in ☰.
+- Weak spots 3%→1.5%/lv, Guardian bane 4%→2%/lv.
