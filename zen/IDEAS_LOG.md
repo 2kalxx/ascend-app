@@ -1126,3 +1126,8 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v315
 - 🧬 Breeding lab: a pair that already has a hybrid can't be bred again (no more level-ups by re-breeding); AUTO only crosses new pairs. Existing hybrids keep their level.
+
+## v316
+- 🐢→🐇 Upgrades list (1,300 rows) no longer rebuilds every 2 s – only when something changed (10 → 2 rebuilds per 20 s); other tabs redraw at most once a second; off-screen rows are skipped.
+- ⭐ 990 signature machines: every stage 11–1000 gets its own machine (25 families × 40 tunings, unique name, shown in the stage info card). Dense layouts, no free falls.
+- Drop test 11–1000: no balls trapped (star shapes replaced by gems after they caught balls).
