@@ -1076,3 +1076,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v305 (12.5)
 - 🌀 New rift upgrades: 🪜 Rift stairs (+2 s per cleared floor/lv), 🛡️ Guardian bane (−4% guardian HP/lv), 💥 Rift crit (3%/lv chance of ×5 hits), 🔑 Key refund (8%/lv chance to get the key back).
 - ⚔️ Boss Rush upgrades (rift shards): ⏳ Rush clock (+15 s/lv), 🗡️ Rush might (+15% hits/lv), 🩸 Weak spots (−3% boss HP/lv), 💰 Rush bounty (+6 s income per boss/lv), 🎟️ Extra tries (up to 3 free tries a day). All add up per level.
+
+## v306
+## v306 (12.6)
+- 📰 What's new in ☰ now lists every update from 6.6 to 12.6; each new release adds its own line automatically.
