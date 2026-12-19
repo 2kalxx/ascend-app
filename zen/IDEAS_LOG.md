@@ -1138,3 +1138,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 - 7 event cards (only from event bosses, never from normal draws).
 - 🐶 Pip follows balls; each ball it touches ×1.25 (cap ×64). Toggle in ☰.
 - Weak spots 3%→1.5%/lv, Guardian bane 4%→2%/lv.
+
+## v318
+- 📅 While a Daily Cup run is going, the status box shows its countdown and score; 👹 a running event boss shows its HP % and time left.

@@ -1,7 +1,7 @@
 {
-  "web": 317,
+  "web": 318,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v317: v13.7: 📅 Daily Cup, 👹 event boss + 7 event cards, 🐶 Pip companion, Weak spots/Guardian bane halved"
+  "notes": "v318: v13.8: live Daily Cup and event boss timers in the status box"
 }
