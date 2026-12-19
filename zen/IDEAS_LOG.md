@@ -1091,3 +1091,9 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 - 🚀 Stages 1–10: price is only 24–60 s of income (was ~2 min, savings no longer added), clears need 26–40 balls (was 52–80).
 - 🐗 Mini-boss Bramble Boar at stage 5, 🦂 Stone Scorpion at stage 10: HP measured for a 40–60 s fight, reward 1 min income, 2 essence, 4 food and a card.
 - Test from a fresh game with AUTO: stage 7 after ~3 min (v307: stage 5).
+
+## v309
+## v309 (12.9)
+- ⚡ Research, Workshop and Factory jobs take 9 ms – no waiting (jobs already running finish too). Queue limit and prices stay.
+- 🃏 50 new cards in 5 sets (Elements, Galaxies, Spirits, Ancients, Dimensions), each from Common up to ♾️ Infinite – 300 cards in total.
+- Runaway check with ×1e100 rebirth bonus: money stays finite.
