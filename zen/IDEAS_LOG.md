@@ -1162,3 +1162,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 - 🎅 Santa's sleigh stays until January 6. 🎁 Gift chutes on every 10th stage drop 🍪 cookies and 7 new 🎄 Christmas cards (never from normal draws).
 - 🌙 Welcome back now lists shop jobs finished while away, free queues, Daily Cup tries, a waiting event boss and Pip.
 - 🎨 Every 10 trophies unlock a new ball skin or trail (🏛️ Hall of Fame).
+
+## v324
+- 🏆 New trophy group ★★ Overachiever: complete 5 / 25 / 100 / 400 / 1000 / 2000 bonus goals (each trophy +4% all values like the others).
