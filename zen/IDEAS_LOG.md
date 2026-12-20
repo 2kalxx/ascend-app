@@ -1156,3 +1156,9 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 - 🎞️ New ∞ FPS setting (now the default for everyone once): the game draws as fast as your screen allows (90/120/144 Hz).
 - Graphics now adapt to keep your screen's own refresh rate (up to 120), not a fixed 60.
 - Fireworks, confetti, sparkles and Pip now run at the same speed on every refresh rate.
+
+## v323
+- ★★ Every stage has 2 bonus goals (🚪 gate passes, ⚡ gate combo within 3 s); each done adds +1% to that stage's gates, kept forever. Shown in the stage info card.
+- 🎅 Santa's sleigh stays until January 6. 🎁 Gift chutes on every 10th stage drop 🍪 cookies and 7 new 🎄 Christmas cards (never from normal draws).
+- 🌙 Welcome back now lists shop jobs finished while away, free queues, Daily Cup tries, a waiting event boss and Pip.
+- 🎨 Every 10 trophies unlock a new ball skin or trail (🏛️ Hall of Fame).
