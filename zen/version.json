@@ -1,7 +1,7 @@
 {
-  "web": 326,
+  "web": 327,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v326: v14.6: gift-chute stages marked on the mini-map"
+  "notes": "v327: v14.7: conveyor stages fixed – zigzag belts, piles no longer jam (stage 16)"
 }

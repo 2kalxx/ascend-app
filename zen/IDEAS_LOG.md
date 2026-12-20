@@ -1172,3 +1172,9 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v326
 - 🗺️ While Santa is here, every 🎁 gift-chute stage (every 10th) has a white mark in the middle of the mini-map.
+
+## v327
+- 🏭 Conveyor stages (16, 34, 38, 62 … 49 stages): the loose centre belts now zigzag down the middle (longer, steeper, alternating direction, one per height) instead of forming a V that trapped crowds. A belt end never points into a wall wedge.
+- Two belts facing each other keep a ≥38 px gap; the side funnel belts' gap is 96 px (was 60).
+- Balls piled on a moving belt now ride along with it (carry), so big crowds drain.
+- Test: 400 balls dropped on stage 16 – before 84 stayed stuck for good, now all gone in 20 s.
