@@ -1178,3 +1178,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 - Two belts facing each other keep a ≥38 px gap; the side funnel belts' gap is 96 px (was 60).
 - Balls piled on a moving belt now ride along with it (carry), so big crowds drain.
 - Test: 400 balls dropped on stage 16 – before 84 stayed stuck for good, now all gone in 20 s.
+
+## v328
+- Stage 16: only conveyor ramps, wall to wall, alternating direction from top to bottom (16 ramps); gates unchanged.
+- 400-ball pile drains fully; drop test: 0 stuck.

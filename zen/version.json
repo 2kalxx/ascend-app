@@ -1,7 +1,7 @@
 {
-  "web": 327,
+  "web": 328,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v327: v14.7: conveyor stages fixed – zigzag belts, piles no longer jam (stage 16)"
+  "notes": "v328: v14.8: stage 16 rebuilt as a pure zigzag"
 }
