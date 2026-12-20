@@ -1,7 +1,7 @@
 {
-  "web": 321,
+  "web": 322,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v321: v14.1: AUTO starts the weekly event boss"
+  "notes": "v322: v14.2: unlimited fps – no 60 fps cap"
 }

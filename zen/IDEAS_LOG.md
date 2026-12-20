@@ -1151,3 +1151,8 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v321
 - 🤖 AUTO starts the 👹 event boss once a week (first try only) while the event world earns. Switch: ☰ → AUTO also… → 👹 Event boss (on).
 - 🩺 Daily health check: all checks passed (layout, saves, AUTO with ×1e100 rebirth, money rescale, stuck balls, shared queues).
+
+## v322
+- 🎞️ New ∞ FPS setting (now the default for everyone once): the game draws as fast as your screen allows (90/120/144 Hz).
+- Graphics now adapt to keep your screen's own refresh rate (up to 120), not a fixed 60.
+- Fireworks, confetti, sparkles and Pip now run at the same speed on every refresh rate.
