@@ -1147,3 +1147,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v320
 - 🐶 The Pip switch in ☰ now shows how many balls Pip has boosted so far.
+
+## v321
+- 🤖 AUTO starts the 👹 event boss once a week (first try only) while the event world earns. Switch: ☰ → AUTO also… → 👹 Event boss (on).
+- 🩺 Daily health check: all checks passed (layout, saves, AUTO with ×1e100 rebirth, money rescale, stuck balls, shared queues).

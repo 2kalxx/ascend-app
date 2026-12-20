@@ -1,7 +1,7 @@
 {
-  "web": 320,
+  "web": 321,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v320: v14.0: Pip shows how many balls it boosted"
+  "notes": "v321: v14.1: AUTO starts the weekly event boss"
 }
