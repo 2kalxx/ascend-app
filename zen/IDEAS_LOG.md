@@ -1169,3 +1169,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v325
 - 🃏 Card album: new 🎄 Christmas and 🎪 Event filters with your count.
 - 🩺 Fixed: the card album crashed once you owned an event card (since 13.7) or a Christmas card – those cards had no description.
+
+## v326
+- 🗺️ While Santa is here, every 🎁 gift-chute stage (every 10th) has a white mark in the middle of the mini-map.

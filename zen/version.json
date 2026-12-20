@@ -1,7 +1,7 @@
 {
-  "web": 325,
+  "web": 326,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v325: v14.5: 🎄/🎪 card album filters + card album crash fixed"
+  "notes": "v326: v14.6: gift-chute stages marked on the mini-map"
 }
