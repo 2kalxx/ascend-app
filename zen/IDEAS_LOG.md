@@ -1141,3 +1141,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v318
 - 📅 While a Daily Cup run is going, the status box shows its countdown and score; 👹 a running event boss shows its HP % and time left.
+
+## v319
+- 📅 When the day changes (also while playing), a news line names today's Cup rule and that you have 3 fresh tries.
