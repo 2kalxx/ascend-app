@@ -1144,3 +1144,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v319
 - 📅 When the day changes (also while playing), a news line names today's Cup rule and that you have 3 fresh tries.
+
+## v320
+- 🐶 The Pip switch in ☰ now shows how many balls Pip has boosted so far.

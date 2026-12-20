@@ -1,7 +1,7 @@
 {
-  "web": 319,
+  "web": 320,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v319: v13.9: news reminder when a new Daily Cup starts"
+  "notes": "v320: v14.0: Pip shows how many balls it boosted"
 }
