@@ -1189,3 +1189,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v330
 - 📋 Stage info card: ⚪ Balls here now (live count) and 🏭 Conveyor belts (count, 'zigzag' on stage 16).
 - Stage 16's card no longer lists machines that the zigzag rebuild removed.
+
+## v331
+- Stage 16's info card hides the signature machine and 'New machines' lines, since the zigzag rebuild removed those machines.

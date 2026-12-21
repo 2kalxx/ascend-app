@@ -1,7 +1,7 @@
 {
-  "web": 330,
+  "web": 331,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v330: v15.0: stage info shows balls on the stage and conveyor belts"
+  "notes": "v331: v15.1: stage 16 card no longer lists removed machines"
 }
