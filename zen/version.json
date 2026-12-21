@@ -1,7 +1,7 @@
 {
-  "web": 334,
+  "web": 335,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v334: v15.4: conveyor stages marked on the mini-map"
+  "notes": "v335: v15.5: belt mastery shown on conveyor stage titles"
 }

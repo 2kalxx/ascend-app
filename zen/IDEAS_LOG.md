@@ -1209,3 +1209,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v334
 - 🗺️ Mini-map: unlocked 🏭 conveyor stages get a thin yellow edge on the right. Visual only.
+
+## v335
+- 🏭 Conveyor stages show 'Belt mastery Lv N · +N%' next to the stage title once mastery is above 0. Visual only.
