@@ -1212,3 +1212,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v335
 - 🏭 Conveyor stages show 'Belt mastery Lv N · +N%' next to the stage title once mastery is above 0. Visual only.
+
+## v336
+- 🎅 Santa's Workshop shows a countdown to Christmas Eve (Dec 24, 18:00), when Santa comes every 3 min and presents give 2 🍪.
+- Fixed the screen text: Santa's sleigh stays until Jan 6 (it said Dec 26).
