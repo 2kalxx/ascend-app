@@ -1,7 +1,7 @@
 {
-  "web": 15,
+  "web": 16,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/ReFaTrainer.apk",
-  "notes": "18 neue Fragen (Themen mit nur 3 Fragen: GL4, GL9, GL10, GL12, RAW2, RAW39, RAW53, VK2, VK6, VK11, VK16, GL28) – jetzt 1152 Fragen; Rechtscheck 20.12.2026: § 829 Abs. 5 ZPO (PfÜB als PDF/XML ab 01.01.2027) ergänzt"
+  "notes": "Neue Option Schriftgröße (Normal/Groß/Sehr groß) in den Einstellungen; Rechtscheck 21.12.2026: keine neuen prüfungsrelevanten Änderungen (ESt-Reform 2027 nicht beschlossen, Basiszinssatz 01.01.2027 noch offen)"
 }
