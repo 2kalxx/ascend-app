@@ -1182,3 +1182,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v328
 - Stage 16: only conveyor ramps, wall to wall, alternating direction from top to bottom (16 ramps); gates unchanged.
 - 400-ball pile drains fully; drop test: 0 stuck.
+
+## v329
+- Every conveyor belt draws a small yellow arrow at the end it moves balls to (stage 16 zigzag and all 49 belt stages). Visual only.
