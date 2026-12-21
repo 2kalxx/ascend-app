@@ -1185,3 +1185,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v329
 - Every conveyor belt draws a small yellow arrow at the end it moves balls to (stage 16 zigzag and all 49 belt stages). Visual only.
+
+## v330
+- 📋 Stage info card: ⚪ Balls here now (live count) and 🏭 Conveyor belts (count, 'zigzag' on stage 16).
+- Stage 16's card no longer lists machines that the zigzag rebuild removed.

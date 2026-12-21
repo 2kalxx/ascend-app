@@ -1,7 +1,7 @@
 {
-  "web": 329,
+  "web": 330,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v329: v14.9: conveyor belts show an arrow where they carry balls"
+  "notes": "v330: v15.0: stage info shows balls on the stage and conveyor belts"
 }
