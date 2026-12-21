@@ -1192,3 +1192,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v331
 - Stage 16's info card hides the signature machine and 'New machines' lines, since the zigzag rebuild removed those machines.
+
+## v332
+- Daily health check: all passed (layout 6/6, saves, ×1e100 and 1e200-rescale runs finite, 20 sampled stages flow, shared queue ≤3 with real timers, pc copy matches).
+- ☰ → 🧭 Map: 🚦 Busiest stage – the stage with the most balls on it right now, with a Go button.

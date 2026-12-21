@@ -1,7 +1,7 @@
 {
-  "web": 331,
+  "web": 332,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v331: v15.1: stage 16 card no longer lists removed machines"
+  "notes": "v332: v15.2: 🚦 Busiest stage in ☰ Map"
 }
