@@ -1196,3 +1196,13 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v332
 - Daily health check: all passed (layout 6/6, saves, ×1e100 and 1e200-rescale runs finite, 20 sampled stages flow, shared queue ≤3 with real timers, pc copy matches).
 - ☰ → 🧭 Map: 🚦 Busiest stage – the stage with the most balls on it right now, with a Go button.
+
+## v333
+- Weekly theme 🏭 Conveyor Works:
+  - every conveyor belt a ball rides is counted (belt rides)
+  - 🏭 Belt mastery: Lv = √(rides/200), max 50; each level +1% gates on conveyor stages (adds up, never compounds); news line on level-up
+  - ☰ → 🧭 Map: 🏭 Conveyor stages row (mastery, rides, next level) with a Go button that cycles through your conveyor stages
+  - 📋 Stage info on conveyor stages: 🏭 Belt mastery row
+  - 📊 Stats: belt rides + mastery level
+  - 🏆 Conveyor Crew trophies (1K / 10K / 100K / 1M belt rides)
+- Tests: ×1e100 and 1e200-rescale AUTO runs finite and not faster; layout 6/6; no errors.
