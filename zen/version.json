@@ -1,7 +1,7 @@
 {
-  "web": 333,
+  "web": 334,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v333: v15.3: 🏭 Conveyor Works"
+  "notes": "v334: v15.4: conveyor stages marked on the mini-map"
 }

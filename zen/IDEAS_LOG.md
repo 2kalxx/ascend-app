@@ -1206,3 +1206,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
   - 📊 Stats: belt rides + mastery level
   - 🏆 Conveyor Crew trophies (1K / 10K / 100K / 1M belt rides)
 - Tests: ×1e100 and 1e200-rescale AUTO runs finite and not faster; layout 6/6; no errors.
+
+## v334
+- 🗺️ Mini-map: unlocked 🏭 conveyor stages get a thin yellow edge on the right. Visual only.
