@@ -1300,3 +1300,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v359
 - On the first open of a new day a ☀️ Yesterday popup shows what happened: stages unlocked, stage clears, trophies, new cards, carnival tickets, belt rides. It waits until other popups are closed and closes itself.
+
+## v360
+- Every Friday 18:00 to Sunday night: 🎪 Carnival Weekend. Carnival stages pay +25% (adds up with mastery) and every gate hit there gives 2 🎟️ tickets. A news line announces the start; ☰ → Map → Carnival stages shows it.
