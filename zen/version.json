@@ -1,7 +1,7 @@
 {
-  "web": 337,
+  "web": 338,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v337: v15.7: save status – failed saves are no longer silent"
+  "notes": "v338: v15.8: perk summary at the top of ⭐ Perks"
 }

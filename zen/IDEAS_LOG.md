@@ -1220,3 +1220,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v337
 - ☰ → 💾 Save & info: 💾 Last saved (N s ago, or ⚠️ failed in red).
 - If saving ever fails (e.g. the app's storage is full), a news line warns once and points to Save backup / cloud sync. Before, failures were silent.
+
+## v338
+- ⭐ Perks screen: summary line at the top – total perk levels, how many open perks are maxed, how many are still locked.
