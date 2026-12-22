@@ -1281,3 +1281,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v354
 - ☰ → Map: 🎪 Carnival stages row with count and a Go button that cycles through them.
 - Mini-map: pink left-edge marks on unlocked carnival stages.
+
+## v355
+- Every gate hit on a 🎪 carnival stage gives a 🎟️ ticket. Every 2000 tickets: a prize, rotating between 5 min of income, ✨ 2 essence and 🍖 5 food.
+- ☰ → Map → Carnival stages shows your tickets and the next prize. New trophy group 🎟️ Carnival Goer.
