@@ -1258,3 +1258,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v348
 - 🏆 Star Catcher trophies used the same ids as Finisher, so earning one counted as the other. Star Catcher now has its own ids; both groups re-check automatically.
+
+## v349
+- 📊 Stats: belt line now also shows ⚡ overdrives started and how many of the 6 zigzag stages you've unlocked.
