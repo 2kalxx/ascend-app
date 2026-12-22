@@ -1320,3 +1320,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v365
 - ☰ menu: a 🔎 Search settings box under the tabs. Type a word (e.g. belt, music, save) and every matching row from all tabs shows; clear it to go back to your tab.
+
+## v366
+- 🔧 Shop queues: a 🕘 Recently finished box lists the last 4 finished research, workshop and factory upgrades with how long ago they finished.
