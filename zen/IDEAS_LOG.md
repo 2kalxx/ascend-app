@@ -1326,3 +1326,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v367
 - 🐶 Pip wears a hat: red Santa hat in December, pink party hat on New Year's Eve, Jan 1–7 and during 🎪 Carnival Weekend, a 🎃 at the end of October.
+
+## v368
+- A news line each time your income passes a new power of 1000 (thousand, million, billion …): 💹 Income milestone: you now earn $…/s! Works with very large numbers too.
