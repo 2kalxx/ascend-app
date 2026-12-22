@@ -1333,3 +1333,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v369
 - 🩺 Safety checks: money stays finite across the 1e200 rescale, at stage 200 and with rebirth ×1e100; shared queues still 3 jobs at 2 min.
 - 📊 Stats: new line with 🎪 carnival tickets and mastery, 💹 income milestones and ⭐ favorites.
+
+## v370
+- Hold the AUTO button for half a second (or right-click on PC) to open ☰ straight on the 🤖 AUTO tab. A short tap still switches AUTO on/off.
