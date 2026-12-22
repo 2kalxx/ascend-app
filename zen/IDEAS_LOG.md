@@ -1236,3 +1236,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v341
 - 🔧 Shop: 💵 Affordable only and 🙈 Hide maxed toggles next to the jump buttons (workshop & factory rows; running jobs always stay visible). Remembered.
+
+## v342
+- ☰ → 🖥️ Display: 📷 Photo mode hides every button and box so only the tower shows – tap anywhere (or Esc) to come back.
