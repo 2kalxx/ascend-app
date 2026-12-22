@@ -1272,3 +1272,8 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v352
 - ☰ → Map → 🗺️ Where am I now starts with ⏱️ how long you've been on your current stage.
+
+## v353
+- New machine family on 139 stages above 20 (every 7th stage): 🎯 Ring Toss (bumper ring), 🕰️ Pendulums (three swinging arms), 〰️ Mini Zigzag (three conveyor belts), 🔻 Plinko (peg grid). It replaces one of the stage's three extra machines.
+- Stage info card shows 🎪 Carnival machine.
+- Drop test on all 139 stages: no new trapped balls.
