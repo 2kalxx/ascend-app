@@ -1,7 +1,7 @@
 {
-  "web": 336,
+  "web": 337,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v336: v15.6: Christmas Eve countdown in Santa's Workshop"
+  "notes": "v337: v15.7: save status – failed saves are no longer silent"
 }

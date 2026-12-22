@@ -1216,3 +1216,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v336
 - 🎅 Santa's Workshop shows a countdown to Christmas Eve (Dec 24, 18:00), when Santa comes every 3 min and presents give 2 🍪.
 - Fixed the screen text: Santa's sleigh stays until Jan 6 (it said Dec 26).
+
+## v337
+- ☰ → 💾 Save & info: 💾 Last saved (N s ago, or ⚠️ failed in red).
+- If saving ever fails (e.g. the app's storage is full), a news line warns once and points to Save backup / cloud sync. Before, failures were silent.
