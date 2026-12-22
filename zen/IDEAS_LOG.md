@@ -1289,3 +1289,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v356
 - Two more 🎪 carnival machines: ☕ Teacups (three small spinning drums with two openings) and ⛵ Swing Boats (two long arms swinging in from opposite walls). The six carnival machines now rotate across the 139 carnival stages.
 - Drop test on all carnival stages: no new trapped balls.
+
+## v357
+- 🎟️ Tickets now also level 🎪 Carnival mastery (up to Lv 50): carnival stages pay +1% per level. It adds up with belt mastery, never multiplies.
+- Shown in ☰ → Map → Carnival stages and on the stage info card. Runaway check with rebirth ×1e100: money stays finite.
