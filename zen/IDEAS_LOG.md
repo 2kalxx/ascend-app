@@ -1227,3 +1227,9 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v339
 - Daily health check: all passed (layout 6/6, saves, ×1e100 / 1e200-rescale / stage-200 AUTO runs finite, 20 sampled stages – stage 10's tipping cups hold test balls until full, as intended; shared queue ≤3 with real timers; pc copy matches).
 - 🃏 Card album: Sort by 💎 Rarity (default), ⬆️ Level or 🔤 Name – remembered.
+
+## v340
+- 🩺 Full drop test on all 1000 stages (12 balls each): 64 slow stages rechecked with 150 s – only 242, 682 and 936 had truly trapped balls.
+- Fixed: pegs that left a ball-sized slot next to a conveyor belt are removed (682); wall ramps that ended on a flipper hub are removed (242). Re-test: 0 trapped on those stages, no new traps in a second full run.
+- 🚦 Jam watch: a stage that keeps holding a big crowd (150+ balls and 40% of all balls for 30 s) gets one news line, at most every 10 min.
+- 🔧 Shop: 🔬 Research / 🛠️ Workshop / 🏭 Factory jump buttons at the top of the long list.

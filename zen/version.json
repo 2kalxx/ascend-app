@@ -1,7 +1,7 @@
 {
-  "web": 339,
+  "web": 340,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v339: v15.9: card album sorting"
+  "notes": "v340: v16.0: Flow update – 1000-stage drop test, trap fixes, jam watch, Shop jump buttons"
 }
