@@ -1223,3 +1223,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v338
 - ⭐ Perks screen: summary line at the top – total perk levels, how many open perks are maxed, how many are still locked.
+
+## v339
+- Daily health check: all passed (layout 6/6, saves, ×1e100 / 1e200-rescale / stage-200 AUTO runs finite, 20 sampled stages – stage 10's tipping cups hold test balls until full, as intended; shared queue ≤3 with real timers; pc copy matches).
+- 🃏 Card album: Sort by 💎 Rarity (default), ⬆️ Level or 🔤 Name – remembered.
