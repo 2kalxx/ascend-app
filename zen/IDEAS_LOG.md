@@ -1269,3 +1269,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v351
 - ☰ → AUTO: 🤖 AUTO money reserve 0/25/50/75%. AUTO only spends money above that share on upgrades, so it saves up for the next stage faster; the next stage itself is always bought.
+
+## v352
+- ☰ → Map → 🗺️ Where am I now starts with ⏱️ how long you've been on your current stage.
