@@ -1297,3 +1297,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v358
 - Stage info card (tap a stage title): ☆ Favorite / ★ Unfavorite, up to 20 stages.
 - ☰ → Map: ⭐ Favorite stages row lists them, Go cycles through them.
+
+## v359
+- On the first open of a new day a ☀️ Yesterday popup shows what happened: stages unlocked, stage clears, trophies, new cards, carnival tickets, belt rides. It waits until other popups are closed and closes itself.
