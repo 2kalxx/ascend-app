@@ -1336,3 +1336,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v370
 - Hold the AUTO button for half a second (or right-click on PC) to open ☰ straight on the 🤖 AUTO tab. A short tap still switches AUTO on/off.
+
+## v371
+- ☰ → Map: 🧭 Mini-map legend explains every colour and mark on the tower map (worlds, earnings strip, conveyor, carnival, machine of the week, ×2 mechanic, gift chutes, your view box).

@@ -1,7 +1,7 @@
 {
-  "web": 370,
+  "web": 371,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v370: v19.0: long-press AUTO for its settings"
+  "notes": "v371: v19.1: 🧭 mini-map legend"
 }
