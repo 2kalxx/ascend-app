@@ -1266,3 +1266,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 - 🎆 Jan 1–7: five New Year resolutions counted from your first visit – climb 10 new stages, 15 stage clears, 5 trophies, 5 belt overdrives, 3 shooting stars.
 - Each kept resolution: 15 min of income + ✨ 3 essence. All five: a rare card + new trophy 🎆 Resolute.
 - ☰ → Progress shows a 🎆 Resolutions row while it runs.
+
+## v351
+- ☰ → AUTO: 🤖 AUTO money reserve 0/25/50/75%. AUTO only spends money above that share on upgrades, so it saves up for the next stage faster; the next stage itself is always bought.
