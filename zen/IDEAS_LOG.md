@@ -1351,3 +1351,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v375
 - ☰ → Save & info: 📤 Save code. Copy puts your whole save as text on the clipboard (and shows it to copy by hand); Load takes a pasted code, checks it and replaces the current game. Bad codes are refused.
+
+## v376
+- ☰ → Progress: 📅 Upcoming row with countdowns – Carnival Weekend (start or end), next Daily Cup, and in December Christmas Eve and the New Year power hour.
