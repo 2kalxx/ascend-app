@@ -1293,3 +1293,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v357
 - 🎟️ Tickets now also level 🎪 Carnival mastery (up to Lv 50): carnival stages pay +1% per level. It adds up with belt mastery, never multiplies.
 - Shown in ☰ → Map → Carnival stages and on the stage info card. Runaway check with rebirth ×1e100: money stays finite.
+
+## v358
+- Stage info card (tap a stage title): ☆ Favorite / ★ Unfavorite, up to 20 stages.
+- ☰ → Map: ⭐ Favorite stages row lists them, Go cycles through them.
