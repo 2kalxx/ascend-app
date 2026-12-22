@@ -1323,3 +1323,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v366
 - 🔧 Shop queues: a 🕘 Recently finished box lists the last 4 finished research, workshop and factory upgrades with how long ago they finished.
+
+## v367
+- 🐶 Pip wears a hat: red Santa hat in December, pink party hat on New Year's Eve, Jan 1–7 and during 🎪 Carnival Weekend, a 🎃 at the end of October.
