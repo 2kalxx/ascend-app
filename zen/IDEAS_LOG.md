@@ -1307,3 +1307,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v361
 - Upgrades → Balls: a 🔎 stage box next to 📍 Stage – type a stage number and the list opens that world and scrolls to its droppers (highlighted for 2 s).
 - Fix: 📍 Stage now also scrolls reliably after opening a closed world.
+
+## v362
+- ☰ → Sound: 🌙 Quiet hours pauses the music by itself from 22:00 to 07:00 and starts it again in the morning. Off by default.
