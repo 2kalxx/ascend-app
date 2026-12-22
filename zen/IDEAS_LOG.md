@@ -1364,3 +1364,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v379
 - Tap a conveyor stage's title: the stage card now has a ⚡ Belt overdrive button (shows running / recharge time).
+
+## v380
+- 🎉 Zen Drop 20.0: a party popup sums up 16.0–20.0 (conveyor zigzags, belt overdrive, carnival family with tickets and weekend, New Year resolutions, focus/photo mode, save code, searches, full drop test).
+- 🎁 All gates ×2 for 30 minutes, once.
