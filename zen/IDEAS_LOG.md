@@ -1357,3 +1357,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v377
 - Every countdown and duration of 2 days or more now reads as days and hours (e.g. 3d 7h instead of 79h 31m); an endless time shows ∞ instead of a broken number.
+
+## v378
+- 🩺 Final drop test on all 1000 stages with every 16.x–19.x change: no trapped balls (slow stages re-run with 150 s all drain).
+- ℹ️ How to play explains conveyor stages, belt mastery/overdrive, carnival stages, tickets and Carnival Weekend.
