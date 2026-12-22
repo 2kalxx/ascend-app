@@ -1374,3 +1374,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v382
 - Carnival stages show a pink label with your tickets toward the next prize (e.g. 🎟️ 1.23K/2.00K to next prize, × 2 during Carnival Weekend).
+
+## v383
+- Your ⭐ favorite stages show as gold dots on the mini-map, so you can fly to them by dragging. Added to the 🧭 mini-map legend.
