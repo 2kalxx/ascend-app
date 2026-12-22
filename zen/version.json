@@ -1,7 +1,7 @@
 {
-  "web": 381,
+  "web": 382,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v381: v20.1: party timer shows the right version"
+  "notes": "v382: v20.2: 🎟️ ticket progress on carnival stages"
 }

@@ -1371,3 +1371,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v381
 - The ×2 party timer in the status line now names the party you got (e.g. 🎉 20.0 gates ×2) instead of always saying 2.0.
+
+## v382
+- Carnival stages show a pink label with your tickets toward the next prize (e.g. 🎟️ 1.23K/2.00K to next prize, × 2 during Carnival Weekend).
