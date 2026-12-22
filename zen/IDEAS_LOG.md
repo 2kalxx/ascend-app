@@ -1239,3 +1239,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v342
 - ☰ → 🖥️ Display: 📷 Photo mode hides every button and box so only the tower shows – tap anywhere (or Esc) to come back.
+
+## v343
+- 🃏 Card album: ✔ Mark all seen button next to the 🆕 New filter clears every NEW badge at once.
