@@ -1,7 +1,7 @@
 {
-  "web": 374,
+  "web": 375,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v374: v19.4: 📰 news filter"
+  "notes": "v375: v19.5: 📤 save code copy & load"
 }

@@ -1348,3 +1348,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v374
 - 📰 News list (tap the news line): a 🔎 filter box shows only matching lines (e.g. AUTO, stage, card). It now keeps the last 100 lines instead of 40.
+
+## v375
+- ☰ → Save & info: 📤 Save code. Copy puts your whole save as text on the clipboard (and shows it to copy by hand); Load takes a pasted code, checks it and replaces the current game. Bad codes are refused.
