@@ -1317,3 +1317,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v364
 - Carnival stages get a row of colourful bunting flags along their top edge, gently waving, so you spot them while scrolling.
+
+## v365
+- ☰ menu: a 🔎 Search settings box under the tabs. Type a word (e.g. belt, music, save) and every matching row from all tabs shows; clear it to go back to your tab.
