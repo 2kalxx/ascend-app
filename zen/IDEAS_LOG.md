@@ -1233,3 +1233,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 - Fixed: pegs that left a ball-sized slot next to a conveyor belt are removed (682); wall ramps that ended on a flipper hub are removed (242). Re-test: 0 trapped on those stages, no new traps in a second full run.
 - 🚦 Jam watch: a stage that keeps holding a big crowd (150+ balls and 40% of all balls for 30 s) gets one news line, at most every 10 min.
 - 🔧 Shop: 🔬 Research / 🛠️ Workshop / 🏭 Factory jump buttons at the top of the long list.
+
+## v341
+- 🔧 Shop: 💵 Affordable only and 🙈 Hide maxed toggles next to the jump buttons (workshop & factory rows; running jobs always stay visible). Remembered.

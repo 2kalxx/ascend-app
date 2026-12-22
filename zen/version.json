@@ -1,7 +1,7 @@
 {
-  "web": 340,
+  "web": 341,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v340: v16.0: Flow update – 1000-stage drop test, trap fixes, jam watch, Shop jump buttons"
+  "notes": "v341: v16.1: Shop filters – Affordable only, Hide maxed"
 }
