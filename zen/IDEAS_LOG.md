@@ -1345,3 +1345,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v373
 - PC keyboard: M opens the menu, / opens it with 🔎 settings search focused, P starts 📷 photo mode (Esc or click to leave). Listed under ☰ → Fullscreen.
+
+## v374
+- 📰 News list (tap the news line): a 🔎 filter box shows only matching lines (e.g. AUTO, stage, card). It now keeps the last 100 lines instead of 40.
