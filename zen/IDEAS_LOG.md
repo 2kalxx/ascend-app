@@ -1339,3 +1339,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v371
 - ☰ → Map: 🧭 Mini-map legend explains every colour and mark on the tower map (worlds, earnings strip, conveyor, carnival, machine of the week, ×2 mechanic, gift chutes, your view box).
+
+## v372
+- ☰ → Display: 🧘 Focus mode hides the news line and pop-up messages over the board. Everything still goes to the 📰 news list; small money pops stay. Off by default.
