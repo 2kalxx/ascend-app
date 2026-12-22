@@ -1329,3 +1329,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v368
 - A news line each time your income passes a new power of 1000 (thousand, million, billion …): 💹 Income milestone: you now earn $…/s! Works with very large numbers too.
+
+## v369
+- 🩺 Safety checks: money stays finite across the 1e200 rescale, at stage 200 and with rebirth ×1e100; shared queues still 3 jobs at 2 min.
+- 📊 Stats: new line with 🎪 carnival tickets and mastery, 💹 income milestones and ⭐ favorites.
