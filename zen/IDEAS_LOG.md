@@ -1310,3 +1310,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v362
 - ☰ → Sound: 🌙 Quiet hours pauses the music by itself from 22:00 to 07:00 and starts it again in the morning. Off by default.
+
+## v363
+- 🏭 Conveyor belt stripes change colour with belt mastery: yellow → green (Lv 10) → cyan (Lv 25) → pink (Lv 40). During ⚡ overdrive they turn orange, get thicker and run faster.
+- Stage info card names the current stripe colour.
