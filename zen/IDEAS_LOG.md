@@ -1242,3 +1242,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v343
 - 🃏 Card album: ✔ Mark all seen button next to the 🆕 New filter clears every NEW badge at once.
+
+## v344
+- 🏆 Trophies: All / 🔒 Not yet / ✅ Earned filter, remembered.
