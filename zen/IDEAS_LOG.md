@@ -1368,3 +1368,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v380
 - 🎉 Zen Drop 20.0: a party popup sums up 16.0–20.0 (conveyor zigzags, belt overdrive, carnival family with tickets and weekend, New Year resolutions, focus/photo mode, save code, searches, full drop test).
 - 🎁 All gates ×2 for 30 minutes, once.
+
+## v381
+- The ×2 party timer in the status line now names the party you got (e.g. 🎉 20.0 gates ×2) instead of always saying 2.0.
