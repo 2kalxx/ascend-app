@@ -1303,3 +1303,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v360
 - Every Friday 18:00 to Sunday night: 🎪 Carnival Weekend. Carnival stages pay +25% (adds up with mastery) and every gate hit there gives 2 🎟️ tickets. A news line announces the start; ☰ → Map → Carnival stages shows it.
+
+## v361
+- Upgrades → Balls: a 🔎 stage box next to 📍 Stage – type a stage number and the list opens that world and scrolls to its droppers (highlighted for 2 s).
+- Fix: 📍 Stage now also scrolls reliably after opening a closed world.
