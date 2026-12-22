@@ -1354,3 +1354,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v376
 - ☰ → Progress: 📅 Upcoming row with countdowns – Carnival Weekend (start or end), next Daily Cup, and in December Christmas Eve and the New Year power hour.
+
+## v377
+- Every countdown and duration of 2 days or more now reads as days and hours (e.g. 3d 7h instead of 79h 31m); an endless time shows ∞ instead of a broken number.
