@@ -1342,3 +1342,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v372
 - ☰ → Display: 🧘 Focus mode hides the news line and pop-up messages over the board. Everything still goes to the 📰 news list; small money pops stay. Off by default.
+
+## v373
+- PC keyboard: M opens the menu, / opens it with 🔎 settings search focused, P starts 📷 photo mode (Esc or click to leave). Listed under ☰ → Fullscreen.
