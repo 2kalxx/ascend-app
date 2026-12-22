@@ -1251,3 +1251,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v346
 - ☰ → Map: ⚡ Belt overdrive makes every conveyor belt run 60% faster for 30 s, recharges in 3 min. AUTO uses it from stage 16 (switch: AUTO also… → ⚡ Belt overdrive).
+
+## v347
+- Stage title pill on conveyor stages shows ⚡ Overdrive N s while it runs.
+- New trophy group ⚡ Overdriver: start belt overdrive 1/10/50/200×.
