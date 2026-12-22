@@ -1255,3 +1255,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v347
 - Stage title pill on conveyor stages shows ⚡ Overdrive N s while it runs.
 - New trophy group ⚡ Overdriver: start belt overdrive 1/10/50/200×.
+
+## v348
+- 🏆 Star Catcher trophies used the same ids as Finisher, so earning one counted as the other. Star Catcher now has its own ids; both groups re-check automatically.
