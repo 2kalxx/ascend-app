@@ -1,7 +1,7 @@
 {
-  "web": 345,
+  "web": 346,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v345: v16.5: 5 more pure zigzag conveyor stages (66, 190, 377, 607, 800)"
+  "notes": "v346: v16.6: ⚡ Belt overdrive"
 }

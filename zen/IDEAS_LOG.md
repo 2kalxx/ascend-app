@@ -1248,3 +1248,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v345
 - 🏭 Stages 66, 190, 377, 607 and 800 are rebuilt like stage 16: only wall-to-wall zigzag belts, each with its own spacing and gap width. Gates stay. Drop test: 0 trapped. Remixed stages keep their remix.
+
+## v346
+- ☰ → Map: ⚡ Belt overdrive makes every conveyor belt run 60% faster for 30 s, recharges in 3 min. AUTO uses it from stage 16 (switch: AUTO also… → ⚡ Belt overdrive).
