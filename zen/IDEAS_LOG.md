@@ -1285,3 +1285,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v355
 - Every gate hit on a 🎪 carnival stage gives a 🎟️ ticket. Every 2000 tickets: a prize, rotating between 5 min of income, ✨ 2 essence and 🍖 5 food.
 - ☰ → Map → Carnival stages shows your tickets and the next prize. New trophy group 🎟️ Carnival Goer.
+
+## v356
+- Two more 🎪 carnival machines: ☕ Teacups (three small spinning drums with two openings) and ⛵ Swing Boats (two long arms swinging in from opposite walls). The six carnival machines now rotate across the 139 carnival stages.
+- Drop test on all carnival stages: no new trapped balls.
