@@ -1,7 +1,7 @@
 {
-  "web": 16,
+  "web": 17,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/ReFaTrainer.apk",
-  "notes": "Neue Option Schriftgröße (Normal/Groß/Sehr groß) in den Einstellungen; Rechtscheck 21.12.2026: keine neuen prüfungsrelevanten Änderungen (ESt-Reform 2027 nicht beschlossen, Basiszinssatz 01.01.2027 noch offen)"
+  "notes": "Neue Option Design: Hell-Modus (☀️ Hell) in den Einstellungen, Dunkel bleibt Standard; Rechtscheck 22.12.2026: keine neuen prüfungsrelevanten Änderungen (JStG 2026 noch nicht verkündet, Basiszinssatz 01.01.2027 noch offen)"
 }

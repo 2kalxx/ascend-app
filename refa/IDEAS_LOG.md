@@ -9,9 +9,9 @@
 - Fristen-Trainer: Vorfrist, Wiedereinsetzung, Berufungsbegründung „spätestens 5 Monate“
 - Lernplan bis zur Prüfung, Wochenziel, Abzeichen pro Thema
 - Lückentext-Modus für Paragraphen
-- Hell-Modus (optional, dunkel bleibt Standard)
 
 ## Erledigt
+- 2026-12-22 v17: Hell-Modus als Option in den Einstellungen (🎨 Design: Dunkel / Hell, gespeichert in refa_state_v1 als `th`, Dunkel bleibt Standard; theme-color passt sich an)
 - 2026-12-21 v16: Schriftgröße-Option in den Einstellungen (Normal / Groß / Sehr groß, gespeichert in refa_state_v1 als `fs`, wirkt auf den Inhaltsbereich)
 - 2026-12-20 v15: 17 neue Fragen für alle Themen mit nur 3 Fragen (GL4 ×2, GL9, GL10 ×2, GL12, GL28, RAW2, RAW39, RAW53 ×2, VK2, VK6, VK11 ×2, VK16 ×2) + 1 Rechtsänderungs-Frage (§ 829 Abs. 5 ZPO) – jetzt 1152 Fragen, kein Thema mehr unter 4 Fragen
 - 2026-12-19 v14: 17 neue Fragen für Themen mit nur 2–3 Fragen (VK31 ×3, RAW24 ×2, RAW31 ×2, RAW38, VK17, VK20, VK22 ×2, VK27, WiSo5, WiSo6, WiSo9, WiSo16) – jetzt 1134 Fragen
