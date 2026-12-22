@@ -1314,3 +1314,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v363
 - 🏭 Conveyor belt stripes change colour with belt mastery: yellow → green (Lv 10) → cyan (Lv 25) → pink (Lv 40). During ⚡ overdrive they turn orange, get thicker and run faster.
 - Stage info card names the current stripe colour.
+
+## v364
+- Carnival stages get a row of colourful bunting flags along their top edge, gently waving, so you spot them while scrolling.
