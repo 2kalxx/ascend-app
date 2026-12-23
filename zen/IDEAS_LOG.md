@@ -1380,3 +1380,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v384
 - ☰ → Progress → 📅 Upcoming now also shows how many Daily Cup tries you have left today (or that a run is going).
+
+## v385
+- PC: press G to fly to your next ⭐ favorite stage (cycles through them, with a news line). Listed under ☰ → Fullscreen keys.

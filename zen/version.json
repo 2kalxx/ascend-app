@@ -1,7 +1,7 @@
 {
-  "web": 384,
+  "web": 385,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v384: v20.4: Daily Cup tries in Upcoming"
+  "notes": "v385: v20.5: G key jumps to favorites"
 }
