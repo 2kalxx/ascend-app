@@ -1377,3 +1377,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v383
 - Your ⭐ favorite stages show as gold dots on the mini-map, so you can fly to them by dragging. Added to the 🧭 mini-map legend.
+
+## v384
+- ☰ → Progress → 📅 Upcoming now also shows how many Daily Cup tries you have left today (or that a run is going).
