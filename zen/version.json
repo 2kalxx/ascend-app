@@ -1,7 +1,7 @@
 {
-  "web": 388,
+  "web": 389,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v388: v20.8: 💹 Rising Tide trophies"
+  "notes": "v389: v20.9: settings search says when nothing matches"
 }

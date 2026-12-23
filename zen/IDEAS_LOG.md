@@ -1393,3 +1393,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v388
 - New trophy group 💹 Rising Tide: reach 1, 3, 6 and 10 income milestones (each new power of 1000 in your $/s).
+
+## v389
+- ☰ 🔎 settings search now shows 'No setting matches …' instead of an empty list.
