@@ -6,11 +6,11 @@
 - Lernzettel-Ansicht pro Thema (Kernwissen + Merksatz aus Alex' Lernzettel)
 - Werte 2027 noch aktualisieren: Basiszinssatz (Jan.), Pfändungsfreigrenze (Juli)
 - RVG-Rechner-Übung: Gebühren aus Tabelle berechnen (Wert → Gebühr × Satz + Pauschale + USt)
-- Fristen-Trainer: Vorfrist, Wiedereinsetzung, Berufungsbegründung „spätestens 5 Monate“
 - Lernplan bis zur Prüfung, Wochenziel, Abzeichen pro Thema
 - Lückentext-Modus für Paragraphen
 
 ## Erledigt
+- 2026-12-23 v18: Fristen-Trainer erweitert – 5 neue Fristarten (Revisionsbegründung § 551, Widerspruch Mahnbescheid § 692, Wiedereinsetzung 2 Wochen / 1 Monat § 234, Berufungsfrist ohne Zustellung 6 Monate § 517 Hs. 2), Vorfrist (1 Woche vorher, auf Werktag) in jeder Lösung, 2 neue Merkregeln; + 2 Fragen zum JStG 2026 (GL26, GL6) – jetzt 1154 Fragen
 - 2026-12-22 v17: Hell-Modus als Option in den Einstellungen (🎨 Design: Dunkel / Hell, gespeichert in refa_state_v1 als `th`, Dunkel bleibt Standard; theme-color passt sich an)
 - 2026-12-21 v16: Schriftgröße-Option in den Einstellungen (Normal / Groß / Sehr groß, gespeichert in refa_state_v1 als `fs`, wirkt auf den Inhaltsbereich)
 - 2026-12-20 v15: 17 neue Fragen für alle Themen mit nur 3 Fragen (GL4 ×2, GL9, GL10 ×2, GL12, GL28, RAW2, RAW39, RAW53 ×2, VK2, VK6, VK11 ×2, VK16 ×2) + 1 Rechtsänderungs-Frage (§ 829 Abs. 5 ZPO) – jetzt 1152 Fragen, kein Thema mehr unter 4 Fragen

@@ -1,7 +1,7 @@
 {
-  "web": 17,
+  "web": 18,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/ReFaTrainer.apk",
-  "notes": "Neue Option Design: Hell-Modus (☀️ Hell) in den Einstellungen, Dunkel bleibt Standard; Rechtscheck 22.12.2026: keine neuen prüfungsrelevanten Änderungen (JStG 2026 noch nicht verkündet, Basiszinssatz 01.01.2027 noch offen)"
+  "notes": "Fristen-Trainer: 5 neue Fristarten (u. a. Wiedereinsetzung, Revisionsbegründung, Berufung ohne Zustellung) + Vorfrist in der Lösung; Rechtscheck 23.12.2026: Jahressteuergesetz 2026 verkündet (BGBl. 2026 I Nr. 408) → 2 neue Fragen (Steuerzinsen 0,3 %/Monat ab 2027, Barzahlungen > 10.000 €)"
 }
