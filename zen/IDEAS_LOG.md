@@ -1383,3 +1383,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v385
 - PC: press G to fly to your next ⭐ favorite stage (cycles through them, with a news line). Listed under ☰ → Fullscreen keys.
+
+## v386
+- 🩺 Daily health check: all passed (saves, money across the rescale and at ×1e100, stage 200, shared queues, layout 6/6).
+- 🎟️ Carnival stages and ☰ → Map → Carnival now show about how long until the next ticket prize, from your current ticket rate (🎟️/min).
