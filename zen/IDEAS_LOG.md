@@ -1390,3 +1390,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v387
 - ⚡ When Belt overdrive has recharged and AUTO isn't using it for you, a news line says it's ready again.
+
+## v388
+- New trophy group 💹 Rising Tide: reach 1, 3, 6 and 10 income milestones (each new power of 1000 in your $/s).
