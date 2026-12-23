@@ -1387,3 +1387,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v386
 - 🩺 Daily health check: all passed (saves, money across the rescale and at ×1e100, stage 200, shared queues, layout 6/6).
 - 🎟️ Carnival stages and ☰ → Map → Carnival now show about how long until the next ticket prize, from your current ticket rate (🎟️/min).
+
+## v387
+- ⚡ When Belt overdrive has recharged and AUTO isn't using it for you, a news line says it's ready again.
