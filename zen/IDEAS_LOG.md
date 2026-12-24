@@ -1406,3 +1406,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v392
 - 🩺 Daily health check: all passed.
 - 🎄 Christmas Eve (from 18:00) and Christmas Day: a greeting with red-green confetti once each day, and twice as much snowfall over the board (if ❄️ snowfall is on).
+
+## v393
+- 📷 Photo mode shows a short 'tap anywhere to leave' hint at the bottom that fades out after 3 s.
