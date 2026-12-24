@@ -1454,3 +1454,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v406
 - 🧬 Breeding lab: sort your hybrids by 🆕 newest or 🏅 strongest trait (Gilded ×5 first); the choice is remembered.
+
+## v407
+- 🎡 Stages 101–200 get 253 more moving machines where peg patches had room.
+- Drop test stages 101–200: no stuck balls; the stages that hold balls in cups behave as before.
