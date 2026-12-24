@@ -1402,3 +1402,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v391
 - 📰 News list: tap a chip (🤖 AUTO, 🏁 stage, 🃏 card, 🎟️ carnival, 👹 boss, ⚡) to show only those lines; tap again to clear.
+
+## v392
+- 🩺 Daily health check: all passed.
+- 🎄 Christmas Eve (from 18:00) and Christmas Day: a greeting with red-green confetti once each day, and twice as much snowfall over the board (if ❄️ snowfall is on).
