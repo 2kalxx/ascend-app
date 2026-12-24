@@ -1,7 +1,7 @@
 {
-  "web": 415,
+  "web": 416,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v415: v23.5: Spin Doctor trophies"
+  "notes": "v416: v23.6: stage card shows spinner mastery"
 }

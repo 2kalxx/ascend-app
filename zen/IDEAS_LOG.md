@@ -1487,3 +1487,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v415
 - 🏆 New trophy group 🎡 Spin Doctor: reach spinner mastery Lv 1, 10, 25 and 50.
+
+## v416
+- 📋 Stage info card: the moving-parts row also shows your 🎡 spinner mastery level and its gate bonus.
