@@ -1426,3 +1426,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v398
 - 🏆 New trophy group 🧬 Breeder: own 1, 10, 30, 75 and 150 hybrid balls.
+
+## v399
+- 🎡 Stages 21–40 get 41 more moving machines where peg patches had room (carnival and zigzag stages unchanged).
+- Drop test stages 21–40: same result as before (only stage 26 flagged, already flagged before).
