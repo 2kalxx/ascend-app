@@ -1,7 +1,7 @@
 {
-  "web": 399,
+  "web": 400,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v399: v21.9: 41 more machines on stages 21–40"
+  "notes": "v400: v22.0: ball crosses and pendulums on stages 1–40"
 }
