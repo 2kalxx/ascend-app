@@ -1518,3 +1518,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v424
 - 📰 News list: new 🎡 spin and 🧬 hybrid filter chips; a news line is added for every new hybrid.
 - 📊 Stats count your spin surges.
+
+## v425
+- 📅 ☰ Upcoming shows whether 🎡 spin surge is running, ready, or when it's ready again.
