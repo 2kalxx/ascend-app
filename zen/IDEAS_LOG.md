@@ -1484,3 +1484,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v414
 - 🎡 Spinner mastery: every ball touching a spinning machine counts; each level makes all gates +0.5% (max Lv 50 = +25%), adding up with belt and carnival mastery. Shown in 📊 Stats with a news line on each level.
 - Money stays finite with ×1e100 rebirth; fps unchanged.
+
+## v415
+- 🏆 New trophy group 🎡 Spin Doctor: reach spinner mastery Lv 1, 10, 25 and 50.
