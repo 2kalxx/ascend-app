@@ -1465,3 +1465,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v409
 - 🎡 Stages 201–300 get 264 more moving machines where peg patches had room.
 - Drop test stages 201–300: no stuck balls, same or better than before.
+
+## v410
+- 🎡 Stages 301–500 get 522 more moving machines where peg patches had room.
+- Drop test stages 301–500: no stuck balls on a long run.
