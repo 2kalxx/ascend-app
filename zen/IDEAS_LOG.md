@@ -1505,3 +1505,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v420
 - 🎄 In December the extra machines from 21.4 on turn red and green.
 - ℹ️ How to play explains spinner mastery, spin surge and the breeding lab without limit.
+
+## v421
+- 🎄 ☰ → Display: Festive machines On/Off – switch off the red-and-green December colours of the extra spinning machines.
