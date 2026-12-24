@@ -1511,3 +1511,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v422
 - 📋 Stage cards of stages with spinning machines get a 🎡 Spin surge button (shows running / recharging).
+
+## v423
+- 🎡 ☰ → Map shows your spinner mastery level, gate bonus, touches and the next level.
