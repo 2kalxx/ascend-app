@@ -1417,3 +1417,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v395
 - 🧬 Breeding lab: the 10-hybrid limit is gone – every pair of droppers (value Lv 25+) can be bred, still once per pair. AUTO breeding keeps going too.
 - Tested with 150 hybrids: no errors, money stays finite.
+
+## v396
+- 🧬 Breeding lab: shows how many hybrids you have and how many pairs are left to breed; newest hybrids first, the list shows 12 with a 'Show all' button.

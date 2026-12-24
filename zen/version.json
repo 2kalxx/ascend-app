@@ -1,7 +1,7 @@
 {
-  "web": 395,
+  "web": 396,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v395: v21.5: breeding lab has no limit"
+  "notes": "v396: v21.6: lab shows pairs left, newest hybrids first"
 }
