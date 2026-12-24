@@ -1521,3 +1521,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v425
 - 📅 ☰ Upcoming shows whether 🎡 spin surge is running, ready, or when it's ready again.
+
+## v426
+- ⌨️ PC: press S to start 🎡 spin surge (listed in ☰ → Fullscreen keys).
