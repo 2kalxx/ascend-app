@@ -1524,3 +1524,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v426
 - ⌨️ PC: press S to start 🎡 spin surge (listed in ☰ → Fullscreen keys).
+
+## v427
+- 🎒 Extras: the 🧬 Breeding lab tile shows the time left or '✅ hybrid ready'.
