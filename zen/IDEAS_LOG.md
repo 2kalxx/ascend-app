@@ -1490,3 +1490,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v416
 - 📋 Stage info card: the moving-parts row also shows your 🎡 spinner mastery level and its gate bonus.
+
+## v417
+- 🎡 Spin surge (☰ → Map): all spinning machines turn 50% faster for 30 s, recharges in 4 min. AUTO uses it (☰ → AUTO also → 🎡 Spin surge).
+- Drop test stages 1–20 with surge on: no stuck balls.
