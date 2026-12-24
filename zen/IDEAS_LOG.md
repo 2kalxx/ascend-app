@@ -1396,3 +1396,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v389
 - ☰ 🔎 settings search now shows 'No setting matches …' instead of an empty list.
+
+## v390
+- ☰ → Progress → 📅 Upcoming: countdown to the Christmas Eve sleigh rush and to the Christmas morning present, then 'Sleigh rush is on now!' and 'Your Christmas present is waiting under the tree!'.

@@ -1,7 +1,7 @@
 {
-  "web": 389,
+  "web": 390,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v389: v20.9: settings search says when nothing matches"
+  "notes": "v390: v21.0: Christmas countdowns in Upcoming"
 }
