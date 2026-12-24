@@ -1447,3 +1447,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v404
 - 📋 Stage info card shows how many of your 🧬 hybrid balls drop on that stage, with their trait icons.
+
+## v405
+- 🎡 Stages 61–100 get 92 more moving machines where peg patches had room.
+- Drop test stages 61–100: no stuck balls on a long run (portal stages flagged only for their portals).

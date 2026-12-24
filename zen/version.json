@@ -1,7 +1,7 @@
 {
-  "web": 404,
+  "web": 405,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v404: v22.4: stage card lists hybrids"
+  "notes": "v405: v22.5: 92 more machines on stages 61–100"
 }
