@@ -1514,3 +1514,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v423
 - 🎡 ☰ → Map shows your spinner mastery level, gate bonus, touches and the next level.
+
+## v424
+- 📰 News list: new 🎡 spin and 🧬 hybrid filter chips; a news line is added for every new hybrid.
+- 📊 Stats count your spin surges.

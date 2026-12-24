@@ -1,7 +1,7 @@
 {
-  "web": 423,
+  "web": 424,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v423: v24.3: spinner mastery row in the menu"
+  "notes": "v424: v24.4: spin and hybrid news filters"
 }
