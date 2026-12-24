@@ -1494,3 +1494,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v417
 - 🎡 Spin surge (☰ → Map): all spinning machines turn 50% faster for 30 s, recharges in 4 min. AUTO uses it (☰ → AUTO also → 🎡 Spin surge).
 - Drop test stages 1–20 with surge on: no stuck balls.
+
+## v418
+- 🎡 While a spin surge runs, stages with spinning machines show a purple 'Surge 27 s' countdown next to their title.
