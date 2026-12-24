@@ -1458,3 +1458,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v407
 - 🎡 Stages 101–200 get 253 more moving machines where peg patches had room.
 - Drop test stages 101–200: no stuck balls; the stages that hold balls in cups behave as before.
+
+## v408
+- 📅 ☰ Upcoming shows when the hybrid you're breeding is ready, or that it's waiting in the lab.
