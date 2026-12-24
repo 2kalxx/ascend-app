@@ -1399,3 +1399,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v390
 - ☰ → Progress → 📅 Upcoming: countdown to the Christmas Eve sleigh rush and to the Christmas morning present, then 'Sleigh rush is on now!' and 'Your Christmas present is waiting under the tree!'.
+
+## v391
+- 📰 News list: tap a chip (🤖 AUTO, 🏁 stage, 🃏 card, 🎟️ carnival, 👹 boss, ⚡) to show only those lines; tap again to clear.
