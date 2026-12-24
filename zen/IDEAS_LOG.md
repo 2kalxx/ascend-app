@@ -1423,3 +1423,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v397
 - 📋 Stage info card shows how many moving parts (spinners, cups, movers, rollers) a stage has, and how many came with 21.4.
+
+## v398
+- 🏆 New trophy group 🧬 Breeder: own 1, 10, 30, 75 and 150 hybrid balls.
