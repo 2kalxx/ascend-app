@@ -1535,3 +1535,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v429
 - 🧪 Merge Lab: two balls of the same colour inside the same lab now merge right away – they don't have to touch (in a test 80 merges instead of 31).
 - Money stays finite with ×1e100 rebirth.
+
+## v430
+- 🎉 Zen Drop 25.0: summary popup of 21.4–24.9 and all gates ×2 for 30 minutes.
