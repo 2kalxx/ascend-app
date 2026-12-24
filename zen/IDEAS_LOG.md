@@ -1413,3 +1413,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v394
 - 🎡 Stages 1–20 get 69 more moving machines (windmills, fans, spinning bars, rollers) where peg patches had room; sizes and speeds differ per stage. Stage 16 stays a pure zigzag.
 - Drop test on stages 1–20: no stuck balls (same cup stages as before).
+
+## v395
+- 🧬 Breeding lab: the 10-hybrid limit is gone – every pair of droppers (value Lv 25+) can be bred, still once per pair. AUTO breeding keeps going too.
+- Tested with 150 hybrids: no errors, money stays finite.
