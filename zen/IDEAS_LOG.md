@@ -1451,3 +1451,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v405
 - 🎡 Stages 61–100 get 92 more moving machines where peg patches had room.
 - Drop test stages 61–100: no stuck balls on a long run (portal stages flagged only for their portals).
+
+## v406
+- 🧬 Breeding lab: sort your hybrids by 🆕 newest or 🏅 strongest trait (Gilded ×5 first); the choice is remembered.
