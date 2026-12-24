@@ -1,7 +1,7 @@
 {
-  "web": 401,
+  "web": 402,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v401: v22.1: lab picks the best unbred pair"
+  "notes": "v402: v22.2: 43 more machines on stages 41–60"
 }

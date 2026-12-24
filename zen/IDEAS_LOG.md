@@ -1437,3 +1437,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v401
 - 🧬 Breeding lab: 🎯 Pick best unbred pair selects your two strongest droppers that haven't been crossed yet.
+
+## v402
+- 🎡 Stages 41–60 get 43 more moving machines (windmills, fans, bars, rollers, ball crosses, pendulums) where peg patches had room.
+- Drop test stages 41–60: no new stuck balls; stage 41 drains fully on a longer run, as before.
