@@ -1441,3 +1441,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v402
 - 🎡 Stages 41–60 get 43 more moving machines (windmills, fans, bars, rollers, ball crosses, pendulums) where peg patches had room.
 - Drop test stages 41–60: no new stuck balls; stage 41 drains fully on a longer run, as before.
+
+## v403
+- 🧭 Mini-map: a purple mark on the left shows stages where one of your 🧬 hybrid balls drops; added to the legend.
