@@ -1,7 +1,7 @@
 {
-  "web": 418,
+  "web": 419,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v418: v23.8: surge countdown on stage titles"
+  "notes": "v419: v23.9: surge reminder and trophies"
 }
