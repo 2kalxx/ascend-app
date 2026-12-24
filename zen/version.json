@@ -1,7 +1,7 @@
 {
-  "web": 400,
+  "web": 401,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v400: v22.0: ball crosses and pendulums on stages 1–40"
+  "notes": "v401: v22.1: lab picks the best unbred pair"
 }

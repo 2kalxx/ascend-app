@@ -1434,3 +1434,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v400
 - 🎡 The new machines on stages 1–40 now also come as ⚙️ ball crosses and 🕰️ swinging pendulums (101 new machines in total on stages 1–40).
 - Drop test stages 1–40: no stuck balls (slow cup stages as before).
+
+## v401
+- 🧬 Breeding lab: 🎯 Pick best unbred pair selects your two strongest droppers that haven't been crossed yet.
