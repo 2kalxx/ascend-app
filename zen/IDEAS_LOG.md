@@ -1527,3 +1527,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v427
 - 🎒 Extras: the 🧬 Breeding lab tile shows the time left or '✅ hybrid ready'.
+
+## v428
+- 🎁 Every trophy pays once: minutes of income (2 min per tier level), 🧪 essence and 🍖 food. The reward is shown next to each trophy (✅ received / 🎁 to earn).
+- Trophies you already earned are paid on start, money capped at 30 min of income together.

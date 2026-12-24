@@ -1,7 +1,7 @@
 {
-  "web": 427,
+  "web": 428,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v427: v24.7: breeding status on the Extras tile"
+  "notes": "v428: v24.8: trophy rewards (money, essence, food)"
 }
