@@ -1508,3 +1508,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v421
 - 🎄 ☰ → Display: Festive machines On/Off – switch off the red-and-green December colours of the extra spinning machines.
+
+## v422
+- 📋 Stage cards of stages with spinning machines get a 🎡 Spin surge button (shows running / recharging).
