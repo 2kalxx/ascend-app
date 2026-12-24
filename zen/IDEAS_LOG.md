@@ -1501,3 +1501,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v419
 - 🎡 A news line tells you when spin surge is ready again (unless AUTO uses it).
 - 🏆 New trophy group 🎡 Surge Rider: start spin surge 1, 10, 50 and 200 times.
+
+## v420
+- 🎄 In December the extra machines from 21.4 on turn red and green.
+- ℹ️ How to play explains spinner mastery, spin surge and the breeding lab without limit.
