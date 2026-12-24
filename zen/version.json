@@ -1,7 +1,7 @@
 {
-  "web": 396,
+  "web": 397,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v396: v21.6: lab shows pairs left, newest hybrids first"
+  "notes": "v397: v21.7: stage card shows moving parts"
 }

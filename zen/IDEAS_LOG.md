@@ -1420,3 +1420,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v396
 - 🧬 Breeding lab: shows how many hybrids you have and how many pairs are left to breed; newest hybrids first, the list shows 12 with a 'Show all' button.
+
+## v397
+- 📋 Stage info card shows how many moving parts (spinners, cups, movers, rollers) a stage has, and how many came with 21.4.
