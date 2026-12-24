@@ -1,7 +1,7 @@
 {
-  "web": 431,
+  "web": 432,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v431: v25.1: AUTO no longer stalls at stage 12"
+  "notes": "v432: v25.2: AUTO saving news line"
 }
