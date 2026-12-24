@@ -1,7 +1,7 @@
 {
-  "web": 430,
+  "web": 431,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v430: v25.0: party – gates ×2 for 30 min"
+  "notes": "v431: v25.1: AUTO no longer stalls at stage 12"
 }

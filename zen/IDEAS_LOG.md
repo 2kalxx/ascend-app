@@ -1538,3 +1538,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v430
 - 🎉 Zen Drop 25.0: summary popup of 21.4–24.9 and all gates ×2 for 30 minutes.
+
+## v431
+- Stage prices follow your average income over 30 s instead of short income peaks (those made stages cost about 10× the intended time).
+- Once only money blocks the next stage, AUTO, managers and perk buying save for it (up to 15 min) instead of pushing the price up with upgrades. In a test AUTO went past stage 12 in about 3.5 min instead of being stuck.
