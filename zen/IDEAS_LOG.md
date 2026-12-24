@@ -1409,3 +1409,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v393
 - 📷 Photo mode shows a short 'tap anywhere to leave' hint at the bottom that fades out after 3 s.
+
+## v394
+- 🎡 Stages 1–20 get 69 more moving machines (windmills, fans, spinning bars, rollers) where peg patches had room; sizes and speeds differ per stage. Stage 16 stays a pure zigzag.
+- Drop test on stages 1–20: no stuck balls (same cup stages as before).
