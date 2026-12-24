@@ -1531,3 +1531,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v428
 - 🎁 Every trophy pays once: minutes of income (2 min per tier level), 🧪 essence and 🍖 food. The reward is shown next to each trophy (✅ received / 🎁 to earn).
 - Trophies you already earned are paid on start, money capped at 30 min of income together.
+
+## v429
+- 🧪 Merge Lab: two balls of the same colour inside the same lab now merge right away – they don't have to touch (in a test 80 merges instead of 31).
+- Money stays finite with ×1e100 rebirth.
