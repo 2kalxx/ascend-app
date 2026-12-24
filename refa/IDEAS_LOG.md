@@ -2,14 +2,14 @@
 
 ## Ideen-Backlog (für die täglichen Updates)
 - Mehr Fragen für Themen mit nur 3 Fragen (siehe Lernen-Liste), v. a. GL4–GL19, WiSo4–WiSo26
-- RVG-Rechenaufgaben als Eingabefeld (Betrag eintippen statt Multiple Choice)
 - Lernzettel-Ansicht pro Thema (Kernwissen + Merksatz aus Alex' Lernzettel)
-- Werte 2027 noch aktualisieren: Basiszinssatz (Jan.), Pfändungsfreigrenze (Juli)
-- RVG-Rechner-Übung: Gebühren aus Tabelle berechnen (Wert → Gebühr × Satz + Pauschale + USt)
+- Werte 2027 noch aktualisieren: Pfändungsfreigrenze (Juli), PKH-Freibeträge (PKHB 2027)
+- RVG-Rechner erweitern: Erhöhungsgebühr Nr. 1008, Anrechnung Vorbem. 3 Abs. 4, GKG-Gerichtskosten
 - Lernplan bis zur Prüfung, Wochenziel, Abzeichen pro Thema
 - Lückentext-Modus für Paragraphen
 
 ## Erledigt
+- 2026-12-24 v19: 💶 RVG-Rechner – neuer Übungsmodus: zufälliger Gegenstandswert, 10 Aufgabentypen (1,0-Gebühr, Einzelgebühren 3100/3104/1000, Rechnungen 2300, 3305, 3309, 3101, Klage mit Termin, Vergleich), Betrag eintippen, Lösungsweg nach § 13 RVG Schritt für Schritt, Tipp-Knopf, Statistik in refa_state_v1 als `rv` + 3 Rechtsänderungs-Fragen (Basiszinssatz 2,02 % ab 01.01.2027)
 - 2026-12-23 v18: Fristen-Trainer erweitert – 5 neue Fristarten (Revisionsbegründung § 551, Widerspruch Mahnbescheid § 692, Wiedereinsetzung 2 Wochen / 1 Monat § 234, Berufungsfrist ohne Zustellung 6 Monate § 517 Hs. 2), Vorfrist (1 Woche vorher, auf Werktag) in jeder Lösung, 2 neue Merkregeln; + 2 Fragen zum JStG 2026 (GL26, GL6) – jetzt 1154 Fragen
 - 2026-12-22 v17: Hell-Modus als Option in den Einstellungen (🎨 Design: Dunkel / Hell, gespeichert in refa_state_v1 als `th`, Dunkel bleibt Standard; theme-color passt sich an)
 - 2026-12-21 v16: Schriftgröße-Option in den Einstellungen (Normal / Groß / Sehr groß, gespeichert in refa_state_v1 als `fs`, wirkt auf den Inhaltsbereich)

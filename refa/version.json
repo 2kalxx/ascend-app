@@ -1,7 +1,7 @@
 {
-  "web": 18,
+  "web": 19,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/ReFaTrainer.apk",
-  "notes": "Fristen-Trainer: 5 neue Fristarten (u. a. Wiedereinsetzung, Revisionsbegründung, Berufung ohne Zustellung) + Vorfrist in der Lösung; Rechtscheck 23.12.2026: Jahressteuergesetz 2026 verkündet (BGBl. 2026 I Nr. 408) → 2 neue Fragen (Steuerzinsen 0,3 %/Monat ab 2027, Barzahlungen > 10.000 €)"
+  "notes": "Neu: RVG-Rechner (Gebühren selbst berechnen und eintippen, mit Lösungsweg); Rechtscheck 24.12.2026: Basiszinssatz ab 01.01.2027 = 2,02 % → 3 neue Fragen (Basiszins, Verzugszins 11,02 %/7,02 %)"
 }
