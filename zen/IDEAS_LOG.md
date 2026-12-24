@@ -1444,3 +1444,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v403
 - 🧭 Mini-map: a purple mark on the left shows stages where one of your 🧬 hybrid balls drops; added to the legend.
+
+## v404
+- 📋 Stage info card shows how many of your 🧬 hybrid balls drop on that stage, with their trait icons.

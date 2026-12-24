@@ -1,7 +1,7 @@
 {
-  "web": 403,
+  "web": 404,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v403: v22.3: hybrid stages on the mini-map"
+  "notes": "v404: v22.4: stage card lists hybrids"
 }
