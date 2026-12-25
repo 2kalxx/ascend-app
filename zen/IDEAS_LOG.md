@@ -1635,3 +1635,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v540
 - ⏳ Running research, workshop and factory jobs show the clock time they finish (e.g. done 16:38) next to the time left.
+
+## v541
+- 🧪 Merge Labs merge right away: a ball that just fused can fuse again at once with the next same ball in the lab (before, each ball fused only once). Test: 125 fusions in 40 s instead of 72.
