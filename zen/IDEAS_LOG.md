@@ -1605,3 +1605,9 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 - 🏆 New trophy groups: Safe Keeper (save code copies), Daily Visitor (daily bonuses).
 - 📰 News list: 📋 Copy and 🗑️ Clear buttons.
 - 📊 Stats: daily bonuses, save codes copied.
+
+## v533
+- 🐛 Menu fix: the 🎁 Trophy rewards popup could replace the open menu a few seconds after start (and paid $0). It now waits for your income and a free screen. If a menu part ever fails, a small safe menu with an error note opens instead.
+- 🎉 Zen Drop 1.0.0: 100 improvements since 25.3 – summary popup and all gates ×2 for 30 minutes.
+- 🏆 New trophies: Pioneer (play 1.0.0), Night Owl, Early Bird; Stats show those minutes.
+- 🛣️ Road complete marks in the menu, What's new and Stats; odd save fields are repaired on start.
