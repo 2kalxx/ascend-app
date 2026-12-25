@@ -1560,3 +1560,10 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 - 📰 News filter chips: 🏆 trophy, 📦 updated, 🌀 rift.
 - 📰 What's new shows your version, the road to 1.0.0 and NEW marks on entries since you last looked.
 - 📊 Stats: income from trophies, updates installed, days played, longest session, AUTO actions.
+
+## v463
+- 📅 Upcoming: next stage price with time at your income, closest trophy.
+- 📊 Stats: income now (per second and hour), stage clear progress, balls on the board.
+- 🏆 Trophies show what's still to earn in total.
+- 💾 Save size; save codes show version, time and stage.
+- ☀️ Daily welcome-back news line; ⌨️ PC keys T = trophies, N = what's new.
