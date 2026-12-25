@@ -1616,3 +1616,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 - 🐞 If the menu hits an error, the backup menu now has a Copy button for the error details, and the error is stored in your save code.
 - The last 8 game errors are kept in the save code, so a pasted save code shows what went wrong.
 - A missing button can no longer break the menu.
+
+## v535
+- 🐛 The ☀️ Yesterday in Zen Drop popup came back every minute: the day streak (0.8.0) and the daily summary shared one save field with different date formats. The streak now has its own field; the summary shows once per day again.
