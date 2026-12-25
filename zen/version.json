@@ -1,7 +1,7 @@
 {
-  "web": 483,
+  "web": 493,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v483: v0.5.0: 10 more steps – halving info, clear ETA, news setting"
+  "notes": "v493: v0.6.0: 10 more steps – trophy news, tab dots"
 }

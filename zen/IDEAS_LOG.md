@@ -1580,3 +1580,10 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 - 📰 New setting: how many news lines show on screen (0–3).
 - 📊 Stats: stages today, tower progress, worlds reached, favorite stages.
 - 📰 News chip ✂️ halved.
+
+## v493
+- 🟢 Green dot on Tower when the next stage is ready to buy (without AUTO), plus a short 🔓 note; 🟡 dot on Menu when What's new has news.
+- 📰 What's new row shows how many entries are new.
+- 🏆 News line for every trophy earned; the trophy list shows the 5 most recent.
+- 📊 Stats: latest trophy, trophies today, essence and food from trophies.
+- 📋 Game info also lists trophies and play time.
