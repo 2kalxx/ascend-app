@@ -1,7 +1,7 @@
 {
-  "web": 433,
+  "web": 443,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v433: v25.3: 📲 new phone guide"
+  "notes": "v443: v0.1.0: road to 1.0.0 – first 10 steps"
 }

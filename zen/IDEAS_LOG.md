@@ -1548,3 +1548,10 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v433
 - ☰ → 💾 Save & info has a 📲 New phone? button with 3 steps to move your progress with the save code.
+
+## v443
+- 🛣️ New version numbers: every improvement is +0.0.1, 100 improvements make Zen Drop 1.0.0. ☰ shows the road (10/100).
+- 📊 Stats: Merge Lab fusions, trophies x/288, trophy rewards received, spinner touches, stages AUTO saved for.
+- 📅 Upcoming shows how far AUTO's saving for the next stage is.
+- 📋 Copy game info (version, stage, income, screen) for bug reports.
+- 📦 News line after every update: from which version to which.
