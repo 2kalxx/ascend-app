@@ -1545,3 +1545,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v432
 - 🤖 When AUTO starts saving for the next stage, a news line shows the stage, its price and how far you are.
+
+## v433
+- ☰ → 💾 Save & info has a 📲 New phone? button with 3 steps to move your progress with the save code.
