@@ -1638,3 +1638,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v541
 - 🧪 Merge Labs merge right away: a ball that just fused can fuse again at once with the next same ball in the lab (before, each ball fused only once). Test: 125 fusions in 40 s instead of 72.
+
+## v542
+- 🧪 Each Merge Lab shows how many balls it fused this session under its label.
