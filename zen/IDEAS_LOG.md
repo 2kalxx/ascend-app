@@ -1573,3 +1573,10 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 - 🔥 Play streak: the daily welcome line and Stats show how many days in a row you played.
 - 🧪 News line every 100 Merge Lab fusions.
 - 🐛 Fixed two trophy groups sharing the same trophies (Breeder and Geneticist).
+
+## v483
+- ✂️ The halving news line says how many levels were halved; Stats count halvings and levels.
+- 📅 Upcoming shows the 🏁 clear progress with time left.
+- 📰 New setting: how many news lines show on screen (0–3).
+- 📊 Stats: stages today, tower progress, worlds reached, favorite stages.
+- 📰 News chip ✂️ halved.
