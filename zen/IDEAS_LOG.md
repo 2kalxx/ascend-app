@@ -1632,3 +1632,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v539
 - 🐛 AUTO kept one queue free for workshop/factory even when none of those upgrades was affordable, so the 3rd queue stayed empty. Now it only holds the queue back if a workshop or factory upgrade costs at most your money or ~10 min of income; otherwise research takes it.
+
+## v540
+- ⏳ Running research, workshop and factory jobs show the clock time they finish (e.g. done 16:38) next to the time left.
