@@ -1,7 +1,7 @@
 {
-  "web": 537,
+  "web": 538,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v537: v1.0.4: menu stays open, waiting messages"
+  "notes": "v538: v1.0.5: skip waiting messages"
 }

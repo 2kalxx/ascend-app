@@ -1626,3 +1626,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v537
 - 🩺 fixed: pop-ups like Event boss defeated could still replace the open ☰ menu (the menu is not a .pop). Every pop-up that comes on its own now waits until the menu is closed.
 - 📬 The menu shows how many messages are waiting and shows them after you close it.
+
+## v538
+- 📬 The waiting-messages note in the ☰ menu has a Skip button that drops them, so nothing pops up after you close the menu.
