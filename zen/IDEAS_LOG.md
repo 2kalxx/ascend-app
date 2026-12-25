@@ -1555,3 +1555,8 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 - 📅 Upcoming shows how far AUTO's saving for the next stage is.
 - 📋 Copy game info (version, stage, income, screen) for bug reports.
 - 📦 News line after every update: from which version to which.
+
+## v453
+- 📰 News filter chips: 🏆 trophy, 📦 updated, 🌀 rift.
+- 📰 What's new shows your version, the road to 1.0.0 and NEW marks on entries since you last looked.
+- 📊 Stats: income from trophies, updates installed, days played, longest session, AUTO actions.
