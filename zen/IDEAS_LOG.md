@@ -1587,3 +1587,8 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 - 🏆 News line for every trophy earned; the trophy list shows the 5 most recent.
 - 📊 Stats: latest trophy, trophies today, essence and food from trophies.
 - 📋 Game info also lists trophies and play time.
+
+## v503
+- 📋 Stage cards show position in the tower, Merge Lab, favorite, next boss and next world; on your newest stage also the next price, 🏁 clear progress and the halving note.
+- 🎯 Jump to stage: 🎲 random stage and 🔝 newest stage buttons.
+- 🧪 Merge Lab description updated (same colours merge anywhere inside).
