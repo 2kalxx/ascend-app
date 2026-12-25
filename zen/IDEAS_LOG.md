@@ -1592,3 +1592,9 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 - 📋 Stage cards show position in the tower, Merge Lab, favorite, next boss and next world; on your newest stage also the next price, 🏁 clear progress and the halving note.
 - 🎯 Jump to stage: 🎲 random stage and 🔝 newest stage buttons.
 - 🧪 Merge Lab description updated (same colours merge anywhere inside).
+
+## v513
+- ⚙️ New settings: 🔤 bigger popup text, 🌗 stronger colours, ⏰ break reminder (news after every hour).
+- 💾 Backup tip once a day if you haven't copied your save code for 7 days; the Save code row shows the last copy.
+- 📊 Stats: best play streak, this session's time and earnings, last save code copy.
+- ☀️ Day counters now also roll over at midnight while the game is open.
