@@ -1622,3 +1622,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v536
 - ☀️ New setting next to the break reminder: Daily summary On/Off for the Yesterday in Zen Drop card.
+
+## v537
+- 🩺 fixed: pop-ups like Event boss defeated could still replace the open ☰ menu (the menu is not a .pop). Every pop-up that comes on its own now waits until the menu is closed.
+- 📬 The menu shows how many messages are waiting and shows them after you close it.
