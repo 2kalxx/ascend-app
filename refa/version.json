@@ -1,7 +1,7 @@
 {
-  "web": 19,
+  "web": 20,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/ReFaTrainer.apk",
-  "notes": "Neu: RVG-Rechner (Gebühren selbst berechnen und eintippen, mit Lösungsweg); Rechtscheck 24.12.2026: Basiszinssatz ab 01.01.2027 = 2,02 % → 3 neue Fragen (Basiszins, Verzugszins 11,02 %/7,02 %)"
+  "notes": "13 neue Fragen für Themen mit wenigen Fragen (u. a. ABC-Analyse, BBG RV 2027, Pflichtteilsergänzung, § 92 ZPO, Nr. 1008 VV max. 2,0); Rechtscheck 25.12.2026: Midijob ab 2027 633,01–2.000 € → 1 neue Frage"
 }

@@ -1,7 +1,7 @@
 # ReFa Trainer – Ideen & Update-Log
 
 ## Ideen-Backlog (für die täglichen Updates)
-- Mehr Fragen für Themen mit nur 3 Fragen (siehe Lernen-Liste), v. a. GL4–GL19, WiSo4–WiSo26
+- Mehr Fragen für Themen mit nur 4 Fragen (noch offen u. a. WiSo5, WiSo6, WiSo8–10, WiSo16, RAW2, RAW13, RAW20, RAW27, RAW28, RAW38, RAW39, VK2, VK3, VK6, VK12, VK15, VK17, VK20, VK27, GL28, WiSo29, VK30)
 - Lernzettel-Ansicht pro Thema (Kernwissen + Merksatz aus Alex' Lernzettel)
 - Werte 2027 noch aktualisieren: Pfändungsfreigrenze (Juli), PKH-Freibeträge (PKHB 2027)
 - RVG-Rechner erweitern: Erhöhungsgebühr Nr. 1008, Anrechnung Vorbem. 3 Abs. 4, GKG-Gerichtskosten
@@ -9,6 +9,7 @@
 - Lückentext-Modus für Paragraphen
 
 ## Erledigt
+- 2026-12-25 v20: 13 neue Fragen für Themen mit nur 4 Fragen (GL9, GL12, GL14, GL19, GL20, GL24, WiSo3, WiSo19, RAW10, RAW19, VK9, VK10) + 1 Rechtsänderungs-Frage WiSo23 (Midijob 633,01–2.000 € ab 2027) – jetzt 1170 Fragen
 - 2026-12-24 v19: 💶 RVG-Rechner – neuer Übungsmodus: zufälliger Gegenstandswert, 10 Aufgabentypen (1,0-Gebühr, Einzelgebühren 3100/3104/1000, Rechnungen 2300, 3305, 3309, 3101, Klage mit Termin, Vergleich), Betrag eintippen, Lösungsweg nach § 13 RVG Schritt für Schritt, Tipp-Knopf, Statistik in refa_state_v1 als `rv` + 3 Rechtsänderungs-Fragen (Basiszinssatz 2,02 % ab 01.01.2027)
 - 2026-12-23 v18: Fristen-Trainer erweitert – 5 neue Fristarten (Revisionsbegründung § 551, Widerspruch Mahnbescheid § 692, Wiedereinsetzung 2 Wochen / 1 Monat § 234, Berufungsfrist ohne Zustellung 6 Monate § 517 Hs. 2), Vorfrist (1 Woche vorher, auf Werktag) in jeder Lösung, 2 neue Merkregeln; + 2 Fragen zum JStG 2026 (GL26, GL6) – jetzt 1154 Fragen
 - 2026-12-22 v17: Hell-Modus als Option in den Einstellungen (🎨 Design: Dunkel / Hell, gespeichert in refa_state_v1 als `th`, Dunkel bleibt Standard; theme-color passt sich an)
