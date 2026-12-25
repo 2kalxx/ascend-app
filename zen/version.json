@@ -1,7 +1,7 @@
 {
-  "web": 533,
+  "web": 534,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v533: v1.0.0: Zen Drop 1.0.0 – party, menu fix"
+  "notes": "v534: v1.0.1: menu error details"
 }

@@ -1611,3 +1611,8 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 - 🎉 Zen Drop 1.0.0: 100 improvements since 25.3 – summary popup and all gates ×2 for 30 minutes.
 - 🏆 New trophies: Pioneer (play 1.0.0), Night Owl, Early Bird; Stats show those minutes.
 - 🛣️ Road complete marks in the menu, What's new and Stats; odd save fields are repaired on start.
+
+## v534
+- 🐞 If the menu hits an error, the backup menu now has a Copy button for the error details, and the error is stored in your save code.
+- The last 8 game errors are kept in the save code, so a pasted save code shows what went wrong.
+- A missing button can no longer break the menu.
