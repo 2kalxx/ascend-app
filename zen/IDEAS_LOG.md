@@ -1619,3 +1619,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v535
 - 🐛 The ☀️ Yesterday in Zen Drop popup came back every minute: the day streak (0.8.0) and the daily summary shared one save field with different date formats. The streak now has its own field; the summary shows once per day again.
+
+## v536
+- ☀️ New setting next to the break reminder: Daily summary On/Off for the Yesterday in Zen Drop card.

@@ -1,7 +1,7 @@
 {
-  "web": 535,
+  "web": 536,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v535: v1.0.2: Yesterday popup fix"
+  "notes": "v536: v1.0.3: daily summary switch"
 }
