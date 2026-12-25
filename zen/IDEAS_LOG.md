@@ -1598,3 +1598,10 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 - 💾 Backup tip once a day if you haven't copied your save code for 7 days; the Save code row shows the last copy.
 - 📊 Stats: best play streak, this session's time and earnings, last save code copy.
 - ☀️ Day counters now also roll over at midnight while the game is open.
+
+## v523
+- 🎁 Daily bonus on your first visit each day: 5 min of income per streak day (up to 35 min); ☰ Upcoming shows when the next one comes.
+- 🏆 Trophy filter 🎯 Close (50%+ done); Close and Not yet are sorted by progress.
+- 🏆 New trophy groups: Safe Keeper (save code copies), Daily Visitor (daily bonuses).
+- 📰 News list: 📋 Copy and 🗑️ Clear buttons.
+- 📊 Stats: daily bonuses, save codes copied.
