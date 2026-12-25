@@ -1,7 +1,7 @@
 {
-  "web": 538,
+  "web": 539,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v538: v1.0.5: skip waiting messages"
+  "notes": "v539: v1.0.6: AUTO fills every free queue"
 }

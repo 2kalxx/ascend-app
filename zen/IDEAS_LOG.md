@@ -1629,3 +1629,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v538
 - 📬 The waiting-messages note in the ☰ menu has a Skip button that drops them, so nothing pops up after you close the menu.
+
+## v539
+- 🐛 AUTO kept one queue free for workshop/factory even when none of those upgrades was affordable, so the 3rd queue stayed empty. Now it only holds the queue back if a workshop or factory upgrade costs at most your money or ~10 min of income; otherwise research takes it.
