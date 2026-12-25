@@ -1567,3 +1567,9 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 - 🏆 Trophies show what's still to earn in total.
 - 💾 Save size; save codes show version, time and stage.
 - ☀️ Daily welcome-back news line; ⌨️ PC keys T = trophies, N = what's new.
+
+## v473
+- 🏆 7 new trophy groups: Regular (days played), Streak (days in a row), Up to Date (updates), Thrifty (AUTO saving), Marathon (long sessions), Automaton (AUTO actions), Fusion Expert (Merge Lab).
+- 🔥 Play streak: the daily welcome line and Stats show how many days in a row you played.
+- 🧪 News line every 100 Merge Lab fusions.
+- 🐛 Fixed two trophy groups sharing the same trophies (Breeder and Geneticist).
