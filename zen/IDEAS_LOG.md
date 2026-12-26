@@ -1654,3 +1654,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v546
 - 🧬 📊 Stats shows how many hybrids you bred and how many kinds you own.
+
+## v547
+- 🧬 The Breeding lab countdown ticks every second and shows the clock time the hybrid is done.
