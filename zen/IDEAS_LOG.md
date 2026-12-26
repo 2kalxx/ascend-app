@@ -1651,3 +1651,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v545
 - ⏳ When all queues are busy, the Shop shows when the next one frees up (live countdown).
+
+## v546
+- 🧬 📊 Stats shows how many hybrids you bred and how many kinds you own.

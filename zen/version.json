@@ -1,7 +1,7 @@
 {
-  "web": 545,
+  "web": 546,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v545: v1.1.2: next free queue countdown"
+  "notes": "v546: v1.1.3: hybrids in Stats"
 }
