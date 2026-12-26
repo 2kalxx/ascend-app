@@ -1644,3 +1644,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v543
 - 🐞 📊 Stats shows how many game errors were logged recently and the last one, so problems are easy to report.
+
+## v544
+- 🐞 ☰ → 💾 Save & info has an Error log row with a Copy button (recent errors + last menu error).
+- Save size, New phone? and Game info now sit in the Save & info tab instead of Progress.

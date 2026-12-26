@@ -1,7 +1,7 @@
 {
-  "web": 543,
+  "web": 544,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v543: v1.1.0: error count in Stats"
+  "notes": "v544: v1.1.1: error log copy, tidier Save & info"
 }
