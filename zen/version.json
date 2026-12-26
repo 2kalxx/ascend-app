@@ -1,7 +1,7 @@
 {
-  "web": 542,
+  "web": 543,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v542: v1.0.9: Merge Lab fusion counter"
+  "notes": "v543: v1.1.0: error count in Stats"
 }

@@ -1641,3 +1641,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v542
 - 🧪 Each Merge Lab shows how many balls it fused this session under its label.
+
+## v543
+- 🐞 📊 Stats shows how many game errors were logged recently and the last one, so problems are easy to report.
