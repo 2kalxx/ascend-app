@@ -1657,3 +1657,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v547
 - 🧬 The Breeding lab countdown ticks every second and shows the clock time the hybrid is done.
+
+## v548
+- 🧬 The Hybrid born popup shows which hybrid it is (#N bred) and how many kinds your lab holds.
