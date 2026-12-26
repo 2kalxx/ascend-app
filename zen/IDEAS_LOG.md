@@ -1648,3 +1648,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v544
 - 🐞 ☰ → 💾 Save & info has an Error log row with a Copy button (recent errors + last menu error).
 - Save size, New phone? and Game info now sit in the Save & info tab instead of Progress.
+
+## v545
+- ⏳ When all queues are busy, the Shop shows when the next one frees up (live countdown).
