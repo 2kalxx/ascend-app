@@ -1673,3 +1673,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v552
 - 🏁 📊 Stats lists your last 3 stage clears with their times.
+
+## v553
+- ⏱️ New trophy group Speed Clearer: clear 1, 10 and 50 stages in under 60 s.
