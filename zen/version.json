@@ -1,7 +1,7 @@
 {
-  "web": 549,
+  "web": 550,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v549: v1.1.6: stage clear time"
+  "notes": "v550: v1.1.7: fastest stage clear"
 }

@@ -1663,3 +1663,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v549
 - 🏁 The stage-cleared message says how long the clear took (e.g. cleared in 1m 41s).
+
+## v550
+- 🏁 📊 Stats remembers your fastest stage clear (time and stage).
