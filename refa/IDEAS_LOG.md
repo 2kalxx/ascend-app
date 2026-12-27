@@ -1,7 +1,7 @@
 # ReFa Trainer – Ideen & Update-Log
 
 ## Ideen-Backlog (für die täglichen Updates)
-- Mehr Fragen für Themen mit nur 4 Fragen (noch offen u. a. WiSo5, WiSo6, WiSo8–10, RAW2, RAW27, RAW28, RAW39, VK2, VK3, VK12, VK15, VK17)
+- Mehr Fragen für Themen mit nur 4–5 Fragen (Themen mit 4 Fragen jetzt alle auf mind. 5; als Nächstes Themen mit 5 Fragen ausbauen)
 - Lernzettel-Ansicht pro Thema (Kernwissen + Merksatz aus Alex' Lernzettel)
 - Werte 2027 noch aktualisieren: Pfändungsfreigrenze (Juli)
 - RVG-Rechner erweitern: Erhöhungsgebühr Nr. 1008, Anrechnung Vorbem. 3 Abs. 4, GKG-Gerichtskosten
@@ -9,6 +9,7 @@
 - Lückentext-Modus für Paragraphen
 
 ## Erledigt
+- 2026-12-27 v22: 15 neue Fragen für die letzten Themen mit nur 4 Fragen (WiSo5, WiSo6, WiSo8, WiSo9, WiSo10, RAW2, RAW27, RAW28, RAW39, VK2, VK3, VK12, VK15, VK17) + VK13 – jetzt 1203 Fragen
 - 2026-12-26 v21: 18 neue Fragen – 16 für Themen mit nur 4 Fragen (WiSo16 ×2, WiSo29 ×2, RAW13 ×2, RAW20 ×2, RAW38 ×2, VK20 ×2, VK27, VK30, VK6, GL28) + 2 Rechtsänderungs-Fragen VK19 (PKH-Freibeträge 2027) – jetzt 1188 Fragen
 - 2026-12-25 v20: 13 neue Fragen für Themen mit nur 4 Fragen (GL9, GL12, GL14, GL19, GL20, GL24, WiSo3, WiSo19, RAW10, RAW19, VK9, VK10) + 1 Rechtsänderungs-Frage WiSo23 (Midijob 633,01–2.000 € ab 2027) – jetzt 1170 Fragen
 - 2026-12-24 v19: 💶 RVG-Rechner – neuer Übungsmodus: zufälliger Gegenstandswert, 10 Aufgabentypen (1,0-Gebühr, Einzelgebühren 3100/3104/1000, Rechnungen 2300, 3305, 3309, 3101, Klage mit Termin, Vergleich), Betrag eintippen, Lösungsweg nach § 13 RVG Schritt für Schritt, Tipp-Knopf, Statistik in refa_state_v1 als `rv` + 3 Rechtsänderungs-Fragen (Basiszinssatz 2,02 % ab 01.01.2027)
