@@ -1,18 +1,18 @@
 {
-  "apk": 3,
+  "apk": 4,
   "full": "apk/Silphy-full.apk",
   "lite": "apk/Silphy-lite.apk",
-  "notes": "Live updates like Zen Drop, self-update, proactive Silphy, Lite edition",
-  "web": 3,
+  "notes": "Switch Lite \u2192 Full from inside the app (say: switch to full)",
+  "web": 4,
   "webFiles": [
-    "assets/index-DFCwZ9If.js",
+    "assets/index-BoT5b8pT.js",
     "assets/index-DhM8ZLqm.css",
-    "assets/web-4GKzrIdj.js",
-    "assets/web-DRifYR4U.js",
-    "assets/web-DmI85sj0.js",
-    "assets/web-DsGeOk7d.js",
+    "assets/web-Bdl1tI_W.js",
+    "assets/web-BeePcs-f.js",
+    "assets/web-Ctyz9hi7.js",
+    "assets/web-D8D9aHjN.js",
     "index.html",
     "version.txt"
   ],
-  "minApk": 3
+  "minApk": 4
 }
