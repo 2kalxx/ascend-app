@@ -1,9 +1,9 @@
 {
-  "apk": 13,
+  "apk": 14,
   "full": "apk/Silphy-full.apk",
   "lite": "apk/Silphy-lite.apk",
-  "notes": "She ignores TikTok/video sound and stays quiet when something isn't meant for her",
-  "web": 14,
+  "notes": "Understands accents much better (ElevenLabs hearing)",
+  "web": 15,
   "webFiles": [
     "assets/index-BNqleBvy.css",
     "assets/index-Cd0SLz78.js",
