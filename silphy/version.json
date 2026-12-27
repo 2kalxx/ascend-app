@@ -1,6 +1,18 @@
 {
-  "apk": 2,
+  "apk": 3,
   "full": "apk/Silphy-full.apk",
   "lite": "apk/Silphy-lite.apk",
-  "notes": "Self-update, proactive Silphy (welcome home, good morning, charging), personality, Lite edition"
+  "notes": "Live updates like Zen Drop, self-update, proactive Silphy, Lite edition",
+  "web": 3,
+  "webFiles": [
+    "assets/index-DFCwZ9If.js",
+    "assets/index-DhM8ZLqm.css",
+    "assets/web-4GKzrIdj.js",
+    "assets/web-DRifYR4U.js",
+    "assets/web-DmI85sj0.js",
+    "assets/web-DsGeOk7d.js",
+    "index.html",
+    "version.txt"
+  ],
+  "minApk": 3
 }

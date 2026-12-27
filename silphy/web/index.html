@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Silphy Orb</title>
+<meta name="claude:search" content="A glowing 3D orb that reacts to voice and phone movement, with live readings for loudness in decibels, pitch with note name, tilt, acceleration and frame rate, plus a phone panel showing battery, network and device and taking typed commands to control the phone. You start the microphone, motion sensor or a demo mode and watch the orb pulse. Dark night look with a teal glow, like a voice-assistant visualizer or sound level meter.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <script type="module" crossorigin src="./assets/index-DFCwZ9If.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DhM8ZLqm.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Silphy</h1>
+    <p id="status">Ready</p>
+  </header>
+
+  <section class="stage">
+    <canvas id="orb" aria-label="Silphy's orb"></canvas>
+    <p id="hint">Tap Mic and talk – or start the demo.</p>
+  </section>
+
+  <section class="panel">
+    <div class="controls">
+      <button id="mic" type="button" aria-pressed="false">Mic</button>
+      <button id="motion" type="button" aria-pressed="false">Motion</button>
+      <button id="demo" type="button" aria-pressed="false">Demo</button>
+      <button id="peak" type="button" class="quiet">Reset peak</button>
+    </div>
+
+    <canvas id="graph" aria-label="Level over the last few seconds"></canvas>
+
+    <dl class="readouts">
+      <div><dt>Level</dt><dd><b id="db">–</b> dBFS</dd></div>
+      <div><dt>Peak</dt><dd><b id="pk">–</b> dBFS</dd></div>
+      <div><dt>Pitch</dt><dd><b id="hz">–</b> Hz <span id="note"></span></dd></div>
+      <div><dt>Tilt</dt><dd><b id="tilt">–</b></dd></div>
+      <div><dt>Motion</dt><dd><b id="acc">–</b> m/s²</dd></div>
+      <div><dt>Frame rate</dt><dd><b id="fps">–</b> fps</dd></div>
+    </dl>
+    <p class="note">dBFS = relative to the mic's full scale, not a calibrated sound level.</p>
+  </section>
+
+  <section class="panel phone">
+    <h2>Phone <span id="mood"></span></h2>
+    <dl class="readouts">
+      <div><dt>Battery</dt><dd><b id="bat">–</b> <span id="chg"></span></dd></div>
+      <div><dt>Network</dt><dd><b id="net">–</b></dd></div>
+      <div class="wide"><dt>Device</dt><dd id="dev">–</dd></div>
+    </dl>
+    <form id="ask" autocomplete="off">
+      <label for="cmd">Tell Silphy what to do</label>
+      <div class="row">
+        <input id="cmd" type="text" enterkeyhint="send" placeholder="e.g. open Spotify, volume 40%, go home">
+        <button type="submit">Go</button>
+      </div>
+    </form>
+    <div class="controls" id="quick">
+      <button type="button" data-cmd="status">Check</button>
+      <button type="button" data-cmd="vibrate">Vibrate</button>
+      <button type="button" data-cmd="screen on">Screen on</button>
+      <button type="button" data-cmd="flashlight on">Flashlight</button>
+      <button type="button" data-cmd="enable control">Give control</button>
+      <button type="button" id="listen" data-cmd="always listen" aria-pressed="false">Always listen</button>
+      <button type="button" data-cmd="help" class="quiet">Help</button>
+    </div>
+    <p id="reply" aria-live="polite">Hi, I'm Silphy.</p>
+  </section>
+</main>
+</body>
+</html>
