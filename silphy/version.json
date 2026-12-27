@@ -1,9 +1,9 @@
 {
-  "apk": 11,
+  "apk": 12,
   "full": "apk/Silphy-full.apk",
   "lite": "apk/Silphy-lite.apk",
-  "notes": "Hears full sentences, no beep with the app closed",
-  "web": 11,
+  "notes": "Quiet ears: always listening, no beep (downloads 40 MB once)",
+  "web": 12,
   "webFiles": [
     "assets/index-BfX53dHM.css",
     "assets/index-CVBcXbYz.js",
