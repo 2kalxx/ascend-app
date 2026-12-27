@@ -1,18 +1,18 @@
 {
-  "apk": 4,
+  "apk": 5,
   "full": "apk/Silphy-full.apk",
   "lite": "apk/Silphy-lite.apk",
-  "notes": "Switch Lite \u2192 Full from inside the app (say: switch to full)",
-  "web": 4,
+  "notes": "Strict mode, focus mode (blocks doomscrolling), bedtime lock, 3-phase wake-up alarm",
+  "web": 5,
   "webFiles": [
-    "assets/index-BoT5b8pT.js",
-    "assets/index-DhM8ZLqm.css",
-    "assets/web-Bdl1tI_W.js",
-    "assets/web-BeePcs-f.js",
-    "assets/web-Ctyz9hi7.js",
-    "assets/web-D8D9aHjN.js",
+    "assets/index-BVov20f1.js",
+    "assets/index-vsGEEebQ.css",
+    "assets/web-BoBmqgnU.js",
+    "assets/web-Bwsr7h29.js",
+    "assets/web-D9WpZs3_.js",
+    "assets/web-DRqbM1SX.js",
     "index.html",
     "version.txt"
   ],
-  "minApk": 4
+  "minApk": 5
 }
