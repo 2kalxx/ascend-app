@@ -1,9 +1,9 @@
 {
-  "apk": 12,
+  "apk": 13,
   "full": "apk/Silphy-full.apk",
   "lite": "apk/Silphy-lite.apk",
-  "notes": "Silphy as a person, quiet start, no feature lists",
-  "web": 13,
+  "notes": "She ignores TikTok/video sound and stays quiet when something isn't meant for her",
+  "web": 14,
   "webFiles": [
     "assets/index-BNqleBvy.css",
     "assets/index-Cd0SLz78.js",
