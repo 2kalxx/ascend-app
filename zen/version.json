@@ -1,7 +1,7 @@
 {
-  "web": 551,
+  "web": 552,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v551: v1.1.8: clear records"
+  "notes": "v552: v1.1.9: last clears in Stats"
 }
