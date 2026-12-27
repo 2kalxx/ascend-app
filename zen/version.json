@@ -1,7 +1,7 @@
 {
-  "web": 553,
+  "web": 554,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v553: v1.2.0: Speed Clearer trophies"
+  "notes": "v554: v1.2.1: Merge Lab counts are saved"
 }

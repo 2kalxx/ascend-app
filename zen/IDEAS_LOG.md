@@ -1676,3 +1676,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v553
 - ⏱️ New trophy group Speed Clearer: clear 1, 10 and 50 stages in under 60 s.
+
+## v554
+- 🧪 The fused counter on each Merge Lab is kept in your save, so it keeps counting after you close the app.
