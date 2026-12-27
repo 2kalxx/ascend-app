@@ -1666,3 +1666,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v550
 - 🏁 📊 Stats remembers your fastest stage clear (time and stage).
+
+## v551
+- 🏁 Beating your fastest stage clear shows 🏆 new record! in the clear message.
+- 📊 Stats shows your average clear time of the last 10 stages.
