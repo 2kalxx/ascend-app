@@ -1660,3 +1660,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v548
 - 🧬 The Hybrid born popup shows which hybrid it is (#N bred) and how many kinds your lab holds.
+
+## v549
+- 🏁 The stage-cleared message says how long the clear took (e.g. cleared in 1m 41s).
