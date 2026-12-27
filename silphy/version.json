@@ -1,18 +1,18 @@
 {
-  "apk": 5,
+  "apk": 6,
   "full": "apk/Silphy-full.apk",
   "lite": "apk/Silphy-lite.apk",
-  "notes": "Strict mode, focus mode (blocks doomscrolling), bedtime lock, 3-phase wake-up alarm",
-  "web": 5,
+  "notes": "Eyes: Silphy looks through the camera (on-device) \u2013 look at my desk, how do I look",
+  "web": 6,
   "webFiles": [
-    "assets/index-BVov20f1.js",
-    "assets/index-vsGEEebQ.css",
-    "assets/web-BoBmqgnU.js",
-    "assets/web-Bwsr7h29.js",
-    "assets/web-D9WpZs3_.js",
-    "assets/web-DRqbM1SX.js",
+    "assets/index-BLrV-zAz.js",
+    "assets/index-BrgpV7XO.css",
+    "assets/web-B7krg7ZG.js",
+    "assets/web-BuX-auTN.js",
+    "assets/web-D0LbjkJ7.js",
+    "assets/web-DI5KeTNx.js",
     "index.html",
     "version.txt"
   ],
-  "minApk": 5
+  "minApk": 6
 }
