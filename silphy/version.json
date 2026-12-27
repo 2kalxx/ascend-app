@@ -1,9 +1,9 @@
 {
-  "apk": 10,
+  "apk": 11,
   "full": "apk/Silphy-full.apk",
   "lite": "apk/Silphy-lite.apk",
-  "notes": "Talk normally while the app is open, follow-ups without 'Silphy', weather",
-  "web": 10,
+  "notes": "Hears full sentences, no beep with the app closed",
+  "web": 11,
   "webFiles": [
     "assets/index-BfX53dHM.css",
     "assets/index-CVBcXbYz.js",
