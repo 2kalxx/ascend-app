@@ -1,7 +1,7 @@
 {
-  "web": 22,
+  "web": 23,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/ReFaTrainer.apk",
-  "notes": "15 neue Fragen für Themen mit nur 4 Fragen (u. a. Volkseinkommen, § 288 Abs. 5 BGB, § 819 BGB, § 227 Abs. 3 ZPO, § 788 ZPO, § 25 RVG); Rechtscheck 27.12.2026: keine neuen prüfungsrelevanten Änderungen"
+  "notes": "16 neue Fragen für Themen mit nur 5 Fragen (u. a. § 22 BBiG, § 122 BGB, §§ 275–276 ZPO, § 253 Abs. 3 ZPO, §§ 2309, 2314 BGB, Kinderlosenzuschlag); Rechtscheck 28.12.2026: USt-Voranmeldung für Neugründer ab 2027 wieder monatlich, E-Rechnungspflicht ab 2027 bei > 800.000 € Vorjahresumsatz → 3 neue Fragen"
 }
