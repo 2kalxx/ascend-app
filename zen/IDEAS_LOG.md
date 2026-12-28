@@ -1682,3 +1682,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v555
 - 🏁 The stage-clear button shows your fastest clear time (🏆) as the record to beat.
+
+## v556
+- ⏱️ 📊 Stats counts your stage clears under 60 s.
