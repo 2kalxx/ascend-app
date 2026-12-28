@@ -1685,3 +1685,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v556
 - ⏱️ 📊 Stats counts your stage clears under 60 s.
+
+## v557
+- ☀️ The Yesterday in Zen Drop summary also shows fast clears, Merge Lab fusions and hybrids bred.
