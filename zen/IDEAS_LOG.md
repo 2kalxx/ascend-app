@@ -1696,3 +1696,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 - ⏳ The clear button shows the live time of the current clear next to the 🏆 record.
 - 🥇 New trophy group Gold Rush (1/10/50 gold clear medals).
 - 🩺 Health check passed.
+
+## v564
+- 🥇 The Yesterday in Zen Drop summary counts the clear medals you earned.
