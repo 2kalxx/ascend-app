@@ -1688,3 +1688,11 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v557
 - ☀️ The Yesterday in Zen Drop summary also shows fast clears, Merge Lab fusions and hybrids bred.
+
+## v563
+- ⏱️ Speedrun records panel (☰ → Progress): medals, fastest clear, average, last clears as bars, best stages.
+- 🥇🥈🥉 Clear medals: under 30 s / 60 s / 2 min, shown in the stage-cleared message.
+- 📌 Personal best per stage, with a news line when you beat it.
+- ⏳ The clear button shows the live time of the current clear next to the 🏆 record.
+- 🥇 New trophy group Gold Rush (1/10/50 gold clear medals).
+- 🩺 Health check passed.
