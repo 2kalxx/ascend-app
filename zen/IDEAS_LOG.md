@@ -1679,3 +1679,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v554
 - 🧪 The fused counter on each Merge Lab is kept in your save, so it keeps counting after you close the app.
+
+## v555
+- 🏁 The stage-clear button shows your fastest clear time (🏆) as the record to beat.
