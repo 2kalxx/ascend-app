@@ -1,4 +1,4 @@
-const PRIMORDIA_WEB_VERSION = 4; // keep equal to "web" in version.json
+const PRIMORDIA_WEB_VERSION = 5; // keep equal to "web" in version.json
 // Rules of the game, no drawing here. e = entropy, i = ideas, m = mutagen (valley).
 // Tree rows: id, name, parent, price step k, column of the node, columns of its two upgrades, where it lives, upgrade names, fact.
 const LIFE = [
@@ -48,8 +48,8 @@ const SING = { id: 'sing', name: 'The Singularity', e: 4e15, i: 1.5e11 };
 const ENGINE = [
  ['tap1', 'Firm touch', 2, 'Taps are 5 times stronger'], ['sp1', 'Faster clock', 5, 'Everything runs 2 times faster'],
  ['off', 'Night shift', 8, 'Earn for up to 72 hours while away, not 24'], ['seed', 'Warm start', 15, 'Begin every run with 10 of the first five life forms'],
- ['cheap', 'Fine-tuned constants', 30, 'All life and ages cost 25% less'], ['dino', 'Lush valley', 60, 'The Dinosaur Valley makes 3 times more mutagen'],
- ['star', 'Dark matter', 75, 'Space makes 3 times more stardust'], ['sp2', 'Parallel worlds', 90, 'Everything runs 3 times faster'], ['life', 'Richer oceans', 200, '5 times more entropy'], ['mind', 'Curious minds', 200, '5 times more ideas'],
+ ['cheap', 'Fine-tuned constants', 30, 'All life and ages cost 25% less'], ['dino', 'Lush valley', 60, 'The Dinosaur Valley makes 3 times more fossils'],
+ ['star', 'Stellar forge', 75, 'Space makes 3 times more stardust'], ['sp2', 'Parallel worlds', 90, 'Everything runs 3 times faster'], ['life', 'Richer oceans', 200, '5 times more entropy'], ['mind', 'Curious minds', 200, '5 times more ideas'],
  ['tap2', 'Creator’s hand', 400, 'Taps are 10 times stronger'], ['sp3', 'Quantum core', 1000, 'Everything runs 5 times faster'], ['sp4', 'Pocket universe', 8000, 'Everything runs 10 times faster'],
 ].map(([id, name, cost, txt]) => ({ id, name, cost, txt }));
 const DINOS = [
@@ -61,22 +61,22 @@ const STARS = [['Nebula', 'A cloud of gas and dust, light years across, where st
  ['Gas giant', 'Jupiter has more mass than all the other planets of the Solar System together.'], ['Red giant', 'In about 5 billion years the Sun will swell into one.'], ['Neutron star', 'More mass than the Sun, squeezed into a ball the size of a city.'], ['Black hole', 'Gravity so strong that not even light escapes. The first picture of one came out in 2019.'], ['Spiral galaxy', 'The Milky Way holds at least 100 billion stars.']];
 // A different exploration every week, by turns.
 const EVENTS = [
- { id: 'f', name: 'Kingdom of fungi', cur: 'spores', list: [['Mould', 'Penicillin was discovered in 1928, when mould got into a lab dish.'], ['Toadstool', 'The mushroom is only the fruit. Most of a fungus is a hidden web of threads.'], ['Lichen', 'A partnership: a fungus gives shelter, an alga or bacterium makes the food.'], ['Glowing mushroom', 'Dozens of species glow green in the dark.']] },
+ { id: 'f', name: 'Kingdom of fungi', cur: 'toadstools', list: [['Mould', 'Penicillin was discovered in 1928, when mould got into a lab dish.'], ['Toadstool', 'The mushroom is only the fruit. Most of a fungus is a hidden web of threads.'], ['Lichen', 'A partnership: a fungus gives shelter, an alga or bacterium makes the food.'], ['Glowing mushroom', 'Dozens of species glow green in the dark.']] },
  { id: 'c', name: 'The ice age', cur: 'frost', list: [['Snow hare', 'Its coat turns white for the winter.'], ['Giant deer', 'Its antlers could span more than 3 metres.'], ['Sabre-toothed cat', 'Its canine teeth were up to 28 centimetres long.'], ['Woolly mammoth', 'The last ones lived on Wrangel Island about 4,000 years ago, after the Great Pyramid was built.']] },
- { id: 's', name: 'Into the deep sea', cur: 'pressure', list: [['Hot vent', 'Discovered in 1977. Life there runs on chemicals, not on sunlight.'], ['Tube worms', 'Adults have no mouth and no gut. Bacteria inside them make their food.'], ['Anglerfish', 'The light on its lure is made by bacteria.'], ['Giant squid', 'Its eyes are among the largest of any animal, about as wide as a dinner plate.']] }];
+ { id: 's', name: 'Into the deep sea', cur: 'nutrients', list: [['Hot vent', 'Discovered in 1977. Life there runs on chemicals, not on sunlight.'], ['Tube worms', 'Adults have no mouth and no gut. Bacteria inside them make their food.'], ['Anglerfish', 'The light on its lure is made by bacteria.'], ['Giant squid', 'Its eyes are among the largest of any animal, about as wide as a dinner plate.']] }];
 const zl = (a, id, c0, cg, r0, rg) => a.map(([name, fact], k) => ({ name, fact, k, art: id + k, base: R2(c0 * cg ** k), rate: R2(r0 * rg ** k) }));
 EVENTS.forEach(e => e.list = zl(e.list, e.id, 10, 12, .5, 7));
 const weekOf = t => Math.floor((t / 864e5 + 3) / 7), eventOf = s => EVENTS[s.evt.wk % EVENTS.length];
 const EV_STEPS = [1e3, 3e4, 1e6, 3e7, 1e9, 2e10];
 // Three side worlds with the same rules: val = valley, sp = space, evt = this week's exploration.
 const ZONES = {
-  val: { cur: 'mutagen', list: () => zDino, start: 10, pct: 2, goal: r => 2e4 * 5 ** r, open: s => n(s, 'dino') > 0 || s.val.tot > 0, mul: s => s.eng.dino ? 3 : 1 },
-  sp: { cur: 'stardust', list: () => zStar, start: 50, pct: 3, goal: r => 1e5 * 6 ** r, open: s => n(s, 'mars') > 0 || s.ever || s.sp.tot > 0, mul: s => s.eng.star ? 3 : 1 },
+  val: { cur: 'fossils', trait: 'mutagen', list: () => zDino, start: 10, pct: 2, goal: r => 2e4 * 5 ** r, open: s => n(s, 'dino') > 0 || s.val.tot > 0, mul: s => s.eng.dino ? 3 : 1 },
+  sp: { cur: 'stardust', trait: 'dark matter', list: () => zStar, start: 50, pct: 3, goal: r => 1e5 * 6 ** r, open: s => n(s, 'mars') > 0 || s.ever || s.sp.tot > 0, mul: s => s.eng.star ? 3 : 1 },
   evt: { cur: 'points', list: s => eventOf(s).list, start: 10, pct: 0, goal: () => Infinity, open: s => n(s, 'cell') > 0 || s.runs > 0, mul: () => 1 } };
 const zDino = zl(DINOS, 'd', 10, 9, .6, 6), zStar = zl(STARS, 'x', 50, 10, 1, 6.3);
 const GROW = 1.15;
 
-const zone = m => ({ m, tot: 0, own: [], rank: 0, cards: [] });
+const zone = m => ({ m, tot: 0, own: [], rank: 0, cards: [], t: 0 });
 const fresh = () => ({ v: 1, e: 0, i: 0, runE: 0, own: {}, up: {}, meta: 0, metaAll: 0, runs: 0, eng: {}, sing: false, ever: false, played: 0, last: Date.now(), taps: 0, snd: true, auto: { on: false, grow: true, ups: true, val: true, eng: true, nano: true }, val: zone(10), sp: zone(50), evt: { ...zone(10), wk: weekOf(Date.now()), step: 0 },
   gem: 10, boost: 0, ffAt: 0, star: 0, nano: { until: 0, ready: 0 }, day: { k: '', n: 0 }, ach: {}, geo: 0, look: 'sea', looks: { sea: 1 }, music: false });
 const n = (s, id) => s.own[id] || 0;
@@ -103,11 +103,14 @@ const dOne = (s, z, d) => d.rate * (1 + .5 * (s[z].cards[d.k] || 0)) * ZONES[z].
 const dRate = (s, z) => ZONES[z].list(s).reduce((a, d) => a + (s[z].own[d.k] || 0) * dOne(s, z, d), 0);
 const dGoal = (s, z) => ZONES[z].goal(s[z].rank), dPrice = (s, z, d, q = 1) => price({ eng: {}, own: {} }, d, q, s[z].own[d.k] || 0);
 function buyIn(s, z, d, q) { const c = dPrice(s, z, d, q); if (q < 1 || !dOpen(s, z, d) || s[z].m < c) return false; s[z].m -= c; s[z].own[d.k] = (s[z].own[d.k] || 0) + q; return true; }
-function cards(s, z, c, rnd = Math.random) { const pool = Math.min(ZONES[z].list(s).length, s[z].rank + 1), got = Array.from({ length: c }, () => Math.floor(rnd() * pool)); for (const k of got) s[z].cards[k] = (s[z].cards[k] || 0) + 1; return got; }
-function restart(s, z, rnd) { const v = s[z]; if (v.tot < dGoal(s, z)) return null; v.rank++; const got = cards(s, z, 3, rnd); v.m = ZONES[z].start; v.tot = 1e-9; v.own = []; return got; }
+// Traits last through every restart: mutagen in the valley, dark matter in space. cards[k] = trait level.
+const TPACK = 45, tPrice = (s, z, d) => 5 * ((s[z].cards[d.k] || 0) + 1), tOpen = (s, z, d) => !!ZONES[z].trait && s[z].rank >= d.k - 1;
+function buyTrait(s, z, d) { const c = tPrice(s, z, d); if (!tOpen(s, z, d) || s[z].t < c) return false; s[z].t -= c; s[z].cards[d.k] = (s[z].cards[d.k] || 0) + 1; return true; }
+const tGain = (s, z) => 15 + 5 * s[z].rank;
+function restart(s, z) { const v = s[z]; if (v.tot < dGoal(s, z)) return 0; const g = tGain(s, z); v.rank++; v.t += g; v.m = ZONES[z].start; v.tot = 1e-9; v.own = []; return g; }
 function zEarn(s, z, m) { s[z].m += m; s[z].tot += m; if (z === 'evt') while (s.evt.step < EV_STEPS.length && s.evt.tot >= EV_STEPS[s.evt.step]) { s.evt.step++; s.gem += 5; } }
 function week(s, now) { const w = weekOf(now); if (s.evt.wk !== w) s.evt = { ...zone(10), wk: w, step: 0 }; }
-// Extras: gems are only ever earned by playing.
+// Extras: gem = darwinium. It is only ever earned by playing.
 const NANO = 600, NANO_WAIT = 3600, BOTS = 10;
 function nano(s, now) { if (now < s.nano.ready) return false; s.nano = { until: now + NANO * 1e3, ready: now + NANO_WAIT * 1e3 }; return true; }
 const FAST = 600, FAST_WAIT = 1800, STAR = 30; // free double speed for 10 minutes every half hour; a caught shooting star: ten times for 30 seconds
@@ -115,11 +118,11 @@ function fast(s, now) { if (now < s.ffAt) return false; s.boost = Math.max(now, 
 function burst(s, sec) { const r = rates(s); s.e += r.e * sec; s.runE += r.e * sec; s.i += r.i * sec; for (const z in ZONES) if (zOpen(s, z)) zEarn(s, z, dRate(s, z) * sec); return r.e * sec; }
 const DAILY = [5, 5, 10, 5, 10, 10, 25], dayKey = d => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
 function daily(s, d = new Date()) { if (s.day.k === dayKey(d)) return 0; const g = DAILY[s.day.n % 7]; s.day = { k: dayKey(d), n: s.day.n + 1 }; s.gem += g; return g; }
-const SHOP = [['t1', 'Time jump, 1 hour', 10, 'One hour of everything at once'], ['t8', 'Time jump, 8 hours', 50, 'A whole night at once'], ['x2', 'Double earnings', 15, 'Everything twice as fast for 4 hours'], ['bots', 'Recharge nanobots', 5, 'Ready again right away'], ['cv', 'Valley geode', 20, '3 dinosaur trait cards'], ['cs', 'Space geode', 20, '3 space trait cards']].map(([id, name, cost, txt]) => ({ id, name, cost, txt }));
+const SHOP = [['t1', 'Time jump, 1 hour', 10, 'One hour of everything at once'], ['t8', 'Time jump, 8 hours', 50, 'A whole night at once'], ['x2', 'Double earnings', 15, 'Everything twice as fast for 4 hours'], ['bots', 'Recharge nanobots', 5, 'Ready again right away'], ['cv', 'Mutagen, 45', 20, 'For the traits of your dinosaurs'], ['cs', 'Dark matter, 45', 20, 'For the traits of your stars']].map(([id, name, cost, txt]) => ({ id, name, cost, txt }));
 const shopOk = (s, x, now) => s.gem >= x.cost && (x.id !== 'bots' || now < s.nano.ready) && (x.id !== 'cv' || zOpen(s, 'val')) && (x.id !== 'cs' || zOpen(s, 'sp'));
-function shop(s, x, now) { if (!shopOk(s, x, now)) return false; s.gem -= x.cost; if (x.id === 't1') burst(s, 3600); else if (x.id === 't8') burst(s, 28800); else if (x.id === 'x2') s.boost = Math.max(now, s.boost) + 4 * 3600e3; else if (x.id === 'bots') s.nano.ready = 0; else return cards(s, x.id === 'cv' ? 'val' : 'sp', 3); return true; }
-function geode(s, now, x = Math.random()) { s.geo++; if (x < .5) { const g = burst(s, 900); return `15 minutes of income: +${fmt(g)} entropy`; } if (x < .8) { s.gem += 3; return '+3 gems'; } if (x < .9 && now < s.nano.ready) { s.nano.ready = 0; return 'Nanobots recharged'; }
-  const z = zOpen(s, 'sp') && x > .95 ? 'sp' : zOpen(s, 'val') ? 'val' : null; if (!z) { s.gem += 2; return '+2 gems'; } return `Trait card: ${ZONES[z].list(s)[cards(s, z, 1)[0]].name} +50%`; }
+function shop(s, x, now) { if (!shopOk(s, x, now)) return false; s.gem -= x.cost; if (x.id === 't1') burst(s, 3600); else if (x.id === 't8') burst(s, 28800); else if (x.id === 'x2') s.boost = Math.max(now, s.boost) + 4 * 3600e3; else if (x.id === 'bots') s.nano.ready = 0; else s[x.id === 'cv' ? 'val' : 'sp'].t += TPACK; return true; }
+function geode(s, now, x = Math.random()) { s.geo++; if (x < .5) { const g = burst(s, 900); return `15 minutes of income: +${fmt(g)} entropy`; } if (x < .8) { s.gem += 3; return '+3 darwinium'; } if (x < .9 && now < s.nano.ready) { s.nano.ready = 0; return 'Nanobots recharged'; }
+  const z = zOpen(s, 'sp') && x > .95 ? 'sp' : zOpen(s, 'val') ? 'val' : null; if (!z) { s.gem += 2; return '+2 darwinium'; } s[z].t += 15; return `+15 ${ZONES[z].trait}`; }
 const MILES = [10, 50, 100, 200], ACHS = [...GENS.map(g => [g.id, g.name, s => n(s, g.id), MILES]), ['taps', 'Taps', s => s.taps, [100, 1e3, 1e4, 1e5]], ['ups', 'Upgrades owned at once', s => Object.keys(s.up).length, [5, 20, 40, 60]], ['runs', 'Reboots', s => s.runs, [1, 3, 10, 30]], ['meta', 'Metabits earned', s => s.metaAll, [50, 250, 1e3, 1e4]],
   ['val', 'Valley rank', s => s.val.rank, [1, 5, 10, 20]], ['sp', 'Space rank', s => s.sp.rank, [1, 5, 10, 20]], ['geo', 'Geodes cracked', s => s.geo, [1, 10, 50, 200]], ['day', 'Daily gifts', s => s.day.n, [1, 7, 30, 100]]].map(([id, name, val, t]) => ({ id, name, val, t }));
 function achieve(s) { const got = []; for (const a of ACHS) while ((s.ach[a.id] || 0) < 4 && a.val(s) >= a.t[s.ach[a.id] || 0]) { const k = s.ach[a.id] = (s.ach[a.id] || 0) + 1; if (k === 4) s.gem += 10; else burst(s, 60); got.push([a, k]); } return got; }
@@ -145,7 +148,8 @@ function autoStep(s, max = 25) {
     const left = best ? (best.cost - s[best.cur]) / (r[best.cur] + 1e-9) : 0;
     const g = a.grow && GENS.filter(g => { const c = price(s, g); return open(s, g) && g.cur === g.out && (c <= s[g.cur] * .05 || (c <= s[g.cur] && c / one(s, g) < left / 2)); }).pop(); if (!g) break; buy(s, g, 1); done++;
   }
-  if (a.val) for (const z in ZONES) if (zOpen(s, z)) { for (let k = 0; k < max; k++) { const d = ZONES[z].list(s).filter(d => dOpen(s, z, d)).sort((x, y) => dOne(s, z, y) / dPrice(s, z, y) - dOne(s, z, x) / dPrice(s, z, x)).find(d => dPrice(s, z, d) <= s[z].m); if (!d) break; buyIn(s, z, d, 1); done++; } if (restart(s, z)) done++; }
+  if (a.val) for (const z in ZONES) if (zOpen(s, z)) { for (let k = 0; k < max; k++) { const d = ZONES[z].list(s).filter(d => dOpen(s, z, d)).sort((x, y) => dOne(s, z, y) / dPrice(s, z, y) - dOne(s, z, x) / dPrice(s, z, x)).find(d => dPrice(s, z, d) <= s[z].m); if (!d) break; buyIn(s, z, d, 1); done++; } if (restart(s, z)) done++;
+    for (let d; ZONES[z].trait && (d = ZONES[z].list(s).filter(d => tOpen(s, z, d)).sort((x, y) => tPrice(s, z, x) - tPrice(s, z, y) || y.k - x.k)[0]) && buyTrait(s, z, d);) done++; }
   if (a.nano) { if (nano(s, s.last)) done++; if (fast(s, s.last)) done++; }
   if (a.eng) for (const x of ENGINE) if (!s.eng[x.id]) { if (buyEng(s, x)) done++; else break; }
   return done;

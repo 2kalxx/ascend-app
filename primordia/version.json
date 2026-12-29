@@ -1,7 +1,7 @@
 {
-  "web": 4,
+  "web": 5,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/Primordia.apk",
-  "notes": "New screen: full-screen tree, icon bar with buy lists, habitats, speed boost and shooting star"
+  "notes": "The living world is now in 3D: orbit, sea, coast, land, valley, space and explorations. New currencies: darwinium, fossils, mutagen, dark matter"
 }
