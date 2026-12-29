@@ -1,0 +1,7 @@
+{
+  "web": 1,
+  "apk": 1,
+  "minApk": 1,
+  "apkPath": "apk/TradeBrain.apk",
+  "notes": "First version: test, approve and trade strategies with play money"
+}
