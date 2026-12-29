@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Primordia</title>
+<meta name="claude:search" content="Primordia is an idle evolution game: tap a living sea for entropy, grow a tree of life from amino acids to humans, then build civilisation up to the Singularity and reboot for permanent upgrades. It has a dinosaur valley with trait cards, a space world, weekly explorations, nanobots, daily gifts and an AUTO mode that buys upgrades. A clicker and incremental game in the style of tap-and-evolve simulators, with an illustrated ocean scene above a scrolling tree.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;color-scheme:dark;background:#062338;color:#fdf6e6;font:400 16px/1.4 Fredoka,"Trebuchet MS",system-ui,sans-serif;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#app{height:100%;display:grid;grid-template:minmax(200px,40%) auto minmax(0,1fr)/minmax(0,1fr)}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#scene{position:relative;overflow:hidden;background:#0f6a8c}#cv{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+#hud{position:absolute;inset:0 0 auto;padding:10px 14px;display:flex;justify-content:space-between;gap:10px;pointer-events:none;text-shadow:0 1px 3px #04182acc,0 0 10px #04182a88}
+#hud b{display:block;font-size:27px;font-weight:600;line-height:1.05;font-variant-numeric:tabular-nums}#hud span{font-size:14px}#hud .r{text-align:right}
+#hud .e b{color:#ffd95a}#hud .i b{color:#ff9fd0}#hud .m b{color:#a9f08a}
+#goal{position:absolute;left:12px;bottom:10px;min-height:44px;max-width:calc(100% - 118px);padding:5px 14px;border-radius:22px;background:#04182ad9;font-size:14px;text-align:left;background-repeat:no-repeat}
+#auto{position:absolute;right:12px;bottom:10px;height:44px;padding:0 16px;border-radius:22px;background:#04182ad9;font-weight:600}#auto[aria-pressed=true]{background:#ffc93c;color:#3a2200}
+#gems,#bots{position:absolute;top:74px;height:44px;padding:0 14px 0 8px;border-radius:22px;background:#04182ad9;font-weight:600;display:flex;align-items:center;gap:6px}#gems{right:12px}#bots{left:12px;font-size:14px}#gems svg,#bots svg{width:28px;height:28px}#bots.rdy{background:#7fe8ff;color:#06263a}
+#geode{position:absolute;width:64px;height:64px;margin:-32px;animation:bob 1.6s ease-in-out infinite alternate;filter:none}#geode[hidden]{display:none}#geode svg{width:100%;height:100%}@keyframes bob{to{transform:translateY(-10px) rotate(8deg)}}
+#toast{position:absolute;left:50%;top:126px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:8px 16px;border-radius:20px;background:#fdf6e6;color:#17324a;font-size:15px;font-weight:500;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s}#toast.on{opacity:1}
+.fl{position:absolute;pointer-events:none;font-weight:600;font-size:19px;color:#ffe27a;text-shadow:0 1px 3px #04182a;animation:fl .9s ease-out forwards;transform:translate(-50%,-50%)}@keyframes fl{to{transform:translate(-50%,-90px);opacity:0}}
+nav{display:grid;grid-template-columns:repeat(6,1fr);background:#04182a}nav button{height:46px;font-weight:500;font-size:15px;position:relative;color:#a9c6d8;border-bottom:3px solid transparent}nav button[aria-selected=true]{color:#fff;border-color:#ffc93c}.dot::after{content:"";position:absolute;right:5px;top:7px;width:9px;height:9px;border-radius:5px;background:#ff6f7d}
+#panel{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
+#view{overflow-y:auto;overscroll-behavior:contain}
+#tree{position:relative;max-width:440px;margin:auto}#sky{min-height:100%;background-size:100% 100%}
+#tree>svg{position:absolute;inset:0;width:100%;height:100%}
+.n{position:absolute;width:76px;margin-left:-38px;text-align:center;font-size:13px;line-height:1.15}
+.n i{display:block;position:relative;width:62px;height:62px;margin:0 auto 3px;padding:8px;border-radius:50%;background:#0a2b40;box-shadow:0 0 0 3px #ffffff38;font-style:normal}.n i svg{display:block;width:100%;height:100%}
+.n.u i{width:46px;height:46px;border-radius:14px;padding:9px;margin-top:8px}.n.u.s i{background:#7a2b62}
+.n.ok i{box-shadow:0 0 0 4px #ffc93c,0 0 18px #ffc93c99}.n.sel i{background:#fdf6e6}.n.no:not(.ok) i{filter:saturate(.55)}.n.q i{filter:brightness(0) opacity(.45);box-shadow:none}
+.n em{position:absolute;right:-7px;top:-5px;min-width:26px;padding:1px 6px;border-radius:12px;background:#fdf6e6;color:#123;font-style:normal;font-weight:600}
+.n span{display:table;margin:auto;padding:0 5px;border-radius:7px;background:#04182aa6}.n span:empty{display:none}.n .c{font-weight:600;color:#ffd95a}.n .c.i{color:#ffb3da}
+#card{display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 12px;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));background:#fdf6e6;color:#17324a}#card[hidden]{display:none}
+#card>svg{width:52px;height:52px;background:#17456b;border-radius:14px;padding:4px}#card h2{margin:0;font-size:19px;line-height:1.15;font-weight:600}#card p{margin:0;font-size:14px}#card .f{grid-column:1/-1}
+#card .b{grid-column:1/-1;display:flex;gap:8px;margin-top:6px}.go{flex:1;min-height:46px;padding:4px 12px;border-radius:23px;background:#ffc93c;color:#3a2200;font-weight:600}.go[disabled]{background:#d9d2c0;color:#6a6456;cursor:default}
+.q3{display:flex;border-radius:23px;background:#17324a;color:#fff;overflow:hidden}.q3 button{width:46px;min-height:46px;font-size:14px}.q3 [aria-pressed=true]{background:#ff6f7d;color:#2a0410;font-weight:600}
+.pg{max-width:640px;margin:auto;padding:14px 16px 30px}.pg h2{margin:4px 0 6px;font-size:23px;line-height:1.1;font-weight:600}.pg p{margin:0 0 10px;font-size:15px}
+.row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:2px solid #ffffff1f}.row>svg{width:52px;height:52px}.row b{display:block;font-weight:600}.row small{font-size:13.5px;display:block;line-height:1.25;color:#d5e6ee}.row .go{flex:none;min-width:92px;font-size:15px}.row.w{grid-template-columns:minmax(0,1fr) auto}.done{color:#a9f08a;font-weight:600}
+.bar{height:16px;border-radius:8px;background:#04182a;overflow:hidden;margin:0 0 10px}.bar i{display:block;height:100%;background:#a9f08a;border-radius:8px}
+.big{font-size:38px;font-weight:600;line-height:1;color:#7fe8ff}.sw{width:62px;height:44px;border-radius:22px;background:radial-gradient(circle at 22px,#fff 15px,transparent 16px) #58728a}.sw[aria-checked=true]{background:radial-gradient(circle at 40px,#fff 15px,transparent 16px) #35b36b}
+textarea{width:100%;height:84px;padding:10px;border:0;border-radius:14px;background:#04182a;color:#fdf6e6;font:14px/1.3 ui-monospace,monospace;-webkit-user-select:text;user-select:text}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 14px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:10px}.week div{padding:7px 0;border-radius:12px;background:#04182a;text-align:center;font-size:13px;font-weight:600}.week .got{background:#35b36b;color:#03200f}.week .now{outline:3px solid #ffc93c}
+.ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 14px}.ach div{font-size:14px;display:flex;justify-content:space-between;gap:6px;border-top:2px solid #ffffff1f;padding:5px 0}.pips{letter-spacing:1px;color:#ffc93c;white-space:nowrap}
+dialog{width:min(400px,calc(100% - 32px));border:0;border-radius:24px;padding:20px;background:#fdf6e6;color:#17324a;text-align:center}dialog::backdrop{background:#04182acc}dialog svg{width:92px;height:92px}dialog h2{margin:6px 0;font-size:24px;line-height:1.1;font-weight:600}dialog p{margin:0 0 12px}dialog .b{display:flex;gap:8px}dialog .alt{background:#17324a;color:#fff}.cards{display:flex;justify-content:center;gap:10px;margin-bottom:12px;font-size:13px}.cards div{width:96px;padding:8px 6px;border-radius:14px;background:#17456b;color:#fff}.cards svg{width:64px;height:64px}
+@media(max-width:380px){nav button{font-size:13.5px}}
+@media(min-width:820px){#gems,#bots{top:96px}#toast{top:150px}#app{grid-template:auto minmax(0,1fr)/minmax(0,1.25fr) minmax(400px,1fr)}#scene{grid-row:1/3}#hud{padding:18px 22px}#hud b{font-size:38px}}
+@media(prefers-reduced-motion:reduce){#geode{animation:none}.fl{animation-timing-function:steps(1)}}
+</style></head><body>
+<div id="app">
+<section id="scene" aria-label="Living world"><canvas id="cv" role="button" tabindex="0" aria-label="Tap the world to earn"></canvas><div id="hud"></div><button id="gems" aria-label="Rewards"></button><button id="bots" aria-label="Nanobots"></button><button id="geode" aria-label="Crack the geode" hidden></button><div id="toast" role="status"></div><button id="goal"></button><button id="auto" aria-pressed="false">AUTO</button></section>
+<nav role="tablist"><button role="tab" id="t-tree">Tree</button><button role="tab" id="t-val">Valley</button><button role="tab" id="t-sp">Space</button><button role="tab" id="t-evt">Event</button><button role="tab" id="t-engine">Engine</button><button role="tab" id="t-more">More</button></nav>
+<section id="panel"><div id="view"></div><div id="card" hidden></div></section>
+</div><dialog id="dlg"></dialog>
+<script src="engine.js"></script><script src="art.js"></script><script src="game.js"></script>
+</body></html>

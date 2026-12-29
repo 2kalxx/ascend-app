@@ -23,3 +23,7 @@ Install link: https://raw.githubusercontent.com/2kalxx/ascend-app/main/apk/Ascen
 ## RVG Rechner
 Kostenrechner, Fristen und Rechtsbehelfe für die ReFa-Ausbildung – see `rvg/README.md`.
 Install link: https://raw.githubusercontent.com/2kalxx/ascend-app/main/rvg/apk/RVGRechner.apk
+
+## Primordia
+Idle evolution game – see `primordia/README.md`.
+Install link: https://raw.githubusercontent.com/2kalxx/ascend-app/main/primordia/apk/Primordia.apk
