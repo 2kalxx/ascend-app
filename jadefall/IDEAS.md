@@ -2,7 +2,7 @@
 
 - [x] Gear rarities with random bonuses and a set bonus (web 2)
 - [x] Escort quest from level 135: guard a cart along the path, better cart = better reward (web 4)
-- [ ] Store with ingots earned by playing only (materials, looks), round tags like the original
+- [x] Store with ingots earned by playing only, round tags like the original (web 5; looks come with the looks window)
 - [ ] "Put on" card when better gear drops, with the battle power gain
 - [ ] Titles and looks window with a turning 3D figure
 - [ ] Dragon Nest: a weekly boss with the dragon model

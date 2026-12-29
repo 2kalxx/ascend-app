@@ -142,6 +142,13 @@ const PACKS = [10, 20, 30, 50, 62, 70, 80, 95, 108, 120, 140, 160, 180, 200, 220
 function claimPack(s, l) { if (s.lv < l || s.packs.includes(l)) return false; s.packs.push(l); return gain(s, { ingot: 50 + l, tael: 50 * T(l), mats: bundle(s, 1.5), items: [drop(s, s.lv + 3, 0, Math.random, 3)] }); }
 function away(s, now = Date.now()) { const h = Math.min(12, (now - s.last) / 36e5); s.last = now; if (!(h > .05)) return null; const r = gain(s, { xp: xpFor(s, Math.min(60, h * 10)), tael: h * 120 * T(s.lv), mats: Object.fromEntries(Object.entries(bundle(s, h * .4)).map(([k, v]) => [k, v])) }); return { h, r, up: r.up }; }
 
+// store: only ingots from playing, a fixed number per day. id: [price, per day, what you get, opens when]
+const SHOP = { tael: [30, 5, s => ({ tael: 60 * T(s.lv) })], ...Object.fromEntries(GK.map(k => [k, [40, 3, () => ({ mats: { [k]: 20 } }), s => !!s.grow[k]]])), gem: [40, 3, () => ({ mats: { gem: 10 } }), s => open(s, 'gem')], exp: [40, 3, () => ({ mats: { exp: 60 } }), s => open(s, 'mer')], awake: [60, 2, () => ({ mats: { awake: 6 } }), s => open(s, 'awake')], rune: [60, 2, () => ({ mats: { rune: 20 } }), s => open(s, 'rune')], gold: [150, 1, s => ({ items: [chest(s, 3)] }), s => helps(s, 3)], red: [400, 1, s => ({ items: [chest(s, 4)] }), s => s.lv >= 50 && helps(s, 4)] };
+const chest = (s, q) => ({ ...drop(s, s.lv + 3, 0, Math.random, q), s: s.gear.reduce((a, g, k) => worth(g) < worth(s.gear[a]) ? k : a, 0) }); // for the slot that needs it most
+const helps = (s, q) => s.gear.some((g, k) => worth(g) < itemBP({ s: k, t: s.lv + 3, q })); // never sells a chest that could only feed the pet
+const stock = (s, k) => SHOP[k][1] - (s.use['shop_' + k] || 0), sold = (s, k) => !SHOP[k][3] || SHOP[k][3](s);
+function buy(s, k) { const x = SHOP[k]; if (!x || !sold(s, k) || stock(s, k) <= 0 || s.ingot < x[0]) return false; s.ingot -= x[0]; s.use['shop_' + k] = (s.use['shop_' + k] || 0) + 1; return gain(s, x[2](s)); }
+
 // instances: what each run holds and what it pays
 const ADV = GK, TRIES = { story: 6, adv: 3, exp: 2, arena: 10, bf: 3, esc: 2 };
 const CARTS = [['Wooden', '#ffffff'], ['Bronze', '#ffb27a'], ['Silver', '#cfe0ff'], ['Golden', '#ffe066']], cartCost = s => Math.round(8 * T(s.lv));

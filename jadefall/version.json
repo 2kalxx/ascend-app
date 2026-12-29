@@ -1,9 +1,9 @@
 {
-  "web": 4,
+  "web": 5,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/Jadefall.apk",
-  "notes": "Escort quest from level 135: guard the treasure cart",
+  "notes": "Store: buy materials and gear chests with the ingots you earn by playing",
   "packs": [
     "archer-2b2b4e836d.js",
     "arms-537810bb79.js",
