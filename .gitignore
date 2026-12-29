@@ -7,3 +7,5 @@ android/local.properties
 android/app/src/main/assets/
 refa/android/build/
 primordia/android/build/
+jadefall/android/build/
+*.idsig

@@ -1,0 +1,31 @@
+{
+  "web": 1,
+  "apk": 1,
+  "minApk": 1,
+  "apkPath": "apk/Jadefall.apk",
+  "notes": "First version",
+  "packs": [
+    "archer-2b2b4e836d.js",
+    "art-d5e716c60a.js",
+    "bandit-720c068b62.js",
+    "brawler-44efffb095.js",
+    "cult-582868b9b3.js",
+    "dragon-d6f5924d91.js",
+    "elder-fb456b0809.js",
+    "fighter-f5e3dc946e.js",
+    "fox-ab82b7866e.js",
+    "golem-7c240c458a.js",
+    "ground-8b063f82a9.js",
+    "horse-aa31c967ea.js",
+    "maiden-e2484a6657.js",
+    "monk-9b417e326e.js",
+    "monkey-d9cec17f5d.js",
+    "saint-c821740b59.js",
+    "solid-5b5a7ceba2.js",
+    "spirit-59688b2f47.js",
+    "sword-5b1fc99123.js",
+    "troll-32bd07c8b9.js",
+    "unicorn-9c419835ca.js",
+    "wolf-e4962cf4a9.js"
+  ]
+}

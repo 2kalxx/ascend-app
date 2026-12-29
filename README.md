@@ -27,3 +27,7 @@ Install link: https://raw.githubusercontent.com/2kalxx/ascend-app/main/rvg/apk/R
 ## Primordia
 Idle evolution game – see `primordia/README.md`.
 Install link: https://raw.githubusercontent.com/2kalxx/ascend-app/main/primordia/apk/Primordia.apk
+
+## Jadefall
+Offline 3D martial-arts RPG – see `jadefall/README.md`.
+Install link: https://raw.githubusercontent.com/2kalxx/ascend-app/main/jadefall/apk/Jadefall.apk
