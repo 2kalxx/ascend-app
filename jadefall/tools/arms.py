@@ -23,4 +23,3 @@ for spec in sys.argv[2:]:
     for c in new: c.data.transform(M)
     bpy.context.window.scene = sc; p = f'{tmp}/{name}.glb'; bpy.ops.export_scene.gltf(filepath=p, use_active_scene=True, export_materials='NONE'); specs.append('|'.join((name, p, tx, H, tri, '*', '0')))
 subprocess.run([sys.executable, str(pathlib.Path(__file__).parent / 'solid.py'), sys.argv[1], *specs], check=True)
-o = pathlib.Path(sys.argv[1]); o.write_text(o.read_text().replace('var SOLID=', 'var ARMSOLID=', 1))

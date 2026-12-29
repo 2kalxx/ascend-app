@@ -7,7 +7,7 @@ for spec in sys.argv[2:]:
     name, f, tx, H, tri, obs, turn = spec.split('|'); H, tri = float(H), int(tri)
     if f.endswith('.blend'): bpy.ops.wm.open_mainfile(filepath=f, use_scripts=False)
     else: bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=f)
-    O = [o for o in bpy.data.objects if o.type == 'MESH' and (obs == '*' or o.name in obs.split(','))]; assert O, name; tot = sum(len(p.vertices) - 2 for o in O for p in o.data.polygons)
+    O = [o for o in bpy.data.objects if o.type == 'MESH' and (obs == '*' or o.name in obs.split(','))]; assert O, name; dg = bpy.context.evaluated_depsgraph_get(); tot = sum(len(p.vertices) - 2 for o in O for p in o.evaluated_get(dg).data.polygons) # smoothing counts too
     if tot > tri:
         for o in O: m = o.modifiers.new('less', 'DECIMATE'); m.ratio = tri / tot
     bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); P, N, U, C, I, n0 = [], [], [], [], [], 0
@@ -22,4 +22,4 @@ for spec in sys.argv[2:]:
     if tx == '-': d['c'] = enc((np.clip(C, 0, 1) * 255).round().astype('u1'))
     else: im = Image.open(tx).convert('RGB').resize((512, 512), Image.LANCZOS); b = io.BytesIO(); im.save(b, 'WEBP', quality=80); d['tex'] = base64.b64encode(b.getvalue()).decode(); U[:, 1] = 1 - U[:, 1]; d['us'] = [float(np.floor(U.min())), float(np.ceil(U.max() - np.floor(U.min())))]; d['u'] = enc(((U - d['us'][0]) / d['us'][1] * 65535).round().clip(0, 65535).astype('<u2'))
     out[name] = d; print('SOLID', name, len(P), 'points', len(I) // 3, 'tri', (P.max(0) - P.min(0)).round(2), len(json.dumps(d)) >> 10, 'KB', d.get('us'))
-pathlib.Path(sys.argv[1]).write_text('var SOLID=' + json.dumps(out) + ';\n')
+pathlib.Path(sys.argv[1]).write_text('var SOLID=Object.assign(window.SOLID||{},' + json.dumps(out) + ');\n')

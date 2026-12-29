@@ -15,6 +15,8 @@ Jadefall uses these free works. "Changed" means resized, recoloured, cut out, ba
 - Bow ("Vulture Bow") and glaive: Mophs, [OGA-BY 3.0](https://opengameart.org/content/oga-by-30-faq). Changed.
 - Sword and gem staff: "Stylised Fantasy Weapons" by mastahcez, [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/). Changed.
 - Axe: "Battle Axe" by Wind astella, [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/). Changed.
+- Cart: "carts" by cemkalyoncu, [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/), from [OpenGameArt](https://opengameart.org/content/carts). Changed.
+- Treasure chest: [Poly Haven](https://polyhaven.com/a/treasure_chest), CC0.
 - Gong: "Chinagong" by Sanja, CC0. Changed.
 - Rocks, cliff, lanterns, statue, trees and plants: Poly Haven, CC0. Changed: trees and plants are pictures.
 
