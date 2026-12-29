@@ -1699,3 +1699,6 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v564
 - 🥇 The Yesterday in Zen Drop summary counts the clear medals you earned.
+
+## v565
+- 📌 When you already cleared a stage before (e.g. after a rebirth), the clear button shows that stage's best time to beat instead of the overall record.
