@@ -7,3 +7,10 @@ Tests trading strategies on real crypto prices and trades the approved ones with
 - `python3 build.py` makes `web/index.html`; `android/build.sh` makes the APK
 - Tests: `node test/engine.test.js [prices.json]`, `node test/screens.js prices.json folder`. `prices.json` is `{ "BTC": [[time, open, high, low, close], ...], "ETH": ..., "SOL": ..., "XRP": ... }`
 - New page version: raise `TRADEBRAIN_WEB_VERSION` and `web` in `version.json`, build, push. The app loads it by itself.
+
+## Version 2
+
+- `examine` has six gates: a strategy must also beat 60 shuffled versions of the practice prices.
+- Strategies with `z: 1` do not buy while Bitcoin is below its 200-day average (`guard`) and bet less when prices swing (`CALM`).
+- `pilot` is the autopilot: it starts strategies that passed and stops one that lost 15 %. It can be switched off.
+- `junii.json` is Junii's own play-money account. `node junii.js [tests]` loads today's prices, lets the autopilot decide and prints the result. The app replays the account from prices.
