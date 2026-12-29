@@ -8,7 +8,8 @@
 - [ ] Dragon Nest: a weekly boss with the dragon model
 - [ ] Clan with computer-played members: daily clan quest and clan war
 - [ ] Artifacts: a second set of pieces with their own set bonus
-- [ ] Painted weapon models from free scans for every class
+- [x] Weapon models from free sources for most classes (web 3)
+- [ ] Free models for the last self-made weapons: Monkey King staff, umbrella, sheath
 - [ ] More animations for the troll (walk, attack)
 - [ ] Weekend event with a boss rush and a ranking against computer players
 

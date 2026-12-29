@@ -7,7 +7,7 @@ Install: https://raw.githubusercontent.com/2kalxx/ascend-app/main/jadefall/apk/J
 ## Files
 - `src/`: engine.js (rules and numbers), battle.js (fights), figure.js and models.js (figures, animals, wings), view.js (3D world and effects), game.js and index.html (screens)
 - `web/`: the built page and its art packs `web/pack/<name>-<hash>.js`
-- `tools/`: turn downloaded art into packs (heroes.py, pack.mjs, animal.py, horse.py, troll.py, solid.py, art.py, ground.py, faces.js). The downloads themselves are not in the repository.
+- `tools/`: turn downloaded art into packs (heroes.py, pack.mjs, animal.py, horse.py, troll.py, solid.py, arms.py, art.py, ground.py, faces.js). The downloads themselves are not in the repository.
 - `build.py`: builds `web/` and lists the packs in `version.json`
 - `test/screens.js <folder> [names]`: every screen at phone size. `test/sim.js [minutes] [class]`: plays the rules. `test/save.js`: progress survives a restart. `test/rarity.js`: gear rarities, odds and old saves.
 

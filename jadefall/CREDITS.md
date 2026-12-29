@@ -11,6 +11,10 @@ Jadefall uses these free works. "Changed" means resized, recoloured, cut out, ba
 - Lava golem: "Lava Golem" by gavlig, CC0. Changed.
 - Troll: "Troll Mauler" by piacenti, [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/). Changed.
 - Shrine: "Shrine Shinto Japan" by gladius.s, [CC-BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Changed; the converted shrine inside `web/pack/solid-*.js` stays under CC-BY-SA 3.0.
+- Katana: "Katana Iwakirimaru" by HachiStudio, [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changed.
+- Bow ("Vulture Bow") and glaive: Mophs, [OGA-BY 3.0](https://opengameart.org/content/oga-by-30-faq). Changed.
+- Sword and gem staff: "Stylised Fantasy Weapons" by mastahcez, [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/). Changed.
+- Axe: "Battle Axe" by Wind astella, [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/). Changed.
 - Gong: "Chinagong" by Sanja, CC0. Changed.
 - Rocks, cliff, lanterns, statue, trees and plants: Poly Haven, CC0. Changed: trees and plants are pictures.
 

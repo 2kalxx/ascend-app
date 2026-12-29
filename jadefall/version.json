@@ -1,11 +1,12 @@
 {
-  "web": 2,
+  "web": 3,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/Jadefall.apk",
-  "notes": "Gear rarities from Common to Divine, random bonuses and a set bonus",
+  "notes": "New weapon models for most heroes and enemies",
   "packs": [
     "archer-2b2b4e836d.js",
+    "arms-b05ceb8732.js",
     "art-d5e716c60a.js",
     "bandit-720c068b62.js",
     "brawler-44efffb095.js",
