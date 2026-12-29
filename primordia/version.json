@@ -1,7 +1,7 @@
 {
-  "web": 3,
+  "web": 4,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/Primordia.apk",
-  "notes": "AUTO starts from nothing, waits less and shows its next buy; much smoother picture"
+  "notes": "New screen: full-screen tree, icon bar with buy lists, habitats, speed boost and shooting star"
 }

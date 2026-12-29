@@ -1,4 +1,4 @@
-const PRIMORDIA_WEB_VERSION = 3; // keep equal to "web" in version.json
+const PRIMORDIA_WEB_VERSION = 4; // keep equal to "web" in version.json
 // Rules of the game, no drawing here. e = entropy, i = ideas, m = mutagen (valley).
 // Tree rows: id, name, parent, price step k, column of the node, columns of its two upgrades, where it lives, upgrade names, fact.
 const LIFE = [
@@ -78,9 +78,9 @@ const GROW = 1.15;
 
 const zone = m => ({ m, tot: 0, own: [], rank: 0, cards: [] });
 const fresh = () => ({ v: 1, e: 0, i: 0, runE: 0, own: {}, up: {}, meta: 0, metaAll: 0, runs: 0, eng: {}, sing: false, ever: false, played: 0, last: Date.now(), taps: 0, snd: true, auto: { on: false, grow: true, ups: true, val: true, eng: true, nano: true }, val: zone(10), sp: zone(50), evt: { ...zone(10), wk: weekOf(Date.now()), step: 0 },
-  gem: 10, boost: 0, nano: { until: 0, ready: 0 }, day: { k: '', n: 0 }, ach: {}, geo: 0, look: 'sea', looks: { sea: 1 }, music: false });
+  gem: 10, boost: 0, ffAt: 0, star: 0, nano: { until: 0, ready: 0 }, day: { k: '', n: 0 }, ach: {}, geo: 0, look: 'sea', looks: { sea: 1 }, music: false });
 const n = (s, id) => s.own[id] || 0;
-const speed = s => (1 + .05 * s.metaAll) * (1 + .02 * s.val.rank) * (1 + .03 * s.sp.rank) * (s.last < s.boost ? 2 : 1) * (s.eng.sp1 ? 2 : 1) * (s.eng.sp2 ? 3 : 1) * (s.eng.sp3 ? 5 : 1) * (s.eng.sp4 ? 10 : 1);
+const speed = s => (1 + .05 * s.metaAll) * (1 + .02 * s.val.rank) * (1 + .03 * s.sp.rank) * (s.last < s.boost ? 2 : 1) * (s.last < s.star ? 10 : 1) * (s.eng.sp1 ? 2 : 1) * (s.eng.sp2 ? 3 : 1) * (s.eng.sp3 ? 5 : 1) * (s.eng.sp4 ? 10 : 1);
 const one = (s, g) => { let r = g.rate * speed(s); if (s.up[g.id + 0]) r *= 2; if (s.up[g.id + 1]) r *= 4;
   if (g.out === 'e') { for (const c of SCI) if (s.up[c.id]) r *= c.mul; if (s.eng.life) r *= 5; } else if (s.eng.mind) r *= 5; return r; };
 const rates = s => { const r = { e: 0, i: 0 }; for (const g of GENS) if (n(s, g.id)) r[g.out] += n(s, g.id) * one(s, g); return r; };
@@ -110,6 +110,8 @@ function week(s, now) { const w = weekOf(now); if (s.evt.wk !== w) s.evt = { ...
 // Extras: gems are only ever earned by playing.
 const NANO = 600, NANO_WAIT = 3600, BOTS = 10;
 function nano(s, now) { if (now < s.nano.ready) return false; s.nano = { until: now + NANO * 1e3, ready: now + NANO_WAIT * 1e3 }; return true; }
+const FAST = 600, FAST_WAIT = 1800, STAR = 30; // free double speed for 10 minutes every half hour; a caught shooting star: ten times for 30 seconds
+function fast(s, now) { if (now < s.ffAt) return false; s.boost = Math.max(now, s.boost) + FAST * 1e3; s.ffAt = now + FAST_WAIT * 1e3; return true; }
 function burst(s, sec) { const r = rates(s); s.e += r.e * sec; s.runE += r.e * sec; s.i += r.i * sec; for (const z in ZONES) if (zOpen(s, z)) zEarn(s, z, dRate(s, z) * sec); return r.e * sec; }
 const DAILY = [5, 5, 10, 5, 10, 10, 25], dayKey = d => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
 function daily(s, d = new Date()) { if (s.day.k === dayKey(d)) return 0; const g = DAILY[s.day.n % 7]; s.day = { k: dayKey(d), n: s.day.n + 1 }; s.gem += g; return g; }
@@ -118,7 +120,7 @@ const shopOk = (s, x, now) => s.gem >= x.cost && (x.id !== 'bots' || now < s.nan
 function shop(s, x, now) { if (!shopOk(s, x, now)) return false; s.gem -= x.cost; if (x.id === 't1') burst(s, 3600); else if (x.id === 't8') burst(s, 28800); else if (x.id === 'x2') s.boost = Math.max(now, s.boost) + 4 * 3600e3; else if (x.id === 'bots') s.nano.ready = 0; else return cards(s, x.id === 'cv' ? 'val' : 'sp', 3); return true; }
 function geode(s, now, x = Math.random()) { s.geo++; if (x < .5) { const g = burst(s, 900); return `15 minutes of income: +${fmt(g)} entropy`; } if (x < .8) { s.gem += 3; return '+3 gems'; } if (x < .9 && now < s.nano.ready) { s.nano.ready = 0; return 'Nanobots recharged'; }
   const z = zOpen(s, 'sp') && x > .95 ? 'sp' : zOpen(s, 'val') ? 'val' : null; if (!z) { s.gem += 2; return '+2 gems'; } return `Trait card: ${ZONES[z].list(s)[cards(s, z, 1)[0]].name} +50%`; }
-const ACHS = [...GENS.map(g => [g.id, g.name, s => n(s, g.id), [10, 50, 100, 200]]), ['taps', 'Taps', s => s.taps, [100, 1e3, 1e4, 1e5]], ['ups', 'Upgrades owned at once', s => Object.keys(s.up).length, [5, 20, 40, 60]], ['runs', 'Reboots', s => s.runs, [1, 3, 10, 30]], ['meta', 'Metabits earned', s => s.metaAll, [50, 250, 1e3, 1e4]],
+const MILES = [10, 50, 100, 200], ACHS = [...GENS.map(g => [g.id, g.name, s => n(s, g.id), MILES]), ['taps', 'Taps', s => s.taps, [100, 1e3, 1e4, 1e5]], ['ups', 'Upgrades owned at once', s => Object.keys(s.up).length, [5, 20, 40, 60]], ['runs', 'Reboots', s => s.runs, [1, 3, 10, 30]], ['meta', 'Metabits earned', s => s.metaAll, [50, 250, 1e3, 1e4]],
   ['val', 'Valley rank', s => s.val.rank, [1, 5, 10, 20]], ['sp', 'Space rank', s => s.sp.rank, [1, 5, 10, 20]], ['geo', 'Geodes cracked', s => s.geo, [1, 10, 50, 200]], ['day', 'Daily gifts', s => s.day.n, [1, 7, 30, 100]]].map(([id, name, val, t]) => ({ id, name, val, t }));
 function achieve(s) { const got = []; for (const a of ACHS) while ((s.ach[a.id] || 0) < 4 && a.val(s) >= a.t[s.ach[a.id] || 0]) { const k = s.ach[a.id] = (s.ach[a.id] || 0) + 1; if (k === 4) s.gem += 10; else burst(s, 60); got.push([a, k]); } return got; }
 const achDone = s => Object.values(s.ach).reduce((a, b) => a + b, 0);
@@ -127,16 +129,16 @@ function buyLook(s, k) { if (!s.looks[k]) { if (s.gem < LOOKS[k][1]) return fals
 
 function earn(s, sec) { const r = rates(s); if (s.last < s.nano.until) { const t = tapGain(s, r); r.e += t.e * BOTS; r.i += t.i * BOTS; } s.e += r.e * sec; s.runE += r.e * sec; s.i += r.i * sec; for (const z in ZONES) if (zOpen(s, z)) zEarn(s, z, dRate(s, z) * sec); return r; }
 // AUTO: buys whatever pays back soonest. It only saves up for something better if that takes under SAVE seconds.
-const SAVE = 90; let autoNext = null; // autoNext: what it is waiting for, shown on the button
+const SAVE = 90; let autoNext = null; // autoNext: what it is waiting for, shown in the mission bar
 // The Singularity and the reboot stay manual.
 function autoStep(s, max = 25) {
   if (!s.auto.on) return 0; let done = 0; const a = s.auto;
   if (a.grow && !rates(s).e && !n(s, 'amino')) s.e = Math.max(s.e, price(s, G.amino)); // nothing earns yet: found the first life, or AUTO would wait forever
   while (done < max) {
     const r = rates(s); let best = null, bv = 0, soon = null;
-    const look = (act, cost, cur, inc, name) => { const wait = Math.max(0, cost - s[cur]) / (r[cur] + 1e-9); if (!soon || wait < soon.wait) soon = { wait, cost, cur, name }; if (wait > SAVE) return; const v = inc / cost / (1 + wait / 60); if (v > bv) { bv = v; best = { act, cost, cur, name }; } };
-    if (a.grow) for (const g of GENS) if (open(s, g)) { const c = price(s, g), first = !n(s, g.id); if (g.cur !== g.out) { if (first || c < s.e * .02) look(() => buy(s, g, 1), c, 'e', first ? 1e300 : c * 1e-9, g.name); } else look(() => buy(s, g, 1), c, g.cur, one(s, g) * (first ? 6 : 1), g.name); }
-    if (a.ups) for (const u of Object.values(U)) if (upOpen(s, u)) { if (u.sci) { if (s.i >= u.cost) look(() => buyUp(s, u), u.cost, 'i', 1e290, u.name); } else { const g = G[u.g]; look(() => buyUp(s, u), u.cost, u.cur, n(s, g.id) * one(s, g) * (u.mul - 1), u.name); } }
+    const look = (act, cost, cur, inc, x) => { const wait = Math.max(0, cost - s[cur]) / (r[cur] + 1e-9); if (!soon || wait < soon.wait) soon = { wait, cost, cur, x }; if (wait > SAVE) return; const v = inc / cost / (1 + wait / 60); if (v > bv) { bv = v; best = { act, cost, cur, x }; } };
+    if (a.grow) for (const g of GENS) if (open(s, g)) { const c = price(s, g), first = !n(s, g.id); if (g.cur !== g.out) { if (first || c < s.e * .02) look(() => buy(s, g, 1), c, 'e', first ? 1e300 : c * 1e-9, g); } else look(() => buy(s, g, 1), c, g.cur, one(s, g) * (first ? 6 : 1), g); }
+    if (a.ups) for (const u of Object.values(U)) if (upOpen(s, u)) { if (u.sci) { if (s.i >= u.cost) look(() => buyUp(s, u), u.cost, 'i', 1e290, u); } else { const g = G[u.g]; look(() => buyUp(s, u), u.cost, u.cur, n(s, g.id) * one(s, g) * (u.mul - 1), u); } }
     if (best && s[best.cur] >= best.cost) { best.act(); done++; continue; }
     autoNext = best || soon;
     // While saving, still buy what pays itself back before the target is reached, and spend small change.
@@ -144,12 +146,13 @@ function autoStep(s, max = 25) {
     const g = a.grow && GENS.filter(g => { const c = price(s, g); return open(s, g) && g.cur === g.out && (c <= s[g.cur] * .05 || (c <= s[g.cur] && c / one(s, g) < left / 2)); }).pop(); if (!g) break; buy(s, g, 1); done++;
   }
   if (a.val) for (const z in ZONES) if (zOpen(s, z)) { for (let k = 0; k < max; k++) { const d = ZONES[z].list(s).filter(d => dOpen(s, z, d)).sort((x, y) => dOne(s, z, y) / dPrice(s, z, y) - dOne(s, z, x) / dPrice(s, z, x)).find(d => dPrice(s, z, d) <= s[z].m); if (!d) break; buyIn(s, z, d, 1); done++; } if (restart(s, z)) done++; }
-  if (a.nano && nano(s, s.last)) done++;
+  if (a.nano) { if (nano(s, s.last)) done++; if (fast(s, s.last)) done++; }
   if (a.eng) for (const x of ENGINE) if (!s.eng[x.id]) { if (buyEng(s, x)) done++; else break; }
   return done;
 }
 function away(s, now) {
   const from = s.last, sec = Math.min(Math.max(0, (now - from) / 1000), (s.eng.off ? 72 : 24) * 3600); if (sec < 60) { s.last = now; earn(s, sec); week(s, now); return null; }
+  s.star = 0; // or it would count for the whole time away
   const own = () => Object.values(s.own).reduce((a, b) => a + b, 0), had = own(), g = { sec, e: 0, i: 0, z: {}, bought: 0 }, steps = s.auto.on || s.boost > from || s.nano.until > from ? 240 : 1;
   for (let k = 0; k < steps; k++) { s.last = from + sec * 1e3 * k / steps; const b = {}; for (const z in ZONES) b[z] = s[z].tot; const r = earn(s, sec / steps); g.e += r.e * sec / steps; g.i += r.i * sec / steps; for (const z in ZONES) g.z[z] = (g.z[z] || 0) + s[z].tot - b[z]; autoStep(s, 60); }
   s.last = now; week(s, now); g.bought = own() - had; return g; }

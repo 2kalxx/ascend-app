@@ -4,6 +4,8 @@ Idle evolution game for Android and the browser, for personal use: no purchases,
 
 Install: https://raw.githubusercontent.com/2kalxx/ascend-app/main/primordia/apk/Primordia.apk
 
+Screen after the original's layout: the tree fills the screen and grows upwards, lists slide up from the icon bar, the globe button shows the living world.
+
 ## Files
 - `src/`: engine.js (rules and numbers), art.js (drawings), game.js (screen), index.html (layout and styles), Fredoka font (OFL)
 - `build.py`: puts `src/` into the one page `web/index.html`
