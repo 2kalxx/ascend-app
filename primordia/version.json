@@ -1,7 +1,7 @@
 {
-  "web": 2,
+  "web": 3,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/Primordia.apk",
-  "notes": "First app version: space, weekly explorations, nanobots, geodes, gems, daily gifts, achievements"
+  "notes": "AUTO starts from nothing, waits less and shows its next buy; much smoother picture"
 }

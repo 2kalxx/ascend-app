@@ -12,8 +12,8 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 #hud{position:absolute;inset:0 0 auto;padding:10px 14px;display:flex;justify-content:space-between;gap:10px;pointer-events:none;text-shadow:0 1px 3px #04182acc,0 0 10px #04182a88}
 #hud b{display:block;font-size:27px;font-weight:600;line-height:1.05;font-variant-numeric:tabular-nums}#hud span{font-size:14px}#hud .r{text-align:right}
 #hud .e b{color:#ffd95a}#hud .i b{color:#ff9fd0}#hud .m b{color:#a9f08a}
-#goal{position:absolute;left:12px;bottom:10px;min-height:44px;max-width:calc(100% - 118px);padding:5px 14px;border-radius:22px;background:#04182ad9;font-size:14px;text-align:left;background-repeat:no-repeat}
-#auto{position:absolute;right:12px;bottom:10px;height:44px;padding:0 16px;border-radius:22px;background:#04182ad9;font-weight:600}#auto[aria-pressed=true]{background:#ffc93c;color:#3a2200}
+#goal{position:absolute;left:12px;bottom:10px;min-height:44px;max-width:calc(50% - 16px);padding:5px 14px;border-radius:22px;background:#04182ad9;font-size:14px;text-align:left;background-repeat:no-repeat}
+#auto{position:absolute;right:12px;max-width:calc(50% - 16px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;bottom:10px;height:44px;padding:0 16px;border-radius:22px;background:#04182ad9;font-weight:600}#auto[aria-pressed=true]{background:#ffc93c;color:#3a2200}
 #gems,#bots{position:absolute;top:74px;height:44px;padding:0 14px 0 8px;border-radius:22px;background:#04182ad9;font-weight:600;display:flex;align-items:center;gap:6px}#gems{right:12px}#bots{left:12px;font-size:14px}#gems svg,#bots svg{width:28px;height:28px}#bots.rdy{background:#7fe8ff;color:#06263a}
 #geode{position:absolute;width:64px;height:64px;margin:-32px;animation:bob 1.6s ease-in-out infinite alternate;filter:none}#geode[hidden]{display:none}#geode svg{width:100%;height:100%}@keyframes bob{to{transform:translateY(-10px) rotate(8deg)}}
 #toast{position:absolute;left:50%;top:126px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:8px 16px;border-radius:20px;background:#fdf6e6;color:#17324a;font-size:15px;font-weight:500;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s}#toast.on{opacity:1}
@@ -50,7 +50,7 @@ dialog{width:min(400px,calc(100% - 32px));border:0;border-radius:24px;padding:20
 <nav role="tablist"><button role="tab" id="t-tree">Tree</button><button role="tab" id="t-val">Valley</button><button role="tab" id="t-sp">Space</button><button role="tab" id="t-evt">Event</button><button role="tab" id="t-engine">Engine</button><button role="tab" id="t-more">More</button></nav>
 <section id="panel"><div id="view"></div><div id="card" hidden></div></section>
 </div><dialog id="dlg"></dialog>
-<script>const PRIMORDIA_WEB_VERSION = 2; // keep equal to "web" in version.json
+<script>const PRIMORDIA_WEB_VERSION = 3; // keep equal to "web" in version.json
 // Rules of the game, no drawing here. e = entropy, i = ideas, m = mutagen (valley).
 // Tree rows: id, name, parent, price step k, column of the node, columns of its two upgrades, where it lives, upgrade names, fact.
 const LIFE = [
@@ -178,17 +178,22 @@ const LOOKS = { sea: ['Blue ocean', 0], coral: ['Coral lagoon', 30], night: ['Mi
 function buyLook(s, k) { if (!s.looks[k]) { if (s.gem < LOOKS[k][1]) return false; s.gem -= LOOKS[k][1]; s.looks[k] = 1; } s.look = k; return true; }
 
 function earn(s, sec) { const r = rates(s); if (s.last < s.nano.until) { const t = tapGain(s, r); r.e += t.e * BOTS; r.i += t.i * BOTS; } s.e += r.e * sec; s.runE += r.e * sec; s.i += r.i * sec; for (const z in ZONES) if (zOpen(s, z)) zEarn(s, z, dRate(s, z) * sec); return r; }
-// AUTO: buys whatever pays back soonest; saves up for a clearly better buy for a few minutes. The Singularity and the reboot stay manual.
+// AUTO: buys whatever pays back soonest. It only saves up for something better if that takes under SAVE seconds.
+const SAVE = 90; let autoNext = null; // autoNext: what it is waiting for, shown on the button
+// The Singularity and the reboot stay manual.
 function autoStep(s, max = 25) {
   if (!s.auto.on) return 0; let done = 0; const a = s.auto;
+  if (a.grow && !rates(s).e && !n(s, 'amino')) s.e = Math.max(s.e, price(s, G.amino)); // nothing earns yet: found the first life, or AUTO would wait forever
   while (done < max) {
-    const r = rates(s); let best = null, bv = 0;
-    const look = (act, cost, cur, inc) => { const wait = Math.max(0, cost - s[cur]) / (r[cur] + 1e-9), v = inc / cost / (1 + wait / 60); if (v > bv) { bv = v; best = { act, cost, cur }; } };
-    if (a.grow) for (const g of GENS) if (open(s, g)) { const c = price(s, g), first = !n(s, g.id); if (g.cur !== g.out) { if (first || c < s.e * .02) look(() => buy(s, g, 1), c, 'e', first ? 1e300 : c * 1e-9); } else look(() => buy(s, g, 1), c, g.cur, one(s, g) * (first ? 6 : 1)); }
-    if (a.ups) for (const u of Object.values(U)) if (upOpen(s, u)) { if (u.sci) { if (s.i >= u.cost) look(() => buyUp(s, u), u.cost, 'i', 1e290); } else { const g = G[u.g]; look(() => buyUp(s, u), u.cost, u.cur, n(s, g.id) * one(s, g) * (u.mul - 1)); } }
+    const r = rates(s); let best = null, bv = 0, soon = null;
+    const look = (act, cost, cur, inc, name) => { const wait = Math.max(0, cost - s[cur]) / (r[cur] + 1e-9); if (!soon || wait < soon.wait) soon = { wait, cost, cur, name }; if (wait > SAVE) return; const v = inc / cost / (1 + wait / 60); if (v > bv) { bv = v; best = { act, cost, cur, name }; } };
+    if (a.grow) for (const g of GENS) if (open(s, g)) { const c = price(s, g), first = !n(s, g.id); if (g.cur !== g.out) { if (first || c < s.e * .02) look(() => buy(s, g, 1), c, 'e', first ? 1e300 : c * 1e-9, g.name); } else look(() => buy(s, g, 1), c, g.cur, one(s, g) * (first ? 6 : 1), g.name); }
+    if (a.ups) for (const u of Object.values(U)) if (upOpen(s, u)) { if (u.sci) { if (s.i >= u.cost) look(() => buyUp(s, u), u.cost, 'i', 1e290, u.name); } else { const g = G[u.g]; look(() => buyUp(s, u), u.cost, u.cur, n(s, g.id) * one(s, g) * (u.mul - 1), u.name); } }
     if (best && s[best.cur] >= best.cost) { best.act(); done++; continue; }
-    // While saving, still spend small change, so the other currency is not left lying around.
-    const g = a.grow && GENS.filter(g => open(s, g) && g.cur === g.out && price(s, g) <= s[g.cur] * .05).pop(); if (!g) break; buy(s, g, 1); done++;
+    autoNext = best || soon;
+    // While saving, still buy what pays itself back before the target is reached, and spend small change.
+    const left = best ? (best.cost - s[best.cur]) / (r[best.cur] + 1e-9) : 0;
+    const g = a.grow && GENS.filter(g => { const c = price(s, g); return open(s, g) && g.cur === g.out && (c <= s[g.cur] * .05 || (c <= s[g.cur] && c / one(s, g) < left / 2)); }).pop(); if (!g) break; buy(s, g, 1); done++;
   }
   if (a.val) for (const z in ZONES) if (zOpen(s, z)) { for (let k = 0; k < max; k++) { const d = ZONES[z].list(s).filter(d => dOpen(s, z, d)).sort((x, y) => dOne(s, z, y) / dPrice(s, z, y) - dOne(s, z, x) / dPrice(s, z, x)).find(d => dPrice(s, z, d) <= s[z].m); if (!d) break; buyIn(s, z, d, 1); done++; } if (restart(s, z)) done++; }
   if (a.nano && nano(s, s.last)) done++;
@@ -305,7 +310,9 @@ function welcome(a) { if (a && (a.e > 0 || Object.values(a.z).some(x => x > 0)))
 // ---------- World ----------
 const cv = $('cv'), cx = cv.getContext('2d'), img = {}; let W = 0, H = 0, D = 1, ents = [], bub = [], entKey = '', water = 1, T = 0;
 for (const k in ART) { const m = img[k] = new Image(); m.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 64 64">${ART[k]}</svg>`); }
-const size = () => { D = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * D; cv.height = H * D; entKey = ''; }; const ro = new ResizeObserver(size); ro.observe(cv);
+let sprites = {}; // each drawing once as pixels: drawing the vector picture anew every frame made phones stutter
+const sprite = (id, s) => { const q = Math.ceil(s * D), k = id + q; if (sprites[k]) return sprites[k]; if (!img[id].complete) return null; const c = document.createElement('canvas'); c.width = c.height = q; c.getContext('2d').drawImage(img[id], 0, 0, q, q); return sprites[k] = c; };
+const size = () => { D = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * D; cv.height = H * D; entKey = ''; sprites = {}; }; const ro = new ResizeObserver(size); ro.observe(cv);
 const hash = (a, b) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5; return x - Math.floor(x); };
 const PAL = { sea: ['#1d6f86', '#2fa9c9', '#0a3550', '#0d4f7c', '#4fb4e6', '#d6f2e4'], coral: ['#1c8f8a', '#3cc9b4', '#0b5560', '#0f7f86', '#ff9f8a', '#ffe6c4'], night: ['#2a3a86', '#4b5fc4', '#0d1140', '#1b2470', '#121540', '#5a4aa0'], candy: ['#a04a9c', '#e880c4', '#4a1f6b', '#7a3a9c', '#ffb0dc', '#fff0c9'] };
 const FLOOR = { f0: 1, f1: 1, f2: 1, f3: 1, s0: 1, s1: 1 }, FLY = { d4: 1 };
@@ -327,7 +334,7 @@ function world(dt) {
   g = cx.createLinearGradient(0, wy, 0, H); const deep = Math.min(1, GENS.filter(g => has(g.id)).length / 6); g.addColorStop(0, deepsea ? '#0b2f5c' : ev === 'c' ? '#9cc9e6' : ev === 'f' ? '#1f3a34' : val ? '#3b8f86' : lerpC(c[0], c[1], deep)); g.addColorStop(1, deepsea ? '#020817' : ev === 'c' ? '#6fa3c9' : ev === 'f' ? '#14241f' : val ? '#1f5d62' : lerpC(c[2], c[3], deep)); cx.fillStyle = g; cx.beginPath(); cx.moveTo(0, H); for (let x = 0; x <= W + 10; x += 10) cx.lineTo(x, wy + (water > .97 ? 0 : 3 * Math.sin(x / 26 + T * 1.5))); cx.lineTo(W, H); cx.fill();
   if (deepsea) hills(H - H * .03, H * .09, 6, '#0d1730', 2); else if (!val) { cx.fillStyle = '#ffffff12'; for (let k = 0; k < 4; k++) { const x = W * (.1 + k * .27) + 12 * Math.sin(T * .3 + k); cx.beginPath(); cx.moveTo(x, wy); cx.lineTo(x + 34, wy); cx.lineTo(x + 6, H); cx.lineTo(x - 60, H); cx.fill(); }
     hills(H - H * .03, H * .07, 6, '#0b3a55', 2); cx.lineCap = 'round'; for (let k = 0; k < 7; k++) { const x = W * (.05 + k * .15 + hash(k, 5) * .05), h = H * (.07 + hash(k, 8) * .09); cx.strokeStyle = k % 2 ? '#1f8f7d' : '#c95d86'; cx.lineWidth = 5; cx.beginPath(); cx.moveTo(x, H); cx.quadraticCurveTo(x + 8 * Math.sin(T + k), H - h / 2, x + 9 * Math.sin(T * .8 + k), H - h); cx.stroke(); } }
-  const sp = (e, x, y, s, flip, rot = 0) => { cx.save(); cx.translate(x, y); if (flip) cx.scale(-1, 1); if (rot) cx.rotate(rot); if (img[e.id].complete) cx.drawImage(img[e.id], -s / 2, -s / 2, s, s); cx.restore(); };
+  const sp = (e, x, y, s, flip, rot = 0) => { cx.save(); cx.translate(x, y); if (flip) cx.scale(-1, 1); if (rot) cx.rotate(rot); const m = sprite(e.id, s); if (m) cx.drawImage(m, -s / 2, -s / 2, s, s); cx.restore(); };
   const line = 'csgalw'; for (const h of line) for (const e of ents) if (e.hab === h) {
     const p = (((e.x + T * e.sp) % 1.3) + 1.3) % 1.3 - .15, x = p * W;
     if (h === 'c') { const k = MIND.findIndex(m => m[0] === e.id); sp(e, W * ((k * .37 + .1) % 1 * .84 + .08), wy - s0 * .62, s0 * 1.05); }
@@ -340,7 +347,7 @@ function world(dt) {
 }
 function space(dt) { populate(); const g = cx.createLinearGradient(0, 0, W * .4, H); g.addColorStop(0, '#0a0620'); g.addColorStop(.6, '#1c1250'); g.addColorStop(1, '#4a1f5e'); cx.fillStyle = g; cx.fillRect(0, 0, W, H);
   for (let k = 0; k < 90; k++) { cx.globalAlpha = .4 + .5 * Math.abs(Math.sin(T * .8 + k)); cx.fillStyle = k % 7 ? '#fff' : '#ffd9a0'; const r = .7 + hash(k, 4) * 1.3; cx.beginPath(); cx.arc(hash(k, 1) * W, hash(k, 2) * H, r, 0, 7); cx.fill(); } cx.globalAlpha = 1;
-  const m = Math.min(W, H), SZ = [.32, .1, .17, .2, .22, .13, .3, .5]; for (const e of [...ents].sort((a, b) => 'x7x0x6x4x3x2x5x1'.indexOf(a.id) - 'x7x0x6x4x3x2x5x1'.indexOf(b.id))) { const d = +e.id[1], s = m * SZ[d], q = (d * 3 + e.k) * .618034 + .2, x = W * (.1 + .8 * (q % 1)) + 14 * Math.sin(T * .12 + d + e.k * 2), y = H * (.34 + .5 * ((d * 3 + e.k) * .7549 % 1)) + 9 * Math.cos(T * .15 + d * 2 + e.k); cx.save(); cx.translate(x, y); if (d === 5 || d === 7) cx.rotate(T * (d === 5 ? .8 : .03)); if (img[e.id].complete) cx.drawImage(img[e.id], -s / 2, -s / 2, s, s); cx.restore(); }
+  const m = Math.min(W, H), SZ = [.32, .1, .17, .2, .22, .13, .3, .5]; for (const e of [...ents].sort((a, b) => 'x7x0x6x4x3x2x5x1'.indexOf(a.id) - 'x7x0x6x4x3x2x5x1'.indexOf(b.id))) { const d = +e.id[1], s = m * SZ[d], q = (d * 3 + e.k) * .618034 + .2, x = W * (.1 + .8 * (q % 1)) + 14 * Math.sin(T * .12 + d + e.k * 2), y = H * (.34 + .5 * ((d * 3 + e.k) * .7549 % 1)) + 9 * Math.cos(T * .15 + d * 2 + e.k); cx.save(); cx.translate(x, y); if (d === 5 || d === 7) cx.rotate(T * (d === 5 ? .8 : .03)); const pic = sprite(e.id, s); if (pic) cx.drawImage(pic, -s / 2, -s / 2, s, s); cx.restore(); }
   cx.strokeStyle = '#ffffff66'; cx.lineWidth = 1.4; bub = bub.filter(b => { b.r += (b.grow || 0) * dt; if (!b.grow) return false; cx.beginPath(); cx.arc(b.x, b.y, b.r, 0, 7); cx.stroke(); return b.r < 60; }); }
 let geoAt = 0; function geodeTick(now) { if (!geoAt) geoAt = now + 9e4 + Math.random() * 9e4; const g = $('geode'); if (now > geoAt && g.hidden) { g.hidden = false; g.innerHTML = svg('geode'); g.style.left = 18 + Math.random() * 64 + '%'; g.style.top = 46 + Math.random() * 22 + '%'; } }
 function poke(x, y) { const z = zoneTab(); let t; if (z && !zOpen(S, z)) return; if (z) t = '+' + fmt(tapIn(S, z)); else { const g = tap(S); t = '+' + fmt(g.e); }
@@ -355,16 +362,17 @@ function nextGen() { return GENS.find(g => open(S, g) && !n(S, g.id)); }
 function hud() { const r = rates(S), z = (c, v, p, l, x = '') => `<div class="${c} ${x}"><b>${fmt(v)}</b><span>${l}, ${fmt(p)} per second</span></div>`; $('hud').innerHTML = zoneTab() && zOpen(S, tab) ? z('m', S[tab].m, dRate(S, tab), tab === 'evt' ? eventOf(S).cur : ZONES[tab].cur) : z('e', S.e, r.e, 'entropy') + (n(S, 'tribe') || S.i ? z('i', S.i, r.i, 'ideas', 'r') : ''); }
 function structure() { return tab + '|' + sel + '|' + (tab === 'tree' ? GENS.map(g => shown(g) ? open(S, g) ? n(S, g.id) ? 2 : 1 : 'q' : 0).join('') + Object.keys(S.up).length + S.sing : zoneTab() ? zOpen(S, tab) + S[tab].rank + S.evt.wk + ZONES[tab].list(S).map(d => dOpen(S, tab, d)) : tab === 'engine' ? Object.keys(S.eng) + '' + S.ever : tab === 'gems' ? S.day.k + JSON.stringify(S.ach) + S.look + Object.keys(S.looks) + dayKey(new Date()) : JSON.stringify(S.auto) + S.snd + S.music); }
 function draw() { hud(); const k = structure(); if (k !== shape) { shape = k; build(); } live(); }
+const icons = {}; // kept between rebuilds: AUTO rebuilds the tree often
 function build() {
-  for (const t of ['tree', 'val', 'sp', 'evt', 'engine', 'more']) $('t-' + t).setAttribute('aria-selected', t === tab); $('auto').setAttribute('aria-pressed', S.auto.on); $('auto').textContent = S.auto.on ? 'AUTO on' : 'AUTO off'; const v = $('view'), top = v.scrollTop; $('card').hidden = tab !== 'tree' || !sel;
+  for (const t of ['tree', 'val', 'sp', 'evt', 'engine', 'more']) $('t-' + t).setAttribute('aria-selected', t === tab); $('auto').setAttribute('aria-pressed', S.auto.on); const v = $('view'), top = v.scrollTop; $('card').hidden = tab !== 'tree' || !sel;
   if (tab === 'tree') {
     const last = GENS.reduce((a, g, k) => shown(g) ? k : a, 0), rows = singOpen(S) ? NG + 1 : last + 1; let lines = '', h = '';
-    const node = (id, cls, col, y, art, name) => h += `<button class="n ${cls}${sel === id ? ' sel' : ''}" data-n="${id}" style="left:${X(col)}%;top:${y}px"><i>${svg(art)}</i>${name ? `<span>${name}</span>` : ''}<span class="c"></span></button>`, ln = (c1, y1, c2, y2, on) => lines += `<line x1="${X(c1)}%" y1="${y1}" x2="${X(c2)}%" y2="${y2}" stroke="${on ? '#ffd95ab3' : '#ffffff40'}" stroke-width="${on ? 5 : 4}" stroke-linecap="round"/>`;
+    const node = (id, cls, col, y, art, name) => h += `<button class="n ${cls}${sel === id ? ' sel' : ''}" data-n="${id}" style="left:${X(col)}%;top:${y}px" data-art="${art}"><i></i>${name ? `<span>${name}</span>` : ''}<span class="c"></span></button>`, ln = (c1, y1, c2, y2, on) => lines += `<line x1="${X(c1)}%" y1="${y1}" x2="${X(c2)}%" y2="${y2}" stroke="${on ? '#ffd95ab3' : '#ffffff40'}" stroke-width="${on ? 5 : 4}" stroke-linecap="round"/>`;
     GENS.forEach((g, k) => { if (!shown(g)) return; const y = k * RH + 14, op = open(S, g); if (g.par) { const p = G[g.par], pk = GENS.indexOf(p); ln(p.col, pk * RH + 45, g.col, y + 31, n(S, g.id)); }
       node(g.id, op ? '' : 'q', g.col, y, g.id, op ? g.name : '?'); if (n(S, g.id)) { UPS.filter(u => u.g === g.id).forEach(u => { if (u.n && !S.up[g.id + 0]) return; ln(g.col, y + 31, g.uc[u.n], y + 45, S.up[u.id]); node(u.id, 'u' + (S.up[u.id] ? ' has' : ''), g.uc[u.n], y + 6, 'up'); }); const c = SCI.find(c => c.g === g.id); if (c) { ln(g.col, y + 31, sciCol(g), y + 58, S.up[c.id]); node(c.id, 'u s', sciCol(g), y + 26, 'flask'); } } });
     if (singOpen(S)) { ln(G.mars.col, (NG - 1) * RH + 45, 2, NG * RH + 45, S.sing); node('sing', '', 2, NG * RH + 14, 'sing', 'The Singularity'); }
     const cols = ['#0a3d62', '#0f7296', '#1c8a8f', '#35835c', '#5b7a45', '#8a5a4d', '#5e3f78', '#1d1748'], stops = cols.map((c, k) => `${c} ${Math.round(k / 7 * NG * RH)}px`);
-    v.innerHTML = `<div id="sky" style="background:linear-gradient(${stops})"><div id="tree" style="height:${rows * RH + 30}px"><svg>${lines}</svg>${h}</div></div>`;
+    v.innerHTML = `<div id="sky" style="background:linear-gradient(${stops})"><div id="tree" style="height:${rows * RH + 30}px"><svg>${lines}</svg>${h}</div></div>`; for (const el of v.querySelectorAll('.n')) { const id = el.dataset.n; if (!icons[id]) { const t = document.createElement('template'); t.innerHTML = svg(el.dataset.art); icons[id] = t.content.firstChild; } el.firstElementChild.append(icons[id]); }
   } else if (zoneTab()) { const z = tab, l = ZONES[z].list(S), ev = eventOf(S); v.innerHTML = '<div class="pg">' + (!zOpen(S, z) ? `<h2>${zoneName[z]}</h2><p>${{ val: 'Opens with your first dinosaur in the tree. Every meteor makes your main world 2% faster for good.', sp: 'Opens with your first Mars colony. Build planets, stars and a galaxy. Every new Big Bang makes your main world 3% faster for good.', evt: 'Opens with your first cells. There is a new exploration every Monday.' }[z]}</p>` :
     (z === 'evt' ? `<h2>${ev.name}</h2><p id="v-t"></p><div class="bar"><i id="v-b"></i></div>` : `<h2>${zoneName[z]}, rank ${S[z].rank}</h2><p id="v-t"></p><div class="bar"><i id="v-b"></i></div><button class="go" id="v-x" style="width:100%;margin-bottom:12px">${z === 'val' ? 'Meteor strike' : 'New Big Bang'}: next rank and 3 trait cards</button>`) + l.map(d => dOpen(S, z, d) ? `<div class="row">${svg(d.art)}<div><b id="dn${d.k}"></b><small id="ds${d.k}"></small><small>${d.fact}</small></div><button class="go" data-d="${d.k}"></button></div>` : `<div class="row" style="opacity:.6">${svg(d.art).replace('<svg', '<svg style="filter:brightness(0)"')}<div><b>Not discovered yet</b><small>Needs ${z !== 'evt' && S[z].rank < d.k - 1 ? `rank ${d.k - 1} and ` : ''}${l[d.k - 1].name}</small></div></div>`).join('')) + '</div>'; }
   else if (tab === 'gems') { const today = S.day.k === dayKey(new Date()), at = today ? (S.day.n + 6) % 7 : S.day.n % 7; v.innerHTML = `<div class="pg"><h2>Daily gift</h2><div class="week">${DAILY.map((g, k) => `<div class="${k < at || (today && k === at) ? 'got' : k === at ? 'now' : ''}">Day ${k + 1}<br>${g}</div>`).join('')}</div><button class="go" id="gift" style="width:100%;margin-bottom:14px" ${today ? 'disabled' : ''}>${today ? 'Come back tomorrow' : `Take ${DAILY[at]} gems`}</button>
@@ -380,6 +388,7 @@ function item(id) { return G[id] || U[id] || SING; }
 function card() { const x = item(sel), g = G[sel], u = U[sel]; $('card').innerHTML = `${svg(g ? g.id : u ? u.sci ? 'flask' : u.g : 'sing')}<div><h2>${x.name}</h2><p id="c-s"></p></div>${g ? `<p class="f">${g.fact}</p>` : ''}<div class="b">${g ? `<div class="q3">${[1, 10, 0].map(q => `<button data-q="${q}" aria-pressed="${q === qty}">${q || 'Max'}</button>`).join('')}</div>` : ''}<button class="go" id="buy"></button></div>`; }
 const count = g => qty || Math.max(1, most(S[g.cur], price(S, g)));
 function live() {
+  const an = S.auto.on && autoNext && autoNext.cost > S[autoNext.cur] && autoNext, at = !S.auto.on ? 'AUTO off' : an ? `AUTO ${Math.floor(S[an.cur] / an.cost * 100)}%: ${an.name}` : 'AUTO on'; if ($('auto').textContent !== at) $('auto').textContent = at;
   const g0 = nextGen(), gl = $('goal'), sg = singOpen(S) && !S.sing; gl.hidden = !(g0 || sg); if (g0 || sg) { const p = g0 ? Math.min(1, S[g0.cur] / price(S, g0)) : Math.min(1, S.e / SING.e, S.i / SING.i); gl.textContent = `Next: ${g0 ? g0.name : SING.name}, ${Math.floor(p * 100)}%`; gl.style.backgroundImage = `linear-gradient(90deg,#2b8f6a ${p * 100}%,transparent ${p * 100}%)`; }
   $('t-engine').className = !S.auto.on && ENGINE.some(x => !S.eng[x.id] && S.meta >= x.cost) ? 'dot' : ''; for (const z of ['val', 'sp']) $('t-' + z).className = !(S.auto.on && S.auto.val) && zOpen(S, z) && S[z].tot >= dGoal(S, z) ? 'dot' : '';
   const now = Date.now(), gm = $('gems'), gt = svg('gem') + S.gem; if (gm.dataset.v !== gt.slice(-9)) { gm.dataset.v = gt.slice(-9); gm.innerHTML = gt; } gm.className = S.day.k !== dayKey(new Date()) ? 'dot' : '';
@@ -425,7 +434,7 @@ document.addEventListener('click', e => { const b = e.target.closest('button'); 
 function jump(id) { const t = id || nextGen()?.id || 'sing', k = t === 'sing' ? NG : GENS.findIndex(g => g.id === t); $('view').scrollTop = Math.max(0, k * RH - $('view').clientHeight * .45); }
 
 let prev = 0, ui = 0, sv = 0, au = 0;
-function frame(t) { requestAnimationFrame(frame); const dt = Math.min(.1, (t - prev) / 1000 || 0); prev = t; const now = Date.now(); if (now - S.last > 60000) { welcome(away(S, now)); } else { const sec = Math.max(0, now - S.last) / 1000; S.last = now; S.played += sec; earn(S, sec); }
+function frame(t) { requestAnimationFrame(frame); if (t - prev < 10) return; /* 120 Hz screens: 60 pictures a second are enough */ const dt = Math.min(.1, (t - prev) / 1000 || 0); prev = t; const now = Date.now(); if (now - S.last > 60000) { welcome(away(S, now)); } else { const sec = Math.max(0, now - S.last) / 1000; S.last = now; S.played += sec; earn(S, sec); }
   if (t - au > 500) { au = t; autoStep(S, 20); week(S, now); geodeTick(now); const a = achieve(S); if (a.length) { const [x, k] = a[a.length - 1]; toast(`Achievement: ${x.name}, ${fmt(x.t[k - 1])}${k === 4 ? ', +10 gems' : ''}`); } } world(dt); if (t - ui > 200) { ui = t; draw(); } if (t - sv > 5000) { sv = t; save(); } }
 function start(d) { let l = null; try { l = JSON.parse(localStorage.getItem(KEY)); } catch {} if (d?.S && !(l?.played > d.S.played)) l = d.S; try { const a = JSON.parse(app?.load() || 'null'); if (a && !(l?.played >= a.played)) l = a; } catch {} if (l) S = load(l); if (!l) sel = 'amino'; draw(); jump(sel === 'amino' ? 'amino' : null); hot?.snapshot?.(() => ({ S })); requestAnimationFrame(frame); cloud(); }
 addEventListener('pointerdown', () => music(), { once: true });

@@ -1,4 +1,4 @@
-const PRIMORDIA_WEB_VERSION = 2; // keep equal to "web" in version.json
+const PRIMORDIA_WEB_VERSION = 3; // keep equal to "web" in version.json
 // Rules of the game, no drawing here. e = entropy, i = ideas, m = mutagen (valley).
 // Tree rows: id, name, parent, price step k, column of the node, columns of its two upgrades, where it lives, upgrade names, fact.
 const LIFE = [
@@ -126,17 +126,22 @@ const LOOKS = { sea: ['Blue ocean', 0], coral: ['Coral lagoon', 30], night: ['Mi
 function buyLook(s, k) { if (!s.looks[k]) { if (s.gem < LOOKS[k][1]) return false; s.gem -= LOOKS[k][1]; s.looks[k] = 1; } s.look = k; return true; }
 
 function earn(s, sec) { const r = rates(s); if (s.last < s.nano.until) { const t = tapGain(s, r); r.e += t.e * BOTS; r.i += t.i * BOTS; } s.e += r.e * sec; s.runE += r.e * sec; s.i += r.i * sec; for (const z in ZONES) if (zOpen(s, z)) zEarn(s, z, dRate(s, z) * sec); return r; }
-// AUTO: buys whatever pays back soonest; saves up for a clearly better buy for a few minutes. The Singularity and the reboot stay manual.
+// AUTO: buys whatever pays back soonest. It only saves up for something better if that takes under SAVE seconds.
+const SAVE = 90; let autoNext = null; // autoNext: what it is waiting for, shown on the button
+// The Singularity and the reboot stay manual.
 function autoStep(s, max = 25) {
   if (!s.auto.on) return 0; let done = 0; const a = s.auto;
+  if (a.grow && !rates(s).e && !n(s, 'amino')) s.e = Math.max(s.e, price(s, G.amino)); // nothing earns yet: found the first life, or AUTO would wait forever
   while (done < max) {
-    const r = rates(s); let best = null, bv = 0;
-    const look = (act, cost, cur, inc) => { const wait = Math.max(0, cost - s[cur]) / (r[cur] + 1e-9), v = inc / cost / (1 + wait / 60); if (v > bv) { bv = v; best = { act, cost, cur }; } };
-    if (a.grow) for (const g of GENS) if (open(s, g)) { const c = price(s, g), first = !n(s, g.id); if (g.cur !== g.out) { if (first || c < s.e * .02) look(() => buy(s, g, 1), c, 'e', first ? 1e300 : c * 1e-9); } else look(() => buy(s, g, 1), c, g.cur, one(s, g) * (first ? 6 : 1)); }
-    if (a.ups) for (const u of Object.values(U)) if (upOpen(s, u)) { if (u.sci) { if (s.i >= u.cost) look(() => buyUp(s, u), u.cost, 'i', 1e290); } else { const g = G[u.g]; look(() => buyUp(s, u), u.cost, u.cur, n(s, g.id) * one(s, g) * (u.mul - 1)); } }
+    const r = rates(s); let best = null, bv = 0, soon = null;
+    const look = (act, cost, cur, inc, name) => { const wait = Math.max(0, cost - s[cur]) / (r[cur] + 1e-9); if (!soon || wait < soon.wait) soon = { wait, cost, cur, name }; if (wait > SAVE) return; const v = inc / cost / (1 + wait / 60); if (v > bv) { bv = v; best = { act, cost, cur, name }; } };
+    if (a.grow) for (const g of GENS) if (open(s, g)) { const c = price(s, g), first = !n(s, g.id); if (g.cur !== g.out) { if (first || c < s.e * .02) look(() => buy(s, g, 1), c, 'e', first ? 1e300 : c * 1e-9, g.name); } else look(() => buy(s, g, 1), c, g.cur, one(s, g) * (first ? 6 : 1), g.name); }
+    if (a.ups) for (const u of Object.values(U)) if (upOpen(s, u)) { if (u.sci) { if (s.i >= u.cost) look(() => buyUp(s, u), u.cost, 'i', 1e290, u.name); } else { const g = G[u.g]; look(() => buyUp(s, u), u.cost, u.cur, n(s, g.id) * one(s, g) * (u.mul - 1), u.name); } }
     if (best && s[best.cur] >= best.cost) { best.act(); done++; continue; }
-    // While saving, still spend small change, so the other currency is not left lying around.
-    const g = a.grow && GENS.filter(g => open(s, g) && g.cur === g.out && price(s, g) <= s[g.cur] * .05).pop(); if (!g) break; buy(s, g, 1); done++;
+    autoNext = best || soon;
+    // While saving, still buy what pays itself back before the target is reached, and spend small change.
+    const left = best ? (best.cost - s[best.cur]) / (r[best.cur] + 1e-9) : 0;
+    const g = a.grow && GENS.filter(g => { const c = price(s, g); return open(s, g) && g.cur === g.out && (c <= s[g.cur] * .05 || (c <= s[g.cur] && c / one(s, g) < left / 2)); }).pop(); if (!g) break; buy(s, g, 1); done++;
   }
   if (a.val) for (const z in ZONES) if (zOpen(s, z)) { for (let k = 0; k < max; k++) { const d = ZONES[z].list(s).filter(d => dOpen(s, z, d)).sort((x, y) => dOne(s, z, y) / dPrice(s, z, y) - dOne(s, z, x) / dPrice(s, z, x)).find(d => dPrice(s, z, d) <= s[z].m); if (!d) break; buyIn(s, z, d, 1); done++; } if (restart(s, z)) done++; }
   if (a.nano && nano(s, s.last)) done++;
