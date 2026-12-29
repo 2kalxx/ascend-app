@@ -1,7 +1,7 @@
 # ReFa Trainer – Ideen & Update-Log
 
 ## Ideen-Backlog (für die täglichen Updates)
-- Mehr Fragen für Themen mit nur 5 Fragen (noch offen u. a. GL4, GL5, GL7, GL9, GL10, GL12–15, GL19, GL20, GL24, WiSo1, WiSo3, WiSo5, WiSo6, WiSo8–11, WiSo24, RAW2)
+- Mehr Fragen für Themen mit nur 5 Fragen (noch offen u. a. GL4, GL5, GL7, GL9, GL10, GL12, GL14, GL19, GL20, WiSo1, WiSo3, WiSo5, WiSo6, WiSo8–11, RAW2, RAW27, RAW28, RAW39)
 - Lernzettel-Ansicht pro Thema (Kernwissen + Merksatz aus Alex' Lernzettel)
 - Werte 2027 noch aktualisieren: Pfändungsfreigrenze (Juli)
 - RVG-Rechner erweitern: Erhöhungsgebühr Nr. 1008, Anrechnung Vorbem. 3 Abs. 4, GKG-Gerichtskosten
@@ -9,6 +9,7 @@
 - Lückentext-Modus für Paragraphen
 
 ## Erledigt
+- 2026-12-29 v24: 14 neue Fragen für Themen mit nur 5 Fragen (RAW33 ×3: Cousin 4. Grad, Verlobte, Belehrung § 383 Abs. 2; RAW31: § 595 ZPO; RAW21 ×2: § 78 Abs. 4, Parteiprozess AG; RAW22: § 52 ZPO; RAW24: § 322 ZPO; WiSo24 ×3: § 9 BetrVG, § 7 BetrVG, Zweitstimme; GL13 Laissez-faire; GL15 alphanumerisch; GL24 Eisenhower) – jetzt 1233 Fragen
 - 2026-12-28 v23: 16 neue Fragen – 13 für Themen mit nur 5 Fragen (WiSo19 ×2, WiSo17, WiSo2, RAW1 ×2, RAW5 ×2, RAW10, RAW14 ×2, RAW19 ×2) + 3 Rechtsänderungs-Fragen GL21 (USt-Voranmeldung Neugründer monatlich ab 2027, E-Rechnungspflicht 2027/2028, Kleinbetragsrechnungen) – jetzt 1219 Fragen
 - 2026-12-27 v22: 15 neue Fragen für die letzten Themen mit nur 4 Fragen (WiSo5, WiSo6, WiSo8, WiSo9, WiSo10, RAW2, RAW27, RAW28, RAW39, VK2, VK3, VK12, VK15, VK17) + VK13 – jetzt 1203 Fragen
 - 2026-12-26 v21: 18 neue Fragen – 16 für Themen mit nur 4 Fragen (WiSo16 ×2, WiSo29 ×2, RAW13 ×2, RAW20 ×2, RAW38 ×2, VK20 ×2, VK27, VK30, VK6, GL28) + 2 Rechtsänderungs-Fragen VK19 (PKH-Freibeträge 2027) – jetzt 1188 Fragen
