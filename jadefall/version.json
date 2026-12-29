@@ -1,9 +1,9 @@
 {
-  "web": 1,
+  "web": 2,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/Jadefall.apk",
-  "notes": "First version",
+  "notes": "Gear rarities from Common to Divine, random bonuses and a set bonus",
   "packs": [
     "archer-2b2b4e836d.js",
     "art-d5e716c60a.js",

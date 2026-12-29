@@ -13,7 +13,11 @@ const CLASSES = [
   { id: 'fox', n: 'Gumiho', c: '#ff7ac8', w: 'umbrella', range: 7, d: 'Fox fire and charming spirits.', sk: [SK('Fox Fire', 'line', 2.2, 5, 9, 'A blue flame flies ahead'), SK('Umbrella Dance', 'circle', 2.7, 8, 5.5, 'A spinning umbrella full of petals'), SK('Spirit Rain', 'rain', 4, 14, 6.5, 'Spirits dive from the sky'), SK('Nine Tails', 'spin', 5.2, 20, 6.5, 'All nine tails burn')] }];
 const SK_LV = [6, 10, 28, 34], PASSIVE_LV = 45;
 const SLOTS = ['Weapon', 'Helmet', 'Armor', 'Belt', 'Gauntlets', 'Boots', 'Necklace', 'Ring', 'Bracelet', 'Earrings'];
-const Q = [{ n: 'Green', c: '#58d07a', m: .7 }, { n: 'Blue', c: '#4aa8ff', m: .85 }, { n: 'Purple', c: '#b978ff', m: 1 }, { n: 'Gold', c: '#ffc23d', m: 1.2 }, { n: 'Red', c: '#ff5a4a', m: 1.5 }];
+// gear rarities: colour, power, number of random bonuses. New ones only at the end, saves store the index.
+const Q = [{ n: 'Common', c: '#58d07a', m: .7, b: 0 }, { n: 'Rare', c: '#4aa8ff', m: .85, b: 1 }, { n: 'Epic', c: '#b978ff', m: 1, b: 2 }, { n: 'Legendary', c: '#ffc23d', m: 1.2, b: 3 }, { n: 'Mythic', c: '#ff5a4a', m: 1.5, b: 4 }, { n: 'Divine', c: '#7ff5ff', m: 1.9, b: 5 }];
+const BONUS = { atk: ['Attack', .012], hp: ['Health', .012], def: ['Defense', .012], crit: ['Critical', .003] }, SETB = [[3, .03], [6, .06], [10, .1]]; // set: worn pieces that are Legendary or better, share of all stats
+const roll = (it, r = Math.random) => { it.b = Array.from({ length: Q[it.q].b }, () => [Object.keys(BONUS)[Math.floor(r() * 4)], Math.round((.6 + r() * .8) * 100) / 100]); return it; };
+const setOf = s => { const n = s.gear.filter(g => g && g.q >= 3).length; return { n, v: SETB.reduce((a, [k, v]) => n >= k ? v : a, 0) }; };
 const SETS = ['Wanderer', 'Bamboo', 'Longwind', 'Orchid', 'Solar', 'Seven-star', 'Skyfire', 'Moonlit', 'Dragonscale', 'Celestial'];
 const W = { atk: [.7, .15, .15], hp: [.15, .7, .15], def: [.2, .2, .6], all: [.37, .37, .26] };
 const SLOTW = ['atk', 'hp', 'def', 'hp', 'atk', 'def', 'hp', 'atk', 'atk', 'hp'];
@@ -45,10 +49,11 @@ const fresh = (cls = 0, name = 'Hero') => ({ v: 1, cls, name, lv: 1, xp: 0, tael
   grow: {}, mats: { mount: 0, pet: 0, wing: 0, blade: 0, halo: 0, gem: 0, exp: 0, awake: 0, rune: 0 }, petx: 0, mer: 0, runes: Array(8).fill(0), awake: 0, sk: [0, 0, 0, 0], stage: {}, tower: 0, arena: 1000, bossAt: {}, day: 0, use: {}, act: {}, actGot: [], checkin: 0, checkDay: 0, packs: [], online: 0, onGot: 0, kills: 0, title: 0, auto: { battle: true, grow: true, quest: true }, snd: true, last: Date.now(), played: 0 });
 const mend = s => { // an older or damaged save keeps everything it has and gets the missing parts
   const f = fresh(); const fill = (a, b) => { for (const k in b) if (a[k] === undefined || a[k] === null && b[k] !== null || typeof a[k] !== typeof b[k] && b[k] !== null) a[k] = b[k]; else if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k])) fill(a[k], b[k]); return a; };
-  if (!s || typeof s !== 'object' || !(s.lv >= 1) || !CLASSES[s.cls]) return null; s.lv = Math.min(400, Math.floor(s.lv)); fill(s, f); for (const k of ['gear', 'enh', 'gem', 'runes', 'sk']) if (!Array.isArray(s[k]) || s[k].length !== f[k].length) s[k] = f[k]; return s; };
+  if (!s || typeof s !== 'object' || !(s.lv >= 1) || !CLASSES[s.cls]) return null; s.lv = Math.min(400, Math.floor(s.lv)); fill(s, f); for (const k of ['gear', 'enh', 'gem', 'runes', 'sk']) if (!Array.isArray(s[k]) || s[k].length !== f[k].length) s[k] = f[k]; for (const g of [...s.gear, ...s.bag]) if (g) { if (!Q[g.q]) g.q = 0; if (!Array.isArray(g.b)) roll(g); } return s; };
 
 const open = (s, k) => s.lv >= UNLOCK[k];
 const itemBP = g => g ? .2 / 10 * expBP(g.t) * Q[g.q].m * 1.35 : 0;
+const worth = g => itemBP(g) * (1 + .1 * (g?.b || []).reduce((a, x) => a + x[1], 0)); // compares pieces, bonuses included
 const itemName = g => SETS[Math.min(9, Math.floor(g.t / 25))] + ' ' + SLOTS[g.s];
 const growEq = (k, g) => GROW[k].eq + 22 * (g.r - 1) + 2.2 * g.st;
 function parts(s) { // [name, battle power, weights]
@@ -65,8 +70,9 @@ function parts(s) { // [name, battle power, weights]
 const petLv = s => Math.floor(Math.pow(s.petx / 3, .62));
 function stats(s) { let atk = 50 * .66, hp = 660, def = 36 * .66; if (s.lv) { atk = hp = def = 0; } const by = {};
   for (const [n, v, w] of parts(s)) { const [a, h, d] = W[w]; atk += v * a / 4; hp += v * h / .2; def += v * d / 4; by[n] = (by[n] || 0) + v; }
+  let crit = .1 + Math.min(.2, s.lv / 1500); if (s.gear) { const m = { atk: 1, hp: 1, def: 1, crit: 0 }, set = setOf(s).v; for (const g of s.gear) for (const [t, v] of g?.b || []) m[t] += v * BONUS[t][1]; const was = atk * 4 + hp * .2 + def * 4; atk *= m.atk + set; hp *= m.hp + set; def *= m.def + set; crit += m.crit; const more = atk * 4 + hp * .2 + def * 4 - was; if (more > 0) by['Gear bonuses'] = more; }
   const k = 1.42; atk *= k; hp *= k; def *= k; for (const n in by) by[n] *= k; // brings a new hero to the 544 BP start
-  return { atk, hp, def, crit: .1 + Math.min(.2, s.lv / 1500), by, bp: Math.round(atk * 4 + hp * .2 + def * 4) }; }
+  return { atk, hp, def, crit, by, bp: Math.round(atk * 4 + hp * .2 + def * 4) }; }
 
 function addXP(s, x) { s.xp += x; let up = 0; while (s.lv < 400 && s.xp >= need(s.lv)) { s.xp -= need(s.lv); s.lv++; up++; } return up; }
 function xpFor(s, quests) { let x = 0, l = s.lv, left = quests; const at = l => questLevels(l) * need(l); while (left > 0) { const f = Math.min(1, left); x += f * at(l); left -= f; } return Math.round(x); }
@@ -82,11 +88,12 @@ function quest(s) {
   const c = chapterOf(Math.min(s.cur, questLv(Math.max(0, s.qi - 1)))); return { main: 0, ch: c, lv: s.cur, kind: 'kill', n: 10, name: `Defeat ${CH[c].mobs[s.chain % 3][0]}`, title: `EXP Quest Chain ${s.chain % 20 + 1}/20`, mob: s.chain % 3, wait: L };
 }
 const rnd = (a, r = Math.random) => a[Math.floor(r() * a.length)];
-function drop(s, lv, luck = 0, r = Math.random) { const x = r() + luck, q = x > 1.25 ? 4 : x > .97 ? 3 : x > .8 ? 2 : x > .45 ? 1 : 0; return { s: Math.floor(r() * 10), t: Math.max(1, Math.round(lv)), q }; }
+function drop(s, lv, luck = 0, r = Math.random, fix) { const x = r() + luck, q = fix ?? (x > 1.25 ? r() < DIVINE ? 5 : 4 : x > .97 ? 3 : x > .8 ? 2 : x > .45 ? 1 : 0); return roll({ s: Math.floor(r() * 10), t: Math.max(1, Math.round(lv)), q }, r); }
+const DIVINE = .1, odds = luck => { const at = x => Math.max(0, Math.min(1, 1 - x + luck)), c = [1, at(.45), at(.8), at(.97), at(1.25)], o = c.map((v, k) => v - (c[k + 1] || 0)); return [...o.slice(0, 4), o[4] * (1 - DIVINE), o[4] * DIVINE]; };
 function gain(s, g) { // puts rewards into the save and says what was new
   const out = []; const whole = x => Math.floor(x) + (Math.random() < x % 1 ? 1 : 0); if (g.tael) { s.tael += Math.round(g.tael); out.push(['Taels', Math.round(g.tael)]); } if (g.ingot) { s.ingot += g.ingot; out.push(['Ingots', g.ingot]); }
   for (const k in g.mats || {}) { const n = whole(g.mats[k]); if (n > 0) { s.mats[k] += n; out.push([matName(k), n]); } }
-  for (const it of g.items || []) { const old = s.gear[it.s]; if (itemBP(it) > itemBP(old) && !s.bag.some(b => b.s === it.s && itemBP(b) >= itemBP(it))) { s.bag = s.bag.filter(b => b.s !== it.s); s.bag.push(it); } else devour(s, it); out.push([itemName(it), 1, Q[it.q].c]); }
+  for (const it of g.items || []) { const old = s.gear[it.s]; if (worth(it) > worth(old) && !s.bag.some(b => b.s === it.s && worth(b) >= worth(it))) { s.bag = s.bag.filter(b => b.s !== it.s); s.bag.push(it); } else devour(s, it); out.push([Q[it.q].n + ' ' + itemName(it), 1, Q[it.q].c, it.q]); }
   if (g.xp) { out.unshift(['EXP', g.xp]); out.up = addXP(s, g.xp); } return out; }
 const matName = k => ({ gem: 'Gem Dust', exp: 'Expertise', awake: 'Martial Soul', rune: 'Rune Essence' })[k] || GROW[k].mat;
 const devour = (s, it) => { s.petx += 1 + it.q * 2 + it.t / 40; };
@@ -114,7 +121,7 @@ const skCost = l => Math.round(T(l * 4 + 8) * 6);
 function skillUp(s, k) { if (s.lv < SK_LV[k] || s.sk[k] * 4 + 4 > s.lv || s.tael < skCost(s.sk[k])) return false; s.tael -= skCost(s.sk[k]); s.sk[k]++; return true; }
 const skMult = (s, k) => CLASSES[s.cls].sk[k].mult * (1 + s.sk[k] * .02);
 function growAll(s) { // one round of everything that is affordable; used by AUTO and by the "Upgrade all" button
-  let n = 0; for (const it of [...s.bag]) if (itemBP(it) > itemBP(s.gear[it.s])) { putOn(s, it); n++; } else { s.bag = s.bag.filter(b => b !== it); devour(s, it); }
+  let n = 0; for (const it of [...s.bag]) if (worth(it) > worth(s.gear[it.s])) { putOn(s, it); n++; } else { s.bag = s.bag.filter(b => b !== it); devour(s, it); }
   for (let pass = 0; pass < 30; pass++) { const k = s.enh.reduce((a, e, i) => s.gear[i] && (a < 0 || e < s.enh[a]) ? i : a, -1); if (k < 0 || !enhance(s, k)) break; n++; }
   for (let k = 0; k < 10; k++) if (gemUp(s, k)) n++; for (const k of GK) for (let j = 0; j < 8; j++) if (advance(s, k)) n++; for (let j = 0; j < 3; j++) if (meridian(s)) n++;
   for (let k = 0; k < 8; k++) if (runeUp(s, k)) n++; if (awaken(s)) n++; for (let k = 0; k < 4; k++) if (s.tael > 3 * skCost(s.sk[k]) && skillUp(s, k)) n++; return n; }
@@ -128,11 +135,11 @@ function newDay(s, now = Date.now()) { const d = day(now); if (s.day === d) retu
 const bundle = (s, x) => { const m = { gem: 6 * x }; for (const k of GK) if (s.grow[k]) m[k] = 14 * x; if (open(s, 'mer')) m.exp = 40 * x; if (open(s, 'awake')) m.awake = 4 * x; return m; };
 const ACT_AT = [20, 40, 60, 80, 100];
 function claimAct(s, k) { if (s.actGot.includes(k) || activity(s) < ACT_AT[k]) return false; s.actGot.push(k); return gain(s, { ingot: 20 + k * 10, tael: 40 * T(s.lv), mats: bundle(s, .5 + k * .25), xp: xpFor(s, 1 + k) }); }
-function claimCheck(s) { if (s.checkDay === s.day) return false; s.checkDay = s.day; s.checkin++; const x = (s.checkin - 1) % 7; return gain(s, { ingot: 30 + x * 15, tael: 60 * T(s.lv), mats: bundle(s, 1 + x * .3), items: x === 6 ? [Object.assign(drop(s, s.lv + 5), { q: 4 })] : [] }); }
+function claimCheck(s) { if (s.checkDay === s.day) return false; s.checkDay = s.day; s.checkin++; const x = (s.checkin - 1) % 7; return gain(s, { ingot: 30 + x * 15, tael: 60 * T(s.lv), mats: bundle(s, 1 + x * .3), items: x === 6 ? [drop(s, s.lv + 5, 0, Math.random, 4)] : [] }); }
 const ON_AT = [3, 10, 20, 40, 60];
 function claimOnline(s) { if (s.onGot >= 5 || s.online < ON_AT[s.onGot] * 60) return false; const k = s.onGot++; return gain(s, { ingot: 10 + k * 10, tael: 30 * T(s.lv), mats: bundle(s, .5 + k * .3) }); }
 const PACKS = [10, 20, 30, 50, 62, 70, 80, 95, 108, 120, 140, 160, 180, 200, 220, 240, 260, 280, 300];
-function claimPack(s, l) { if (s.lv < l || s.packs.includes(l)) return false; s.packs.push(l); return gain(s, { ingot: 50 + l, tael: 50 * T(l), mats: bundle(s, 1.5), items: [Object.assign(drop(s, s.lv + 3), { q: 3 })] }); }
+function claimPack(s, l) { if (s.lv < l || s.packs.includes(l)) return false; s.packs.push(l); return gain(s, { ingot: 50 + l, tael: 50 * T(l), mats: bundle(s, 1.5), items: [drop(s, s.lv + 3, 0, Math.random, 3)] }); }
 function away(s, now = Date.now()) { const h = Math.min(12, (now - s.last) / 36e5); s.last = now; if (!(h > .05)) return null; const r = gain(s, { xp: xpFor(s, Math.min(60, h * 10)), tael: h * 120 * T(s.lv), mats: Object.fromEntries(Object.entries(bundle(s, h * .4)).map(([k, v]) => [k, v])) }); return { h, r, up: r.up }; }
 
 // instances: what each run holds and what it pays
