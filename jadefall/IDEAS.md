@@ -1,0 +1,32 @@
+# Next builds, one a day from the top
+
+- [ ] Escort quest from level 135: guard a cart along the path, better cart = better reward
+- [ ] Store with ingots earned by playing only (materials, looks), round tags like the original
+- [ ] "Put on" card when better gear drops, with the battle power gain
+- [ ] Titles and looks window with a turning 3D figure
+- [ ] Dragon Nest: a weekly boss with the dragon model
+- [ ] Clan with computer-played members: daily clan quest and clan war
+- [ ] Artifacts: a second set of pieces with their own set bonus
+- [ ] Painted weapon models from free scans for every class
+- [ ] More animations for the troll (walk, attack)
+- [ ] Weekend event with a boss rush and a ranking against computer players
+
+## Videos of the original still to study
+Format: YouTube ID, from second
+
+- [ ] BY3vqTV4t5s 900
+- [ ] HCQsrmpK2hE 0
+- [ ] L9-dn3IvZzw 900
+- [ ] naw9uM0reZg 900
+- [ ] iop_1UcMNK4 0
+- [ ] ucSZ2dzTqZM 0
+- [ ] ZqeABMU12PI 0
+- [ ] bYLZNM14-Vo 0
+- [ ] 0eRKQuA560M 400
+- [ ] -0v1OTh_-jk 0
+- [ ] 7FNexAeDz6o 0
+- [ ] 8cvBMyHXbXQ 0
+- [ ] Nkxy-ad9FMU 0
+- [ ] AM6rE0-HD8s 0
+- [ ] D3kXcE0IV9Q 0
+- [ ] gKXtIJAvSEM 0
