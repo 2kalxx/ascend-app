@@ -25,12 +25,12 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-l
 .ic{display:flex;flex-direction:column;align-items:center;font-size:1.05rem;position:relative;min-width:4.6rem}.ic>span{width:3.7rem;height:3.7rem;border-radius:50%;display:grid;place-items:center;font-size:2.1rem;color:#ffeec4;background:radial-gradient(circle at 35% 28%,#6d4aa8,#2a1c4a 75%);border:.15rem solid var(--gold);box-shadow:0 .2rem .5rem #0008}
 .ic.r>span{background:radial-gradient(circle at 35% 28%,#d2553c,#6b1510 75%)}.ic.b>span{background:radial-gradient(circle at 35% 28%,#3f8fc4,#143a5e 75%)}.ic.g>span{background:radial-gradient(circle at 35% 28%,#4fae7a,#15492f 75%)}
 .dot::after{content:'';position:absolute;right:.45rem;top:0;width:1rem;height:1rem;border-radius:50%;background:#ff3b30;border:.12rem solid #fff}
-#menu{right:calc(var(--sr) + .8rem);bottom:18.2rem;display:flex;gap:.3rem;align-items:center}
+#menu{right:calc(var(--sr) + .8rem);bottom:19.6rem;display:flex;gap:.7rem;align-items:center}
 #fight{right:calc(var(--sr) + .8rem);bottom:1.4rem;width:21rem;height:16.5rem}#fight button{position:absolute;border-radius:50%;display:grid;place-items:center;border:.18rem solid #f3dca4;box-shadow:0 .2rem .7rem #000a;overflow:hidden}
 #fight button:active,.ic:active>span,.btn:active{transform:scale(.94)}
-#atk{right:0;bottom:0;width:8.2rem;height:8.2rem;font-size:4.6rem;background:radial-gradient(circle at 35% 28%,#ff9a5a,#8c1d12 75%)}
-.sk{width:5.5rem;height:5.5rem;font-size:3.1rem;background:radial-gradient(circle at 35% 28%,var(--c),#15101f 78%)}.sk i,#dodge i{position:absolute;inset:0;background:conic-gradient(#000b var(--p,0%),#0000 0)}.sk b,#dodge b{position:absolute;font-size:1.9rem;text-shadow:0 0 .4rem #000,0 0 .2rem #000}.off{filter:grayscale(1) brightness(.55)}
-#s0{right:9.1rem;bottom:0}#s1{right:8.6rem;bottom:5.9rem}#s2{right:4.6rem;bottom:9.4rem}#s3{right:-.6rem;bottom:10.1rem}#dodge{right:15.2rem;bottom:.2rem;width:4.4rem;height:4.4rem;font-size:2.4rem;background:radial-gradient(circle at 35% 28%,#5ac8a0,#103a2c 78%)}#awk{right:15rem;bottom:5.2rem;width:4.9rem;height:4.9rem;font-size:2.7rem;background:radial-gradient(circle at 35% 28%,#7fd8ff,#1a2f7a 78%)}
+#atk{right:.4rem;bottom:.4rem;width:7rem;height:7rem;font-size:4rem;background:radial-gradient(circle at 35% 28%,#ff9a5a,#8c1d12 75%)}
+.sk{width:4.4rem;height:4.4rem;font-size:2.5rem;background:radial-gradient(circle at 35% 28%,var(--c),#15101f 78%)}.sk i,#dodge i{position:absolute;inset:0;background:conic-gradient(#000b var(--p,0%),#0000 0)}.sk b,#dodge b{position:absolute;font-size:1.9rem;text-shadow:0 0 .4rem #000,0 0 .2rem #000}.off{filter:grayscale(1) brightness(.55)}
+#s0{right:9.1rem;bottom:.9rem}#s1{right:7.2rem;bottom:6.7rem}#s2{right:1.7rem;bottom:9.2rem}#s3{right:6.8rem;bottom:12.8rem}#dodge{right:15.1rem;bottom:.8rem;width:3.8rem;height:3.8rem;font-size:2.1rem;background:radial-gradient(circle at 35% 28%,#5ac8a0,#103a2c 78%)}#awk{right:13.5rem;bottom:6.2rem;width:3.8rem;height:3.8rem;font-size:2.1rem;background:radial-gradient(circle at 35% 28%,#7fd8ff,#1a2f7a 78%)}
 #auto{left:50%;bottom:8.2rem;transform:translateX(-50%);display:flex;gap:.6rem}.pill{padding:.3rem 1.1rem;border-radius:2rem;background:#120d1ecc;border:.13rem solid #8d8399;color:#cfc8dc;font-size:1.25rem}.pill.on{border-color:var(--gold);color:#ffe9ac;box-shadow:0 0 .8rem #ffb84a77}
 #xp{left:0;right:0;bottom:0;height:.65rem;background:#000a}#xp i{display:block;height:100%;background:linear-gradient(90deg,#2fae5a,#a8f07a);transform-origin:0 0}#xp span{position:absolute;left:50%;transform:translateX(-50%);bottom:.55rem;font-size:1rem}
 #boss{left:50%;transform:translateX(-50%);top:.7rem;width:30rem;text-align:center}#boss .bar{height:1.3rem;border-color:var(--gold)}#boss em{position:absolute;right:-3.4rem;bottom:-.1rem;font:700 1.7rem Philosopher;color:#ffd76a}#clock{left:50%;top:5rem;transform:translateX(-50%);font-size:1.6rem;text-align:center}
@@ -78,6 +78,6 @@ u.pi{display:inline-block;width:1.25em;height:1.25em;background-position:center;
 <div id="fight"></div><div id="auto"></div><div id="xp"><i></i><span class="sh"></span></div></div>
 <div id="ban" class="sh"></div><div id="bpup" class="sh"></div><button id="talk" hidden data-a="talk"></button><div id="win" hidden></div><div id="res" hidden></div><button id="rank" hidden data-a="rank"></button><div id="new" hidden></div></div>
 <!--PACKS-->
-<script>const JADEFALL_WEB_VERSION = 5;</script>
+<script>const JADEFALL_WEB_VERSION = 6;</script>
 <script src="three.min.js"></script><script src="faces.js"></script><script src="engine.js"></script><script src="battle.js"></script><script src="models.js"></script><script src="figure.js"></script><script src="view.js"></script><script src="game.js"></script>
 </body></html>
