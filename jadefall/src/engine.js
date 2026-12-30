@@ -120,8 +120,8 @@ function awaken(s) { const c = awakeCost(s.awake); if (!open(s, 'awake') || s.ma
 const skCost = l => Math.round(T(l * 4 + 8) * 6);
 function skillUp(s, k) { if (s.lv < SK_LV[k] || s.sk[k] * 4 + 4 > s.lv || s.tael < skCost(s.sk[k])) return false; s.tael -= skCost(s.sk[k]); s.sk[k]++; return true; }
 const skMult = (s, k) => CLASSES[s.cls].sk[k].mult * (1 + s.sk[k] * .02);
-function growAll(s) { // one round of everything that is affordable; used by AUTO and by the "Upgrade all" button
-  let n = 0; for (const it of [...s.bag]) if (worth(it) > worth(s.gear[it.s])) { putOn(s, it); n++; } else { s.bag = s.bag.filter(b => b !== it); devour(s, it); }
+function growAll(s, hold) { // one round of everything that is affordable; used by AUTO and by the "Upgrade all" button
+  let n = 0; if (!hold) for (const it of [...s.bag]) if (worth(it) > worth(s.gear[it.s])) { putOn(s, it); n++; } else { s.bag = s.bag.filter(b => b !== it); devour(s, it); }
   for (let pass = 0; pass < 30; pass++) { const k = s.enh.reduce((a, e, i) => s.gear[i] && (a < 0 || e < s.enh[a]) ? i : a, -1); if (k < 0 || !enhance(s, k)) break; n++; }
   for (let k = 0; k < 10; k++) if (gemUp(s, k)) n++; for (const k of GK) for (let j = 0; j < 8; j++) if (advance(s, k)) n++; for (let j = 0; j < 3; j++) if (meridian(s)) n++;
   for (let k = 0; k < 8; k++) if (runeUp(s, k)) n++; if (awaken(s)) n++; for (let k = 0; k < 4; k++) if (s.tael > 3 * skCost(s.sk[k]) && skillUp(s, k)) n++; return n; }

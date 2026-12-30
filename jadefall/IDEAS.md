@@ -4,7 +4,7 @@
 - [x] Escort quest from level 135: guard a cart along the path, better cart = better reward (web 4)
 - [x] Store with ingots earned by playing only, round tags like the original (web 5; looks come with the looks window)
 - [x] Auto next floor and stage, auto battle enters everything except the arena, smaller battle buttons (web 6 and 7, asked by the user)
-- [ ] "Put on" card when better gear drops, with the battle power gain
+- [x] "Put on" card when better gear drops, with the battle power gain (web 8)
 - [ ] Titles and looks window with a turning 3D figure
 - [ ] Dragon Nest: a weekly boss with the dragon model
 - [ ] Clan with computer-played members: daily clan quest and clan war
