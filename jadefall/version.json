@@ -1,9 +1,9 @@
 {
-  "web": 17,
+  "web": 18,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/Jadefall.apk",
-  "notes": "Glowing energy rings around the Monkey King's staff in battle",
+  "notes": "Daily EXP quest chain: 20 short quests with a big reward at the end",
   "packs": [
     "archer-2b2b4e836d.js",
     "arms-bdfb4c87a0.js",

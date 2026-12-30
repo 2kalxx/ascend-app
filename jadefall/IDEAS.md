@@ -16,7 +16,7 @@
 - [ ] Weekend event with a boss rush and a ranking against computer players
 - [x] Gear Instance and Wings Instance from level 72: eight waves in two minutes, half the waves pay half (web 16)
 - [x] Glowing energy rings around the Monkey King's staff in battle (web 17)
-- [ ] Daily EXP quest chain: short quests in a row, better reward for finishing all (original)
+- [x] Daily EXP quest chain: 20 short quests, a reward halfway and Legendary gear at the end (web 18)
 - [ ] EXP hall: "Inspiration" before the start, ingots earned by playing for more damage in this run (original)
 - [ ] Wings Instance: three named bosses as the last waves instead of plain monsters, snowy path as the map (original)
 - [ ] Bosses get a short entry scene and a counter for their layers of health, like "x20" (original)

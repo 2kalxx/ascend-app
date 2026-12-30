@@ -22,3 +22,6 @@ m.gear.forEach(g => { g.q = 5; roll(g); }); A(setOf(m).v === .1); const s = stat
   const o = JSON.parse(JSON.stringify(fresh())); o.lv = 90; delete o.arts; delete o.mats.art; const m = mend(o); A(m.arts.length === 6 && m.mats.art === 0 && Number.isFinite(stats(m).bp)); console.log('artifacts ok', Math.round(stats(s).by.Artifacts / expBP(230) * 100) + '% of level 230'); }
 
 { const s = fresh(); s.lv = 100; unlocks(s); const g = n => instReward(s, 'gi', { k: 'gear', score: n }), w = n => instReward(s, 'gi', { k: 'wing', score: n }); A(g(1).items.length === 1 && g(8).items.length === 4 && g(8).tael > g(4).tael && w(8).mats.wing === 2 * w(4).mats.wing && !w(8).items); newDay(s); A(left(s, 'gi', 'gear') === 2); console.log('halls ok'); }
+
+{ const s = fresh(); newDay(s, 1e12); s.lv = 90; s.qi = 200; s.chain = 13; unlocks(s); const hit = []; for (let k = 1; k <= 45; k++) { const q = quest(s); A(!q.main); A.equal(q.title, k <= CHAIN ? `Daily EXP chain ${k}/${CHAIN}` : 'EXP quest'); const i = s.ingot, r = finishQuest(s); if (r.chain) hit.push([k, s.ingot - i, r.some(x => x[3] === 3)]); else A.equal(s.ingot, i); s.lv = 90; }
+  A.deepEqual(hit.map(h => h.slice(0, 2)), [[10, 20], [20, 60]]); A(hit[1][2]); newDay(s, 1e12 + 864e5); A.equal(quest(s).title, `Daily EXP chain 1/${CHAIN}`); console.log('chain ok'); }

@@ -91,7 +91,7 @@ function quest(s) {
     if (m === 0 || m === 2) return { main: 1, ch: c, lv: L, kind: 'talk', n: 1, name: `Talk to ${ch.npc[m ? 1 : 0]}`, title: ch.n, who: m ? 1 : 0, text: st };
     if (m === 4) return { main: 1, ch: c, lv: L, kind: 'elite', n: 1, name: `Defeat the elite ${ch.mobs[k % 3][0]}`, title: ch.n, mob: k % 3, who: 0, text: st };
     return { main: 1, ch: c, lv: L, kind: 'kill', n: L < 30 ? 6 : 8, name: `Defeat ${ch.mobs[(k + 1) % 3][0]}`, title: ch.n, mob: (k + 1) % 3, who: 0, text: st }; }
-  const c = chapterOf(Math.min(s.cur, questLv(Math.max(0, s.qi - 1)))); return { main: 0, ch: c, lv: s.cur, kind: 'kill', n: 10, name: `Defeat ${CH[c].mobs[s.chain % 3][0]}`, title: `EXP Quest Chain ${s.chain % 20 + 1}/20`, mob: s.chain % 3, wait: L };
+  const c = chapterOf(Math.min(s.cur, questLv(Math.max(0, s.qi - 1)))); return { main: 0, ch: c, lv: s.cur, kind: 'kill', n: 10, name: `Defeat ${CH[c].mobs[s.chain % 3][0]}`, title: (s.use.chain || 0) < CHAIN ? `Daily EXP chain ${(s.use.chain || 0) + 1}/${CHAIN}` : 'EXP quest', mob: s.chain % 3, wait: L };
 }
 const rnd = (a, r = Math.random) => a[Math.floor(r() * a.length)];
 function drop(s, lv, luck = 0, r = Math.random, fix) { const x = r() + luck, q = fix ?? (x > 1.25 ? r() < DIVINE ? 5 : 4 : x > .97 ? 3 : x > .8 ? 2 : x > .45 ? 1 : 0); return roll({ s: Math.floor(r() * 10), t: Math.max(1, Math.round(lv)), q }, r); }
@@ -105,9 +105,11 @@ const matName = k => ({ gem: 'Gem Dust', exp: 'Expertise', awake: 'Martial Soul'
 const devour = (s, it) => { s.petx += 1 + it.q * 2 + it.t / 40; };
 function putOn(s, it) { const old = s.gear[it.s]; s.gear[it.s] = it; s.bag = s.bag.filter(b => b !== it); if (old) devour(s, old); }
 function questReward(s, q) { const l = s.lv, ks = GK.filter(k => s.lv >= GROW[k].lv), m = {}; if (ks.length) for (const k of ks) m[k] = 5 + l * .03; if (open(s, 'gem')) m.gem = 2; if (open(s, 'mer')) m.exp = 14 + l * .06; if (open(s, 'awake')) m.awake = 1.4;
-  const half = !q.main && s.chain % 1e6 >= 20 && (s.use.chain || 0) >= 20 ? .4 : 1; const slow = Math.max(.1, Math.min(1, questLevels(l) * 1.1)); for (const k in m) m[k] *= half * slow;
+  const half = !q.main && (s.use.chain || 0) >= CHAIN ? .4 : 1; const slow = Math.max(.1, Math.min(1, questLevels(l) * 1.1)); for (const k in m) m[k] *= half * slow;
   return { xp: Math.round(xpFor(s, half)), tael: 12 * T(l) * half, ingot: q.kind === 'boss' ? 50 : 0, mats: m, items: q.kind === 'talk' ? [] : [drop(s, l, q.kind === 'boss' ? .4 : q.kind === 'elite' ? .2 : 0)] }; }
-function finishQuest(s) { const q = quest(s), r = gain(s, questReward(s, q)); if (q.main) s.qi++; else { s.chain++; s.use.chain = (s.use.chain || 0) + 1; } s.qn = 0; s.cur = -1; act(s, 'quest'); return r; }
+const CHAIN = 20; // short quests in the daily chain: a reward halfway and a bigger one at the end
+const chainReward = (s, n) => n === CHAIN ? { ingot: 60, xp: xpFor(s, 4), tael: 80 * T(s.lv), mats: bundle(s, 2), items: [drop(s, s.lv + 3, 0, Math.random, 3)] } : n === CHAIN / 2 ? { ingot: 20, xp: xpFor(s, 1), tael: 30 * T(s.lv), mats: bundle(s, .7) } : null;
+function finishQuest(s) { const q = quest(s), r = gain(s, questReward(s, q)); if (q.main) s.qi++; else { s.chain++; s.use.chain = (s.use.chain || 0) + 1; const g = chainReward(s, s.use.chain); if (g) { const x = gain(s, g); r.push(...x); r.up = r.up || x.up; r.chain = s.use.chain; } } s.qn = 0; s.cur = -1; act(s, 'quest'); return r; }
 
 // growing: each function says what it costs and does one step; false means not possible
 const enhCost = e => Math.round(T(e + 1) * .85);
