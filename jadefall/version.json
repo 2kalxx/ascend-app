@@ -1,9 +1,9 @@
 {
-  "web": 16,
+  "web": 17,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/Jadefall.apk",
-  "notes": "Gear Instance and Wings Instance: eight waves against the clock",
+  "notes": "Glowing energy rings around the Monkey King's staff in battle",
   "packs": [
     "archer-2b2b4e836d.js",
     "arms-bdfb4c87a0.js",
