@@ -3,9 +3,10 @@
 Goal: the look of a glossy, hyper-real night portrait with a camera flash: silver hair with pink and blue strands, wet skin with freckles, long lashes, full glossy lips, piercings, tattoos, red and blue neon. Her own adult face, her own tattoos and outfit, never a copy of a real person or of someone else's picture. Always clearly adult, always dressed, nothing sexual.
 
 - [x] Day 1: head, hands, hair, ears, tail, outfit and night light from scratch
-- [ ] Eyes: real eyeballs behind modelled lids with a wet edge, calmer half-open look instead of the wide stare
+- [x] Day 2, eyes: real eyeballs behind modelled lids with a wet edge, calmer half-open look instead of the wide stare
 - [ ] Face shape: softer jaw and cheeks, nose with real wings and nostrils, lips with fine lines and wet shine
 - [ ] Hair: much finer strands, softer parting without the zigzag, single flyaway hairs, natural fall over the shoulders
+- [ ] Brows from single hairs instead of a soft painted line
 - [ ] Skin: pores, uneven colour, fine sparkle where the flash hits, freckles in different sizes
 - [ ] Kosode: clean edge under the collar at the neck (jagged now), real folds, sleeves without the hard shoulder and cuff line
 - [ ] Ears: thin fur with soft edges, veins and piercings in the ears

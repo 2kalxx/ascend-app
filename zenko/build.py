@@ -1,6 +1,6 @@
 """Builds the zenko woman from nothing. python3 build.py <output folder> [samples] [views]"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from parts import *; import face
+from parts import *; import face; import numpy as np
 OUT = os.path.abspath(sys.argv[1]); os.makedirs(OUT, exist_ok=True); SAMPLES = int(sys.argv[2]) if len(sys.argv) > 2 else 64; R = random.Random(7); V3 = Vector
 bpy.ops.wm.read_factory_settings(use_empty=True); scene = bpy.context.scene
 
@@ -24,17 +24,41 @@ HM = Matrix.Translation((0, -.012, 1.432)) @ Matrix.Rotation(math.radians(-4), 4
 def onhead(o): o.matrix_world = HM; return o
 n, m = 420, 420; zs = [.233 * (.5 - .5 * math.cos(math.pi * (k + .15) / (m - .7))) for k in range(m)]
 HV, HF = loft([[nose(skull(j / n * math.tau - math.pi, z)) for j in range(n)] for z in zs], caps=True); img = bpy.data.images.load(face.make(OUT + '/face.png')); img.pack()
-head = onhead(mesh('head', HV, HF, paint('face', '#f3d3c8', .40, image=img, skin=.22, coat=.6, bump=.16, bscale=1300))); uv = head.data.uv_layers.new(name='UVMap').data
-for l in head.data.loops: p = head.data.vertices[l.vertex_index].co; uv[l.index].uv = ((p.x + .09) / .18, p.z / .24) if p.y < -.01 else (.02, .02)
+up, lo = face.rim(); ring = np.vstack([up, lo[::-1][1:-1]]); T = np.roll(ring, -1, 0) - np.roll(ring, 1, 0); T /= np.linalg.norm(T, axis=1, keepdims=True); N = np.c_[-T[:, 1], T[:, 0]]; n = len(ring)
+for _ in range(5): N = (np.roll(N, 1, 0) + N + np.roll(N, -1, 0)) / 3
+N /= np.linalg.norm(N, axis=1, keepdims=True); hole = [tuple(q) for q in ring + N * .0052]
+def inside(x, z): return sum((a[1] > z) != (b[1] > z) and x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0] for a, b in zip(hole, hole[1:] + hole[:1])) % 2
+CF = [f for f in HF if not (lambda c: c.y < 0 and .010 < abs(c.x) < .056 and .082 < c.z < .112 and inside(abs(c.x), c.z))(sum((HV[i] for i in f), V3()) / len(f))]   # openings for the eyes
+head = onhead(mesh('head', HV, CF, FACE := paint('face', '#f3d3c8', .40, image=img, skin=.22, coat=.6, bump=.16, bscale=1300)))
+def faceuv(o):
+    uv = o.data.uv_layers.new(name='UVMap').data
+    for l in o.data.loops: p = o.data.vertices[l.vertex_index].co; uv[l.index].uv = ((p.x + .09) / .18, p.z / .24) if p.y < -.01 else (.02, .02)
+faceuv(head)
 for s in (1, -1): onhead(mesh('ear', *ball((.0725 * s, .012, .088), (.006, .013, .021)), SKIN))
 
 face_tree = BVHTree.FromPolygons(HV, HF)
 def onface(x, z, off=0): h = face_tree.ray_cast(V3((x, -1, z)), V3((0, 1, 0))); return (h[0] or V3((x * .93, -.012, z))) + V3((0, -off, 0)), h[1]
-lash = Bag(); eyefit = lambda x, z, s: ((.0318 + (x - .0318) * .86) * s, .0985 + (z - .0985) * .74); LID = spline([(.0165, 0, .0985), (.0205, 0, .1040), (.0300, 0, .1093), (.0408, 0, .1083), (.0500, 0, .1018)], 40); LOW = spline([(.0250, 0, .0884), (.0330, 0, .0876), (.0430, 0, .0912), (.0480, 0, .0975)], 26)
+# ---------- eyes: a wet ball, lids that wrap around it, lashes that grow from the edge
+ER = V3((.0190, .0150, .0165)); GAZE = HM.inverted() @ V3((-.24, -1.75, 1.60)); lash, wet, pink = Bag(), Bag(), Bag(); eye = bpy.data.images.load(face.eyeball(OUT + '/eye.png')); eye.pack(); EYE = paint('eye', '#e9e2e4', .25, image=eye, skin=.05, coat=1); EYE.node_tree.nodes['Principled BSDF'].inputs['Coat Roughness'].default_value = .015; EYE.node_tree.nodes['Principled BSDF'].inputs['Coat IOR'].default_value = 2.1
 for s in (1, -1):
-    for row, l, up in ((LID, .0105, 1), (LOW, .0048, -1)):
-        for k, q in enumerate(row):
-            t = k / (len(row) - 1); x, z = eyefit(q.x + R.uniform(-.0003, .0003), q.z, s); a = onface(x, z, .0002)[0]; f = l * (.55 + .55 * t) * R.uniform(.75, 1.15); d = V3((s * (-.35 + 1.25 * t), 0, up * .55)); lash.add(*tube([a, a + V3((d.x * f * .3, -f * .55, d.z * f * .10)), a + V3((d.x * f * .62, -f * .85, d.z * f * .55)), a + V3((d.x * f * .85, -f * .92, d.z * f * 1.15))], lambda t: .00026 * (1 - t) + .00003, 7, 5))
+    C = V3((.0325 * s, onface(.0325 * s, .0980)[0].y + .0010 + ER.y, .0975)); ball_y = lambda x, z: C.y - ER.y * math.sqrt(max(0, 1 - ((x - C.x) / ER.x) ** 2 - ((z - C.z) / ER.z) ** 2))
+    o = onhead(mesh('eyeball', *ball(C, ER, 96, 64), EYE)); g = (GAZE - C).normalized(); right = V3((0, 0, 1)).cross(g).normalized(); high = g.cross(right); g = (g + V3((0, -.75, 0))).normalized(); right = V3((0, 0, 1)).cross(g).normalized(); high = g.cross(right); mid = V3((g.x * ER.x, g.y * ER.y, g.z * ER.z)); uv = o.data.uv_layers.new(name='UVMap').data
+    for l in o.data.loops: q = o.data.vertices[l.vertex_index].co - C; uv[l.index].uv = ((q - mid).dot(right) / .040 + .5, (q - mid).dot(high) / .040 + .5) if q.dot(g) > 0 else (.02, .02)
+    rows = [[V3((x * s, ball_y(x * s, z) + .0030, z)) for x, z in ring - N * .0002], [V3((x * s, ball_y(x * s, z) - .0001, z)) for x, z in ring]]
+    for t in [k / 22 for k in range(23)]:
+        row = []
+        for k, (x, z) in enumerate(ring + N * (.0003 + .0068 * t)):
+            f = onface(x * s, z)[0].y; b = ball_y(x * s, z) - .0011; a = min(1, t / .62); a = a * a * (3 - 2 * a); y = min(b, f) * (1 - a) + f * a if b < f else b * (1 - a) + f * a
+            if k < 64: y += .0009 * math.exp(-((t - .66) / .10) ** 2) * math.sin(math.pi * k / 63) ** .5          # crease of the upper lid
+            row.append(V3((x * s, y + (.0003 if t == 1 else 0), z)))
+        rows.append(row)
+    LV, LF = loft(rows); faceuv(onhead(mesh('lids', LV, LF if s < 0 else [f[::-1] for f in LF], FACE)))
+    edge = lambda P, d: [V3((x * s, ball_y(x * s, z) - d, z)) for x, z in P]; wet.add(*tube(edge(face.grow(lo, .0002)[6:60:6], .0002), .00034, 60, 8)); q = edge([(.0190, .0948)], -.0006)[0]; pink.add(*ball(q, (.0017, .0014, .0013), 16, 10))
+    for P, cnt, l, high_ in ((up, 95, .0088, 1), (lo, 42, .0040, -1)):
+        for k in range(cnt):
+            t = (k + R.random() * .7) / cnt; t = .10 + .88 * t; x, z = P[int(t * 63)]; a = V3((x * s, ball_y(x * s, z) - .0010, z)); f = l * (.45 + .65 * math.sin(math.pi * min(1, t * .80 + .08))) * R.uniform(.75, 1.12); d = V3((s * (-.40 + 1.30 * t) + R.uniform(-.12, .12), 0, high_))
+            lash.add(*tube([a, a + V3((d.x * f * .25, -f * .50, -f * .06 * high_)), a + V3((d.x * f * .55, -f * .82, d.z * f * .16)), a + V3((d.x * f * .82, -f * .92, d.z * f * .52))], lambda t: .00017 * (1 - t) + .00003, 8, 5))
+onhead(wet.done('tear line', paint('tear', '#f0cfcb', .05, coat=1, skin=.3))); onhead(pink.done('eye corner', paint('eye corner', '#d98a88', .2, coat=1, skin=.3)))
 onhead(lash.done('lashes', LASH)); st = Bag()
 for x, z, q in ((-.0092, .0645, .0011), (.0125, .0290, .0012), (-.0125, .0290, .0012), (.0520, .0840, .0011), (.0480, .0800, .0009), (-.0030, .1080, .0012), (.0030, .1080, .0012)): st.add(*ball(onface(x, z, q * .5)[0], q, 14, 9))   # studs
 c = onface(0, .0592)[0]; st.add(*tube([c + V3((.0042 * math.sin(a), -.0006, -.0002 - .0042 * (1 - math.cos(a)))) for a in (math.radians(d) for d in range(-150, 151, 30))][::1], .00055, 40, 8)); onhead(st.done('piercings', STEEL))
@@ -178,9 +202,9 @@ scene.render.engine = 'CYCLES'; scene.cycles.samples = SAMPLES; scene.cycles.use
 from PIL import Image, ImageFilter, ImageChops
 def glow(path):  # soft bloom like a night photo
     im = Image.open(path).convert('RGB'); hot = im.point(lambda v: max(0, v - 150) * 2); s = im.width / 1000; im = ImageChops.screen(im, hot.filter(ImageFilter.GaussianBlur(9 * s)).point(lambda v: int(v * .34))); im = ImageChops.screen(im, hot.filter(ImageFilter.GaussianBlur(38 * s)).point(lambda v: int(v * .26))); im.save(path)
-VIEWS = {'full': ((-.7, -5.2, 1.15), (.09, 0, .88), 82, 1000, 1500, 60), 'face': ((-.22, -1.75, 1.60), (0, 0, 1.525), 135, 1000, 1250, 13), 'back': ((2.4, 4.6, 1.5), (.12, .1, .86), 85, 800, 1200, 60), 'side': ((-4.6, -2.6, 1.3), (.05, 0, .86), 85, 800, 1200, 60)}
+VIEWS = {'eyes': ((-.22, -1.75, 1.60), (0, 0, 1.533), 330, 1200, 600, 13), 'full': ((-.7, -5.2, 1.15), (.09, 0, .88), 82, 1000, 1500, 60), 'face': ((-.22, -1.75, 1.60), (0, 0, 1.525), 135, 1000, 1250, 13), 'back': ((2.4, 4.6, 1.5), (.12, .1, .86), 85, 800, 1200, 60), 'side': ((-4.6, -2.6, 1.3), (.05, 0, .86), 85, 800, 1200, 60)}
 for name in (sys.argv[3].split(',') if len(sys.argv) > 3 else VIEWS):
-    loc, look, lens, x, y, power = VIEWS[name]; cam.location = loc; cam.rotation_euler = (V3(look) - V3(loc)).to_track_quat('-Z', 'Y').to_euler(); cam.data.lens = lens;  cam.data.dof.focus_distance = (V3(look) - V3(loc)).length - .08; cam.data.dof.aperture_fstop = 5.6 if name == 'face' else 2.8; scene.render.resolution_x, scene.render.resolution_y = x, y; scene.render.resolution_percentage = int(os.environ.get('SCALE', 100))
+    loc, look, lens, x, y, power = VIEWS[name]; cam.location = loc; cam.rotation_euler = (V3(look) - V3(loc)).to_track_quat('-Z', 'Y').to_euler(); cam.data.lens = lens;  cam.data.dof.focus_distance = (V3(look) - V3(loc)).length - .08; cam.data.dof.aperture_fstop = 8 if name == 'eyes' else 5.6 if name == 'face' else 2.8; scene.render.resolution_x, scene.render.resolution_y = x, y; scene.render.resolution_percentage = int(os.environ.get('SCALE', 100))
     flash = light('AREA', V3(loc) + V3((.10, 0, .16)), look, power * 1.0, (1, .96, .94), .10); 
     for o in scene.objects:
         if o.name.startswith(('torii', 'neon')): o.hide_render = name in ('back', 'side')

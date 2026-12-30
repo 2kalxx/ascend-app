@@ -1,5 +1,5 @@
 """Paints the face: a picture that is projected from the front. x -.09....09, z 0....24 (chin = 0), metres."""
-import numpy as np, random, glob
+import numpy as np, random, glob, math
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 W, H, S = 2048, 2731, 2; K = W * S / .18
 def px(p): return ((p[0] + .09) * K, (.24 - p[1]) * K)
@@ -8,6 +8,23 @@ def curve(P, n=60):
     for k in range(1, len(Q) - 2):
         for t in np.linspace(0, 1, n, endpoint=False): a, b, c, d = Q[k - 1:k + 3]; o.append(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
     return np.array(o + [P[-1]])
+# the eye opening of her left eye (x, z): half open, outer corner a little higher
+EYE_UP = [(.0176, .0950), (.0218, .0989), (.0290, .1019), (.0372, .1023), (.0440, .1001), (.0482, .0978)]
+EYE_LOW = [(.0176, .0950), (.0215, .0926), (.0280, .0908), (.0355, .0909), (.0430, .0938), (.0482, .0978)]
+def rim(n=64): f = lambda P: (lambda C: C[np.linspace(0, len(C) - 1, n).astype(int)])(curve(P)); return f(EYE_UP), f(EYE_LOW)
+def grow(P, d): P = np.array(P); T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True) + 1e-9; return P + np.c_[-T[:, 1], T[:, 0]] * d
+def eyeball(path, n=1024, size=.040):
+    """White with fine veins, iris with fibres, pupil. The picture is .040 m wide, the iris sits in the middle."""
+    g = np.random.default_rng(5); y, x = np.mgrid[0:n, 0:n]; x = (x + .5) / n * size - size / 2; y = size / 2 - (y + .5) / n * size; d = np.hypot(x, y); a = np.arctan2(y, x); mix = lambda A, B, t: A + (np.array(B, float) - A) * np.clip(t, 0, 1)[..., None]
+    im = np.ones((n, n, 3)) * (228, 220, 219); im = mix(im, (205, 150, 145), (d - .0085) / .016)
+    I = .00645; f = np.interp((a + math.pi) / math.tau * 720, np.arange(721), np.r_[(q := np.convolve(g.random(720), [.25, .5, .25], 'same')), q[0]]); f2 = np.interp((a + math.pi) / math.tau * 200, np.arange(201), np.r_[(q := g.random(200)), q[0]]); t = d / I
+    ir = np.ones((n, n, 3)) * (92, 136, 164); ir = mix(ir, (188, 214, 224), (f - .35) * 1.5 * np.clip(1.25 - t, 0, 1)); ir = mix(ir, (46, 72, 98), (f2 - .55) * 1.4); ir = mix(ir, (196, 160, 104), np.exp(-((t - .43) / .09) ** 2) * (.35 + .5 * f)); ir = mix(ir, (20, 30, 44), (t - .74) / .24); ir = mix(ir, (6, 6, 9), (.40 + .015 * f - t) / .03)
+    im = mix(im, (0, 0, 0), 0 * d) + (ir - im) * np.clip((I - d) / .0005 + .5, 0, 1)[..., None]; v = Image.fromarray(im.clip(0, 255).astype('uint8')); D = ImageDraw.Draw(v, 'RGBA'); R = random.Random(9)
+    for k in range(34):
+        b = R.uniform(0, math.tau); q = R.uniform(.013, .017); L = []
+        while q > .0088 + R.random() * .002: L.append(((q * math.cos(b) / size + .5) * n, (.5 - q * math.sin(b) / size) * n)); q -= .0005; b += R.uniform(-.05, .05)
+        if len(L) > 1: D.line(L, fill=(190, 70, 70, 70), width=2)
+    v.filter(ImageFilter.GaussianBlur(.8)).save(path); return path
 FONT = next(iter(glob.glob('/usr/share/fonts/**/*CJK*Bold*', recursive=True) + glob.glob('/usr/share/fonts/**/*CJK*', recursive=True) + glob.glob('/usr/share/fonts/**/ipa*.ttf', recursive=True) + glob.glob('/usr/share/fonts/**/wqy*', recursive=True)), None); assert FONT, 'a Japanese font is needed for the tattoos'
 def ink_text(im, text, at, size, color, a=.8, deg=0, scale=None, blur=.00016):
     k = scale or K; f = ImageFont.truetype(FONT, int(size * k)); w = int(size * k * (len(text) + .6)); m = Image.new('L', (w, int(size * k * 1.6)), 0); ImageDraw.Draw(m).text((size * k * .3, size * k * .1), text, font=f, fill=int(255 * a)); m = m.rotate(deg, expand=True, resample=Image.BICUBIC).filter(ImageFilter.GaussianBlur(blur * k))
@@ -32,16 +49,12 @@ def make(path, skin='#f3d3c8', iris=('#33485e', '#7fa3bd', '#cfe4ee')):
     for s in (1, -1):
         m = lambda P: [((.0318 + (x - .0318) * .86) * s, .0985 + (z - .0985) * .74) for x, z in P]   # calmer, smaller, grown-up eyes
         layer(oval((.042 * s, .074), .017, .010), '#e8736c', .007, .5); layer(oval((.033 * s, .101), .021, .012), '#c86a70', .004, .42)                                   # blush
-        up, lo = m([(.0150, .0945), (.0205, .1035), (.0300, .1085), (.0405, .1075), (.0490, .1005)]), m([(.0150, .0945), (.0220, .0895), (.0325, .0878), (.0430, .0915), (.0490, .1005)])
-        layer(brush(m([(.034, .1135), (.044, .1120), (.0525, .1060), (.0555, .1045)]), [0, .0030, .0036, 0]), '#c22a44', .0012, .55)   # red eye shadow of a shrine fox
-        eye = np.vstack([curve(up), curve(lo)[::-1]]); layer(poly(eye), '#e9e2e4')
-        em = Image.new('L', size, 0); poly(eye)(ImageDraw.Draw(em)); keep = im.copy(); c = (.0322 * s, .0983)
-        layer(oval(c, .0066, .0070), '#17222e'); layer(oval(c, .0060, .0064), iris[0]); layer(oval((c[0], c[1] - .0010), .0050, .0050), iris[1], .0010); layer(oval((c[0], c[1] - .0030), .0036, .0022), iris[2], .0009)
-        layer(oval((c[0], c[1]), .0026, .0027), '#06070a', .0002); layer(brush(m([(.0150, .1000), (.0215, .1075), (.0310, .1115), (.0410, .1100), (.0490, .1040)]), [.004] * 5), '#5a3540', .0010, .6)
-        layer(oval((c[0] - .0018, c[1] + .0024), .0013, .0014), '#ffffff'); layer(oval((c[0] + .0022, c[1] - .0020), .0006, .0006), '#ffd8d8'); im.paste(keep, (0, 0), em.point(lambda v: 255 - v))
-        layer(brush(m([(.0142, .0940), (.0203, .1040), (.0300, .1093), (.0408, .1083), (.0492, .1015), (.0545, .1050)]), [.0004, .0012, .0017, .0020, .0018, 0]), '#1d1014')         # upper lashes with a wing
-        for a, b in (((.0455, .1050), (.0520, .1090)), ((.0480, .1030), (.0545, .1068))): layer(brush(m([a, ((a[0] + b[0]) / 2, a[1] + .0014), b]), [.0009, .0006, 0]), '#1d1014')
-        layer(brush(m([(.0290, .0874), (.0380, .0888), (.0465, .0950)]), [0, .0009, .0015]), '#6b2d30'); layer(brush(m([(.0190, .1085), (.0295, .1143), (.0415, .1135), (.0490, .1085)]), [0, .0009, .0009, 0]), '#a8625f', .0003, .7)
+        up, lo = ([(x * s, z) for x, z in P] for P in rim()); e = lambda d, P, a=0, b=64: [(x * s, z) for x, z in grow(P, d)[a:b:7]]
+        layer(poly(np.vstack([np.array(up), np.array([(x * s, z) for x, z in grow(rim()[0], .0052)])[::-1]])), '#a8505a', .0016, .5)                    # shadow on the lid
+        layer(brush(e(.0052, rim()[0], 24), [0, .0030, .0036, .0010]), '#c22a44', .0013, .6)                                          # red of a shrine fox at the outer corner
+        layer(brush(e(.0046, rim()[0], 4, 62), [0, .0008, .0010, .0008, 0]), '#8a4a4c', .0003, .8)                                      # crease
+        layer(brush([up[0], *e(.0003, rim()[0], 7, 60), up[-1], (.0528 * s, .1006)], [.0004, .0010, .0014, .0018, .0020, .0016, 0]), '#170c10', .0001)   # liner with a wing
+        layer(brush(e(-.0004, rim()[1], 26), [0, .0008, .0012]), '#7a3034', .0004, .75); layer(poly(up + lo[::-1]), '#b8626a', .0003)          # wet pink inside of the lids
         layer(brush(m([(.0130, .1255), (.0250, .1310), (.0385, .1310), (.0520, .1235)]), [.0016, .0034, .0026, 0]), '#b08f8c', .0010, .55)      # brow
         layer(brush(m([(.0025, .0625), (.0050, .0632)]), [.0006, .0010]), '#d98a7c', .0002)
     for s in (1, -1): layer(oval((.0056 * s, .0600), .0021, .0011), '#5a2424', .0004, .85); layer(brush([(.0088 * s, .0665), (.0102 * s, .0630), (.0084 * s, .0600)], [0, .0010, 0]), '#c88478', .0006, .7)   # nostrils
