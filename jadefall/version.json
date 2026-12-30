@@ -1,9 +1,9 @@
 {
-  "web": 54,
+  "web": 70,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/Jadefall.apk",
-  "notes": "New adventures: Secret Realm, Endless Abyss, Boss Rush, Vault, Mirror Duel, codex, bounties and more",
+  "notes": "Hero growth: talents, stars, reforging, tempering, garden, elixirs, fishing, pet journeys",
   "packs": [
     "archer-2b2b4e836d.js",
     "arms-bdfb4c87a0.js",

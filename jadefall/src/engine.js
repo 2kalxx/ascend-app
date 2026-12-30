@@ -50,7 +50,7 @@ const questLv = i => Math.floor(1 + i * 1.5);
 const day = (t = Date.now()) => { const d = new Date(t); return d.getFullYear() * 10000 + d.getMonth() * 100 + d.getDate(); };
 
 const fresh = (cls = 0, name = 'Hero') => ({ v: 1, cls, name, lv: 1, xp: 0, tael: 500, ingot: 0, qi: 0, qn: 0, cur: -1, chain: 0, gear: SLOTS.map((_, k) => k ? null : { s: 0, t: 1, q: 0 }), bag: [], enh: SLOTS.map(() => 0), gem: SLOTS.map(() => 0),
-  grow: {}, mats: { mount: 0, pet: 0, wing: 0, blade: 0, halo: 0, gem: 0, exp: 0, awake: 0, rune: 0, art: 0, dust: 0, star: 0 }, petx: 0, mer: 0, runes: Array(8).fill(0), awake: 0, sk: [0, 0, 0, 0], stage: {}, tower: 0, cart: 0, arena: 1000, bossAt: {}, day: 0, use: {}, act: {}, actGot: [], checkin: 0, checkDay: 0, packs: [], online: 0, onGot: 0, kills: 0, title: 0, tt: -1, look: {}, clan: -1, clanXp: 0, arts: Array(6).fill(0), smeltQ: 2, bagx: 0, x: { night: true, abyss: 0, hard: 0, chest: 0, insp: 0, rush: { wk: 0, best: 0, prev: 0 }, codex: {}, trophy: {}, won: {} }, lost: {}, auto: { battle: true, grow: true, quest: true, next: true, inst: true, craft: true }, snd: true, last: Date.now(), played: 0 });
+  grow: {}, mats: { mount: 0, pet: 0, wing: 0, blade: 0, halo: 0, gem: 0, exp: 0, awake: 0, rune: 0, art: 0, dust: 0, star: 0, herb: 0 }, petx: 0, mer: 0, runes: Array(8).fill(0), awake: 0, sk: [0, 0, 0, 0], stage: {}, tower: 0, cart: 0, arena: 1000, bossAt: {}, day: 0, use: {}, act: {}, actGot: [], checkin: 0, checkDay: 0, packs: [], online: 0, onGot: 0, kills: 0, title: 0, tt: -1, look: {}, clan: -1, clanXp: 0, arts: Array(6).fill(0), smeltQ: 2, bagx: 0, x: { night: true, abyss: 0, hard: 0, chest: 0, insp: 0, rush: { wk: 0, best: 0, prev: 0 }, codex: {}, trophy: {}, won: {}, tree: Array(12).fill(0), star: 0, mast: [0, 0, 0, 0], plots: [0, 0, 0, 0, 0, 0], brew: {}, trip: { k: 0, t: 0 }, fish: {}, slot: -1 }, lost: {}, auto: { battle: true, grow: true, quest: true, next: true, inst: true, craft: true }, snd: true, last: Date.now(), played: 0 });
 const mend = s => { // an older or damaged save keeps everything it has and gets the missing parts
   const f = fresh(); const fill = (a, b) => { for (const k in b) if (a[k] === undefined || a[k] === null && b[k] !== null || typeof a[k] !== typeof b[k] && b[k] !== null) a[k] = b[k]; else if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k])) fill(a[k], b[k]); return a; };
   if (!s || typeof s !== 'object' || !(s.lv >= 1) || !CLASSES[s.cls]) return null; s.lv = Math.min(400, Math.floor(s.lv)); fill(s, f); for (const k of ['gear', 'enh', 'gem', 'runes', 'sk', 'arts']) if (!Array.isArray(s[k]) || s[k].length !== f[k].length) s[k] = f[k]; s.bag = Array.isArray(s.bag) ? s.bag.filter(g => SLOTS[g?.s]) : []; for (const g of [...s.gear, ...s.bag]) if (g) { if (!Q[g.q]) g.q = 0; if (!Array.isArray(g.b)) roll(g); } return s; };
@@ -70,14 +70,14 @@ function parts(s) { // [name, battle power, weights]
   s.arts.forEach((l, k) => { if (l) o.push(['Artifacts', .06 / 6 * expBP(70 + l * 8), ['hp', 'def', 'all', 'atk', 'atk', 'all'][k]]); });
   if (s.awake) o.push(['Awakening', .08 * expBP(50 + s.awake * 11), 'atk']);
   if (s.clan >= 0) o.push(['Clan', .05 * expBP(40 + clanLv(s) * 10), 'all']);
-  const cx = codexSum(s), tr = trophies(s); if (cx) o.push(['Codex', .03 * expBP(20 + cx * 3), 'all']); if (tr) o.push(['Trophies', .02 * expBP(60 + tr * 16), 'atk']);
+  o.push(...plusParts(s)); const cx = codexSum(s), tr = trophies(s); if (cx) o.push(['Codex', .03 * expBP(20 + cx * 3), 'all']); if (tr) o.push(['Trophies', .02 * expBP(60 + tr * 16), 'atk']);
   if (s.title) o.push(['Achievements', s.title * 12 * U(s.lv) / 3, 'all']);
   return o;
 }
 const petLv = s => Math.floor(Math.pow(s.petx / 3, .62));
 function stats(s) { let atk = 50 * .66, hp = 660, def = 36 * .66; if (s.lv) { atk = hp = def = 0; } const by = {};
   for (const [n, v, w] of parts(s)) { const [a, h, d] = W[w]; atk += v * a / 4; hp += v * h / .2; def += v * d / 4; by[n] = (by[n] || 0) + v; }
-  let crit = .1 + Math.min(.2, s.lv / 1500); if (s.gear) { const m = { atk: 1, hp: 1, def: 1, crit: 0 }, set = setOf(s).v + artSets(s).reduce((a, x) => a + x.v, 0); for (const g of s.gear) for (const [t, v] of g?.b || []) m[t] += v * BONUS[t][1]; const was = atk * 4 + hp * .2 + def * 4; atk *= m.atk + set; hp *= m.hp + set; def *= m.def + set; crit += m.crit; const more = atk * 4 + hp * .2 + def * 4 - was; if (more > 0) by['Gear bonuses'] = more; }
+  let crit = .1 + Math.min(.2, s.lv / 1500); if (s.gear) { const m = { atk: 1 + perk(s, 'atk'), hp: 1 + perk(s, 'hp'), def: 1 + perk(s, 'def'), crit: perk(s, 'crit') }, set = setOf(s).v + artSets(s).reduce((a, x) => a + x.v, 0); for (const g of s.gear) for (const [t, v] of g?.b || []) m[t] += v * BONUS[t][1]; const was = atk * 4 + hp * .2 + def * 4; atk *= m.atk + set; hp *= m.hp + set; def *= m.def + set; crit += m.crit; const more = atk * 4 + hp * .2 + def * 4 - was; if (more > 0) by['Gear bonuses'] = more; }
   const k = 1.42; atk *= k; hp *= k; def *= k; for (const n in by) by[n] *= k; // brings a new hero to the 544 BP start
   return { atk, hp, def, crit, by, bp: Math.round(atk * 4 + hp * .2 + def * 4) }; }
 
@@ -98,23 +98,24 @@ const rnd = (a, r = Math.random) => a[Math.floor(r() * a.length)];
 function drop(s, lv, luck = 0, r = Math.random, fix) { const x = r() + luck, q = fix ?? (x > 1.25 ? r() < DIVINE ? 5 : 4 : x > .97 ? 3 : x > .8 ? 2 : x > .45 ? 1 : 0); return roll({ s: Math.floor(r() * 10), t: Math.max(1, Math.round(lv)), q }, r); }
 const DIVINE = .1, odds = luck => { const at = x => Math.max(0, Math.min(1, 1 - x + luck)), c = [1, at(.45), at(.8), at(.97), at(1.25)], o = c.map((v, k) => v - (c[k + 1] || 0)); return [...o.slice(0, 4), o[4] * (1 - DIVINE), o[4] * DIVINE]; };
 function gain(s, g) { // puts rewards into the save and says what was new
-  const out = [], d0 = s.mats.dust; const whole = x => Math.floor(x) + (Math.random() < x % 1 ? 1 : 0); if (g.tael) { s.tael += Math.round(g.tael); out.push(['Taels', Math.round(g.tael)]); } if (g.ingot) { s.ingot += g.ingot; out.push(['Ingots', g.ingot]); }
+  g = { ...g, xp: g.xp && Math.round(g.xp * (1 + perk(s, 'xp'))), tael: g.tael && g.tael * (1 + perk(s, 'tael')) }; const out = [], d0 = s.mats.dust; const whole = x => Math.floor(x) + (Math.random() < x % 1 ? 1 : 0); if (g.tael) { s.tael += Math.round(g.tael); out.push(['Taels', Math.round(g.tael)]); } if (g.ingot) { s.ingot += g.ingot; out.push(['Ingots', g.ingot]); }
   for (const k in g.mats || {}) { const n = whole(g.mats[k]); if (n > 0) { s.mats[k] += n; out.push([matName(k), n]); } }
   for (const it of g.items || []) { s.bag.push(it); out.push([Q[it.q].n + ' ' + itemName(it), 1, Q[it.q].c, it.q]); }
   if (g.items?.length) { autoSmelt(s); while (s.bag.length > bagMax(s)) smelt(s, [s.bag.filter(b => !b.k).reduce((a, b) => gainOf(s, b) < gainOf(s, a) ? b : a)]); const n = s.mats.dust - d0 - (g.mats?.dust || 0); if (n > 0) out.push([matName('dust'), n]); }
   if (g.xp) { out.unshift(['EXP', g.xp]); out.up = addXP(s, g.xp); } return out; }
-const matName = k => ({ gem: 'Gem Dust', exp: 'Expertise', awake: 'Martial Soul', rune: 'Rune Essence', art: 'Artifact Shard', dust: 'Gear Dust', star: 'Star Dust' })[k] || GROW[k].mat;
+const matName = k => ({ gem: 'Gem Dust', exp: 'Expertise', awake: 'Martial Soul', rune: 'Rune Essence', art: 'Artifact Shard', dust: 'Gear Dust', star: 'Star Dust', herb: 'Herbs' })[k] || GROW[k].mat;
 const devour = (s, it) => { s.petx += 1 + it.q * 2 + it.t / 40; };
 function putOn(s, it) { const old = s.gear[it.s]; s.gear[it.s] = it; s.bag = s.bag.filter(b => b !== it); if (old) s.bag.push(old); autoSmelt(s); }
 // backpack: every piece you find lands here. Spare ones are smelted into dust and still feed the pet; locked ones (k) never are.
 const DUST = [1, 2, 5, 12, 30, 60], BAG_STEP = 10, BAG_TOP = 100, bagMax = s => 40 + s.bagx * BAG_STEP, bagCost = s => 50 + s.bagx * 50;
 const gainOf = (s, it) => worth(it) / (worth(s.gear[it.s]) || 1), better = s => s.bag.filter(it => worth(it) > worth(s.gear[it.s])), spare = s => s.bag.filter(it => !it.k && worth(it) <= worth(s.gear[it.s]));
-function smelt(s, list) { let n = 0; for (const it of list) if (!it.k && s.bag.includes(it)) { s.bag.splice(s.bag.indexOf(it), 1); devour(s, it); n += DUST[it.q]; } s.mats.dust += n; return n; }
+function smelt(s, list) { let n = 0; for (const it of list) if (!it.k && s.bag.includes(it)) { s.bag.splice(s.bag.indexOf(it), 1); devour(s, it); n += DUST[it.q]; } n = Math.round(n * (1 + perk(s, 'dust'))); s.mats.dust += n; return n; }
 const autoSmelt = s => smelt(s, spare(s).filter(it => it.q <= s.smeltQ));
 function wearBest(s) { let n = 0; for (const it of better(s).sort((a, b) => worth(b) - worth(a))) if (worth(it) > worth(s.gear[it.s])) { putOn(s, it); n++; } return n; }
 function bagMore(s) { if (bagMax(s) >= BAG_TOP || s.ingot < bagCost(s)) return false; s.ingot -= bagCost(s); s.bagx++; return true; }
 const CRAFT = { 2: 40, 3: 120, 4: 400 }, canCraft = (s, q) => s.mats.dust >= CRAFT[q] && (q < 4 || s.lv >= 50) && helps(s, q); // costs far more dust than the piece gives back
-function craft(s, q) { if (!CRAFT[q] || !canCraft(s, q)) return false; s.mats.dust -= CRAFT[q]; return gain(s, { items: [chest(s, +q)] }); }
+function craft(s, q) { if (!CRAFT[q] || !canCraft(s, q)) return false; s.mats.dust -= CRAFT[q]; const it = chest(s, +q); if (SLOTS[s.x.slot] && canSlot(s, q, s.x.slot)) it.s = s.x.slot; return gain(s, { items: [it] }); }
+const canSlot = (s, q, k) => worth(s.gear[k]) < itemBP({ s: k, t: s.lv + 3, q });
 function questReward(s, q) { const l = s.lv, ks = GK.filter(k => s.lv >= GROW[k].lv), m = {}; if (ks.length) for (const k of ks) m[k] = 5 + l * .03; if (open(s, 'gem')) m.gem = 2; if (open(s, 'mer')) m.exp = 14 + l * .06; if (open(s, 'awake')) m.awake = 1.4;
   const half = !q.main && (s.use.chain || 0) >= CHAIN ? .4 : 1; const slow = Math.max(.1, Math.min(1, questLevels(l) * 1.1)); for (const k in m) m[k] *= half * slow;
   return { xp: Math.round(xpFor(s, half)), tael: 12 * T(l) * half, ingot: q.kind === 'boss' ? 50 : 0, mats: m, items: q.kind === 'talk' ? [] : [drop(s, l, q.kind === 'boss' ? .4 : q.kind === 'elite' ? .2 : 0)] }; }
@@ -138,9 +139,9 @@ const awakeCost = n => 10 + n * 8;
 function awaken(s) { const c = awakeCost(s.awake); if (!open(s, 'awake') || s.mats.awake < c || s.awake >= 25) return false; s.mats.awake -= c; s.awake++; return true; }
 const skCost = l => Math.round(T(l * 4 + 8) * 6);
 function skillUp(s, k) { if (s.lv < SK_LV[k] || s.sk[k] * 4 + 4 > s.lv || s.tael < skCost(s.sk[k])) return false; s.tael -= skCost(s.sk[k]); s.sk[k]++; return true; }
-const skMult = (s, k) => CLASSES[s.cls].sk[k].mult * (1 + s.sk[k] * .02);
+const skMult = (s, k) => CLASSES[s.cls].sk[k].mult * (1 + s.sk[k] * .02) * (1 + mastery(s, k) * .015);
 function growAll(s, hold) { // one round of everything that is affordable; used by AUTO and by the "Upgrade all" button
-  let n = 0; if (!hold) { n += wearBest(s); const q = s.auto.craft && Object.keys(CRAFT).find(q => canCraft(s, q)); if (q && craft(s, q)) n++; }
+  let n = autoPlus(s); if (!hold) { n += wearBest(s); const q = s.auto.craft && Object.keys(CRAFT).find(q => canCraft(s, q)); if (q && craft(s, q)) n++; }
   for (let pass = 0; pass < 30; pass++) { const k = s.enh.reduce((a, e, i) => s.gear[i] && (a < 0 || e < s.enh[a]) ? i : a, -1); if (k < 0 || !enhance(s, k)) break; n++; }
   for (let k = 0; k < 10; k++) if (gemUp(s, k)) n++; for (const k of GK) for (let j = 0; j < 8; j++) if (advance(s, k)) n++; for (let j = 0; j < 3; j++) if (meridian(s)) n++;
   for (let k = 0; k < 8; k++) if (runeUp(s, k)) n++; for (let k = s.arts.indexOf(Math.min(...s.arts)); artUp(s, k); k = s.arts.indexOf(Math.min(...s.arts))) n++; if (awaken(s)) n++; for (let k = 0; k < 4; k++) if (s.tael > 3 * skCost(s.sk[k]) && skillUp(s, k)) n++; return n; }
