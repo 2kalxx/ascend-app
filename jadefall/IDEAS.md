@@ -9,7 +9,7 @@
 - [x] Dragon Nest: a weekly boss with the dragon model (web 10)
 - [x] Clan with computer-played members, daily clan quests, donations and a level bonus (web 11)
 - [x] Clan war: five against five, once a day (web 12)
-- [ ] Artifacts: a second set of pieces with their own set bonus
+- [x] Artifacts: two sets of three with their own set bonus (web 13)
 - [x] Weapon models from free sources for most classes (web 3)
 - [ ] Free models for the last self-made weapons: Monkey King staff, umbrella, sheath
 - [ ] More animations for the troll (walk, attack)

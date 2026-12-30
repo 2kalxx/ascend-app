@@ -1,9 +1,9 @@
 {
-  "web": 12,
+  "web": 13,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/Jadefall.apk",
-  "notes": "Clan war from level 105: five against five for two minutes, once a day, for clan points and rewards. Auto battle enters it too",
+  "notes": "Artifacts from level 85: six pieces in two sets that raise all your stats. World bosses, the Dragon Nest and the clan war pay the shards",
   "packs": [
     "archer-2b2b4e836d.js",
     "arms-537810bb79.js",
