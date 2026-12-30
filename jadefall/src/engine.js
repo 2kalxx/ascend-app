@@ -28,8 +28,8 @@ const GROW = {
   blade: { n: 'Divine Weapon', lv: 60, eq: 55, sh: .05, w: 'atk', mat: 'Divine Essence', ranks: ['Iron Soul', 'Lightning Rider', 'Moon Eater', 'Sun Breaker', 'Void Song', 'Heaven Splitter'] },
   halo: { n: 'Halo', lv: 120, eq: 100, sh: .04, w: 'def', mat: 'Halo Shard', ranks: ['Dawn Halo', 'Lotus Halo', 'Yin-Yang Halo', 'Dragon Halo', 'Star Halo', 'Heaven Halo'] } };
 const GK = Object.keys(GROW), RANK_MAX = 14;
-const UNLOCK = { mount: 14, pet: 22, enh: 26, gem: 40, wing: 50, blade: 60, inst: 65, awake: 70, mer: 75, arena: 80, boss: 90, rune: 95, bf: 100, nest: 110, halo: 120, esc: 135 };
-const UNLOCK_N = { enh: 'Gear Enhancement', gem: 'Gems', inst: 'Instances', awake: 'Awakening', mer: 'Meridians', arena: 'Arena', boss: 'World Bosses', rune: 'Rune Tower', bf: 'Battlefield', nest: 'Dragon Nest', esc: 'Escort' };
+const UNLOCK = { mount: 14, pet: 22, enh: 26, gem: 40, wing: 50, clan: 55, blade: 60, inst: 65, awake: 70, mer: 75, arena: 80, boss: 90, rune: 95, bf: 100, nest: 110, halo: 120, esc: 135 };
+const UNLOCK_N = { enh: 'Gear Enhancement', gem: 'Gems', clan: 'Clan', inst: 'Instances', awake: 'Awakening', mer: 'Meridians', arena: 'Arena', boss: 'World Bosses', rune: 'Rune Tower', bf: 'Battlefield', nest: 'Dragon Nest', esc: 'Escort' };
 const CHANNELS = ['Lung', 'Large Intestine', 'Stomach', 'Spleen', 'Heart', 'Small Intestine', 'Bladder', 'Kidney', 'Pericardium', 'Triple Burner', 'Gallbladder', 'Liver'];
 const CH = [
   { lv: 1, n: 'Blossom Peak', th: 'sakura', mobs: [['Grey Bandit', 'human'], ['Stray Wolf', 'beast'], ['Cult Novice', 'cultist']], boss: ['Kuan the Mad Blade', 'human'], npc: ['Lin Yue', 'Old Beggar Tao'], story: ['The peak is quiet again, but bandits hold the lower path. Can you still lift a blade?', 'These men wear a black lotus. No bandit wears that.', 'The wolves ran from something in the valley. Clear the way.', 'A cult is gathering where the blossoms fall. Break their camp.', 'Kuan sold our mountain for a sword. Take both back.'] },
@@ -46,7 +46,7 @@ const questLv = i => Math.floor(1 + i * 1.5);
 const day = (t = Date.now()) => { const d = new Date(t); return d.getFullYear() * 10000 + d.getMonth() * 100 + d.getDate(); };
 
 const fresh = (cls = 0, name = 'Hero') => ({ v: 1, cls, name, lv: 1, xp: 0, tael: 500, ingot: 0, qi: 0, qn: 0, cur: -1, chain: 0, gear: SLOTS.map((_, k) => k ? null : { s: 0, t: 1, q: 0 }), bag: [], enh: SLOTS.map(() => 0), gem: SLOTS.map(() => 0),
-  grow: {}, mats: { mount: 0, pet: 0, wing: 0, blade: 0, halo: 0, gem: 0, exp: 0, awake: 0, rune: 0 }, petx: 0, mer: 0, runes: Array(8).fill(0), awake: 0, sk: [0, 0, 0, 0], stage: {}, tower: 0, cart: 0, arena: 1000, bossAt: {}, day: 0, use: {}, act: {}, actGot: [], checkin: 0, checkDay: 0, packs: [], online: 0, onGot: 0, kills: 0, title: 0, tt: -1, look: {}, lost: {}, auto: { battle: true, grow: true, quest: true, next: true, inst: true }, snd: true, last: Date.now(), played: 0 });
+  grow: {}, mats: { mount: 0, pet: 0, wing: 0, blade: 0, halo: 0, gem: 0, exp: 0, awake: 0, rune: 0 }, petx: 0, mer: 0, runes: Array(8).fill(0), awake: 0, sk: [0, 0, 0, 0], stage: {}, tower: 0, cart: 0, arena: 1000, bossAt: {}, day: 0, use: {}, act: {}, actGot: [], checkin: 0, checkDay: 0, packs: [], online: 0, onGot: 0, kills: 0, title: 0, tt: -1, look: {}, clan: -1, clanXp: 0, lost: {}, auto: { battle: true, grow: true, quest: true, next: true, inst: true }, snd: true, last: Date.now(), played: 0 });
 const mend = s => { // an older or damaged save keeps everything it has and gets the missing parts
   const f = fresh(); const fill = (a, b) => { for (const k in b) if (a[k] === undefined || a[k] === null && b[k] !== null || typeof a[k] !== typeof b[k] && b[k] !== null) a[k] = b[k]; else if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k])) fill(a[k], b[k]); return a; };
   if (!s || typeof s !== 'object' || !(s.lv >= 1) || !CLASSES[s.cls]) return null; s.lv = Math.min(400, Math.floor(s.lv)); fill(s, f); for (const k of ['gear', 'enh', 'gem', 'runes', 'sk']) if (!Array.isArray(s[k]) || s[k].length !== f[k].length) s[k] = f[k]; for (const g of [...s.gear, ...s.bag]) if (g) { if (!Q[g.q]) g.q = 0; if (!Array.isArray(g.b)) roll(g); } return s; };
@@ -64,6 +64,7 @@ function parts(s) { // [name, battle power, weights]
   if (s.mer) o.push(['Meridians', .06 * expBP(40 + s.mer * 1.1), 'all']);
   s.runes.forEach((r, k) => { if (r) o.push(['Runes', .05 / 8 * expBP(60 + r * 9), ['atk', 'hp', 'def'][k % 3]]); });
   if (s.awake) o.push(['Awakening', .08 * expBP(50 + s.awake * 11), 'atk']);
+  if (s.clan >= 0) o.push(['Clan', .05 * expBP(40 + clanLv(s) * 10), 'all']);
   if (s.title) o.push(['Achievements', s.title * 12 * U(s.lv) / 3, 'all']);
   return o;
 }
@@ -131,7 +132,7 @@ function unlocks(s) { const got = []; for (const k of GK) if (s.lv >= GROW[k].lv
 const TASKS = [['quest', 'Finish 20 quests', 20, 20], ['kill', 'Defeat 200 enemies', 200, 20], ['inst', 'Clear 5 instances', 5, 20], ['boss', 'Defeat 2 world bosses', 2, 20], ['arena', 'Fight 5 arena duels', 5, 20], ['grow', 'Advance 20 times', 20, 10], ['enh', 'Enhance 20 times', 20, 10], ['bf', 'Play a battlefield', 1, 20]];
 const act = (s, k, n = 1) => { s.act[k] = (s.act[k] || 0) + n; };
 const activity = s => TASKS.reduce((a, [k, , n, p]) => a + ((s.act[k] || 0) >= n ? p : 0), 0);
-function newDay(s, now = Date.now()) { const d = day(now); if (s.day === d) return false; s.day = d; s.use = {}; s.act = {}; s.actGot = []; s.online = 0; s.onGot = 0; return true; }
+function newDay(s, now = Date.now()) { const d = day(now); if (s.day === d) return false; s.day = d; s.use = {}; s.act = {}; s.actGot = []; s.online = 0; s.onGot = 0; if (s.clan >= 0) s.clanXp += CLAN_DAY; return true; }
 const bundle = (s, x) => { const m = { gem: 6 * x }; for (const k of GK) if (s.grow[k]) m[k] = 14 * x; if (open(s, 'mer')) m.exp = 40 * x; if (open(s, 'awake')) m.awake = 4 * x; return m; };
 const ACT_AT = [20, 40, 60, 80, 100];
 function claimAct(s, k) { if (s.actGot.includes(k) || activity(s) < ACT_AT[k]) return false; s.actGot.push(k); return gain(s, { ingot: 20 + k * 10, tael: 40 * T(s.lv), mats: bundle(s, .5 + k * .25), xp: xpFor(s, 1 + k) }); }
@@ -141,6 +142,15 @@ function claimOnline(s) { if (s.onGot >= 5 || s.online < ON_AT[s.onGot] * 60) re
 const PACKS = [10, 20, 30, 50, 62, 70, 80, 95, 108, 120, 140, 160, 180, 200, 220, 240, 260, 280, 300];
 function claimPack(s, l) { if (s.lv < l || s.packs.includes(l)) return false; s.packs.push(l); return gain(s, { ingot: 50 + l, tael: 50 * T(l), mats: bundle(s, 1.5), items: [drop(s, s.lv + 3, 0, Math.random, 3)] }); }
 function away(s, now = Date.now()) { const h = Math.min(12, (now - s.last) / 36e5); s.last = now; if (!(h > .05)) return null; const r = gain(s, { xp: xpFor(s, Math.min(60, h * 10)), tael: h * 120 * T(s.lv), mats: Object.fromEntries(Object.entries(bundle(s, h * .4)).map(([k, v]) => [k, v])) }); return { h, r, up: r.up }; }
+
+// clan: the other members are played by the computer and add their share once a day
+const CLANS = [['Jade Lanterns', '#3fbf8a', 'Calm healers and patient fighters.'], ['Storm Cranes', '#6aa8ff', 'Fast blades from the high peaks.'], ['Crimson Lotus', '#e8506a', 'They never leave a duel early.']], CLAN_DAY = 60, CLAN_TOP = 30;
+const CLANQ = [['kill', 'Defeat 150 enemies', 150], ['quest', 'Finish 10 quests', 10], ['inst', 'Clear 3 instances', 3]], GIVES = 3, giveCost = s => 40 * T(s.lv);
+const clanLv = s => Math.min(CLAN_TOP, 1 + Math.floor(Math.sqrt(s.clanXp / 200))), clanAt = l => 200 * (l - 1) ** 2; // points where level l starts
+function joinClan(s, k) { if (!open(s, 'clan') || s.clan >= 0 || !CLANS[k]) return false; s.clan = k; return true; }
+function clanGive(s) { if (s.clan < 0 || (s.use.give || 0) >= GIVES || s.tael < giveCost(s)) return false; s.tael -= giveCost(s); s.use.give = (s.use.give || 0) + 1; s.clanXp += 40; return true; }
+const clanDone = (s, k) => s.clan >= 0 && (s.act[CLANQ[k][0]] || 0) >= CLANQ[k][2] && !s.use['cq' + k];
+function clanClaim(s, k) { if (!CLANQ[k] || !clanDone(s, k)) return false; s.use['cq' + k] = 1; s.clanXp += 60; return gain(s, { ingot: 15, tael: 40 * T(s.lv), mats: bundle(s, .5) }); }
 
 // store: only ingots from playing, a fixed number per day. id: [price, per day, what you get, opens when]
 const SHOP = { tael: [30, 5, s => ({ tael: 60 * T(s.lv) })], ...Object.fromEntries(GK.map(k => [k, [40, 3, () => ({ mats: { [k]: 20 } }), s => !!s.grow[k]]])), gem: [40, 3, () => ({ mats: { gem: 10 } }), s => open(s, 'gem')], exp: [40, 3, () => ({ mats: { exp: 60 } }), s => open(s, 'mer')], awake: [60, 2, () => ({ mats: { awake: 6 } }), s => open(s, 'awake')], rune: [60, 2, () => ({ mats: { rune: 20 } }), s => open(s, 'rune')], gold: [150, 1, s => ({ items: [chest(s, 3)] }), s => helps(s, 3)], red: [400, 1, s => ({ items: [chest(s, 4)] }), s => s.lv >= 50 && helps(s, 4)] };

@@ -7,7 +7,8 @@
 - [x] "Put on" card when better gear drops, with the battle power gain (web 8)
 - [x] Titles over the hero's head and a looks tab with the turning 3D figure (web 9; outfits would need more free models)
 - [x] Dragon Nest: a weekly boss with the dragon model (web 10)
-- [ ] Clan with computer-played members: daily clan quest and clan war
+- [x] Clan with computer-played members, daily clan quests, donations and a level bonus (web 11)
+- [ ] Clan war: a daily battle, your clan against another, as a side against side battlefield
 - [ ] Artifacts: a second set of pieces with their own set bonus
 - [x] Weapon models from free sources for most classes (web 3)
 - [ ] Free models for the last self-made weapons: Monkey King staff, umbrella, sheath

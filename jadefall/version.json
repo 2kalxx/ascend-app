@@ -1,9 +1,9 @@
 {
-  "web": 10,
+  "web": 11,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/Jadefall.apk",
-  "notes": "Dragon Nest from level 110: a dragon and her two drakes, once a week, always with Legendary gear or better. Fixed: the divine weapon window failed for most classes",
+  "notes": "Clans from level 55: join one of three, finish clan quests and donate taels to raise its level and your battle power",
   "packs": [
     "archer-2b2b4e836d.js",
     "arms-537810bb79.js",
