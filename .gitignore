@@ -9,3 +9,4 @@ refa/android/build/
 primordia/android/build/
 jadefall/android/build/
 *.idsig
+__pycache__/
