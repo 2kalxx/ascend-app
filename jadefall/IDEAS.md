@@ -11,14 +11,16 @@
 - [x] Clan war: five against five, once a day (web 12)
 - [x] Artifacts: two sets of three with their own set bonus (web 13)
 - [x] Weapon models from free sources for most classes (web 3)
-- [ ] Free models for the last self-made weapons: Monkey King staff, umbrella, sheath
+- [x] Free models for the Monkey King staff and the sheath (web 14; the free umbrellas are plain modern ones, so the paper umbrella stays)
 - [ ] More animations for the troll (walk, attack)
 - [ ] Weekend event with a boss rush and a ranking against computer players
+- [ ] Gear Instance and Wings Instance: waves against the clock for gear, wing materials and taels (seen in the original)
+- [ ] Glowing energy rings around the Monkey King's staff in battle (original)
+- [ ] Daily EXP quest chain: short quests in a row, better reward for finishing all (original)
 
 ## Videos of the original still to study
 Format: YouTube ID, from second
 
-- [ ] BY3vqTV4t5s 900
 - [ ] HCQsrmpK2hE 0
 - [ ] L9-dn3IvZzw 900
 - [ ] naw9uM0reZg 900

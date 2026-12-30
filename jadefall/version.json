@@ -1,12 +1,12 @@
 {
-  "web": 13,
+  "web": 14,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/Jadefall.apk",
-  "notes": "Artifacts from level 85: six pieces in two sets that raise all your stats. World bosses, the Dragon Nest and the clan war pay the shards",
+  "notes": "New staff for the Monkey King and a real sheath for the Swordsman, both from free models",
   "packs": [
     "archer-2b2b4e836d.js",
-    "arms-537810bb79.js",
+    "arms-bdfb4c87a0.js",
     "art-d5e716c60a.js",
     "bandit-720c068b62.js",
     "brawler-44efffb095.js",
