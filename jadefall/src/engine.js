@@ -28,8 +28,8 @@ const GROW = {
   blade: { n: 'Divine Weapon', lv: 60, eq: 55, sh: .05, w: 'atk', mat: 'Divine Essence', ranks: ['Iron Soul', 'Lightning Rider', 'Moon Eater', 'Sun Breaker', 'Void Song', 'Heaven Splitter'] },
   halo: { n: 'Halo', lv: 120, eq: 100, sh: .04, w: 'def', mat: 'Halo Shard', ranks: ['Dawn Halo', 'Lotus Halo', 'Yin-Yang Halo', 'Dragon Halo', 'Star Halo', 'Heaven Halo'] } };
 const GK = Object.keys(GROW), RANK_MAX = 14;
-const UNLOCK = { mount: 14, pet: 22, enh: 26, gem: 40, wing: 50, clan: 55, blade: 60, inst: 65, awake: 70, mer: 75, arena: 80, boss: 90, rune: 95, bf: 100, nest: 110, halo: 120, esc: 135 };
-const UNLOCK_N = { enh: 'Gear Enhancement', gem: 'Gems', clan: 'Clan', inst: 'Instances', awake: 'Awakening', mer: 'Meridians', arena: 'Arena', boss: 'World Bosses', rune: 'Rune Tower', bf: 'Battlefield', nest: 'Dragon Nest', esc: 'Escort' };
+const UNLOCK = { mount: 14, pet: 22, enh: 26, gem: 40, wing: 50, clan: 55, blade: 60, inst: 65, awake: 70, mer: 75, arena: 80, boss: 90, rune: 95, bf: 100, war: 105, nest: 110, halo: 120, esc: 135 };
+const UNLOCK_N = { enh: 'Gear Enhancement', gem: 'Gems', clan: 'Clan', inst: 'Instances', awake: 'Awakening', mer: 'Meridians', arena: 'Arena', boss: 'World Bosses', rune: 'Rune Tower', bf: 'Battlefield', war: 'Clan War', nest: 'Dragon Nest', esc: 'Escort' };
 const CHANNELS = ['Lung', 'Large Intestine', 'Stomach', 'Spleen', 'Heart', 'Small Intestine', 'Bladder', 'Kidney', 'Pericardium', 'Triple Burner', 'Gallbladder', 'Liver'];
 const CH = [
   { lv: 1, n: 'Blossom Peak', th: 'sakura', mobs: [['Grey Bandit', 'human'], ['Stray Wolf', 'beast'], ['Cult Novice', 'cultist']], boss: ['Kuan the Mad Blade', 'human'], npc: ['Lin Yue', 'Old Beggar Tao'], story: ['The peak is quiet again, but bandits hold the lower path. Can you still lift a blade?', 'These men wear a black lotus. No bandit wears that.', 'The wolves ran from something in the valley. Clear the way.', 'A cult is gathering where the blossoms fall. Break their camp.', 'Kuan sold our mountain for a sword. Take both back.'] },
@@ -160,7 +160,7 @@ const stock = (s, k) => SHOP[k][1] - (s.use['shop_' + k] || 0), sold = (s, k) =>
 function buy(s, k) { const x = SHOP[k]; if (!x || !sold(s, k) || stock(s, k) <= 0 || s.ingot < x[0]) return false; s.ingot -= x[0]; s.use['shop_' + k] = (s.use['shop_' + k] || 0) + 1; return gain(s, x[2](s)); }
 
 // instances: what each run holds and what it pays
-const ADV = GK, TRIES = { story: 6, adv: 3, exp: 2, arena: 10, bf: 3, esc: 2 };
+const ADV = GK, TRIES = { story: 6, adv: 3, exp: 2, arena: 10, bf: 3, war: 1, esc: 2 };
 const CARTS = [['Wooden', '#ffffff'], ['Bronze', '#ffb27a'], ['Silver', '#cfe0ff'], ['Golden', '#ffe066']], cartCost = s => Math.round(8 * T(s.lv));
 function cartUp(s, r = Math.random) { if (!open(s, 'esc') || s.cart > 2 || s.tael < cartCost(s)) return false; s.tael -= cartCost(s); if (r() < .4) { s.cart++; return 2; } return 1; }
 const storyLv = n => 60 + n * 5, towerLv = f => 88 + f * 3;
@@ -173,6 +173,7 @@ function instReward(s, kind, x = {}) { const l = s.lv;
   if (x.k === 'nest') return { xp: xpFor(s, 8), tael: 150 * T(l), ingot: 60, mats: { awake: 15, gem: 24, exp: 40 }, items: [chest(s, Math.random() < .35 ? 4 : 3), drop(s, l + 5, .45)] };
   if (kind === 'boss') return { xp: xpFor(s, 4), tael: 60 * T(l), ingot: 15, mats: { awake: 5, gem: 8 }, items: [drop(s, l + 4, .45), drop(s, l + 4, .3), drop(s, l, .2)] };
   if (kind === 'esc') { const f = 1 + (x.q || 0) * .5; return { xp: xpFor(s, 4 * f), tael: 45 * f * T(l), ingot: 8 + 4 * (x.q || 0), mats: { mount: 10 * f, gem: 6 * f } }; }
+  if (kind === 'war') return { xp: xpFor(s, x.win ? 6 : 3), tael: 60 * T(l), ingot: x.win ? 40 : 15, mats: bundle(s, x.win ? 1.5 : .75) };
   if (kind === 'arena') return { tael: 20 * T(l), ingot: x.win ? 8 : 3, mats: { exp: x.win ? 30 : 12 } };
   return { xp: xpFor(s, 3 + (x.score || 0) / 400), tael: 40 * T(l), ingot: 10 + Math.min(40, Math.floor((x.score || 0) / 100)), mats: bundle(s, 1) }; }
 // what AUTO enters next: new stages, trials, halls, bosses and the tower. Never the arena: the user wants to fight there alone. After a defeat it waits until the hero is 8 % stronger.
@@ -181,7 +182,7 @@ function errand(s, bp, now = Date.now()) { const ok = (k, id = k) => open(s, k) 
   if (open(s, 'inst') && left(s, 'story') > 0) { const k = Object.keys(s.stage).filter(k => s.stage[k] === 3).at(-1); if (k) return ['raid', +k]; }
   if (open(s, 'inst')) for (const k of GK) if (s.grow[k] && left(s, 'adv', k) > 0 && !failed(s, 'adv', bp)) return ['trial', k]; if (ok('inst', 'exp') && left(s, 'exp') > 0) return ['exp'];
   if (ok('nest', 'bossnest') && !(s.bossAt.nest > now)) return ['boss', 'nest'];
-  if (open(s, 'boss')) for (let k = BOSS_LV.length - 1; k >= 0; k--) if (s.lv >= BOSS_LV[k] && !(s.bossAt[k] > now) && !failed(s, 'boss' + k, bp)) return ['boss', k]; if (ok('esc') && left(s, 'esc') > 0) return ['esc']; if (ok('bf') && left(s, 'bf') > 0) return ['bf']; if (ok('rune', 'tower')) return ['tower']; return null; }
+  if (open(s, 'boss')) for (let k = BOSS_LV.length - 1; k >= 0; k--) if (s.lv >= BOSS_LV[k] && !(s.bossAt[k] > now) && !failed(s, 'boss' + k, bp)) return ['boss', k]; if (ok('esc') && left(s, 'esc') > 0) return ['esc']; if (ok('bf') && left(s, 'bf') > 0) return ['bf']; if (s.clan >= 0 && open(s, 'war') && left(s, 'war') > 0) return ['war']; if (ok('rune', 'tower')) return ['tower']; return null; }
 const bossLv = (s, k) => k === 'nest' ? Math.max(UNLOCK.nest, s.lv - 2) : Math.max(BOSS_LV[k], s.lv - 6);
 const monday = (t = Date.now()) => { const d = new Date(t); return +new Date(d.getFullYear(), d.getMonth(), d.getDate() + ((8 - d.getDay()) % 7 || 7)); }; // the next one, 0:00 local time
 const BOSS_LV = [90, 105, 120, 140, 165, 190, 215, 240], BOSS_WAIT = 15 * 60e3;

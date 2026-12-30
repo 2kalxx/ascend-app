@@ -1,9 +1,9 @@
 {
-  "web": 11,
+  "web": 12,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/Jadefall.apk",
-  "notes": "Clans from level 55: join one of three, finish clan quests and donate taels to raise its level and your battle power",
+  "notes": "Clan war from level 105: five against five for two minutes, once a day, for clan points and rewards. Auto battle enters it too",
   "packs": [
     "archer-2b2b4e836d.js",
     "arms-537810bb79.js",
