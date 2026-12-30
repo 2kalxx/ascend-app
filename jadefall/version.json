@@ -1,9 +1,9 @@
 {
-  "web": 18,
+  "web": 19,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/Jadefall.apk",
-  "notes": "Daily EXP quest chain: 20 short quests with a big reward at the end",
+  "notes": "Backpack: keep, lock and smelt gear, craft new pieces from Gear Dust",
   "packs": [
     "archer-2b2b4e836d.js",
     "arms-bdfb4c87a0.js",
