@@ -1,9 +1,9 @@
 {
-  "web": 36,
+  "web": 54,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/Jadefall.apk",
-  "notes": "Living battles: boss entrances, rage, new attacks, champions, talents, weather and night",
+  "notes": "New adventures: Secret Realm, Endless Abyss, Boss Rush, Vault, Mirror Duel, codex, bounties and more",
   "packs": [
     "archer-2b2b4e836d.js",
     "arms-bdfb4c87a0.js",

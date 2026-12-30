@@ -50,7 +50,7 @@ const questLv = i => Math.floor(1 + i * 1.5);
 const day = (t = Date.now()) => { const d = new Date(t); return d.getFullYear() * 10000 + d.getMonth() * 100 + d.getDate(); };
 
 const fresh = (cls = 0, name = 'Hero') => ({ v: 1, cls, name, lv: 1, xp: 0, tael: 500, ingot: 0, qi: 0, qn: 0, cur: -1, chain: 0, gear: SLOTS.map((_, k) => k ? null : { s: 0, t: 1, q: 0 }), bag: [], enh: SLOTS.map(() => 0), gem: SLOTS.map(() => 0),
-  grow: {}, mats: { mount: 0, pet: 0, wing: 0, blade: 0, halo: 0, gem: 0, exp: 0, awake: 0, rune: 0, art: 0, dust: 0 }, petx: 0, mer: 0, runes: Array(8).fill(0), awake: 0, sk: [0, 0, 0, 0], stage: {}, tower: 0, cart: 0, arena: 1000, bossAt: {}, day: 0, use: {}, act: {}, actGot: [], checkin: 0, checkDay: 0, packs: [], online: 0, onGot: 0, kills: 0, title: 0, tt: -1, look: {}, clan: -1, clanXp: 0, arts: Array(6).fill(0), smeltQ: 2, bagx: 0, x: { night: true }, lost: {}, auto: { battle: true, grow: true, quest: true, next: true, inst: true, craft: true }, snd: true, last: Date.now(), played: 0 });
+  grow: {}, mats: { mount: 0, pet: 0, wing: 0, blade: 0, halo: 0, gem: 0, exp: 0, awake: 0, rune: 0, art: 0, dust: 0, star: 0 }, petx: 0, mer: 0, runes: Array(8).fill(0), awake: 0, sk: [0, 0, 0, 0], stage: {}, tower: 0, cart: 0, arena: 1000, bossAt: {}, day: 0, use: {}, act: {}, actGot: [], checkin: 0, checkDay: 0, packs: [], online: 0, onGot: 0, kills: 0, title: 0, tt: -1, look: {}, clan: -1, clanXp: 0, arts: Array(6).fill(0), smeltQ: 2, bagx: 0, x: { night: true, abyss: 0, hard: 0, chest: 0, insp: 0, rush: { wk: 0, best: 0, prev: 0 }, codex: {}, trophy: {}, won: {} }, lost: {}, auto: { battle: true, grow: true, quest: true, next: true, inst: true, craft: true }, snd: true, last: Date.now(), played: 0 });
 const mend = s => { // an older or damaged save keeps everything it has and gets the missing parts
   const f = fresh(); const fill = (a, b) => { for (const k in b) if (a[k] === undefined || a[k] === null && b[k] !== null || typeof a[k] !== typeof b[k] && b[k] !== null) a[k] = b[k]; else if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k])) fill(a[k], b[k]); return a; };
   if (!s || typeof s !== 'object' || !(s.lv >= 1) || !CLASSES[s.cls]) return null; s.lv = Math.min(400, Math.floor(s.lv)); fill(s, f); for (const k of ['gear', 'enh', 'gem', 'runes', 'sk', 'arts']) if (!Array.isArray(s[k]) || s[k].length !== f[k].length) s[k] = f[k]; s.bag = Array.isArray(s.bag) ? s.bag.filter(g => SLOTS[g?.s]) : []; for (const g of [...s.gear, ...s.bag]) if (g) { if (!Q[g.q]) g.q = 0; if (!Array.isArray(g.b)) roll(g); } return s; };
@@ -70,6 +70,7 @@ function parts(s) { // [name, battle power, weights]
   s.arts.forEach((l, k) => { if (l) o.push(['Artifacts', .06 / 6 * expBP(70 + l * 8), ['hp', 'def', 'all', 'atk', 'atk', 'all'][k]]); });
   if (s.awake) o.push(['Awakening', .08 * expBP(50 + s.awake * 11), 'atk']);
   if (s.clan >= 0) o.push(['Clan', .05 * expBP(40 + clanLv(s) * 10), 'all']);
+  const cx = codexSum(s), tr = trophies(s); if (cx) o.push(['Codex', .03 * expBP(20 + cx * 3), 'all']); if (tr) o.push(['Trophies', .02 * expBP(60 + tr * 16), 'atk']);
   if (s.title) o.push(['Achievements', s.title * 12 * U(s.lv) / 3, 'all']);
   return o;
 }
@@ -102,7 +103,7 @@ function gain(s, g) { // puts rewards into the save and says what was new
   for (const it of g.items || []) { s.bag.push(it); out.push([Q[it.q].n + ' ' + itemName(it), 1, Q[it.q].c, it.q]); }
   if (g.items?.length) { autoSmelt(s); while (s.bag.length > bagMax(s)) smelt(s, [s.bag.filter(b => !b.k).reduce((a, b) => gainOf(s, b) < gainOf(s, a) ? b : a)]); const n = s.mats.dust - d0 - (g.mats?.dust || 0); if (n > 0) out.push([matName('dust'), n]); }
   if (g.xp) { out.unshift(['EXP', g.xp]); out.up = addXP(s, g.xp); } return out; }
-const matName = k => ({ gem: 'Gem Dust', exp: 'Expertise', awake: 'Martial Soul', rune: 'Rune Essence', art: 'Artifact Shard', dust: 'Gear Dust' })[k] || GROW[k].mat;
+const matName = k => ({ gem: 'Gem Dust', exp: 'Expertise', awake: 'Martial Soul', rune: 'Rune Essence', art: 'Artifact Shard', dust: 'Gear Dust', star: 'Star Dust' })[k] || GROW[k].mat;
 const devour = (s, it) => { s.petx += 1 + it.q * 2 + it.t / 40; };
 function putOn(s, it) { const old = s.gear[it.s]; s.gear[it.s] = it; s.bag = s.bag.filter(b => b !== it); if (old) s.bag.push(old); autoSmelt(s); }
 // backpack: every piece you find lands here. Spare ones are smelted into dust and still feed the pet; locked ones (k) never are.
@@ -182,7 +183,7 @@ const CARTS = [['Wooden', '#ffffff'], ['Bronze', '#ffb27a'], ['Silver', '#cfe0ff
 function cartUp(s, r = Math.random) { if (!open(s, 'esc') || s.cart > 2 || s.tael < cartCost(s)) return false; s.tael -= cartCost(s); if (r() < .4) { s.cart++; return 2; } return 1; }
 const storyLv = n => 60 + n * 5, towerLv = f => 88 + f * 3;
 const left = (s, k, sub = '') => TRIES[k] - (s.use[k + sub] || 0);
-function instReward(s, kind, x = {}) { const l = s.lv;
+function instBase(s, kind, x = {}) { const l = s.lv;
   if (kind === 'story') return { xp: xpFor(s, 3), tael: 40 * T(l), ingot: x.first ? 30 : 0, mats: { awake: 6, gem: 5 }, items: [drop(s, storyLv(x.n) + 4, .3), drop(s, storyLv(x.n) + 4, .1)] };
   if (kind === 'adv') return { tael: 25 * T(l), mats: { [x.k]: 34 + l * .3 } };
   if (kind === 'exp') return { xp: xpFor(s, Math.min(30, (x.kills || 0) / 6)), tael: (x.kills || 0) * T(l) * .5 };
@@ -201,7 +202,7 @@ function errand(s, bp, now = Date.now()) { const ok = (k, id = k) => open(s, k) 
   if (open(s, 'inst')) for (const k of GK) if (s.grow[k] && left(s, 'adv', k) > 0 && !failed(s, 'adv', bp)) return ['trial', k]; if (ok('inst', 'exp') && left(s, 'exp') > 0) return ['exp'];
   if (ok('gi')) for (const k in HALLS) if (left(s, 'gi', k) > 0) return ['hall', k];
   if (ok('nest', 'bossnest') && !(s.bossAt.nest > now)) return ['boss', 'nest'];
-  if (open(s, 'boss')) for (let k = BOSS_LV.length - 1; k >= 0; k--) if (s.lv >= BOSS_LV[k] && !(s.bossAt[k] > now) && !failed(s, 'boss' + k, bp)) return ['boss', k]; if (ok('esc') && left(s, 'esc') > 0) return ['esc']; if (ok('bf') && left(s, 'bf') > 0) return ['bf']; if (s.clan >= 0 && open(s, 'war') && left(s, 'war') > 0) return ['war']; if (ok('rune', 'tower')) return ['tower']; return null; }
+  if (open(s, 'boss')) for (let k = BOSS_LV.length - 1; k >= 0; k--) if (s.lv >= BOSS_LV[k] && !(s.bossAt[k] > now) && !failed(s, 'boss' + k, bp)) return ['boss', k]; if (ok('esc') && left(s, 'esc') > 0) return ['esc']; if (ok('bf') && left(s, 'bf') > 0) return ['bf']; if (s.clan >= 0 && open(s, 'war') && left(s, 'war') > 0) return ['war']; for (const k in PLUS) if (plusOpen(s, k) && !failed(s, k, bp)) return ['go', k]; if (ok('rune', 'tower')) return ['tower']; return null; }
 const bossLv = (s, k) => k === 'nest' ? Math.max(UNLOCK.nest, s.lv - 2) : Math.max(BOSS_LV[k], s.lv - 6);
 const monday = (t = Date.now()) => { const d = new Date(t); return +new Date(d.getFullYear(), d.getMonth(), d.getDate() + ((8 - d.getDay()) % 7 || 7)); }; // the next one, 0:00 local time
 const BOSS_LV = [90, 105, 120, 140, 165, 190, 215, 240], BOSS_WAIT = 15 * 60e3;
