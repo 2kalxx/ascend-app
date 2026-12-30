@@ -1,9 +1,9 @@
 {
-  "web": 6,
+  "web": 7,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/Jadefall.apk",
-  "notes": "Smaller battle buttons with more space, and a store: buy materials and gear chests with the ingots you earn by playing",
+  "notes": "Auto adventure: instances, bosses and the tower play by themselves. Smaller battle buttons with more space, and a store: buy materials and gear chests with the ingots you earn by playing",
   "packs": [
     "archer-2b2b4e836d.js",
     "arms-537810bb79.js",

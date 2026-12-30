@@ -46,7 +46,7 @@ const questLv = i => Math.floor(1 + i * 1.5);
 const day = (t = Date.now()) => { const d = new Date(t); return d.getFullYear() * 10000 + d.getMonth() * 100 + d.getDate(); };
 
 const fresh = (cls = 0, name = 'Hero') => ({ v: 1, cls, name, lv: 1, xp: 0, tael: 500, ingot: 0, qi: 0, qn: 0, cur: -1, chain: 0, gear: SLOTS.map((_, k) => k ? null : { s: 0, t: 1, q: 0 }), bag: [], enh: SLOTS.map(() => 0), gem: SLOTS.map(() => 0),
-  grow: {}, mats: { mount: 0, pet: 0, wing: 0, blade: 0, halo: 0, gem: 0, exp: 0, awake: 0, rune: 0 }, petx: 0, mer: 0, runes: Array(8).fill(0), awake: 0, sk: [0, 0, 0, 0], stage: {}, tower: 0, cart: 0, arena: 1000, bossAt: {}, day: 0, use: {}, act: {}, actGot: [], checkin: 0, checkDay: 0, packs: [], online: 0, onGot: 0, kills: 0, title: 0, auto: { battle: true, grow: true, quest: true }, snd: true, last: Date.now(), played: 0 });
+  grow: {}, mats: { mount: 0, pet: 0, wing: 0, blade: 0, halo: 0, gem: 0, exp: 0, awake: 0, rune: 0 }, petx: 0, mer: 0, runes: Array(8).fill(0), awake: 0, sk: [0, 0, 0, 0], stage: {}, tower: 0, cart: 0, arena: 1000, bossAt: {}, day: 0, use: {}, act: {}, actGot: [], checkin: 0, checkDay: 0, packs: [], online: 0, onGot: 0, kills: 0, title: 0, lost: {}, auto: { battle: true, grow: true, quest: true, next: true, inst: true }, snd: true, last: Date.now(), played: 0 });
 const mend = s => { // an older or damaged save keeps everything it has and gets the missing parts
   const f = fresh(); const fill = (a, b) => { for (const k in b) if (a[k] === undefined || a[k] === null && b[k] !== null || typeof a[k] !== typeof b[k] && b[k] !== null) a[k] = b[k]; else if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k])) fill(a[k], b[k]); return a; };
   if (!s || typeof s !== 'object' || !(s.lv >= 1) || !CLASSES[s.cls]) return null; s.lv = Math.min(400, Math.floor(s.lv)); fill(s, f); for (const k of ['gear', 'enh', 'gem', 'runes', 'sk']) if (!Array.isArray(s[k]) || s[k].length !== f[k].length) s[k] = f[k]; for (const g of [...s.gear, ...s.bag]) if (g) { if (!Q[g.q]) g.q = 0; if (!Array.isArray(g.b)) roll(g); } return s; };
@@ -164,6 +164,12 @@ function instReward(s, kind, x = {}) { const l = s.lv;
   if (kind === 'esc') { const f = 1 + (x.q || 0) * .5; return { xp: xpFor(s, 4 * f), tael: 45 * f * T(l), ingot: 8 + 4 * (x.q || 0), mats: { mount: 10 * f, gem: 6 * f } }; }
   if (kind === 'arena') return { tael: 20 * T(l), ingot: x.win ? 8 : 3, mats: { exp: x.win ? 30 : 12 } };
   return { xp: xpFor(s, 3 + (x.score || 0) / 400), tael: 40 * T(l), ingot: 10 + Math.min(40, Math.floor((x.score || 0) / 100)), mats: bundle(s, 1) }; }
+// what AUTO enters next: new stages, trials, halls, bosses and the tower. Never the arena: the user wants to fight there alone. After a defeat it waits until the hero is 8 % stronger.
+const failed = (s, k, bp) => bp < (s.lost[k] || 0) * 1.08;
+function errand(s, bp, now = Date.now()) { const ok = (k, id = k) => open(s, k) && !failed(s, id, bp); const n = Object.keys(s.stage).length; if (ok('inst', 'story') && s.lv >= storyLv(n)) return ['story', n];
+  if (open(s, 'inst') && left(s, 'story') > 0) { const k = Object.keys(s.stage).filter(k => s.stage[k] === 3).at(-1); if (k) return ['raid', +k]; }
+  if (open(s, 'inst')) for (const k of GK) if (s.grow[k] && left(s, 'adv', k) > 0 && !failed(s, 'adv', bp)) return ['trial', k]; if (ok('inst', 'exp') && left(s, 'exp') > 0) return ['exp'];
+  if (open(s, 'boss')) for (let k = BOSS_LV.length - 1; k >= 0; k--) if (s.lv >= BOSS_LV[k] && !(s.bossAt[k] > now) && !failed(s, 'boss' + k, bp)) return ['boss', k]; if (ok('esc') && left(s, 'esc') > 0) return ['esc']; if (ok('bf') && left(s, 'bf') > 0) return ['bf']; if (ok('rune', 'tower')) return ['tower']; return null; }
 const bossLv = (s, k) => Math.max(BOSS_LV[k], s.lv - 6);
 const BOSS_LV = [90, 105, 120, 140, 165, 190, 215, 240], BOSS_WAIT = 15 * 60e3;
 const fmt = n => n < 1e5 ? Math.round(n).toLocaleString('en') : n < 1e6 ? (n / 1e3).toFixed(0) + 'K' : n < 1e9 ? (n / 1e6).toFixed(n < 1e7 ? 2 : 1) + 'M' : (n / 1e9).toFixed(2) + 'B';

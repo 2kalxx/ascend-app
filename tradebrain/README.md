@@ -14,3 +14,9 @@ Tests trading strategies on real crypto prices and trades the approved ones with
 - Strategies with `z: 1` do not buy while Bitcoin is below its 200-day average (`guard`) and bet less when prices swing (`CALM`).
 - `pilot` is the autopilot: it starts strategies that passed and stops one that lost 15 %. It can be switched off.
 - `junii.json` is Junii's own play-money account. `node junii.js [tests]` loads today's prices, lets the autopilot decide and prints the result. The app replays the account from prices.
+
+## Live account (version 3)
+
+- `live` in `junii.json` holds only the start time and start prices. Everything else is replayed from 30-minute candles and the newest price, so results cannot be edited.
+- Two rules in `LIVE`: Steady (always in the market) and Fast. Both bet on rising and on falling prices, fees included, stop at 15 %.
+- Test pictures: `HALVES=h.json PRICES=d.json node junii.js 0`, then `node test/screens.js d.json <folder> h.json`.

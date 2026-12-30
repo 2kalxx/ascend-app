@@ -1,7 +1,7 @@
 {
-  "web": 2,
+  "web": 3,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/TradeBrain.apk",
-  "notes": "Autopilot, stricter tests, protection in falling markets, a Learn page and Junii's own account"
+  "notes": "Live: Junii trades in real time with play money, on rising and falling prices"
 }
