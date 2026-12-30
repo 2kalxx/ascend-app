@@ -28,6 +28,10 @@ Install link: https://raw.githubusercontent.com/2kalxx/ascend-app/main/rvg/apk/R
 Idle evolution game – see `primordia/README.md`.
 Install link: https://raw.githubusercontent.com/2kalxx/ascend-app/main/primordia/apk/Primordia.apk
 
+## Foxfire Grove
+Idle game: chop the spirit tree, grow a shrine fox – see `foxfire/README.md`.
+Install link: https://raw.githubusercontent.com/2kalxx/ascend-app/main/foxfire/apk/Foxfire.apk
+
 ## Jadefall
 Offline 3D martial-arts RPG – see `jadefall/README.md`.
 Install link: https://raw.githubusercontent.com/2kalxx/ascend-app/main/jadefall/apk/Jadefall.apk
