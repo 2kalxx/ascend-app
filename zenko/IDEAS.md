@@ -8,12 +8,14 @@ Goal: the look of a glossy, hyper-real night portrait with a camera flash: silve
 - [ ] Hair: much finer strands, softer parting without the zigzag, single flyaway hairs, natural fall over the shoulders
 - [ ] Brows from single hairs instead of a soft painted line
 - [ ] Skin: pores, uneven colour, fine sparkle where the flash hits, freckles in different sizes
-- [ ] Kosode: clean edge under the collar at the neck (jagged now), real folds, sleeves without the hard shoulder and cuff line
+- [ ] Kosode with the method of outfit.py (simulated folds, thickness, stitches): clean edge under the collar at the neck (jagged now), real folds, sleeves without the hard shoulder and cuff line
 - [ ] Ears: thin fur with soft edges, veins and piercings in the ears
 - [ ] Tail: finer and fluffier fur
 - [ ] Neck tattoo with a koi of her own, soft edges like real ink; tattoos on the hands
 - [ ] Hands: nails, knuckles, longer painted nails
 - [ ] Fox fire as a real flame that lights her face
 - [ ] Background: blurred street with lights in the wet floor
+- [ ] Second outfit: blouse, pleated skirt, lace tights and chain from outfit.py, fitted to her
+- [ ] Real tearing: threads that break under tension (cloth nodes), only as a small clip on the dress form
 - [ ] Skeleton for new poses, then a short turning video
 - [ ] A 3D version to turn around on the phone
