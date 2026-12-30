@@ -1702,3 +1702,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 
 ## v565
 - 📌 When you already cleared a stage before (e.g. after a rebirth), the clear button shows that stage's best time to beat instead of the overall record.
+
+## v566
+- 📅 Upcoming counts down to the New Year fireworks, the ×2 power hour, the New Year gift and resolutions, and shows when Resolutions, Winterfest and Santa's Workshop end.
+- 🩺 Health check passed, turn of the year tested with a fake clock (tools/test/tny.js).
