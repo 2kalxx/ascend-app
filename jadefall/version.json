@@ -1,9 +1,9 @@
 {
-  "web": 8,
+  "web": 9,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/Jadefall.apk",
-  "notes": "Better gear now shows a Put on card with the battle power you gain. Auto growth puts it on for you after a moment",
+  "notes": "Choose your title and your looks: wear any mount, pet, wings, weapon or halo look you have unlocked (Hero window)",
   "packs": [
     "archer-2b2b4e836d.js",
     "arms-537810bb79.js",

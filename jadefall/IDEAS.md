@@ -5,7 +5,7 @@
 - [x] Store with ingots earned by playing only, round tags like the original (web 5; looks come with the looks window)
 - [x] Auto next floor and stage, auto battle enters everything except the arena, smaller battle buttons (web 6 and 7, asked by the user)
 - [x] "Put on" card when better gear drops, with the battle power gain (web 8)
-- [ ] Titles and looks window with a turning 3D figure
+- [x] Titles over the hero's head and a looks tab with the turning 3D figure (web 9; outfits would need more free models)
 - [ ] Dragon Nest: a weekly boss with the dragon model
 - [ ] Clan with computer-played members: daily clan quest and clan war
 - [ ] Artifacts: a second set of pieces with their own set bonus
