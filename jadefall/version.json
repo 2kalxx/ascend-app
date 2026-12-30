@@ -1,9 +1,9 @@
 {
-  "web": 15,
+  "web": 16,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/Jadefall.apk",
-  "notes": "Trolls now stomp along, smash with both fists and wear dark leather",
+  "notes": "Gear Instance and Wings Instance: eight waves against the clock",
   "packs": [
     "archer-2b2b4e836d.js",
     "arms-bdfb4c87a0.js",

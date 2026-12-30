@@ -14,14 +14,17 @@
 - [x] Free models for the Monkey King staff and the sheath (web 14; the free umbrellas are plain modern ones, so the paper umbrella stays)
 - [x] Troll walks and smashes with both fists, dark leather cloth (web 15)
 - [ ] Weekend event with a boss rush and a ranking against computer players
-- [ ] Gear Instance and Wings Instance: waves against the clock for gear, wing materials and taels (seen in the original)
+- [x] Gear Instance and Wings Instance from level 72: eight waves in two minutes, half the waves pay half (web 16)
 - [ ] Glowing energy rings around the Monkey King's staff in battle (original)
 - [ ] Daily EXP quest chain: short quests in a row, better reward for finishing all (original)
+- [ ] EXP hall: "Inspiration" before the start, ingots earned by playing for more damage in this run (original)
+- [ ] Wings Instance: three named bosses as the last waves instead of plain monsters, snowy path as the map (original)
+- [ ] Bosses get a short entry scene and a counter for their layers of health, like "x20" (original)
 
 ## Videos of the original still to study
 Format: YouTube ID, from second
 
-- [ ] HCQsrmpK2hE 0
+- [x] HCQsrmpK2hE 0
 - [ ] L9-dn3IvZzw 900
 - [ ] naw9uM0reZg 900
 - [ ] iop_1UcMNK4 0
