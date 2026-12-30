@@ -1,7 +1,7 @@
 {
-  "web": 2,
+  "web": 3,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/Foxfire.apk",
-  "notes": "Auto mode also fights duels"
+  "notes": "Auto mode fights duels and shows which relics it raised"
 }

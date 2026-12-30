@@ -12,4 +12,5 @@ s.has.peach = 0; A.strictEqual(G.chop(s), null); G.tick(s, T + 3600e3); A.strict
 { const x = G.load({ lv: 5, has: { jade: NaN }, gear: null }, T); A(x.has.jade === 200 && x.gear.length === 12 && Number.isFinite(G.stats(x).cp), 'damaged save'); }
 for (let n = 0; n < 400; n++) { const w = G.fresh(T); w.lv = 1 + n % 200; w.stage = n; w.gear = w.gear.map((_, k) => G.make(k, n % 9, w.lv, rnd)); const f = G.battle(w, 'stage'); A(f.log.every(l => l.slice(3).every(Number.isFinite)) && f.log.at(-1)[0] <= 15); }
 { const w = G.fresh(T); w.gear[0] = G.make(0, 8, 90, rnd); w.wait = G.make(0, 0, 1, rnd); A.strictEqual(G.judge(w, w.wait), 'melt'); w.wait = G.make(1, 5, 9, rnd); A.strictEqual(G.judge(w, w.wait), 'wear'); w.auto.show = 5; A.strictEqual(G.judge(w, w.wait), 'show'); }
+{ const s = G.fresh(Date.now()); s.lv = 25; s.has.shard = 30; G.grow(s, Date.now()); if (s.relic.some(n => n !== 2) || s.has.shard) throw new Error('auto raises relics evenly: ' + s.relic); }
 console.log('rules ok');
