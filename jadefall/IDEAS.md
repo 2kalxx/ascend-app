@@ -12,7 +12,7 @@
 - [x] Artifacts: two sets of three with their own set bonus (web 13)
 - [x] Weapon models from free sources for most classes (web 3)
 - [x] Free models for the Monkey King staff and the sheath (web 14; the free umbrellas are plain modern ones, so the paper umbrella stays)
-- [ ] More animations for the troll (walk, attack)
+- [x] Troll walks and smashes with both fists, dark leather cloth (web 15)
 - [ ] Weekend event with a boss rush and a ranking against computer players
 - [ ] Gear Instance and Wings Instance: waves against the clock for gear, wing materials and taels (seen in the original)
 - [ ] Glowing energy rings around the Monkey King's staff in battle (original)
