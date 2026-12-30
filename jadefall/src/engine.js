@@ -28,8 +28,8 @@ const GROW = {
   blade: { n: 'Divine Weapon', lv: 60, eq: 55, sh: .05, w: 'atk', mat: 'Divine Essence', ranks: ['Iron Soul', 'Lightning Rider', 'Moon Eater', 'Sun Breaker', 'Void Song', 'Heaven Splitter'] },
   halo: { n: 'Halo', lv: 120, eq: 100, sh: .04, w: 'def', mat: 'Halo Shard', ranks: ['Dawn Halo', 'Lotus Halo', 'Yin-Yang Halo', 'Dragon Halo', 'Star Halo', 'Heaven Halo'] } };
 const GK = Object.keys(GROW), RANK_MAX = 14;
-const UNLOCK = { mount: 14, pet: 22, enh: 26, gem: 40, wing: 50, blade: 60, inst: 65, awake: 70, mer: 75, arena: 80, boss: 90, rune: 95, bf: 100, halo: 120, esc: 135 };
-const UNLOCK_N = { enh: 'Gear Enhancement', gem: 'Gems', inst: 'Instances', awake: 'Awakening', mer: 'Meridians', arena: 'Arena', boss: 'World Bosses', rune: 'Rune Tower', bf: 'Battlefield', esc: 'Escort' };
+const UNLOCK = { mount: 14, pet: 22, enh: 26, gem: 40, wing: 50, blade: 60, inst: 65, awake: 70, mer: 75, arena: 80, boss: 90, rune: 95, bf: 100, nest: 110, halo: 120, esc: 135 };
+const UNLOCK_N = { enh: 'Gear Enhancement', gem: 'Gems', inst: 'Instances', awake: 'Awakening', mer: 'Meridians', arena: 'Arena', boss: 'World Bosses', rune: 'Rune Tower', bf: 'Battlefield', nest: 'Dragon Nest', esc: 'Escort' };
 const CHANNELS = ['Lung', 'Large Intestine', 'Stomach', 'Spleen', 'Heart', 'Small Intestine', 'Bladder', 'Kidney', 'Pericardium', 'Triple Burner', 'Gallbladder', 'Liver'];
 const CH = [
   { lv: 1, n: 'Blossom Peak', th: 'sakura', mobs: [['Grey Bandit', 'human'], ['Stray Wolf', 'beast'], ['Cult Novice', 'cultist']], boss: ['Kuan the Mad Blade', 'human'], npc: ['Lin Yue', 'Old Beggar Tao'], story: ['The peak is quiet again, but bandits hold the lower path. Can you still lift a blade?', 'These men wear a black lotus. No bandit wears that.', 'The wolves ran from something in the valley. Clear the way.', 'A cult is gathering where the blossoms fall. Break their camp.', 'Kuan sold our mountain for a sword. Take both back.'] },
@@ -160,6 +160,7 @@ function instReward(s, kind, x = {}) { const l = s.lv;
   if (kind === 'adv') return { tael: 25 * T(l), mats: { [x.k]: 34 + l * .3 } };
   if (kind === 'exp') return { xp: xpFor(s, Math.min(30, (x.kills || 0) / 6)), tael: (x.kills || 0) * T(l) * .5 };
   if (kind === 'tower') return { tael: 20 * T(l), mats: { rune: 14 + x.n * 3, awake: 2 } };
+  if (x.k === 'nest') return { xp: xpFor(s, 8), tael: 150 * T(l), ingot: 60, mats: { awake: 15, gem: 24, exp: 40 }, items: [chest(s, Math.random() < .35 ? 4 : 3), drop(s, l + 5, .45)] };
   if (kind === 'boss') return { xp: xpFor(s, 4), tael: 60 * T(l), ingot: 15, mats: { awake: 5, gem: 8 }, items: [drop(s, l + 4, .45), drop(s, l + 4, .3), drop(s, l, .2)] };
   if (kind === 'esc') { const f = 1 + (x.q || 0) * .5; return { xp: xpFor(s, 4 * f), tael: 45 * f * T(l), ingot: 8 + 4 * (x.q || 0), mats: { mount: 10 * f, gem: 6 * f } }; }
   if (kind === 'arena') return { tael: 20 * T(l), ingot: x.win ? 8 : 3, mats: { exp: x.win ? 30 : 12 } };
@@ -169,8 +170,10 @@ const failed = (s, k, bp) => bp < (s.lost[k] || 0) * 1.08;
 function errand(s, bp, now = Date.now()) { const ok = (k, id = k) => open(s, k) && !failed(s, id, bp); const n = Object.keys(s.stage).length; if (ok('inst', 'story') && s.lv >= storyLv(n)) return ['story', n];
   if (open(s, 'inst') && left(s, 'story') > 0) { const k = Object.keys(s.stage).filter(k => s.stage[k] === 3).at(-1); if (k) return ['raid', +k]; }
   if (open(s, 'inst')) for (const k of GK) if (s.grow[k] && left(s, 'adv', k) > 0 && !failed(s, 'adv', bp)) return ['trial', k]; if (ok('inst', 'exp') && left(s, 'exp') > 0) return ['exp'];
+  if (ok('nest', 'bossnest') && !(s.bossAt.nest > now)) return ['boss', 'nest'];
   if (open(s, 'boss')) for (let k = BOSS_LV.length - 1; k >= 0; k--) if (s.lv >= BOSS_LV[k] && !(s.bossAt[k] > now) && !failed(s, 'boss' + k, bp)) return ['boss', k]; if (ok('esc') && left(s, 'esc') > 0) return ['esc']; if (ok('bf') && left(s, 'bf') > 0) return ['bf']; if (ok('rune', 'tower')) return ['tower']; return null; }
-const bossLv = (s, k) => Math.max(BOSS_LV[k], s.lv - 6);
+const bossLv = (s, k) => k === 'nest' ? Math.max(UNLOCK.nest, s.lv - 2) : Math.max(BOSS_LV[k], s.lv - 6);
+const monday = (t = Date.now()) => { const d = new Date(t); return +new Date(d.getFullYear(), d.getMonth(), d.getDate() + ((8 - d.getDay()) % 7 || 7)); }; // the next one, 0:00 local time
 const BOSS_LV = [90, 105, 120, 140, 165, 190, 215, 240], BOSS_WAIT = 15 * 60e3;
 const fmt = n => n < 1e5 ? Math.round(n).toLocaleString('en') : n < 1e6 ? (n / 1e3).toFixed(0) + 'K' : n < 1e9 ? (n / 1e6).toFixed(n < 1e7 ? 2 : 1) + 'M' : (n / 1e9).toFixed(2) + 'B';
 const ACHV = [['lv', 'Reach level', [10, 30, 50, 70, 100, 130, 170, 233, 300], s => s.lv], ['kill', 'Defeat enemies', [50, 300, 1000, 5000, 2e4, 1e5], s => s.kills], ['bp', 'Reach battle power', [2e3, 1e4, 3e4, 1e5, 3e5, 1e6], s => stats(s).bp], ['tower', 'Clear tower floors', [5, 15, 30, 60], s => s.tower], ['arena', 'Reach arena rank', [800, 500, 200, 50, 10, 1], s => s.arena, true]];
