@@ -1,5 +1,5 @@
 // Plays the game without a screen: how fast do levels come, does the hero die, do all modes work? node sim.js [minutes]
-const fs = require('fs'), src = f => fs.readFileSync(__dirname + '/../src/' + f, 'utf8').replace(/^(const|let) /gm, 'var '); (0, eval)(src('engine.js') + '\n' + src('battle.js'));
+const fs = require('fs'), src = f => fs.readFileSync(__dirname + '/../src/' + f, 'utf8').replace(/^(const|let) /gm, 'var '); (0, eval)(src('engine.js') + '\n' + src('plus.js') + '\n' + src('battle.js'));
 const mins = +process.argv[2] || 60, ok = (c, m) => { if (!c) { console.log('FAIL', m); process.exitCode = 1; } };
 const run = cls => { const s = fresh(cls); newDay(s); let deaths = 0, wait = 0, t = 0; const at = {}, B = makeBattle(s, (e, d) => { if (e === 'die' && d.d === B.p) deaths++; if (e === 'talk') wait = 1.5; if (e === 'questDone') wait = 1; }); B.field(0);
   while (t < mins * 60) { B.step(.05); t += .05; if (wait > 0 && (wait -= .05) <= 0) { const ch = quest(s).ch; finishQuest(s); B.talking = false; unlocks(s); PACKS.forEach(l => claimPack(s, l)); growAll(s); B.refresh(); if (quest(s).ch !== ch) B.field(quest(s).ch); }

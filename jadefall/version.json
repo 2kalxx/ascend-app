@@ -1,9 +1,9 @@
 {
-  "web": 19,
+  "web": 36,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/Jadefall.apk",
-  "notes": "Backpack: keep, lock and smelt gear, craft new pieces from Gear Dust",
+  "notes": "Living battles: boss entrances, rage, new attacks, champions, talents, weather and night",
   "packs": [
     "archer-2b2b4e836d.js",
     "arms-bdfb4c87a0.js",
