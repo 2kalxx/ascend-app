@@ -1,9 +1,9 @@
 {
-  "web": 85,
+  "web": 100,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/Jadefall.apk",
-  "notes": "World and people: friends who fight beside you, a rival, letters, riddles, clan beast, ranking",
+  "notes": "Version 1.0: the Eternal Garden, an ending, photo mode, backup codes, display settings, new music",
   "packs": [
     "archer-2b2b4e836d.js",
     "arms-bdfb4c87a0.js",

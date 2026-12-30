@@ -1,0 +1,9 @@
+// node test/file.js : rename, backup code there and back, undo, photo mode, all in the built page
+const { chromium } = require('playwright'), A = require('assert');
+(async () => { const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files'] }), p = await b.newPage({ viewport: { width: 915, height: 412 } }), errs = []; p.on('pageerror', e => errs.push(e.message)); await p.goto('file://' + require('path').resolve(__dirname, '../web/index.html')); await p.waitForTimeout(500);
+  const get = f => p.evaluate(f), tap = a => p.locator(`#win [data-a="${a}"]`).first().click({ timeout: 8000 });
+  const code = await get(() => { const o = fresh(3, 'Old Friend'); o.lv = 77; return packHero(o); });
+  await get(() => { const o = fresh(0, 'Mika'); o.lv = 30; o.auto.battle = o.auto.inst = false; $('#new').hidden = true; V && (V.creating = false, V.setShow('')); S = o; play(); openWin('set', 3); });
+  await p.fill('#newname', 'Yuki <b>'); await tap('rename'); A.equal(await get(() => S.name), 'Yuki b'); await p.fill('#incode', 'rubbish'); await tap('import'); A.equal(await get(() => S.lv), 30);
+  await p.fill('#incode', code); await tap('import'); A.equal(await get(() => S.lv), 30, 'first tap only asks'); await tap('import'); A.deepEqual(await get(() => [S.lv, S.name, S.cls, B.p.hp > 0]), [77, 'Old Friend', 3, true]); await tap('importback'); A.equal(await get(() => S.name), 'Yuki b');
+  await get(() => DO.photo()); A(await get(() => getComputedStyle($('#hud')).visibility === 'hidden')); await p.mouse.click(860, 360); A(await get(() => !$('#app').classList.contains('photo'))); await p.waitForTimeout(1500); await get(() => save()); await p.reload(); await p.waitForTimeout(1200); A.equal(await get(() => S.name), 'Yuki b'); A.deepEqual(errs, []); console.log('ok rename, backup, photo'); await b.close(); })();
