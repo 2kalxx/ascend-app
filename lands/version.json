@@ -1,7 +1,7 @@
 {
-  "web": 15,
+  "web": 16,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/ThousandLands.apk",
-  "notes": "Free land between all buildings, straight streets, and sorted production lines"
+  "notes": "Every farm and factory now makes exactly 1 piece at a time"
 }
