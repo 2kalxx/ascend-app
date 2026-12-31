@@ -7,7 +7,7 @@ Install: https://raw.githubusercontent.com/2kalxx/ascend-app/main/lands/apk/Thou
 ## Files
 - `src/engine.js`: all rules and the fixed map. `view.js`: 3D map (three.js) and moving goods. `game.js`: windows, touch, tips, saving. `index.html`: layout
 - `icons.py`: collects the product pictures into `src/icons.js`. `build.py`: puts everything into `web/index.html`
-- `test/rules.test.js`: rules, saves, and that the map is unchanged. `test/sim.js 90`: a manager playing non-stop (all 1000 sectors after about 140 days, up to 60 s). `test/money.js`: 2000 random players, money can never run out, break or shrink. `test/screens.js <folder>`: plays in a browser and takes pictures
+- `test/rules.test.js`: rules, saves, and that the map is unchanged. `test/sim.js 90`: a manager playing non-stop (all 1000 sectors more than 160 days, stops after 55 s). `test/money.js`: 2000 random players, money can never run out, break or shrink. `test/screens.js <folder>`: plays in a browser and takes pictures
 
 ## Rules for updates (saves must never break)
 - A sector's number is its place in `MAP`. Never change, move or reorder existing sectors; the test compares checksums of the first 1000 and of all 4200.
@@ -15,6 +15,8 @@ Install: https://raw.githubusercontent.com/2kalxx/ascend-app/main/lands/apk/Thou
 - New goods: only at the end of `G` (saved by number). `CITY` is `G.length`, so when the list grows, `load()` must move the saved city level, as it does for version 1. Every finished product needs 5 to 10 factories on its longest and shortest way (tested).
 - Outer regions are "rich": buildings there work faster (`RICH`), and land costs more (`tier`).
 - Pace: run `test/sim.js 400` after every change of prices. The whole way must not get shorter.
+- One city only (sector 0). `MAXMADE` and `MAXRAW` limit buildings of a kind per region; surplus sectors of the grown map (`t0`, `g0`) are shown as empty land.
+- Unfinished lines work and fill `S.stock` (`start_`, `store`); the stock is sold next to the running line. `cycle` is the timer of a building: it only bundles goods into rounds, income stays the same.
 - Touch: test taps with `touchscreen.tap`, not the mouse. A tap on the map must not click the window it opens.
 - Release: raise `LANDS_WEB_VERSION` and `"web"` in `version.json`, run `build.py` and all tests, push. The app loads it by itself (checks at most every 3 hours, or under Settings).
 - App shell: raise `versionCode`, `"apk"` and `BUNDLED_WEB`, run `android/build.sh`. Signed with the same key as Primordia.

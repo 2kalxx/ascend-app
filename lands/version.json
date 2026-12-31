@@ -1,7 +1,7 @@
 {
-  "web": 3,
+  "web": 4,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/ThousandLands.apk",
-  "notes": "Start new button"
+  "notes": "One city in the middle, building limits per region"
 }

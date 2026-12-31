@@ -1,9 +1,12 @@
 // node test/rules.test.js
 const E = require('../src/engine.js'), A = require('assert'), H = require('crypto'); const at = 1e12;
 A.equal(E.MAP.length, E.N); A.equal(new Set(E.MAP.map(h => h.q + ',' + h.r)).size, E.N);
-A.equal(H.createHash('md5').update(E.MAP.slice(0, 1000).map(h => [h.q, h.r, h.reg, h.t, h.g]).join('|')).digest('hex'), '0220dc9cc78a1f79be9e9f360e9c2327', 'the map changed: every saved game would break');
-A.equal(H.createHash('md5').update(E.MAP.map(h => [h.q, h.r, h.reg, h.t, h.g]).join('|')).digest('hex'), '4f8d5ba68ca96444b37644af1cca5f58', 'the 50 regions changed');
+A.equal(H.createHash('md5').update(E.MAP.slice(0, 1000).map(h => [h.q, h.r, h.reg, h.t0, h.g0]).join('|')).digest('hex'), '0220dc9cc78a1f79be9e9f360e9c2327', 'the map changed: every saved game would break');
+A.equal(H.createHash('md5').update(E.MAP.map(h => [h.q, h.r, h.reg, h.t0, h.g0]).join('|')).digest('hex'), '4f8d5ba68ca96444b37644af1cca5f58', 'the 50 regions changed');
 { const v1 = require('./save-v1.json'), l = E.load(v1, at); A.deepEqual(l.own, v1.own); A.equal(l.lv[E.CITY], 4); A.equal(l.lv[3], 5); A(l.news && l.coin > v1.coin); A.equal(E.load(JSON.parse(JSON.stringify(l)), at).coin, l.coin, 'the present comes once'); }
+A.deepEqual(E.MAP.filter(h => h.t === 'city').map(h => h.i), [0], 'one city'); { const n = {}; E.MAP.forEach(h => { if (h.t === 'raw') n[h.reg + '/' + h.g] = (n[h.reg + '/' + h.g] || 0) + 1; }); A(Math.max(...Object.values(n)) <= E.MAXRAW); }
+{ const v2 = require('./save-v2.json'), l = E.load(v2, at); A.deepEqual(l.own, v2.own); A.equal(l.coin, v2.coin); A.deepEqual(l.plot, v2.plot); A(l.news); A(!E.load({ ...l, news: false }, at).news); }
+{ const p = E.fresh(at); p.own = E.MAP.filter(h => h.reg === 0).map(h => h.i); p.coin = 1e15; const free = p.own.filter(i => E.MAP[i].t === 'plot'); A(E.build(p, free[0], E.ID.bark)); A(E.build(p, free[1], E.ID.bark)); A(!E.build(p, free[2], E.ID.bark), 'two of a kind per region'); A(!E.build(p, free[2], E.ID.wood), 'four forests are enough'); }
 E.REGION.forEach((r, k) => A(E.COUNT[k] > 40, r[0] + ' is too small')); E.ENDS.forEach(e => { const [a, b] = [Math.min, Math.max].map(m => { const d = k => E.G[k].inp.length ? 1 + m(...E.G[k].inp.map(d)) : 0; return d(e); }); A(a >= 5 && b <= 10, E.G[e].name + ' ' + a + '-' + b); });
 { const seen = new Set([0]), l = [0]; while (l.length) for (const n of E.MAP[l.pop()].n) if (!seen.has(n)) { seen.add(n); l.push(n); } A.equal(seen.size, E.N, 'all land is reachable'); }
 E.G.forEach(g => { A(g.inp.length || E.MAP.some(h => h.g === g.i), g.name + ' is on the map'); A(g.price > 0); });
@@ -17,4 +20,8 @@ E.orders(s, f); A(s.order.length >= 1); const n0 = s.order.length; s.order[0].d 
 A.deepEqual(E.load(JSON.parse(JSON.stringify(s)), s.last), s); for (const j of [null, 5, {}, { own: 'x', lv: [NaN, -3], coin: null, tech: 7 }, { own: [0, 5000, -1, 2.5], order: [{ g: 999 }] }]) { const l = E.load(j, at); A(Number.isFinite(E.flow(l, E.survey(l)).inc)); A.deepEqual(l.own, [0]); }
 // nobody gets stuck: worst case, all money spent on empty land
 { const p = E.fresh(at); p.coin = 0; A(E.flow(p, E.survey(p)).inc > 0); }
+// an unfinished line works and stores, and the stock is sold once the line is complete
+{ const p = E.fresh(at); p.own = [0, 1, 4, 8]; p.plot = { 4: E.ID.bark }; let w = E.survey(p), g = E.start_(E.flow(p, w)); A(g.make[E.ID.bark] > 0 && g.make[E.ID.wood] > 0 && !g.make[E.ID.chair]); const c = p.coin; E.tick(p, g, at + 50000); A(Math.abs(p.stock[E.ID.bark] - g.make[E.ID.bark] * 50) < 1e-6); A(Math.abs(p.coin - c - g.inc * 50) < 1e-6, 'storing earns nothing yet');
+  E.tick(p, g, at + 9e6); A(p.stock[E.ID.bark] <= g.make[E.ID.bark] * E.STORE + 1e-6, 'the warehouse has an end'); A.deepEqual(E.load(JSON.parse(JSON.stringify(p)), at + 9e6).stock, p.stock); A.deepEqual(E.load({ ...p, stock: { 9999: 5, 3: NaN, 4: -1 } }, at).stock, {});
+  p.own = E.MAP.filter(h => h.reg === 0).map(h => h.i); w = E.survey(p); const free = p.own.filter(i => E.MAP[i].t === 'plot' && !p.plot[i]); ['beam', 'part'].forEach((k, i) => p.plot[free[i]] = E.ID[k]); w = E.survey(p); g = E.start_(E.flow(p, w)); A(g.sold[E.ID.chair] > 0); const c2 = p.coin, n = p.stock[E.ID.bark], q = Math.min(n, g.sold[E.ID.chair] * 10); E.tick(p, g, p.last + 10000); A(Math.abs(p.coin - c2 - g.inc * 10 - q * E.G[E.ID.chair].price * g.pr) < 1e-6, 'stock sells'); E.G.forEach(k => A(g.make[k.i] <= g.can[k.i] + 1e-9)); }
 console.log('rules ok');
