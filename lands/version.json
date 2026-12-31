@@ -1,7 +1,7 @@
 {
-  "web": 18,
+  "web": 19,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/ThousandLands.apk",
-  "notes": "Goods from the warehouse drive to the factories on the street, and supplies go down while a factory works"
+  "notes": "One fixed street network with fewer streets, and calm counters"
 }
