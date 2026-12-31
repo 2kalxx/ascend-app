@@ -29,7 +29,7 @@ Idle evolution game – see `primordia/README.md`.
 Install link: https://raw.githubusercontent.com/2kalxx/ascend-app/main/primordia/apk/Primordia.apk
 
 ## Thousand Lands
-Building game: one map with 1000 sectors and 83 products – see `lands/README.md`.
+Building game: one map with 50 regions and 233 goods – see `lands/README.md`.
 Install link: https://raw.githubusercontent.com/2kalxx/ascend-app/main/lands/apk/ThousandLands.apk
 
 ## Foxfire Grove

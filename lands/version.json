@@ -1,7 +1,7 @@
 {
-  "web": 1,
+  "web": 2,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/ThousandLands.apk",
-  "notes": "First version"
+  "notes": "50 regions, production lines with 5 to 10 factories, buildings can be tapped"
 }

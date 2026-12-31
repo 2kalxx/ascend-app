@@ -1,19 +1,21 @@
 # Thousand Lands
 
-Idle building game for Android and the browser, for personal use: no purchases, no ads, no account. One big map with 1000 sectors, 12 regions and 83 products in supply chains. Idea and look follow the genre of *States Builder*, but nothing ever starts over. Name, models and code are our own.
+Idle building game for Android and the browser, for personal use: no purchases, no ads, no account. One big map with 50 regions (4200 sectors) and 233 goods. Every raw good runs through 5 to 10 factories, and cities buy only the 44 finished products. Idea and look follow the genre of *States Builder*, but nothing ever starts over. Name, models and code are our own.
 
 Install: https://raw.githubusercontent.com/2kalxx/ascend-app/main/lands/apk/ThousandLands.apk
 
 ## Files
 - `src/engine.js`: all rules and the fixed map. `view.js`: 3D map (three.js) and moving goods. `game.js`: windows, touch, tips, saving. `index.html`: layout
 - `icons.py`: collects the product pictures into `src/icons.js`. `build.py`: puts everything into `web/index.html`
-- `test/rules.test.js`: rules, saves, and that the map is unchanged. `test/sim.js 90`: a manager playing non-stop (all 1000 sectors after about 59 days). `test/money.js`: 1500 random players, money can never run out, break or shrink. `test/screens.js <folder>`: plays in a browser and takes pictures
+- `test/rules.test.js`: rules, saves, and that the map is unchanged. `test/sim.js 90`: a manager playing non-stop (all 1000 sectors after about 140 days, up to 60 s). `test/money.js`: 2000 random players, money can never run out, break or shrink. `test/screens.js <folder>`: plays in a browser and takes pictures
 
 ## Rules for updates (saves must never break)
-- A sector's number is its place in `MAP`. Never change, move or reorder existing sectors; the test compares a checksum of the first 1000.
-- New regions: append sectors at the coast after the existing ones, append to `REGION`, set `N` (the 1000 in the texts comes from `N`, except the first tip), and keep the checksum test on the first 1000.
-- New goods: append to `G` (they are saved by number; `CITY` is `G.length`, so move the saved city level in `load()` when the list grows).
-- Pace: run `test/sim.js 90` after every change of prices. The user wants a long way (26 days was too short), so new land should always add time, never shorten the way.
+- A sector's number is its place in `MAP`. Never change, move or reorder existing sectors; the test compares checksums of the first 1000 and of all 4200.
+- The user wants 1000 regions in the long run. New regions: append to `REGION` with raw goods, but keep `grow(N, r2)` and the seats of the first 50 exactly as they are and add the new ring in its own step with its own dice, then add a third checksum. Check the time for `changed()` and `advise()` in test/screens.js while the map grows.
+- New goods: only at the end of `G` (saved by number). `CITY` is `G.length`, so when the list grows, `load()` must move the saved city level, as it does for version 1. Every finished product needs 5 to 10 factories on its longest and shortest way (tested).
+- Outer regions are "rich": buildings there work faster (`RICH`), and land costs more (`tier`).
+- Pace: run `test/sim.js 400` after every change of prices. The whole way must not get shorter.
+- Touch: test taps with `touchscreen.tap`, not the mouse. A tap on the map must not click the window it opens.
 - Release: raise `LANDS_WEB_VERSION` and `"web"` in `version.json`, run `build.py` and all tests, push. The app loads it by itself (checks at most every 3 hours, or under Settings).
 - App shell: raise `versionCode`, `"apk"` and `BUNDLED_WEB`, run `android/build.sh`. Signed with the same key as Primordia.
 
@@ -21,7 +23,8 @@ Install: https://raw.githubusercontent.com/2kalxx/ascend-app/main/lands/apk/Thou
 Product pictures: Fluent Emoji Flat by Microsoft, MIT. three.js, MIT. Font: Fredoka, SIL OFL 1.1.
 
 ## Ideas
-- [ ] New region with its own products (islands behind the coast, reached by ship)
+- [ ] More regions, a ring at a time, on the way to 1000
+- [ ] Islands behind the coast, reached by ship
 - [ ] Trains and trucks on busy roads
 - [ ] Cities that grow visibly with their level
 - [ ] A visible change on buildings every 10 levels
