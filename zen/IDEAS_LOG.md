@@ -1706,3 +1706,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v566
 - 📅 Upcoming counts down to the New Year fireworks, the ×2 power hour, the New Year gift and resolutions, and shows when Resolutions, Winterfest and Santa's Workshop end.
 - 🩺 Health check passed, turn of the year tested with a fake clock (tools/test/tny.js).
+
+## v567
+- 🎇 New card in the ☰ menu under Progress, Dec 31 to Jan 6: Your 2026 in Zen Drop (time, stages, balls, gates, trophies). January does not change its numbers. Next year it needs the difference to the 2026 totals.
+- 🩺 Health check passed, card tested with a fake clock (tools/test/ty26.js).
