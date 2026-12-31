@@ -38,6 +38,17 @@ def neck(path, w=2048, h=1536, skin='#f3d3c8'):
             for q, col in ((r, '#28406e'), (r - 9, '#c8433f' if hot else skin), (r * .62, '#28406e'), (r * .62 - 8, '#e7806f' if hot else '#8fa6c8'), (r * .28, '#28406e')): d.ellipse([x - q, y - q, x + q, y + q], fill=col)
     m = Image.new('L', (w, h), 0); g = ImageDraw.Draw(m); g.polygon([(0, 330), (w * .30, 250), (w * .5, 330), (w * .70, 250), (w, 330), (w, 700), (w * .66, 760), (w * .5, 930), (w * .34, 760), (0, 700)], fill=215); m = m.filter(ImageFilter.GaussianBlur(7)); im.paste(t, (0, 0), m)
     ink_text(im, '善狐', (w * .5 - 205, 985), 170, '#a3243a', .8, 0, 1, 2); im.save(path); return path
+LIP_UP = [(-.0184, .0404), (-.0130, .0446), (-.0080, .0476), (-.0038, .0496), (0, .0482), (.0038, .0496), (.0080, .0476), (.0130, .0446), (.0184, .0404)]
+LIP_MID = [(-.0184, .0404), (-.0100, .0406), (-.0040, .0400), (0, .0397), (.0040, .0400), (.0100, .0406), (.0184, .0404)]
+LIP_LOW = [(-.0184, .0404), (-.0135, .0343), (-.0070, .0306), (0, .0296), (.0070, .0306), (.0135, .0343), (.0184, .0404)]
+def mouth(): return np.vstack([curve(LIP_UP, 12), curve(LIP_LOW, 12)[::-1][1:-1]])
+def creases(rnd):   # short lines that fan out from the middle of the mouth
+    for up in (1, 0):
+        for k in range(64): x = -.0165 + .033 * (k + rnd.random() * .8) / 64; top = np.interp(x, *zip(*(LIP_UP if up else LIP_LOW))); mid = np.interp(x, *zip(*LIP_MID)); a, b = (rnd.uniform(0, .2), rnd.uniform(.55, .95)); f = lambda t: (x * (1 + .10 * t), mid + (top - mid) * t); yield f(a), f((a + b) / 2), f(b)
+def lip_lines(path):
+    im = Image.new('L', (W, H), 128); d = ImageDraw.Draw(im); k = W / .18; q = lambda p: ((p[0] + .09) * k, (.24 - p[1]) * k)
+    for P in creases(random.Random(11)): d.line([q(p) for p in P], fill=30, width=2)
+    im.filter(ImageFilter.GaussianBlur(1.3)).save(path); return path
 def make(path, skin='#f3d3c8', iris=('#33485e', '#7fa3bd', '#cfe4ee')):
     im = Image.new('RGB', (W * S, H * S), skin); size = im.size
     def layer(draw, color, blur=0, a=1.):
@@ -57,15 +68,14 @@ def make(path, skin='#f3d3c8', iris=('#33485e', '#7fa3bd', '#cfe4ee')):
         layer(brush(e(-.0004, rim()[1], 26), [0, .0008, .0012]), '#7a3034', .0004, .75); layer(poly(up + lo[::-1]), '#b8626a', .0003)          # wet pink inside of the lids
         layer(brush(m([(.0130, .1255), (.0250, .1310), (.0385, .1310), (.0520, .1235)]), [.0016, .0034, .0026, 0]), '#b08f8c', .0010, .55)      # brow
         layer(brush(m([(.0025, .0625), (.0050, .0632)]), [.0006, .0010]), '#d98a7c', .0002)
-    for s in (1, -1): layer(oval((.0056 * s, .0600), .0021, .0011), '#5a2424', .0004, .85); layer(brush([(.0088 * s, .0665), (.0102 * s, .0630), (.0084 * s, .0600)], [0, .0010, 0]), '#c88478', .0006, .7)   # nostrils
+    for s in (1, -1): layer(oval((.0052 * s, .0592), .0024, .0012), '#4a1c1c', .0004, .9); layer(brush([(.0128 * s, .0680), (.0146 * s, .0640), (.0118 * s, .0597)], [0, .0012, 0]), '#c88478', .0007, .6)   # nostrils
     rnd = random.Random(3)
     for k in range(230):                                                                                        # freckles over nose and cheeks
         x = rnd.gauss(0, .027); z = rnd.gauss(.0785, .0085) - abs(x) * .10; e = rnd.uniform(.00022, .00062)
         if abs(x) < .062: layer_dot = ImageDraw.Draw(im); a, b = px((x, z)); q = e * K; layer_dot.ellipse([a - q, b - q * .8, a + q, b + q * .8], fill=rnd.choice(['#d99a86', '#cf8a74', '#c27c68']))
     layer(brush([(-.0012, .0790), (.0010, .0700), (.0002, .0655)], [0, .0009, .0004]), '#eaa898', .0004, .8)
-    lip = '#c9545a'
-    layer(poly(np.vstack([curve([(-.0190, .0405), (-.0105, .0462), (-.0040, .0492), (0, .0478), (.0040, .0492), (.0105, .0462), (.0190, .0405)]), curve([(.0190, .0405), (.0090, .0408), (0, .0402), (-.0090, .0408), (-.0190, .0405)])])), lip, .0007, .95)
-    layer(poly(np.vstack([curve([(-.0185, .0403), (-.0090, .0405), (0, .0398), (.0090, .0405), (.0185, .0403)]), curve([(.0185, .0403), (.0105, .0335), (0, .0302), (-.0105, .0335), (-.0185, .0403)])])), '#d4646a', .0008, .95)
-    layer(brush([(-.0200, .0408), (-.0090, .0406), (0, .0399), (.0090, .0406), (.0200, .0408)], [.0004, .0011, .0009, .0011, .0004]), '#5c1a26', .0002); layer(oval((0, .0355), .0085, .0026), '#ef9a98', .0016, .6); layer(oval((0, .0245), .0095, .0022), '#c78e84', .0020, .45)
+    layer(poly(mouth()), '#c9565c', .0005, .95); layer(poly(np.vstack([curve(LIP_MID), curve(LIP_LOW)[::-1]])), '#d8696c', .0008, .8)
+    for P in creases(random.Random(11)): layer_line = ImageDraw.Draw(im, 'RGBA'); layer_line.line([px(p) for p in P], fill=(150, 40, 52, 46), width=5)
+    layer(brush([(-.0178, .0404), *LIP_MID[1:-1], (.0178, .0404)], [.0002, .0007, .0009, .0007, .0009, .0007, .0002]), '#5c1a26', .0003, .9); layer(oval((0, .0350), .0080, .0024), '#ee9a96', .0018, .45); layer(oval((0, .0245), .0095, .0022), '#c78e84', .0020, .45)
     ink_text(im, '善狐', (-.0530, .0800), .0095, '#7d2236', .80, 0); ink_text(im, '狐火', (.0080, .1560), .0125, '#a3243a', .75, -8)   # her own tattoos: good fox, fox fire
     im = im.resize((W, H), Image.LANCZOS); im.save(path); return path

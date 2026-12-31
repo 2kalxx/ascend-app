@@ -4,8 +4,9 @@ Goal: the look of a glossy, hyper-real night portrait with a camera flash: silve
 
 - [x] Day 1: head, hands, hair, ears, tail, outfit and night light from scratch
 - [x] Day 2, eyes: real eyeballs behind modelled lids with a wet edge, calmer half-open look instead of the wide stare
-- [ ] Face shape: softer jaw and cheeks, nose with real wings and nostrils, lips with fine lines and wet shine
+- [x] Day 3, face shape: softer jaw and cheeks, nose with real wings and nostrils, full lips with fine lines and wet shine
 - [ ] Hair: much finer strands, softer parting without the zigzag, single flyaway hairs, natural fall over the shoulders
+- [ ] Forehead: a little lower and rounder, it looks very high in the full picture
 - [ ] Brows from single hairs instead of a soft painted line
 - [ ] Skin: pores, uneven colour, fine sparkle where the flash hits, freckles in different sizes
 - [ ] Kosode with the method of outfit.py (simulated folds, thickness, stitches): clean edge under the collar at the neck (jagged now), real folds, sleeves without the hard shoulder and cuff line

@@ -8,7 +8,7 @@ SKIN = paint('skin', '#f3d3c8', .42, skin=.25, coat=.45, bump=.10); WHITE = pain
 HAIRS = [paint('hair silver', '#d9d6e0', .36, sheen=.2), paint('hair pink', '#e3a9c0', .36, sheen=.2), paint('hair blue', '#7f9fdc', .36, sheen=.2)]; HAIR = HAIRS[0]; FUR = paint('fur', '#eeebf0', .7, sheen=.6); TIP = paint('fur tip', '#d8705a', .7, sheen=.6); PINK = paint('inner ear', '#e58f92', .55, skin=.3); STRAW = paint('straw', '#a97f42', .8); LASH = paint('lashes', '#0d0709', .4); FIRE = paint('fox fire', '#3f9dff', glow=5); CORE = paint('fox fire core', '#d8f2ff', glow=12)
 
 # ---------- head: half width, front and back depth for every height over the chin
-WID = [(0, .010), (.006, .021), (.018, .034), (.035, .047), (.055, .0585), (.080, .0675), (.105, .0725), (.135, .0750), (.165, .0725), (.195, .0610), (.215, .0440), (.228, .0230), (.233, .0010)]
+WID = [(0, .013), (.006, .0255), (.018, .0385), (.035, .0510), (.055, .0610), (.080, .0683), (.105, .0725), (.135, .0750), (.165, .0725), (.195, .0610), (.215, .0440), (.228, .0230), (.233, .0010)]
 FRO = [(0, .062), (.006, .069), (.018, .0745), (.040, .0775), (.065, .0790), (.095, .0775), (.125, .0825), (.150, .0830), (.180, .0740), (.205, .0540), (.225, .0260), (.233, .0010)]
 BAC = [(0, .000), (.018, .010), (.035, .030), (.055, .055), (.080, .078), (.110, .092), (.140, .097), (.170, .091), (.200, .069), (.220, .040), (.233, .0010)]
 def skull(phi, z, off=0):  # phi 0 = front, + = her left
@@ -16,14 +16,16 @@ def skull(phi, z, off=0):  # phi 0 = front, + = her left
     return q + (V3((s, -c, 0)) + V3((0, 0, max(0, (z - .15) / .083) ** 2 * .9))).normalized() * off
 def nose(p):
     if p.y > 0: return p
-    g = lambda x, z, a, b: math.exp(-((p.x - x) / a) ** 2 - ((p.z - z) / b) ** 2); y = -.0105 * g(0, .0668, .0060, .0062) - .0060 * g(0, .082, .0050, .015) - .0038 * (g(.0075, .0632, .0034, .0042) + g(-.0075, .0632, .0034, .0042)) + .0012 * g(0, .0575, .006, .003)   # tip, bridge, wings
-    y += -.0044 * (g(.0048, .0455, .0062, .0034) + g(-.0048, .0455, .0062, .0034)) - .0056 * g(0, .0352, .0098, .0042) + .0030 * g(0, .0402, .020, .0013) + .0018 * g(0, .0265, .010, .0028) - .0026 * g(0, .012, .013, .009)   # lips, chin
+    g = lambda x, z, a, b: math.exp(-((p.x - x) / a) ** 2 - ((p.z - z) / b) ** 2); y = -.0105 * g(0, .0668, .0060, .0062) - .0060 * g(0, .082, .0050, .015) + .0014 * g(0, .0555, .0030, .0045)   # tip, bridge, groove over the lip
+    for s in (1, -1): y += -.0056 * g(.0092 * s, .0632, .0040, .0044) + .0020 * g(.0152 * s, .0640, .0024, .0052) + .0052 * g(.0050 * s, .0590, .0028, .0017) - .0007 * g(.0042 * s, .0550, .0018, .0040) - .0018 * g(.036 * s, .069, .015, .013)   # wings, their crease, nostrils, cheeks
+    y += -.0046 * (g(.0046, .0452, .0064, .0032) + g(-.0046, .0452, .0064, .0032)) - .0020 * g(0, .0446, .0030, .0026) - .0050 * (g(.0050, .0350, .0070, .0040) + g(-.0050, .0350, .0070, .0040)) + .0034 * g(0, .0402, .0118, .0010) + .0010 * (g(.0190, .0404, .0034, .0036) + g(-.0190, .0404, .0034, .0036)) + .0018 * g(0, .0265, .010, .0028) - .0026 * g(0, .012, .013, .009)   # lips, chin
     for s in (1, -1): y += .0062 * g(.031 * s, .1000, .0175, .0105) - .0050 * g(.0315 * s, .0980, .0125, .0062) - .0020 * g(.030 * s, .1215, .020, .006) - .0030 * g(.043 * s, .078, .015, .012)   # sockets, lids, brows, cheekbones
     return p + V3((0, y, 0))
 HM = Matrix.Translation((0, -.012, 1.432)) @ Matrix.Rotation(math.radians(-4), 4, 'Y') @ Matrix.Rotation(math.radians(7), 4, 'Z') @ Matrix.Rotation(math.radians(3), 4, 'X')
 def onhead(o): o.matrix_world = HM; return o
-n, m = 420, 420; zs = [.233 * (.5 - .5 * math.cos(math.pi * (k + .15) / (m - .7))) for k in range(m)]
-HV, HF = loft([[nose(skull(j / n * math.tau - math.pi, z)) for j in range(n)] for z in zs], caps=True); img = bpy.data.images.load(face.make(OUT + '/face.png')); img.pack()
+n, m = 560, 620; turn = lambda j: (lambda u: math.pi * (.42 * u + .58 * u ** 3))(j / n * 2 - 1)   # finer in front, where the face is
+zs = [.233 * (.5 - .5 * math.cos(math.pi * (k + .15) / (m - .7))) for k in range(m)]
+HV, HF = loft([[nose(skull(turn(j), z)) for j in range(n)] for z in zs], caps=True); img = bpy.data.images.load(face.make(OUT + '/face.png')); img.pack()
 up, lo = face.rim(); ring = np.vstack([up, lo[::-1][1:-1]]); T = np.roll(ring, -1, 0) - np.roll(ring, 1, 0); T /= np.linalg.norm(T, axis=1, keepdims=True); N = np.c_[-T[:, 1], T[:, 0]]; n = len(ring)
 for _ in range(5): N = (np.roll(N, 1, 0) + N + np.roll(N, -1, 0)) / 3
 N /= np.linalg.norm(N, axis=1, keepdims=True); hole = [tuple(q) for q in ring + N * .0052]
@@ -34,6 +36,13 @@ def faceuv(o):
     uv = o.data.uv_layers.new(name='UVMap').data
     for l in o.data.loops: p = o.data.vertices[l.vertex_index].co; uv[l.index].uv = ((p.x + .09) / .18, p.z / .24) if p.y < -.01 else (.02, .02)
 faceuv(head)
+# wet lips: the same picture under a thin clear layer, with the fine lines pressed in
+LIPS = paint('lips', '#d4646a', .30, image=img, skin=.25, coat=1); q = LIPS.node_tree.nodes['Principled BSDF'].inputs; q['Coat Roughness'].default_value = .05; lines = bpy.data.images.load(face.lip_lines(OUT + '/lips.png')); lines.pack(); lines.colorspace_settings.name = 'Non-Color'
+t, g = (LIPS.node_tree.nodes.new(k) for k in ('ShaderNodeTexImage', 'ShaderNodeBump')); t.image = lines; g.inputs['Strength'].default_value = .55; g.inputs['Distance'].default_value = .0005; link = LIPS.node_tree.links.new; link(t.outputs[0], g.inputs['Height']); link(g.outputs[0], q['Normal']); link(g.outputs[0], q['Coat Normal']); head.data.materials.append(LIPS); mouth = [tuple(p) for p in face.mouth()]
+def within(x, z, P): return sum((a[1] > z) != (b[1] > z) and x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0] for a, b in zip(P, P[1:] + P[:1])) % 2
+for f in head.data.polygons:
+    c = f.center
+    if c.y < 0 and abs(c.x) < .02 and .028 < c.z < .052 and within(c.x, c.z, mouth): f.material_index = 1
 for s in (1, -1): onhead(mesh('ear', *ball((.0725 * s, .012, .088), (.006, .013, .021)), SKIN))
 
 face_tree = BVHTree.FromPolygons(HV, HF)
@@ -202,9 +211,9 @@ scene.render.engine = 'CYCLES'; scene.cycles.samples = SAMPLES; scene.cycles.use
 from PIL import Image, ImageFilter, ImageChops
 def glow(path):  # soft bloom like a night photo
     im = Image.open(path).convert('RGB'); hot = im.point(lambda v: max(0, v - 150) * 2); s = im.width / 1000; im = ImageChops.screen(im, hot.filter(ImageFilter.GaussianBlur(9 * s)).point(lambda v: int(v * .34))); im = ImageChops.screen(im, hot.filter(ImageFilter.GaussianBlur(38 * s)).point(lambda v: int(v * .26))); im.save(path)
-VIEWS = {'eyes': ((-.22, -1.75, 1.60), (0, 0, 1.533), 330, 1200, 600, 13), 'full': ((-.7, -5.2, 1.15), (.09, 0, .88), 82, 1000, 1500, 60), 'face': ((-.22, -1.75, 1.60), (0, 0, 1.525), 135, 1000, 1250, 13), 'back': ((2.4, 4.6, 1.5), (.12, .1, .86), 85, 800, 1200, 60), 'side': ((-4.6, -2.6, 1.3), (.05, 0, .86), 85, 800, 1200, 60)}
+VIEWS = {'mouth': ((-.22, -1.75, 1.52), (0, 0, 1.482), 380, 900, 900, 13), 'eyes': ((-.22, -1.75, 1.60), (0, 0, 1.533), 330, 1200, 600, 13), 'full': ((-.7, -5.2, 1.15), (.09, 0, .88), 82, 1000, 1500, 60), 'face': ((-.22, -1.75, 1.60), (0, 0, 1.525), 135, 1000, 1250, 13), 'back': ((2.4, 4.6, 1.5), (.12, .1, .86), 85, 800, 1200, 60), 'side': ((-4.6, -2.6, 1.3), (.05, 0, .86), 85, 800, 1200, 60)}
 for name in (sys.argv[3].split(',') if len(sys.argv) > 3 else VIEWS):
-    loc, look, lens, x, y, power = VIEWS[name]; cam.location = loc; cam.rotation_euler = (V3(look) - V3(loc)).to_track_quat('-Z', 'Y').to_euler(); cam.data.lens = lens;  cam.data.dof.focus_distance = (V3(look) - V3(loc)).length - .08; cam.data.dof.aperture_fstop = 8 if name == 'eyes' else 5.6 if name == 'face' else 2.8; scene.render.resolution_x, scene.render.resolution_y = x, y; scene.render.resolution_percentage = int(os.environ.get('SCALE', 100))
+    loc, look, lens, x, y, power = VIEWS[name]; cam.location = loc; cam.rotation_euler = (V3(look) - V3(loc)).to_track_quat('-Z', 'Y').to_euler(); cam.data.lens = lens;  cam.data.dof.focus_distance = (V3(look) - V3(loc)).length - .08; cam.data.dof.aperture_fstop = 8 if name in ('eyes', 'mouth') else 5.6 if name == 'face' else 2.8; scene.render.resolution_x, scene.render.resolution_y = x, y; scene.render.resolution_percentage = int(os.environ.get('SCALE', 100))
     flash = light('AREA', V3(loc) + V3((.10, 0, .16)), look, power * 1.0, (1, .96, .94), .10); 
     for o in scene.objects:
         if o.name.startswith(('torii', 'neon')): o.hide_render = name in ('back', 'side')
