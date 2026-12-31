@@ -1,5 +1,5 @@
 // Thousand Lands: all rules, no drawing. One fixed map with 50 regions, nothing is ever reset.
-const LA = 4, LB = 2.1, LC = 1, LD = 3.2, UG = 1.26, LE = 2.1, RR = 1.72; // price curve, tuned with test/sim.js: about 140 days non-stop for all 50 regions
+const LA = 4, LB = 2.1, LC = 1, LD = 3.2, UG = 1.26, LE = 2.5, RR = 1.72; // price curve, tuned with test/sim.js: about 72 days non-stop for all 50 regions
 const MAXRAW = 4, MAXMADE = 2; // most buildings of one kind in one region
 const OLDN = 1000, N = 4200, R0 = .4, CITYCAP = .55, SURPLUS = .6, OFFMAX = 12 * 3600, SEED = 20261231;
 // region: name, colour, its own raw goods (weight), order = price tier
@@ -182,5 +182,15 @@ function advise(s, v, f, a = s.auto) { const inc = f.inc; let b = null; const pu
       if (bc < uc) { if (at !== undefined) { now = { kind: 'build', x: empty.get(at)[used[at] || 0], y: t, c: price }; used[at] = (used[at] || 0) + 1; more[at * CITY + t] = (more[at * CITY + t] || 0) + 1; } else { c += spot.c; now = { kind: 'land', x: spot.i, c: spot.c }; } c += price; n[t] = (n[t] || 0) + 1; w[t] += rich; } else { now = { kind: 'up', x: t, c: upCost(s, t, l) }; c += now.c; l[t]++; }
       first ??= now; fl = flow(s, v, l, w); const gain = fl.inc - f.inc; if (gain > f.inc * 1e-7) { after++; const p = c / gain; if (!b || p < b.p) b = { ...first, p }; } } }
   if (fr[0] && (!b || b.p > 1500 || fr[0].c < b.c && b.p > 240 && inc > 8)) return { kind: 'land', x: fr[0].i, c: fr[0].c, p: 0 }; return b; }
+/** The cheapest thing on offer. A factory counts only if its ingredients are made already and more of it is needed, so the land does not fill up with useless ones. */
+function cheapest(s, v, a = s.auto) { let b = null; const put = (kind, x, c, y) => { if (!b || c < b.c) b = { kind, x, y, c }; };
+  if (a.land) for (const i of frontier(s, v.own)) put('land', i, land(s, i));
+  if (a.up) for (let t = 0; t <= CITY; t++) if (v.n[t]) put('up', t, upCost(s, t));
+  if (a.build) { const empty = new Map(); for (const i of s.own) if (MAP[i].t === 'plot' && s.plot[i] === undefined && !empty.has(MAP[i].reg)) empty.set(MAP[i].reg, i); if (empty.size) for (const g of G) if (g.inp.every(k => v.n[k]) && g.inp.length && v.n[g.i] < Math.max(1, ...g.eat.map(e => v.n[e])) ) for (const [r, i] of empty) if (v.cnt[r * CITY + g.i] < most(g.i)) { put('build', i, buildCost(s, g.i, v.n[g.i]), g.i); break; } }
+  return b; }
+/** What the manager buys next: everything that costs at most CHEAP seconds of income, cheapest first. Only then it saves for what pays back soonest. */
+const CHEAP = 3, next = (s, v, f) => { const a = cheapest(s, v); return a && a.c <= f.inc * CHEAP ? a : advise(s, v, f); };
+/** The manager goes shopping until the coins are not enough or max is reached. Returns what was bought. */
+function shop(s, v, f, max = 8) { const did = []; while (did.length < max) { const a = next(s, v, f); if (!a || a.c > s.coin) break; const r = act(s, v, a); if (!r) break; did.push({ ...a, r }); if (a.kind !== 'up') v = survey(s); f = flow(s, v); } return did; }
 const act = (s, v, a) => a.kind === 'land' ? buy(s, a.x, v) : a.kind === 'up' ? upgrade(s, a.x) : build(s, a.x, a.y);
-if (typeof module !== 'undefined') module.exports = { N, G, ID, MAP, CITY, TYPES, REGION, COUNT, OLDN, OLD, RICH, TECH, TMAX, techCost, fresh, load, survey, flow, land, upCost, buildCost, buy, upgrade, build, learn, orders, deliver, tick, rush, frontier, advise, act, site, known, mult, LINE, ENDS, USE, RAWS, steps, linked, start_, cycle, PCS, RECIPE, plan, slots, SLOTS, STORE, most, room, MAXRAW, MAXMADE };
+if (typeof module !== 'undefined') module.exports = { N, G, ID, MAP, CITY, TYPES, REGION, COUNT, OLDN, OLD, RICH, TECH, TMAX, techCost, fresh, load, survey, flow, land, upCost, buildCost, buy, upgrade, build, learn, orders, deliver, tick, rush, frontier, advise, cheapest, next, shop, act, site, known, mult, LINE, ENDS, USE, RAWS, steps, linked, start_, cycle, PCS, RECIPE, plan, slots, SLOTS, STORE, most, room, MAXRAW, MAXMADE };

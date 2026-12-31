@@ -7,7 +7,7 @@ Install: https://raw.githubusercontent.com/2kalxx/ascend-app/main/lands/apk/Thou
 ## Files
 - `src/engine.js`: all rules and the fixed map. `view.js`: 3D map (three.js) and moving goods. `game.js`: windows, touch, tips, saving. `index.html`: layout
 - `icons.py`: collects the product pictures into `src/icons.js`. `build.py`: puts everything into `web/index.html`
-- `test/rules.test.js`: rules, saves, and that the map is unchanged. `test/sim.js 90`: a manager playing non-stop (all 1000 sectors more than 160 days, stops after 55 s). `test/money.js`: 2000 random players, money can never run out, break or shrink. `test/screens.js <folder>`: plays in a browser and takes pictures
+- `test/rules.test.js`: rules, saves, and that the map is unchanged. `test/sim.js 90`: a manager playing non-stop (1000 sectors in 9.5 hours, all 4200 in about 72 days, stops after 55 s). `test/money.js`: 2000 random players, money can never run out, break or shrink. `test/screens.js <folder>`: plays in a browser and takes pictures
 
 ## Rules for updates (saves must never break)
 - A sector's number is its place in `MAP`. Never change, move or reorder existing sectors; the test compares checksums of the first 1000 and of all 4200.
