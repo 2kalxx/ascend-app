@@ -17,6 +17,7 @@ Install: https://raw.githubusercontent.com/2kalxx/ascend-app/main/lands/apk/Thou
 - Pace: run `test/sim.js 400` after every change of prices. The whole way must not get shorter.
 - One city only (sector 0). `MAXMADE` and `MAXRAW` limit buildings of a kind per region; surplus sectors of the grown map (`t0`, `g0`) are shown as empty land.
 - Unfinished lines work and fill `S.stock` (`start_`, `store`); the stock is sold next to the running line. `cycle` is the timer of a building: it only bundles goods into rounds, income stays the same.
+- Streets (`reroute`) run on the borders between sectors, never through a building; one driveway per building, existing streets are preferred.
 - Touch: test taps with `touchscreen.tap`, not the mouse. A tap on the map must not click the window it opens.
 - Release: raise `LANDS_WEB_VERSION` and `"web"` in `version.json`, run `build.py` and all tests, push. The app loads it by itself (checks at most every 3 hours, or under Settings).
 - App shell: raise `versionCode`, `"apk"` and `BUNDLED_WEB`, run `android/build.sh`. Signed with the same key as Primordia.
