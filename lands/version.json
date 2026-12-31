@@ -1,7 +1,7 @@
 {
-  "web": 19,
+  "web": 20,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/ThousandLands.apk",
-  "notes": "One fixed street network with fewer streets, and calm counters"
+  "notes": "Counters go up by one for every item that drives into a factory"
 }
