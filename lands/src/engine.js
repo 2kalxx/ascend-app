@@ -113,7 +113,7 @@ const tier = r => LD ** Math.min(r, 11) * LE ** Math.max(0, r - 11), RICH = REGI
 const COUNT = REGION.map((_, r) => MAP.filter(h => h.reg === r).length);
 
 const START = 700, TECH = [['Better machines', 'high-voltage', 'Everything is made faster', .08], ['Good reputation', 'handshake', 'Every product sells for more', .08], ['Land office', 'world-map', 'Sectors cost less', -.04], ['Cheap engineers', 'gear', 'Upgrades cost less', -.04], ['Trade fairs', 'ferris-wheel', 'Cities buy more of each product', .1]], techCost = l => 5 + l * 4, TMAX = 15;
-const fresh = now => ({ v: 3, news: false, coin: START, gem: 0, own: [0], plot: {}, lv: Array(TYPES).fill(1), tech: TECH.map(() => 0), order: [], stock: {}, rush: 0, rushAt: 0, made: {}, auto: { on: false, land: true, up: true, build: true }, tut: 0, last: now, played: 0, sound: true, earned: 0, orders: 0 });
+const fresh = now => ({ v: 3, news: false, coin: START, gem: 0, own: [0], plot: {}, lv: Array(TYPES).fill(1), tech: TECH.map(() => 0), order: [], stock: {}, rush: 0, rushAt: 0, made: {}, auto: { on: false, land: true, up: true, build: true }, tut: 0, last: now, played: 0, sound: true, music: true, machines: true, earned: 0, orders: 0 });
 /** Reads a save; anything broken falls back to the default. */
 function load(j, now) { const s = fresh(now); if (!j || typeof j !== 'object') return s; for (const k in s) if (typeof j[k] === typeof s[k] && j[k] !== null) s[k] = j[k];
   for (const k of ['coin', 'gem', 'rush', 'rushAt', 'last', 'played', 'earned']) if (!Number.isFinite(s[k])) s[k] = fresh(now)[k];
