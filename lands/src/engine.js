@@ -138,6 +138,8 @@ function flow(s, v, lv = s.lv, w = v.w) { const can = new Float64Array(CITY), ma
   const over = []; for (let pay = 0; pay < 2; pay++) for (const e of pay ? over : ENDS) { const L = FLAT[e]; let x = pay ? 1e300 : cap; for (let k = 0; k < L.length; k += 2) if (left[L[k]] < x * L[k + 1]) { x = left[L[k]] / L[k + 1]; lim[e] = L[k]; if (x <= 0) break; } if (x <= 0) continue; if (lim[e] < 0) over.push(e);
     for (let k = 0; k < L.length; k += 2) { const t = L[k], q = x * L[k + 1]; left[t] = Math.max(0, left[t] - q); make[t] += q; } sold[e] += x; inc += x * G[e].price * pr * (pay ? SURPLUS : 1); }
   return { can, make, sold, lim, cap, inc, pr, left, n: v.n, fill: null }; }
+/** Coins per second one product brings. Together with the tax they are the whole income. */
+const earns = (f, e) => (Math.min(f.sold[e], f.cap) + SURPLUS * Math.max(0, f.sold[e] - f.cap)) * G[e].price * f.pr;
 /** Seconds one round takes: later steps take longer, every level makes it a little shorter. A round makes `make * cycle` pieces, so the timer never changes what is earned. */
 const cycle = (s, t) => Math.max(2, (G[t].inp.length ? 4 + steps(t) : 4) * .97 ** (s.lv[t] - 1));
 /** An unfinished line works as far as it is built: its last working step fills the warehouse. Only for the screen and the clock, not for planning. */
@@ -193,4 +195,4 @@ const CHEAP = 3, next = (s, v, f) => { const a = cheapest(s, v); return a && a.c
 /** The manager goes shopping until the coins are not enough or max is reached. Returns what was bought. */
 function shop(s, v, f, max = 8) { const did = []; while (did.length < max) { const a = next(s, v, f); if (!a || a.c > s.coin) break; const r = act(s, v, a); if (!r) break; did.push({ ...a, r }); if (a.kind !== 'up') v = survey(s); f = flow(s, v); } return did; }
 const act = (s, v, a) => a.kind === 'land' ? buy(s, a.x, v) : a.kind === 'up' ? upgrade(s, a.x) : build(s, a.x, a.y);
-if (typeof module !== 'undefined') module.exports = { N, G, ID, MAP, CITY, TYPES, REGION, COUNT, OLDN, OLD, RICH, TECH, TMAX, techCost, fresh, load, survey, flow, land, upCost, buildCost, buy, upgrade, build, learn, orders, deliver, tick, rush, frontier, advise, cheapest, next, shop, act, site, known, mult, LINE, ENDS, USE, RAWS, steps, linked, start_, cycle, PCS, RECIPE, plan, slots, SLOTS, STORE, most, room, MAXRAW, MAXMADE };
+if (typeof module !== 'undefined') module.exports = { N, G, ID, MAP, CITY, TYPES, REGION, COUNT, OLDN, OLD, RICH, TECH, TMAX, techCost, fresh, load, survey, flow, earns, land, upCost, buildCost, buy, upgrade, build, learn, orders, deliver, tick, rush, frontier, advise, cheapest, next, shop, act, site, known, mult, LINE, ENDS, USE, RAWS, steps, linked, start_, cycle, PCS, RECIPE, plan, slots, SLOTS, STORE, most, room, MAXRAW, MAXMADE };

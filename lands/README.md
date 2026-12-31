@@ -36,5 +36,5 @@ Product pictures: Fluent Emoji Flat by Microsoft, MIT. three.js, MIT. Font: Fred
 - [ ] A visible change on buildings every 10 levels
 - [ ] City wishes: one city pays double for one product for a while
 - [ ] Smoke, mill wheels and animals that move
-- [ ] Statistics page: what earns most, what is missing
+- [x] Statistics: the Products window shows what earns most and its slowest step (web 12)
 - [ ] Weather and day and night

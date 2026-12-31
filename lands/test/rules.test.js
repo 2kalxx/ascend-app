@@ -35,4 +35,7 @@ A.deepEqual(E.load(JSON.parse(JSON.stringify(s)), s.last), s); for (const j of [
 // manager: many cheap things at once, cheapest first, never more than it has, and it respects the switches
 { const p = E.fresh(at); p.own = E.MAP.filter(h => h.reg === 0).map(h => h.i); p.coin = 3000; const v = E.survey(p), f = { ...E.flow(p, v), inc: 1000 }, a = E.cheapest(p, v), all = [...E.frontier(p, v.own).map(i => E.land(p, i)), ...[...v.n.keys()].filter(t => v.n[t]).map(t => E.upCost(p, t))]; A(a.c <= Math.min(...all)); const did = E.shop(p, v, f); A(did.length > 1 && did.length <= 8 && p.coin >= 0); A.equal(did[0].c, a.c); p.coin = 0; A.equal(E.shop(p, E.survey(p), f).length, 0);
   p.coin = 1e6; p.auto = { on: true, land: false, up: true, build: false }; A(E.shop(p, E.survey(p), E.flow(p, E.survey(p))).every(d => d.kind === 'up')); p.auto.up = false; A.equal(E.cheapest(p, E.survey(p)), null); }
+// all products and the tax together are the whole income, below and above what the city buys at full price
+{ const p = E.fresh(at); p.own = E.MAP.filter(h => h.reg < 3).map(h => h.i); p.coin = 1e9; for (let i = 0; i < 60 && E.shop(p, E.survey(p), E.flow(p, E.survey(p))).length; i++) p.coin = 1e9;
+  for (const boost of [0, 60]) { p.lv = p.lv.map((l, k) => k === E.CITY ? l : l + boost); const w = E.survey(p), g = E.flow(p, w), sum = E.ENDS.reduce((a, e) => a + E.earns(g, e), 0), tax = .5 * w.w[E.CITY] + .1 * p.own.length; A(sum > 0 && Math.abs(sum + tax - g.inc) < 1e-6 * g.inc, sum + ' ' + tax + ' ' + g.inc); } }
 console.log('rules ok');

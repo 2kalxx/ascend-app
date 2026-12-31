@@ -1,7 +1,7 @@
 {
-  "web": 11,
+  "web": 12,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/ThousandLands.apk",
-  "notes": "A much faster manager that buys the cheapest first"
+  "notes": "The Products window shows what earns most and what slows it down"
 }
