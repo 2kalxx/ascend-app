@@ -1,9 +1,9 @@
 {
-  "web": 100,
+  "web": 101,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/Jadefall.apk",
-  "notes": "Version 1.0: the Eternal Garden, an ending, photo mode, backup codes, display settings, new music",
+  "notes": "Trees, bushes and grass get dark at night",
   "packs": [
     "archer-2b2b4e836d.js",
     "arms-bdfb4c87a0.js",

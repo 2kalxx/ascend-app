@@ -21,16 +21,18 @@
 - [x] Wings Instance: three named bosses as the last waves instead of plain monsters, snowy path as the map (original)
 - [x] Bosses get a short entry scene and a counter for their layers of health, like "x20" (original)
 
-- [ ] Trees stay bright at night: darken the plant pictures with the time of day
+- [x] Trees, bushes and grass get dark at night (web 101)
 - [ ] Eternal Garden (chapter 8) gets its own monsters instead of recoloured ones
 - [ ] The rival's lines after ten wins, and a new look for the rival
 - [ ] A second friend slot from total bond 20
+- [ ] A black and white Taiji circle with a golden fire edge on the ground for the strongest skill, about 1.2 seconds (original)
+- [ ] EXP Instance: a stone arena high above the clouds as its own place (original)
 
 ## Videos of the original still to study
 Format: YouTube ID, from second
 
 - [x] HCQsrmpK2hE 0
-- [ ] L9-dn3IvZzw 900
+- [x] L9-dn3IvZzw 900
 - [ ] naw9uM0reZg 900
 - [ ] iop_1UcMNK4 0
 - [ ] ucSZ2dzTqZM 0
