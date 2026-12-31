@@ -17,7 +17,8 @@ Install: https://raw.githubusercontent.com/2kalxx/ascend-app/main/lands/apk/Thou
 - Pace: run `test/sim.js 400` after every change of prices. The whole way must not get shorter.
 - One city only (sector 0). `MAXMADE` and `MAXRAW` limit buildings of a kind per region; surplus sectors of the grown map (`t0`, `g0`) are shown as empty land.
 - Unfinished lines work and fill `S.stock` (`start_`, `store`); as soon as the next factory works, the stock goes to it from the city. `cycle` is the timer of a building: it only bundles goods into rounds, income stays the same.
-- Streets (`reroute`) run on the borders between sectors, never through a building; one driveway per building, existing streets are preferred.
+- On the screen every sector has free land on all six sides (`FREE`, `GATE` in `view.js`; the rules in `engine.js` don't know about it). Streets (`reroute`) run only over that free land, never through a building; existing streets are preferred.
+- `tidy` moves buildings on building land closer to their partners, only inside their region, and never lowers the income. It runs once for saves from before version 15 (`S.tidy`) and with the button under Products. The manager builds at the `nearest` free place.
 - Recipes: `PCS` turns rule units into pieces on the screen, `RECIPE` follows from it. Show pieces, never bare units.
 - `S.heap` is the supply inside the factories, up to 100 pieces of an ingredient each; what is too much goes to `S.stock` in the city and comes back when a slot is free (`plan`, `supply`). It only brings money when the factories could do more than their suppliers.
 - Warehouse: `HOLD` (25,000) pieces of each good. A full good rests (`S.rest`, `resting`, `needs`): its makers stop, the factories live from the warehouse until `LOW` (5,000) are left. Goods used faster than `QUICK` pieces a second only stop their surplus, or they would switch on and off all the time. Income never changes.
