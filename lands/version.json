@@ -1,7 +1,7 @@
 {
-  "web": 9,
+  "web": 10,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/ThousandLands.apk",
-  "notes": "Every factory has a recipe, and its icon fills up"
+  "notes": "Factories collect a supply of ingredients"
 }
