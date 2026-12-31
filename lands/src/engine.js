@@ -123,6 +123,9 @@ function load(j, now) { const s = fresh(now); if (!j || typeof j !== 'object') r
 /* ---------- economy ---------- */
 const MU = [], mult = l => MU[l] ??= (1 + .25 * (l - 1)) * 2 ** Math.floor(l / 10), tech = (s, i) => 1 + s.tech[i] * TECH[i][3];
 const site = (s, i) => { const h = MAP[i]; return h.t === 'plot' ? s.plot[i] ?? -1 : h.t === 'raw' || h.t === 'make' ? h.g : h.t === 'city' ? CITY : -1; };
+/** Pieces: one unit of a good in the rules is PCS pieces on the screen. That gives every factory a recipe, such as 3 berries for 1 clean berry, and the money stays the same. */
+const PCS = new Uint8Array(CITY), RECIPE = []; { const make = g => { if (PCS[g.i]) return PCS[g.i]; const u = Math.max(0, ...g.inp.map(k => make(G[k]))), last = g.eat.some(e => !G[e].eat.length); return PCS[g.i] = !g.inp.length ? 3 - (g.i % 3 === 1) : !g.eat.length ? 1 : last ? (u === 1 ? 2 + g.i % 2 : 5 - u) : u > 1 ? 1 : 2 + g.i % 2; }; G.forEach(make);
+  G.forEach(g => { let out = 1; while (g.inp.some(k => PCS[k] * out % PCS[g.i])) out++; RECIPE.push({ out, need: g.inp.map(k => PCS[k] * out / PCS[g.i]) }); }); }
 const linked = (a, b) => a >= 0 && b >= 0 && a < CITY && b < CITY && (a === b && !G[a].inp.length || G[a].inp.includes(b) || G[b].inp.includes(a));
 /** Everything that only changes when land or buildings change. */
 function survey(s) { const own = new Uint8Array(N); s.own.forEach(i => own[i] = 1); const w = new Float64Array(TYPES), n = new Uint16Array(TYPES), reg = REGION.map(() => 0), cnt = new Uint16Array(REGION.length * CITY); let wonders = 0, full = 0, size = 1;
@@ -176,4 +179,4 @@ function advise(s, v, f, a = s.auto) { const inc = f.inc; let b = null; const pu
       first ??= now; fl = flow(s, v, l, w); const gain = fl.inc - f.inc; if (gain > f.inc * 1e-7) { after++; const p = c / gain; if (!b || p < b.p) b = { ...first, p }; } } }
   if (fr[0] && (!b || b.p > 1500 || fr[0].c < b.c && b.p > 240 && inc > 8)) return { kind: 'land', x: fr[0].i, c: fr[0].c, p: 0 }; return b; }
 const act = (s, v, a) => a.kind === 'land' ? buy(s, a.x, v) : a.kind === 'up' ? upgrade(s, a.x) : build(s, a.x, a.y);
-if (typeof module !== 'undefined') module.exports = { N, G, ID, MAP, CITY, TYPES, REGION, COUNT, OLDN, OLD, RICH, TECH, TMAX, techCost, fresh, load, survey, flow, land, upCost, buildCost, buy, upgrade, build, learn, orders, deliver, tick, rush, frontier, advise, act, site, known, mult, LINE, ENDS, USE, RAWS, steps, linked, start_, cycle, moves, store, STORE, most, room, MAXRAW, MAXMADE };
+if (typeof module !== 'undefined') module.exports = { N, G, ID, MAP, CITY, TYPES, REGION, COUNT, OLDN, OLD, RICH, TECH, TMAX, techCost, fresh, load, survey, flow, land, upCost, buildCost, buy, upgrade, build, learn, orders, deliver, tick, rush, frontier, advise, act, site, known, mult, LINE, ENDS, USE, RAWS, steps, linked, start_, cycle, PCS, RECIPE, moves, store, STORE, most, room, MAXRAW, MAXMADE };
