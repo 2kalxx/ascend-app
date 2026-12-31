@@ -1,7 +1,7 @@
 {
-  "web": 4,
+  "web": 5,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/ThousandLands.apk",
-  "notes": "One city in the middle, building limits per region"
+  "notes": "Counters show what is inside every factory"
 }
