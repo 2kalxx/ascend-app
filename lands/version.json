@@ -1,7 +1,7 @@
 {
-  "web": 12,
+  "web": 13,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/ThousandLands.apk",
-  "notes": "The Products window shows what earns most and what slows it down"
+  "notes": "The warehouse holds 25,000 of each product. When it is full, production rests until there is space"
 }
