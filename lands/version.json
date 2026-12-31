@@ -1,7 +1,7 @@
 {
-  "web": 16,
+  "web": 17,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/ThousandLands.apk",
-  "notes": "Every farm and factory now makes exactly 1 piece at a time"
+  "notes": "Factories keep up to 1,000 pieces of each ingredient"
 }
