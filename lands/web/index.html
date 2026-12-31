@@ -4550,7 +4550,7 @@ const earns = (f, e) => (Math.min(f.sold[e], f.cap) + SURPLUS * Math.max(0, f.so
 const cycle = (s, t) => Math.max(2, (G[t].inp.length ? 4 + steps(t) : 4) * .97 ** (s.lv[t] - 1));
 /** An unfinished line works as far as it is built: its last working step fills the warehouse. Only for the screen and the clock, not for planning. */
 /** The warehouse holds HOLD pieces of each good. A good that reaches it rests: nobody makes it, the factories live from the warehouse until only LOW are left. */
-const HOLD = 25000, LOW = 20000, QUICK = 500, hold = t => HOLD / PCS[t], ready = (f, t) => FLAT[t].every((k, i) => i % 2 || f.can[k] > 0);
+const HOLD = 25000, LOW = 5000, QUICK = 2000, hold = t => HOLD / PCS[t], ready = (f, t) => FLAT[t].every((k, i) => i % 2 || f.can[k] > 0);
 function start_(f) { const go = new Uint8Array(CITY); for (let t = 0; t < CITY; t++) if (f.can[t] > 0 && ready(f, t)) go[t] = 1; f.fill = [];
   for (let t = 0; t < CITY; t++) { if (!go[t] || f.make[t] > 0 || G[t].eat.some(e => go[e])) continue; const L = FLAT[t]; let x = 1e300; for (let k = 0; k < L.length; k += 2) x = Math.min(x, f.left[L[k]] / L[k + 1]); if (!(x > 1e-9)) continue; for (let k = 0; k < L.length; k += 2) { f.left[L[k]] = Math.max(0, f.left[L[k]] - x * L[k + 1]); f.make[L[k]] += x * L[k + 1]; } f.fill.push([t, x]); } return f; }
 /** Supplies. Every factory keeps up to SLOTS pieces of each ingredient (s.heap, for all factories of a kind together); more goes to the warehouse in the city (s.stock), and free slots are filled from there.
@@ -4755,7 +4755,7 @@ function composer(c, out, rnd = Math.random) { const soft = c.createBiquadFilter
 /** Volumes: the music leads, the machines stay in the background and lose their sharp highs. */
 function mixer(c) { const all = c.createDynamicsCompressor(), music = c.createGain(), work = c.createGain(), dull = c.createBiquadFilter(); all.connect(c.destination); music.gain.value = .55; work.gain.value = .16; dull.type = 'lowpass'; dull.frequency.value = 3200; music.connect(all); work.connect(dull).connect(all); return { music, work }; }
 </script><script>// Thousand Lands: screens, touch, sound and saving. Rules are in engine.js, the map in view.js.
-const LANDS_WEB_VERSION = 13, KEY = 'lands', $ = i => document.getElementById(i), now = () => Date.now(), app = self.AppNative, hot = self.claude?.hot;
+const LANDS_WEB_VERSION = 14, KEY = 'lands', $ = i => document.getElementById(i), now = () => Date.now(), app = self.AppNative, hot = self.claude?.hot;
 let S = fresh(now()), v, f, stopped = false, page = null, arg = null, row, cloudOk = false, busy = false, cloudAt = 0, dist = 0, mark = -1, balloon = null, balloonAt = 90, clock = 0, apkUrl = '';
 const UNIT = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc']; function num(x) { if (x < 1000) return x < 10 && x % 1 ? x.toFixed(1) : String(Math.floor(x)); const e = Math.min(UNIT.length - 1, Math.floor(Math.log10(x) / 3 + 1e-9)), y = x / 1000 ** e; return (y < 10 ? y.toFixed(2) : y < 100 ? y.toFixed(1) : Math.floor(y)) + UNIT[e]; }
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]); let uid = 0; const I = (n, c = '') => `<i class="${c}" aria-hidden="true"><svg viewBox="0 0 32 32">${ICONS[n].replace(/ID_/g, 'u' + ++uid + '_')}</svg></i>`;

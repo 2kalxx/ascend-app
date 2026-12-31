@@ -20,7 +20,7 @@ Install: https://raw.githubusercontent.com/2kalxx/ascend-app/main/lands/apk/Thou
 - Streets (`reroute`) run on the borders between sectors, never through a building; one driveway per building, existing streets are preferred.
 - Recipes: `PCS` turns rule units into pieces on the screen, `RECIPE` follows from it. Show pieces, never bare units.
 - `S.heap` is the supply inside the factories, up to 100 pieces of an ingredient each; what is too much goes to `S.stock` in the city and comes back when a slot is free (`plan`, `supply`). It only brings money when the factories could do more than their suppliers.
-- Warehouse: `HOLD` (25,000) pieces of each good. A full good rests (`S.rest`, `resting`, `needs`): its makers stop, the factories live from the warehouse until `LOW` (20,000) are left. Goods used faster than `QUICK` pieces a second only stop their surplus, or they would switch on and off all the time. Income never changes.
+- Warehouse: `HOLD` (25,000) pieces of each good. A full good rests (`S.rest`, `resting`, `needs`): its makers stop, the factories live from the warehouse until `LOW` (5,000) are left. Goods used faster than `QUICK` pieces a second only stop their surplus, or they would switch on and off all the time. Income never changes.
 - Sound (`src/sound.js`) is made by the device, no recordings. Every `look` needs an entry in `MACHINE`; `test/sound.js` checks loudness.
 - Touch: test taps with `touchscreen.tap`, not the mouse. A tap on the map must not click the window it opens.
 - Release: raise `LANDS_WEB_VERSION` and `"web"` in `version.json`, run `build.py` and all tests, push. The app loads it by itself (checks at most every 3 hours, or under Settings).

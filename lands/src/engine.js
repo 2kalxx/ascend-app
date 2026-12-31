@@ -144,7 +144,7 @@ const earns = (f, e) => (Math.min(f.sold[e], f.cap) + SURPLUS * Math.max(0, f.so
 const cycle = (s, t) => Math.max(2, (G[t].inp.length ? 4 + steps(t) : 4) * .97 ** (s.lv[t] - 1));
 /** An unfinished line works as far as it is built: its last working step fills the warehouse. Only for the screen and the clock, not for planning. */
 /** The warehouse holds HOLD pieces of each good. A good that reaches it rests: nobody makes it, the factories live from the warehouse until only LOW are left. */
-const HOLD = 25000, LOW = 20000, QUICK = 500, hold = t => HOLD / PCS[t], ready = (f, t) => FLAT[t].every((k, i) => i % 2 || f.can[k] > 0);
+const HOLD = 25000, LOW = 5000, QUICK = 2000, hold = t => HOLD / PCS[t], ready = (f, t) => FLAT[t].every((k, i) => i % 2 || f.can[k] > 0);
 function start_(f) { const go = new Uint8Array(CITY); for (let t = 0; t < CITY; t++) if (f.can[t] > 0 && ready(f, t)) go[t] = 1; f.fill = [];
   for (let t = 0; t < CITY; t++) { if (!go[t] || f.make[t] > 0 || G[t].eat.some(e => go[e])) continue; const L = FLAT[t]; let x = 1e300; for (let k = 0; k < L.length; k += 2) x = Math.min(x, f.left[L[k]] / L[k + 1]); if (!(x > 1e-9)) continue; for (let k = 0; k < L.length; k += 2) { f.left[L[k]] = Math.max(0, f.left[L[k]] - x * L[k + 1]); f.make[L[k]] += x * L[k + 1]; } f.fill.push([t, x]); } return f; }
 /** Supplies. Every factory keeps up to SLOTS pieces of each ingredient (s.heap, for all factories of a kind together); more goes to the warehouse in the city (s.stock), and free slots are filled from there.

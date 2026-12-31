@@ -1,7 +1,7 @@
 {
-  "web": 13,
+  "web": 14,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/ThousandLands.apk",
-  "notes": "The warehouse holds 25,000 of each product. When it is full, production rests until there is space"
+  "notes": "Full products rest until only 5,000 are left in the warehouse"
 }
