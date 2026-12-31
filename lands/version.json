@@ -1,7 +1,7 @@
 {
-  "web": 6,
+  "web": 7,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/ThousandLands.apk",
-  "notes": "Streets run around the buildings"
+  "notes": "Warehouse list in the city, stored goods drive to the factories"
 }
