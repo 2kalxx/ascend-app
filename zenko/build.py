@@ -16,10 +16,10 @@ def skull(phi, z, off=0):  # phi 0 = front, + = her left
     return q + (V3((s, -c, 0)) + V3((0, 0, max(0, (z - .15) / .083) ** 2 * .9))).normalized() * off
 def nose(p):
     if p.y > 0: return p
-    g = lambda x, z, a, b: math.exp(-((p.x - x) / a) ** 2 - ((p.z - z) / b) ** 2); y = -.0104 * g(0, .0672, .0070, .0066) - .0072 * g(0, .084, .0054, .017) - .0030 * g(0, .1040, .0062, .010) + .0019 * g(0, .0555, .0026, .0045)   # tip, bridge, groove over the lip
-    for s in (1, -1): y += -.0056 * g(.0092 * s, .0632, .0040, .0044) + .0020 * g(.0152 * s, .0640, .0024, .0052) + .0052 * g(.0050 * s, .0590, .0028, .0017) - .0007 * g(.0042 * s, .0550, .0018, .0040) - .0018 * g(.036 * s, .069, .015, .013)   # wings, their crease, nostrils, cheeks
+    g = lambda x, z, a, b: math.exp(-((p.x - x) / a) ** 2 - ((p.z - z) / b) ** 2); y = -.0088 * g(0, .0680, .0086, .0078) - .0056 * g(0, .086, .0072, .017) - .0018 * g(0, .1040, .0074, .011) + .0019 * g(0, .0555, .0026, .0045)   # tip, bridge, groove over the lip
+    for s in (1, -1): y += -.0042 * g(.0090 * s, .0640, .0046, .0048) + .0013 * g(.0150 * s, .0640, .0030, .0052) + .0052 * g(.0050 * s, .0590, .0028, .0017) - .0007 * g(.0042 * s, .0550, .0018, .0040) - .0018 * g(.036 * s, .069, .015, .013)   # wings, their crease, nostrils, cheeks
     y += -.0046 * (g(.0046, .0452, .0064, .0032) + g(-.0046, .0452, .0064, .0032)) - .0020 * g(0, .0446, .0030, .0026) - .0050 * (g(.0050, .0350, .0070, .0040) + g(-.0050, .0350, .0070, .0040)) + .0034 * g(0, .0402, .0118, .0010) + .0010 * (g(.0190, .0404, .0034, .0036) + g(-.0190, .0404, .0034, .0036)) + .0024 * g(0, .0265, .010, .0028) - .0026 * g(0, .012, .013, .009)   # lips, chin
-    for s in (1, -1): y += .0062 * g(.031 * s, .1000, .0175, .0105) - .0050 * g(.0315 * s, .0980, .0125, .0062) - .0032 * g(.031 * s, .1210, .020, .006) + .0026 * g(.0155 * s, .0990, .0060, .0080) - .0008 * g(.0044 * s, .0535, .0016, .0042) - .0005 * g(.031 * s, .0855, .012, .0024) + .0003 * g(.029 * s, .0812, .014, .0018) + .0022 * g(.046 * s, .050, .013, .014) + (lambda t, d: .0008 * math.exp(-(d / .0024) ** 2) * math.sin(math.pi * t) ** .7 if 0 < t < 1 else 0)((t_ := ((p.x * s - .0165) * .0095 + (p.z - .0615) * -.0215) / .0235 ** 2), (p.x * s - .0165 - .0095 * t_) * .915 + (p.z - .0615 + .0215 * t_) * .404) - .0030 * g(.043 * s, .078, .015, .012)   # sockets, lids, brows, cheekbones
+    for s in (1, -1): y += .0062 * g(.031 * s, .1000, .0175, .0105) - .0050 * g(.0315 * s, .0980, .0125, .0062) - .0032 * g(.031 * s, .1210, .020, .006) + .0026 * g(.0155 * s, .0990, .0060, .0080) - .0008 * g(.0044 * s, .0535, .0016, .0042)  + .0022 * g(.046 * s, .050, .013, .014) + (lambda t, d: .0008 * math.exp(-(d / .0024) ** 2) * math.sin(math.pi * t) ** .7 if 0 < t < 1 else 0)((t_ := ((p.x * s - .0165) * .0095 + (p.z - .0615) * -.0215) / .0235 ** 2), (p.x * s - .0165 - .0095 * t_) * .915 + (p.z - .0615 + .0215 * t_) * .404) - .0030 * g(.043 * s, .078, .015, .012)   # sockets, lids, brows, cheekbones
     return p + V3((0, y, 0))
 HM = Matrix.Translation((0, -.012, 1.432)) @ Matrix.Rotation(math.radians(-4), 4, 'Y') @ Matrix.Rotation(math.radians(7), 4, 'Z') @ Matrix.Rotation(math.radians(3), 4, 'X')
 def onhead(o): o.matrix_world = HM; return o
@@ -28,9 +28,24 @@ zs = [.233 * (.5 - .5 * math.cos(math.pi * (k + .15) / (m - .7))) for k in range
 HV, HF = loft([[nose(skull(turn(j), z)) for j in range(n)] for z in zs], caps=True); img = bpy.data.images.load(face.make(OUT + '/face.png')); img.pack()
 up, lo = face.rim(); ring = np.vstack([up, lo[::-1][1:-1]]); T = np.roll(ring, -1, 0) - np.roll(ring, 1, 0); T /= np.linalg.norm(T, axis=1, keepdims=True); N = np.c_[-T[:, 1], T[:, 0]]; n = len(ring)
 for _ in range(5): N = (np.roll(N, 1, 0) + N + np.roll(N, -1, 0)) / 3
-N /= np.linalg.norm(N, axis=1, keepdims=True); hole = [tuple(q) for q in ring + N * .0052]
-def inside(x, z): return sum((a[1] > z) != (b[1] > z) and x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0] for a, b in zip(hole, hole[1:] + hole[:1])) % 2
-CF = [f for f in HF if not (lambda c: c.y < 0 and .010 < abs(c.x) < .056 and .082 < c.z < .112 and inside(abs(c.x), c.z))(sum((HV[i] for i in f), V3()) / len(f))]   # openings for the eyes
+N /= np.linalg.norm(N, axis=1, keepdims=True); face_tree = BVHTree.FromPolygons(HV, HF)
+def onface(x, z, off=0): h = face_tree.ray_cast(V3((x, -1, z)), V3((0, 1, 0))); return (h[0] or V3((x * .93, -.012, z))) + V3((0, -off, 0)), h[1]
+# the lids are part of the head: skin near the eye opening is pulled over the eyeball, so there is no seam
+ER = V3((.0190, .0150, .0165)); EC = {s: V3((.0325 * s, onface(.0325 * s, .0980)[0].y + .0010 + ER.y, .0975)) for s in (1, -1)}
+def ball_y(s, x, z): C = EC[s]; return C.y - ER.y * math.sqrt(max(0, 1 - ((x - C.x) / ER.x) ** 2 - ((z - C.z) / ER.z) ** 2))
+def lid(s, x, z, d, k):  # d: distance from the opening, k: place on the rim, 0 to 63 is the upper lid
+    f, b = onface(x, z)[0].y, ball_y(s, x, z) - .0011; a = min(1, d / .0092); a = a * a * (3 - 2 * a); y = (min(b, f) if b < f else b) * (1 - a) + f * a; C = EC[s]
+    if k < 64: y += .0009 * math.exp(-((d - .0046) / .0007) ** 2) * max(0, math.sin(math.pi * k / 63)) ** .5          # crease of the upper lid
+    return min(y, ball_y(s, x, z) - .0006) if ((x - C.x) / ER.x) ** 2 + ((z - C.z) / ER.z) ** 2 < 1 else y
+closed = np.vstack([ring, ring[:1]]); par = np.linspace(0, n, n * 12, endpoint=False); fine = np.c_[np.interp(par, np.arange(n + 1), closed[:, 0]), np.interp(par, np.arange(n + 1), closed[:, 1])]; poly = [tuple(q) for q in closed]
+def inside(x, z): return sum((a[1] > z) != (b[1] > z) and x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0] for a, b in zip(poly, poly[1:])) % 2
+cut = set()
+for i, v in enumerate(HV):
+    if v.y > 0 or abs(v.x) > .064 or not .074 < v.z < .120: continue
+    s = 1 if v.x >= 0 else -1; q = np.hypot(fine[:, 0] - abs(v.x), fine[:, 1] - v.z); k = int(q.argmin()); d = float(q[k])
+    if inside(abs(v.x), v.z): cut.add(i); x, z = fine[k][0] * s, fine[k][1]; HV[i] = V3((x, lid(s, x, z, 0, par[k]), z))   # faces on the edge end exactly on the rim
+    elif d < .0095: HV[i] = V3((v.x, lid(s, v.x, v.z, d, par[k]), v.z))
+CF = [f for f in HF if not all(i in cut for i in f)]; assert 1000 < len(HF) - len(CF) < 4000, len(HF) - len(CF)
 head = onhead(mesh('head', HV, CF, FACE := flesh(paint('face', '#f0c8b4', .47, image=img, skin=.85, coat=.16, bump=.10, bscale=700))))
 def faceuv(o):
     uv = o.data.uv_layers.new(name='UVMap').data
@@ -47,29 +62,21 @@ for f in head.data.polygons:
     if c.y < 0 and abs(c.x) < .02 and .028 < c.z < .052 and within(c.x, c.z, mouth): f.material_index = 1
 for s in (1, -1): onhead(mesh('ear', *ball((.0725 * s, .012, .088), (.006, .013, .021)), SKIN))
 
-face_tree = BVHTree.FromPolygons(HV, HF)
-def onface(x, z, off=0): h = face_tree.ray_cast(V3((x, -1, z)), V3((0, 1, 0))); return (h[0] or V3((x * .93, -.012, z))) + V3((0, -off, 0)), h[1]
 # ---------- eyes: a wet ball, lids that wrap around it, lashes that grow from the edge
-ER = V3((.0190, .0150, .0165)); GAZE = HM.inverted() @ V3((-.24, -1.75, 1.60)); lash, wet, pink = Bag(), Bag(), Bag(); eye = bpy.data.images.load(face.eyeball(OUT + '/eye.png')); eye.pack(); EYE = paint('eye', '#e9e2e4', .25, image=eye, skin=.05, coat=1); EYE.node_tree.nodes['Principled BSDF'].inputs['Coat Roughness'].default_value = .015; EYE.node_tree.nodes['Principled BSDF'].inputs['Coat IOR'].default_value = 2.1
+GAZE = HM.inverted() @ V3((-.24, -1.75, 1.60)); lash, wet, pink = Bag(), Bag(), Bag(); eye = bpy.data.images.load(face.eyeball(OUT + '/eye.png')); eye.pack(); EYE = paint('eye', '#e9e2e4', .25, image=eye, skin=.05, coat=1); EYE.node_tree.nodes['Principled BSDF'].inputs['Coat Roughness'].default_value = .015; EYE.node_tree.nodes['Principled BSDF'].inputs['Coat IOR'].default_value = 2.1
 LID = FACE.copy(); LID.node_tree.nodes['Principled BSDF'].inputs['Subsurface Weight'].default_value = .12   # thin skin with much light inside turns green
 for s in (1, -1):
-    C = V3((.0325 * s, onface(.0325 * s, .0980)[0].y + .0010 + ER.y, .0975)); ball_y = lambda x, z: C.y - ER.y * math.sqrt(max(0, 1 - ((x - C.x) / ER.x) ** 2 - ((z - C.z) / ER.z) ** 2))
+    C = EC[s]
     o = onhead(mesh('eyeball', *ball(C, ER, 96, 64), EYE)); g = (GAZE - C).normalized(); right = V3((0, 0, 1)).cross(g).normalized(); high = g.cross(right); g = (g + V3((0, -.75, 0))).normalized(); right = V3((0, 0, 1)).cross(g).normalized(); high = g.cross(right); mid = V3((g.x * ER.x, g.y * ER.y, g.z * ER.z)); uv = o.data.uv_layers.new(name='UVMap').data
     for l in o.data.loops: q = o.data.vertices[l.vertex_index].co - C; uv[l.index].uv = ((q - mid).dot(right) / .040 + .5, (q - mid).dot(high) / .040 + .5) if q.dot(g) > 0 else (.02, .02)
-    rows = [[V3((x * s, ball_y(x * s, z) + .0030, z)) for x, z in ring - N * .0002], [V3((x * s, ball_y(x * s, z) - .0001, z)) for x, z in ring]]
-    for t in [k / 22 for k in range(23)]:
-        row = []
-        for k, (x, z) in enumerate(ring + N * (.0003 + .0068 * t)):
-            f = onface(x * s, z)[0].y; b = ball_y(x * s, z) - .0011; a = min(1, t / .62); a = a * a * (3 - 2 * a); y = min(b, f) * (1 - a) + f * a if b < f else b * (1 - a) + f * a
-            if k < 64: y += .0009 * math.exp(-((t - .66) / .10) ** 2) * math.sin(math.pi * k / 63) ** .5          # crease of the upper lid
-            row.append(V3((x * s, min(y + (.0003 if t == 1 else 0), ball_y(x * s, z) - .0006), z)))   # the ball never pokes through
-        rows.append(row)
+    rows = [[V3((x * s, ball_y(s, x * s, z) + .0030, z)) for x, z in ring - N * .0002], [V3((x * s, ball_y(s, x * s, z) - .0001, z)) for x, z in ring]]
+    rows.append([V3((x * s, lid(s, x * s, z, 0, k), z)) for k, (x, z) in enumerate(ring)])   # the wet edge between eyeball and skin
     LV, LF = loft(rows); faceuv(onhead(mesh('lids', LV, LF if s < 0 else [f[::-1] for f in LF], LID)))
-    edge = lambda P, d: [V3((x * s, ball_y(x * s, z) - d, z)) for x, z in P]; wet.add(*tube(edge(face.grow(lo, .0002)[6:60:6], .0002), .00034, 60, 8)); q = edge([(.0190, .0948)], -.0006)[0]; pink.add(*ball(q, (.0017, .0014, .0013), 16, 10))
-    for P, cnt, l, high_ in ((up, 95, .0088, 1), (lo, 42, .0040, -1)):
+    edge = lambda P, d: [V3((x * s, ball_y(s, x * s, z) - d, z)) for x, z in P]; wet.add(*tube(edge(face.grow(lo, .0002)[6:60:6], .0002), .00034, 60, 8)); q = edge([(.0190, .0948)], -.0006)[0]; pink.add(*ball(q, (.0017, .0014, .0013), 16, 10))
+    for P, cnt, l, high_ in ((up, 135, .0104, 1), (lo, 40, .0034, -1)):
         for k in range(cnt):
-            t = (k + R.random() * .7) / cnt; t = .10 + .88 * t; x, z = P[int(t * 63)]; a = V3((x * s, ball_y(x * s, z) - .0010, z)); f = l * (.45 + .65 * math.sin(math.pi * min(1, t * .80 + .08))) * R.uniform(.75, 1.12); d = V3((s * (-.40 + 1.30 * t) + R.uniform(-.12, .12), 0, high_))
-            lash.add(*tube([a, a + V3((d.x * f * .25, -f * .50, -f * .06 * high_)), a + V3((d.x * f * .55, -f * .82, d.z * f * .16)), a + V3((d.x * f * .82, -f * .92, d.z * f * .52))], lambda t: .00017 * (1 - t) + .00003, 8, 5))
+            t = (k + R.random() * .7) / cnt; t = .10 + .88 * t; x, z = P[int(t * 63)]; a = V3((x * s, ball_y(s, x * s, z) - .0010, z)); f = l * (.45 + .65 * math.sin(math.pi * min(1, t * .80 + .08))) * R.uniform(.75, 1.12); d = V3((s * (-.40 + 1.30 * t) + R.uniform(-.12, .12), 0, high_))
+            lash.add(*tube([a, a + V3((d.x * f * .25, -f * .50, -f * .06 * high_)), a + V3((d.x * f * .55, -f * .82, d.z * f * .16)), a + V3((d.x * f * .82, -f * .92, d.z * f * .52))], lambda t, q=.00014 if high_ > 0 else .00008: q * (1 - t) + .00002, 8, 5))
 onhead(wet.done('tear line', paint('tear', '#f0cfcb', .05, coat=1, skin=.3))); onhead(pink.done('eye corner', paint('eye corner', '#d98a88', .2, coat=1, skin=.3)))
 onhead(lash.done('lashes', LASH)); brow = Bag(); RB = random.Random(21)   # own dice, so the hair stays as it was
 for s in (1, -1):   # brows from single hairs: upright at the inner end, lying flat towards the temple
@@ -100,18 +107,29 @@ def strand(s, u, off, length):  # u 0 = at the forehead, 1 = back of the head
     return arr(P)
 def away(G):  # head: away from the skull, below it: away from the spine
     o = G.copy(); o[..., 1] -= .004; o[..., 2] = np.maximum(0, G[..., 2] - .11) * 1.2; return o
-SCALP = paint('scalp', '#8f8590', .8)
+SCALP = paint('scalp', '#cfa698', .7)
 cap = [[skull(j / 90 * math.tau - math.pi, z, .0008) for j in range(90)] for z in [.05 + .183 * (1 - (1 - k / 40) ** 1.5) for k in range(41)]]; cV, cF = loft(cap)
 cF = [f for f in cF if not (lambda c: c.y < .020 and c.z < .190 - .060 * (abs(c.x) / .072) ** 2.2)(sum((cV[i] for i in f), V3()) / 4)]; onhead(mesh('hair cap', cV, cF, SCALP))
 TONES = np.array([hair.rgb(c) for c in ('#f3f0f5', '#f26fae', '#4f83ee')]); ROOTS = np.array([hair.rgb(c) for c in ('#c4bfcc', '#d27fb0', '#6f90d8')]); HM_ = hair.hairmat('single hair'); pick = lambda n, p=(.76, .13, .11): hair.RN.choice(3, n, p=p)
 def locks(name, G, per, spread, rad=.00009, p=(.76, .13, .11), o=None, c=None, **kw): c = np.repeat(pick(len(G), p) if c is None else c, per); return onhead(hair.grow(name, hair.bunch(G, away(G) if o is None else o, per, spread, **kw), rad, ROOTS[c], TONES[c], HM_))
 def streak(s, u):   # coloured strands sit together as wide streaks, a few single ones in between
     x = u * 23 + s * 2.1; v = math.sin(x * 1.3) + .6 * math.sin(x * 3.1 + 1); return 1 if v > .95 else 2 if v < -1.02 else int(pick(1, (.94, .03, .03))[0])
-G, CO = [], []
+G, CO, WH = [], [], []
 for s in (1, -1):
     for cnt, off in ((330, .003), (270, .007), (190, .011)):
-        for k in range(cnt): u = (k + R.random()) / cnt; G.append(strand(s, u, off + R.uniform(-.0015, .002), -.36 - .24 * u + R.uniform(-.12, .05))); CO.append(streak(s, u))
-locks('long hair', hair.smooth(np.array(G), 10), 34, hair.RN.uniform(.0025, .0055, len(G)), c=np.array(CO), tip=.22)
+        for k in range(cnt): u = (k + R.random()) / cnt; G.append(strand(s, u, off + R.uniform(-.0015, .002), -.36 - .24 * u + R.uniform(-.12, .05))); CO.append(streak(s, u)); WH.append((s, u))
+G = hair.smooth(np.array(G), 10); WH = np.array(WH); t = np.linspace(0, 1, HN); fall = np.clip((t - .28) / .5, 0, 1); fall = (fall * fall * (3 - 2 * fall))[:, None]; rn = np.random.default_rng(8)
+for s in (1, -1):   # below the ears the hair gathers into locks, each with its own wave, width and length
+    M = np.flatnonzero(WH[:, 0] == s); C = np.sort(rn.random(34)); near = np.abs(WH[M, 1][:, None] + rn.normal(0, .012, (len(M), 1)) - C[None]).argmin(1)
+    for k in range(34):
+        I = M[near == k]
+        if not len(I): continue
+        c = G[I].mean(0); o = hair.unit(c * [1, 1, 0]); side = np.stack([-o[:, 1], o[:, 0], 0 * t], 1); a, ph, w = rn.uniform(.011, .024), rn.uniform(0, 6.28), rn.uniform(8, 12); wave = side * (a * np.sin(w * t + ph))[:, None] + o * (a * .8 * (1 + np.sin(w * t + ph + 1.4)))[:, None]; p = rn.uniform(.45, .8); short = rn.uniform(0, .12)
+        G[I] += ((c - G[I]) * [1, 1, 0] * p + wave + np.array([0, 0, short]) * t[:, None]) * fall
+for g in G:
+    for k in range(20, HN): g[k] = clear(V3(g[k]), .011)
+fly = rn.choice(len(G), 60); locks('flyaways', hair.smooth(G[fly] + 0, 4), 4, .009, .00005, tip=1.6, frizz=.003)
+locks('long hair', hair.smooth(G, 3), 34, hair.RN.uniform(.0025, .0055, len(G)), c=np.array(CO), tip=.22)
 G = []
 for s in (1, -1):
     for k in range(16):   # loose strands beside the face
@@ -119,7 +137,7 @@ for s in (1, -1):
 front = np.array([[[0, -1, 0]]]); locks('side strands', hair.smooth(np.array(G), 6), 16, .0022, o=front)
 G = []
 for k in range(420):   # short fine hairs along the hairline
-    x = R.uniform(-.062, .062); z = .174 - .052 * (abs(x) / .066) ** 2.2 + R.uniform(-.004, .014); a = onface(x, z, .0002)[0]; g = math.copysign(1, x); l = R.uniform(.7, 1.5); G.append(arr([a, a + V3((g * .006, -.002, .007)) * l, a + V3((g * .014, .004, .013)) * l, a + V3((g * .024, .012, .014)) * l]))
+    x = R.uniform(-.062, .062); z = .174 - .052 * (abs(x) / .066) ** 2.2 + R.uniform(-.004, .014); a = onface(x, z, .0002)[0]; g = math.copysign(1, x); l = R.uniform(.5, 1.1); G.append(arr([a, a + V3((g * .004, -.0015, .0045)) * l, a + V3((g * .011, .001, .005)) * l, a + V3((g * .019, .006, -.001)) * l]))
 locks('hairline', np.array(G), 7, .0022, .00005, o=front, stray=.2)
 RF = random.Random(5); G = []
 for k in range(120):   # a light fringe that leaves the middle of the forehead open

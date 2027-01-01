@@ -9,16 +9,16 @@ def curve(P, n=60):
         for t in np.linspace(0, 1, n, endpoint=False): a, b, c, d = Q[k - 1:k + 3]; o.append(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
     return np.array(o + [P[-1]])
 # the eye opening of her left eye (x, z): half open, outer corner a little higher
-EYE_UP = [(.0176, .0950), (.0218, .0989), (.0290, .1019), (.0372, .1023), (.0440, .1001), (.0482, .0978)]
-EYE_LOW = [(.0176, .0950), (.0215, .0926), (.0280, .0908), (.0355, .0909), (.0430, .0938), (.0482, .0978)]
+EYE_UP = [(.0176, .0950), (.0216, .0990), (.0286, .1024), (.0368, .1030), (.0442, .1011), (.0490, .0988)]
+EYE_LOW = [(.0176, .0950), (.0215, .0926), (.0280, .0908), (.0355, .0909), (.0434, .0941), (.0490, .0988)]
 def rim(n=64): f = lambda P: (lambda C: C[np.linspace(0, len(C) - 1, n).astype(int)])(curve(P)); return f(EYE_UP), f(EYE_LOW)
 def grow(P, d): P = np.array(P); T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True) + 1e-9; return P + np.c_[-T[:, 1], T[:, 0]] * d
 def eyeball(path, n=1024, size=.040):
     """White with fine veins, iris with fibres, pupil. The picture is .040 m wide, the iris sits in the middle."""
     g = np.random.default_rng(5); y, x = np.mgrid[0:n, 0:n]; x = (x + .5) / n * size - size / 2; y = size / 2 - (y + .5) / n * size; d = np.hypot(x, y); a = np.arctan2(y, x); mix = lambda A, B, t: A + (np.array(B, float) - A) * np.clip(t, 0, 1)[..., None]
     im = np.ones((n, n, 3)) * (200, 188, 185); im = mix(im, (205, 150, 145), (d - .0085) / .016)
-    I = .0059; f = np.interp((a + math.pi) / math.tau * 720, np.arange(721), np.r_[(q := np.convolve(g.random(720), [.25, .5, .25], 'same')), q[0]]); f2 = np.interp((a + math.pi) / math.tau * 200, np.arange(201), np.r_[(q := g.random(200)), q[0]]); t = d / I
-    ir = np.ones((n, n, 3)) * (84, 112, 128); ir = mix(ir, (168, 188, 194), (f - .35) * 1.5 * np.clip(1.25 - t, 0, 1)); ir = mix(ir, (44, 62, 78), (f2 - .55) * 1.4); ir = mix(ir, (196, 160, 104), np.exp(-((t - .43) / .09) ** 2) * (.35 + .5 * f)); ir = mix(ir, (20, 30, 44), (t - .74) / .24); ir = mix(ir, (6, 6, 9), (.40 + .015 * f - t) / .03)
+    I = .0061; f = np.interp((a + math.pi) / math.tau * 720, np.arange(721), np.r_[(q := np.convolve(g.random(720), [.25, .5, .25], 'same')), q[0]]); f2 = np.interp((a + math.pi) / math.tau * 200, np.arange(201), np.r_[(q := g.random(200)), q[0]]); t = d / I
+    ir = np.ones((n, n, 3)) * (54, 104, 138); ir = mix(ir, (178, 218, 232), (f - .35) * 1.5 * np.clip(1.25 - t, 0, 1)); ir = mix(ir, (30, 64, 104), (f2 - .55) * 1.4); ir = mix(ir, (222, 176, 118), np.exp(-((t - .43) / .09) ** 2) * (.35 + .5 * f)); ir = mix(ir, (12, 22, 44), (t - .78) / .20); ir = mix(ir, (6, 6, 9), (.40 + .015 * f - t) / .03)
     im = mix(im, (0, 0, 0), 0 * d) + (ir - im) * np.clip((I - d) / .0005 + .5, 0, 1)[..., None]; v = Image.fromarray(im.clip(0, 255).astype('uint8')); D = ImageDraw.Draw(v, 'RGBA'); R = random.Random(9)
     for k in range(34):
         b = R.uniform(0, math.tau); q = R.uniform(.013, .017); L = []
@@ -68,18 +68,17 @@ def make(path, skin='#f0c8b4', iris=('#33485e', '#7fa3bd', '#cfe4ee')):
         m = lambda P: [((.0318 + (x - .0318) * .86) * s, .0985 + (z - .0985) * .74) for x, z in P]   # calmer, smaller, grown-up eyes
         layer(oval((.042 * s, .074), .017, .010), '#e0766a', .007, .22); layer(oval((.033 * s, .101), .021, .012), '#c0706c', .004, .26)                                   # blush
         up, lo = ([(x * s, z) for x, z in P] for P in rim()); e = lambda d, P, a=0, b=64: [(x * s, z) for x, z in grow(P, d)[a:b:7]]
-        layer(poly(np.vstack([np.array(up), np.array([(x * s, z) for x, z in grow(rim()[0], .0052)])[::-1]])), '#9a5a58', .0018, .42)                    # shadow on the lid
+        layer(poly(np.vstack([np.array(up), np.array([(x * s, z) for x, z in grow(rim()[0], .0052)])[::-1]])), '#a85c62', .0022, .46)                    # shadow on the lid
         layer(brush(e(.0052, rim()[0], 24), [0, .0030, .0036, .0010]), '#b03044', .0014, .5)                                          # red of a shrine fox at the outer corner
         layer(brush(e(.0046, rim()[0], 4, 62), [0, .0008, .0010, .0008, 0]), '#8a4a4c', .0003, .8)                                      # crease
-        layer(brush([up[0], *e(.0003, rim()[0], 7, 60), up[-1], (.0528 * s, .1006)], [.0002, .0005, .0008, .0011, .0014, .0011, 0]), '#24141a', .00022)   # liner with a wing
+        layer(brush([up[0], *e(.0003, rim()[0], 7, 60), up[-1], (.0545 * s, .1026)], [.0002, .0005, .0008, .0011, .0014, .0011, 0]), '#24141a', .00022)   # liner with a wing
         layer(brush(e(-.0004, rim()[1], 26), [0, .0008, .0012]), '#7a3034', .0004, .75); layer(poly(up + lo[::-1]), '#b8626a', .0003)          # wet pink inside of the lids
         layer(brush(m([(.0130, .1255), (.0250, .1310), (.0385, .1310), (.0520, .1235)]), [.0008, .0028, .0024, 0]), '#b08f8c', .0014, .34)      # brow
-        layer(brush(m([(.0025, .0625), (.0050, .0632)]), [.0006, .0010]), '#d98a7c', .0002)
-    for s in (1, -1): layer(oval((.0052 * s, .0592), .0024, .0012), '#4a1c1c', .0004, .9); layer(brush([(.0128 * s, .0680), (.0146 * s, .0640), (.0118 * s, .0597)], [0, .0012, 0]), '#c88478', .0007, .6)   # nostrils
+    for s in (1, -1): layer(oval((.0054 * s, .0596), .0021, .0011), '#5a2a26', .0006, .75); layer(brush([(.0128 * s, .0680), (.0146 * s, .0640), (.0118 * s, .0597)], [0, .0012, 0]), '#d09a88', .0010, .4)   # nostrils
     rnd = random.Random(3)
     for k in range(620):                                                                                        # freckles over nose and cheeks
         x = rnd.gauss(0, .027); z = rnd.gauss(.0785, .0085) - abs(x) * .10; e = rnd.uniform(.00012, .00030) * (1 + 1.1 * rnd.random() ** 5)
-        if abs(x) < .062: layer_dot = ImageDraw.Draw(im, 'RGBA'); a, b = px((x, z)); q = e * K; layer_dot.ellipse([a - q, b - q * .8, a + q, b + q * .8], fill=(*rnd.choice([(176, 112, 84), (164, 98, 72), (188, 126, 98)]), rnd.randint(50, 150)))
+        if abs(x) < .062 and not (.0055 < abs(x) < .0150 and z < .082): layer_dot = ImageDraw.Draw(im, 'RGBA'); a, b = px((x, z)); q = e * K; layer_dot.ellipse([a - q, b - q * .8, a + q, b + q * .8], fill=(*rnd.choice([(176, 112, 84), (164, 98, 72), (188, 126, 98)]), rnd.randint(50, 150)))
     layer(brush([(-.0012, .0790), (.0010, .0700), (.0002, .0655)], [0, .0009, .0004]), '#eaa898', .0004, .8)
     layer(poly(mouth()), '#bd6660', .0011, .88); layer(poly(np.vstack([curve(LIP_MID), curve(LIP_LOW)[::-1]])), '#cc7a70', .0014, .7)
     for P in creases(random.Random(11)): layer_line = ImageDraw.Draw(im, 'RGBA'); layer_line.line([px(p) for p in P], fill=(140, 56, 58, 34), width=4)
