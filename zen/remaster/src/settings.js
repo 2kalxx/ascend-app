@@ -160,7 +160,7 @@ function autoSync(){ const b = $("autoB"); if (b){ b.classList.toggle("on", !!S.
 /* ---------- 💾 backup: copy, download, restore ---------- */
 const saveCode = () => btoa(unescape(encodeURIComponent(JSON.stringify(S))));
 function loadCode(c){ try { const s = migrate(JSON.parse(decodeURIComponent(escape(atob(String(c).trim()))))); if (!(s.unlocked >= 1)) return false; S = s; balls.length = 0; for (let i = 0; i < STG.length; i++) STG[i] = undefined; saveState(true); return true; } catch (e) { return false; } }
-function backupModal(){ modal(`<div class="big">💾</div><h2>Save backup</h2><p>Copy the code or download it as a file. Restoring replaces your current progress.</p>
+function backupModal(){ if (modalOpen()) return; modal(`<div class="big">💾</div><h2>Save backup</h2><p>Copy the code or download it as a file. Restoring replaces your current progress.</p>
   <button class="btn" id="bkCopy">📋 Copy save code</button><button class="btn" id="bkDl">⬇️ Download backup file</button><button class="btn g" id="bkPaste">📥 Restore from a code</button><button class="btn g" id="bkFile">📂 Restore from a file</button>`, [["Close"]]);
   const q = id => document.getElementById(id), done = msg => { mq.length = 0; showModal(); toast(msg); closeSheet(); hudTick(); };
   q("bkCopy").onclick = () => { const c = saveCode(); try { navigator.clipboard.writeText(c); toast("📋 Save code copied"); } catch (e) { prompt("Copy your save code:", c); } };

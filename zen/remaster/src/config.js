@@ -1,6 +1,6 @@
 /* ============ config.js – every balance number of Zen Drop lives here ============
    Tuned with tools/sim.mjs (plays the first hours greedily and prints when stages, bosses and ascensions happen). */
-const ZDR_VERSION = 9;
+const ZDR_VERSION = 10;
 const ZEN_WEB_VERSION = 131;   /* the apps' update number: zen/version.json "web" (the phone and PC apps look for this line) */
 const SAVE_KEY = "zdr_save_v1";
 const W = 360;            /* world width in world px (the canvas scales it to the screen) */

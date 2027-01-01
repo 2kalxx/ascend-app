@@ -113,7 +113,7 @@ html,body{margin:0;height:100%;background:#0b0c0f;color:#f2f3f5;font:14px/1.35 s
 /* ---- config.js ---- */
 /* ============ config.js – every balance number of Zen Drop lives here ============
    Tuned with tools/sim.mjs (plays the first hours greedily and prints when stages, bosses and ascensions happen). */
-const ZDR_VERSION = 9;
+const ZDR_VERSION = 10;
 const ZEN_WEB_VERSION = 131;   /* the apps' update number: zen/version.json "web" (the phone and PC apps look for this line) */
 const SAVE_KEY = "zdr_save_v1";
 const W = 360;            /* world width in world px (the canvas scales it to the screen) */
@@ -1668,7 +1668,7 @@ function autoSync(){ const b = $("autoB"); if (b){ b.classList.toggle("on", !!S.
 /* ---------- 💾 backup: copy, download, restore ---------- */
 const saveCode = () => btoa(unescape(encodeURIComponent(JSON.stringify(S))));
 function loadCode(c){ try { const s = migrate(JSON.parse(decodeURIComponent(escape(atob(String(c).trim()))))); if (!(s.unlocked >= 1)) return false; S = s; balls.length = 0; for (let i = 0; i < STG.length; i++) STG[i] = undefined; saveState(true); return true; } catch (e) { return false; } }
-function backupModal(){ modal(`<div class="big">💾</div><h2>Save backup</h2><p>Copy the code or download it as a file. Restoring replaces your current progress.</p>
+function backupModal(){ if (modalOpen()) return; modal(`<div class="big">💾</div><h2>Save backup</h2><p>Copy the code or download it as a file. Restoring replaces your current progress.</p>
   <button class="btn" id="bkCopy">📋 Copy save code</button><button class="btn" id="bkDl">⬇️ Download backup file</button><button class="btn g" id="bkPaste">📥 Restore from a code</button><button class="btn g" id="bkFile">📂 Restore from a file</button>`, [["Close"]]);
   const q = id => document.getElementById(id), done = msg => { mq.length = 0; showModal(); toast(msg); closeSheet(); hudTick(); };
   q("bkCopy").onclick = () => { const c = saveCode(); try { navigator.clipboard.writeText(c); toast("📋 Save code copied"); } catch (e) { prompt("Copy your save code:", c); } };
