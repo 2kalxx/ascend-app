@@ -31,13 +31,16 @@ Install: https://raw.githubusercontent.com/2kalxx/ascend-app/main/lands/apk/Thou
 ## Credits
 Product pictures: Fluent Emoji Flat by Microsoft, MIT. three.js, MIT. Font: Fredoka, SIL OFL 1.1.
 
+## Life on the map
+`src/life.js` holds only pictures, no rules: trucks from `TRUCK` pieces of street on, trains from `TRAIN` on (sprites taken once from 12 sides by `shoot`), rails, smoke, animals, mill wheels, night, rain and the city model (`GROW` = the levels at which it grows). Vehicles count more than single items (`bulk`), otherwise the map is stuffed. Nothing may cover the city. City wishes (`wish`, `wishPay`) are rules and live in `engine.js`; they only run while the game is open.
+
 ## Ideas
 - [ ] More regions, a ring at a time, on the way to 1000
 - [ ] Islands behind the coast, reached by ship
-- [ ] Trains and trucks on busy roads
-- [ ] Cities that grow visibly with their level
+- [x] Trains and trucks on busy roads (web 22)
+- [x] Cities that grow visibly with their level (web 22)
 - [x] A visible change on buildings every 10 levels: a banner in a new colour (web 21)
-- [ ] City wishes: one city pays double for one product for a while
-- [ ] Smoke, mill wheels and animals that move
+- [x] City wishes: one city pays double for one product for a while (web 22)
+- [x] Smoke, mill wheels and animals that move (web 22)
 - [x] Statistics: the Products window shows what earns most and its slowest step (web 12)
-- [ ] Weather and day and night
+- [x] Weather and day and night (web 22)
