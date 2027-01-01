@@ -6,12 +6,11 @@ Goal: the look of a glossy, hyper-real night portrait with a camera flash: silve
 - [x] Day 2, eyes: real eyeballs behind modelled lids with a wet edge, calmer half-open look instead of the wide stare
 - [x] Day 3, face shape: softer jaw and cheeks, nose with real wings and nostrils, full lips with fine lines and wet shine
 - [x] Day 4, upper face: lower hairline, a light fringe of fine strands, brows from single hairs
-- [ ] The sign on her forehead is now hidden by the fringe: move it or open the fringe there
-- [ ] Hair: much finer strands, softer parting without the zigzag, single flyaway hairs, natural fall over the shoulders
-- [ ] Skin: pores, uneven colour, fine sparkle where the flash hits, freckles in different sizes
-- [ ] Kosode with the method of outfit.py (simulated folds, thickness, stitches): clean edge under the collar at the neck (jagged now), real folds, sleeves without the hard shoulder and cuff line
-- [ ] Ears: thin fur with soft edges, veins and piercings in the ears
-- [ ] Tail: finer and fluffier fur
+- [x] Day 5, hair and a more realistic face (wish of the user): real single hairs for head, ears and tail (`hair.py`), pink and blue streaks, warm skin with pores, uneven colour and down, softer lips, brows and liner, real iris size, side light, clean collar edge
+- [ ] Face, next round (the user wants it more realistic): rounder nose tip with real nostrils, philtrum, a little asymmetry, lips with a softer lower edge, lower lashes finer
+- [ ] Hair: natural locks over the shoulders instead of a smooth curtain, hairline with a softer peak
+- [ ] Kosode with the method of outfit.py: real folds, thickness, stitches, sleeves without the hard shoulder and cuff line
+- [ ] Ears: veins and piercings
 - [ ] Neck tattoo with a koi of her own, soft edges like real ink; tattoos on the hands
 - [ ] Hands: nails, knuckles, longer painted nails
 - [ ] Fox fire as a real flame that lights her face

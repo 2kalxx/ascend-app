@@ -1,10 +1,10 @@
 """Builds the zenko woman from nothing. python3 build.py <output folder> [samples] [views]"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from parts import *; import face; import numpy as np
-OUT = os.path.abspath(sys.argv[1]); os.makedirs(OUT, exist_ok=True); SAMPLES = int(sys.argv[2]) if len(sys.argv) > 2 else 64; R = random.Random(7); V3 = Vector
+from parts import *; import face, hair; import numpy as np
+import time; T0 = time.time(); OUT = os.path.abspath(sys.argv[1]); os.makedirs(OUT, exist_ok=True); SAMPLES = int(sys.argv[2]) if len(sys.argv) > 2 else 64; R = random.Random(7); V3 = Vector
 bpy.ops.wm.read_factory_settings(use_empty=True); scene = bpy.context.scene
 
-SKIN = paint('skin', '#f3d3c8', .42, skin=.25, coat=.45, bump=.10); WHITE = paint('white cloth', '#ece9ee', .55, sheen=.4, bump=.25, bscale=1500); BLUE = paint('blue cloth', '#1f3f9e', .45, sheen=.3, bump=.2, bscale=1500); RED = paint('red cloth', '#b3121f', .42, sheen=.5, bump=.2, bscale=1500); DARKRED = paint('dark red', '#6e0a18', .4); GOLD = paint('gold', '#f0b23c', .22, metal=1); STEEL = paint('steel', '#d8dce4', .12, metal=1)
+SKIN = flesh(paint('skin', '#f0c8b4', .47, skin=.7, coat=.14, bump=.10, bscale=700)); WHITE = paint('white cloth', '#ece9ee', .55, sheen=.4, bump=.25, bscale=1500); BLUE = paint('blue cloth', '#1f3f9e', .45, sheen=.3, bump=.2, bscale=1500); RED = paint('red cloth', '#b3121f', .42, sheen=.5, bump=.2, bscale=1500); DARKRED = paint('dark red', '#6e0a18', .4); GOLD = paint('gold', '#f0b23c', .22, metal=1); STEEL = paint('steel', '#d8dce4', .12, metal=1)
 HAIRS = [paint('hair silver', '#d9d6e0', .36, sheen=.2), paint('hair pink', '#e3a9c0', .36, sheen=.2), paint('hair blue', '#7f9fdc', .36, sheen=.2)]; HAIR = HAIRS[0]; FUR = paint('fur', '#eeebf0', .7, sheen=.6); TIP = paint('fur tip', '#d8705a', .7, sheen=.6); PINK = paint('inner ear', '#e58f92', .55, skin=.3); STRAW = paint('straw', '#a97f42', .8); LASH = paint('lashes', '#0d0709', .4); FIRE = paint('fox fire', '#3f9dff', glow=5); CORE = paint('fox fire core', '#d8f2ff', glow=12)
 
 # ---------- head: half width, front and back depth for every height over the chin
@@ -16,10 +16,10 @@ def skull(phi, z, off=0):  # phi 0 = front, + = her left
     return q + (V3((s, -c, 0)) + V3((0, 0, max(0, (z - .15) / .083) ** 2 * .9))).normalized() * off
 def nose(p):
     if p.y > 0: return p
-    g = lambda x, z, a, b: math.exp(-((p.x - x) / a) ** 2 - ((p.z - z) / b) ** 2); y = -.0105 * g(0, .0668, .0060, .0062) - .0060 * g(0, .082, .0050, .015) + .0014 * g(0, .0555, .0030, .0045)   # tip, bridge, groove over the lip
+    g = lambda x, z, a, b: math.exp(-((p.x - x) / a) ** 2 - ((p.z - z) / b) ** 2); y = -.0104 * g(0, .0672, .0070, .0066) - .0072 * g(0, .084, .0054, .017) - .0030 * g(0, .1040, .0062, .010) + .0019 * g(0, .0555, .0026, .0045)   # tip, bridge, groove over the lip
     for s in (1, -1): y += -.0056 * g(.0092 * s, .0632, .0040, .0044) + .0020 * g(.0152 * s, .0640, .0024, .0052) + .0052 * g(.0050 * s, .0590, .0028, .0017) - .0007 * g(.0042 * s, .0550, .0018, .0040) - .0018 * g(.036 * s, .069, .015, .013)   # wings, their crease, nostrils, cheeks
-    y += -.0046 * (g(.0046, .0452, .0064, .0032) + g(-.0046, .0452, .0064, .0032)) - .0020 * g(0, .0446, .0030, .0026) - .0050 * (g(.0050, .0350, .0070, .0040) + g(-.0050, .0350, .0070, .0040)) + .0034 * g(0, .0402, .0118, .0010) + .0010 * (g(.0190, .0404, .0034, .0036) + g(-.0190, .0404, .0034, .0036)) + .0018 * g(0, .0265, .010, .0028) - .0026 * g(0, .012, .013, .009)   # lips, chin
-    for s in (1, -1): y += .0062 * g(.031 * s, .1000, .0175, .0105) - .0050 * g(.0315 * s, .0980, .0125, .0062) - .0020 * g(.030 * s, .1215, .020, .006) - .0030 * g(.043 * s, .078, .015, .012)   # sockets, lids, brows, cheekbones
+    y += -.0046 * (g(.0046, .0452, .0064, .0032) + g(-.0046, .0452, .0064, .0032)) - .0020 * g(0, .0446, .0030, .0026) - .0050 * (g(.0050, .0350, .0070, .0040) + g(-.0050, .0350, .0070, .0040)) + .0034 * g(0, .0402, .0118, .0010) + .0010 * (g(.0190, .0404, .0034, .0036) + g(-.0190, .0404, .0034, .0036)) + .0024 * g(0, .0265, .010, .0028) - .0026 * g(0, .012, .013, .009)   # lips, chin
+    for s in (1, -1): y += .0062 * g(.031 * s, .1000, .0175, .0105) - .0050 * g(.0315 * s, .0980, .0125, .0062) - .0032 * g(.031 * s, .1210, .020, .006) + .0026 * g(.0155 * s, .0990, .0060, .0080) - .0008 * g(.0044 * s, .0535, .0016, .0042) - .0005 * g(.031 * s, .0855, .012, .0024) + .0003 * g(.029 * s, .0812, .014, .0018) + .0022 * g(.046 * s, .050, .013, .014) + (lambda t, d: .0008 * math.exp(-(d / .0024) ** 2) * math.sin(math.pi * t) ** .7 if 0 < t < 1 else 0)((t_ := ((p.x * s - .0165) * .0095 + (p.z - .0615) * -.0215) / .0235 ** 2), (p.x * s - .0165 - .0095 * t_) * .915 + (p.z - .0615 + .0215 * t_) * .404) - .0030 * g(.043 * s, .078, .015, .012)   # sockets, lids, brows, cheekbones
     return p + V3((0, y, 0))
 HM = Matrix.Translation((0, -.012, 1.432)) @ Matrix.Rotation(math.radians(-4), 4, 'Y') @ Matrix.Rotation(math.radians(7), 4, 'Z') @ Matrix.Rotation(math.radians(3), 4, 'X')
 def onhead(o): o.matrix_world = HM; return o
@@ -31,13 +31,15 @@ for _ in range(5): N = (np.roll(N, 1, 0) + N + np.roll(N, -1, 0)) / 3
 N /= np.linalg.norm(N, axis=1, keepdims=True); hole = [tuple(q) for q in ring + N * .0052]
 def inside(x, z): return sum((a[1] > z) != (b[1] > z) and x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0] for a, b in zip(hole, hole[1:] + hole[:1])) % 2
 CF = [f for f in HF if not (lambda c: c.y < 0 and .010 < abs(c.x) < .056 and .082 < c.z < .112 and inside(abs(c.x), c.z))(sum((HV[i] for i in f), V3()) / len(f))]   # openings for the eyes
-head = onhead(mesh('head', HV, CF, FACE := paint('face', '#f3d3c8', .40, image=img, skin=.22, coat=.6, bump=.16, bscale=1300)))
+head = onhead(mesh('head', HV, CF, FACE := flesh(paint('face', '#f0c8b4', .47, image=img, skin=.85, coat=.16, bump=.10, bscale=700))))
 def faceuv(o):
     uv = o.data.uv_layers.new(name='UVMap').data
     for l in o.data.loops: p = o.data.vertices[l.vertex_index].co; uv[l.index].uv = ((p.x + .09) / .18, p.z / .24) if p.y < -.01 else (.02, .02)
 faceuv(head)
+FZ = np.array([tuple(HV[f[0]]) for f in hair.RN.choice(np.array([f[:3] for f in CF if len(f) == 4]), 60000)]); FZ = FZ[(FZ[:, 1] < -.01) & (FZ[:, 2] > .012) & (FZ[:, 2] < .165) & ~((np.abs(FZ[:, 0]) < .022) & (FZ[:, 2] > .026) & (FZ[:, 2] < .054)) & ~((np.abs(np.abs(FZ[:, 0]) - .033) < .021) & (np.abs(FZ[:, 2] - .098) < .012))]   # down on the skin, makes the outline soft
+o_ = hair.unit(FZ * [1, 1, .3]); down = np.array([0, 0, -1.]) + o_ * .55 + hair.RN.normal(0, .25, FZ.shape); onhead(hair.grow('down', FZ[:, None] + down[:, None] * hair.RN.uniform(.0008, .0020, (len(FZ), 1, 1)) * np.linspace(0, 1, 4)[None, :, None], .000012, hair.rgb('#f2dcc8'), hair.rgb('#f8ece0'), hair.hairmat('down')))
 # wet lips: the same picture under a thin clear layer, with the fine lines pressed in
-LIPS = paint('lips', '#d4646a', .30, image=img, skin=.25, coat=1); q = LIPS.node_tree.nodes['Principled BSDF'].inputs; q['Coat Roughness'].default_value = .05; lines = bpy.data.images.load(face.lip_lines(OUT + '/lips.png')); lines.pack(); lines.colorspace_settings.name = 'Non-Color'
+LIPS = paint('lips', '#d4646a', .30, image=img, skin=.5, coat=.55); q = LIPS.node_tree.nodes['Principled BSDF'].inputs; q['Coat Roughness'].default_value = .16; lines = bpy.data.images.load(face.lip_lines(OUT + '/lips.png')); lines.pack(); lines.colorspace_settings.name = 'Non-Color'
 t, g = (LIPS.node_tree.nodes.new(k) for k in ('ShaderNodeTexImage', 'ShaderNodeBump')); t.image = lines; g.inputs['Strength'].default_value = .55; g.inputs['Distance'].default_value = .0005; link = LIPS.node_tree.links.new; link(t.outputs[0], g.inputs['Height']); link(g.outputs[0], q['Normal']); link(g.outputs[0], q['Coat Normal']); head.data.materials.append(LIPS); mouth = [tuple(p) for p in face.mouth()]
 def within(x, z, P): return sum((a[1] > z) != (b[1] > z) and x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0] for a, b in zip(P, P[1:] + P[:1])) % 2
 for f in head.data.polygons:
@@ -49,6 +51,7 @@ face_tree = BVHTree.FromPolygons(HV, HF)
 def onface(x, z, off=0): h = face_tree.ray_cast(V3((x, -1, z)), V3((0, 1, 0))); return (h[0] or V3((x * .93, -.012, z))) + V3((0, -off, 0)), h[1]
 # ---------- eyes: a wet ball, lids that wrap around it, lashes that grow from the edge
 ER = V3((.0190, .0150, .0165)); GAZE = HM.inverted() @ V3((-.24, -1.75, 1.60)); lash, wet, pink = Bag(), Bag(), Bag(); eye = bpy.data.images.load(face.eyeball(OUT + '/eye.png')); eye.pack(); EYE = paint('eye', '#e9e2e4', .25, image=eye, skin=.05, coat=1); EYE.node_tree.nodes['Principled BSDF'].inputs['Coat Roughness'].default_value = .015; EYE.node_tree.nodes['Principled BSDF'].inputs['Coat IOR'].default_value = 2.1
+LID = FACE.copy(); LID.node_tree.nodes['Principled BSDF'].inputs['Subsurface Weight'].default_value = .12   # thin skin with much light inside turns green
 for s in (1, -1):
     C = V3((.0325 * s, onface(.0325 * s, .0980)[0].y + .0010 + ER.y, .0975)); ball_y = lambda x, z: C.y - ER.y * math.sqrt(max(0, 1 - ((x - C.x) / ER.x) ** 2 - ((z - C.z) / ER.z) ** 2))
     o = onhead(mesh('eyeball', *ball(C, ER, 96, 64), EYE)); g = (GAZE - C).normalized(); right = V3((0, 0, 1)).cross(g).normalized(); high = g.cross(right); g = (g + V3((0, -.75, 0))).normalized(); right = V3((0, 0, 1)).cross(g).normalized(); high = g.cross(right); mid = V3((g.x * ER.x, g.y * ER.y, g.z * ER.z)); uv = o.data.uv_layers.new(name='UVMap').data
@@ -59,9 +62,9 @@ for s in (1, -1):
         for k, (x, z) in enumerate(ring + N * (.0003 + .0068 * t)):
             f = onface(x * s, z)[0].y; b = ball_y(x * s, z) - .0011; a = min(1, t / .62); a = a * a * (3 - 2 * a); y = min(b, f) * (1 - a) + f * a if b < f else b * (1 - a) + f * a
             if k < 64: y += .0009 * math.exp(-((t - .66) / .10) ** 2) * math.sin(math.pi * k / 63) ** .5          # crease of the upper lid
-            row.append(V3((x * s, y + (.0003 if t == 1 else 0), z)))
+            row.append(V3((x * s, min(y + (.0003 if t == 1 else 0), ball_y(x * s, z) - .0006), z)))   # the ball never pokes through
         rows.append(row)
-    LV, LF = loft(rows); faceuv(onhead(mesh('lids', LV, LF if s < 0 else [f[::-1] for f in LF], FACE)))
+    LV, LF = loft(rows); faceuv(onhead(mesh('lids', LV, LF if s < 0 else [f[::-1] for f in LF], LID)))
     edge = lambda P, d: [V3((x * s, ball_y(x * s, z) - d, z)) for x, z in P]; wet.add(*tube(edge(face.grow(lo, .0002)[6:60:6], .0002), .00034, 60, 8)); q = edge([(.0190, .0948)], -.0006)[0]; pink.add(*ball(q, (.0017, .0014, .0013), 16, 10))
     for P, cnt, l, high_ in ((up, 95, .0088, 1), (lo, 42, .0040, -1)):
         for k in range(cnt):
@@ -71,10 +74,10 @@ onhead(wet.done('tear line', paint('tear', '#f0cfcb', .05, coat=1, skin=.3))); o
 onhead(lash.done('lashes', LASH)); brow = Bag(); RB = random.Random(21)   # own dice, so the hair stays as it was
 for s in (1, -1):   # brows from single hairs: upright at the inner end, lying flat towards the temple
     C = face.curve([((.0318 + (x - .0318) * .86), .0985 + (z - .0985) * .74) for x, z in ((.0130, .1250), (.0250, .1306), (.0385, .1308), (.0530, .1228))], 24)
-    for k in range(210):
-        t = RB.random(); x, z = C[int(t * (len(C) - 1))]; w = np.interp(t, [0, .2, .6, 1], [.0019, .0024, .0017, .0003]); z += RB.uniform(-1, 1) * w; a = math.radians(np.interp(t, [0, .25, .7, 1], [72, 38, 8, -24]) + RB.uniform(-9, 9) - (z - C[int(t * (len(C) - 1))][1]) / w * 12); l = RB.uniform(.0042, .0068) * (1 - .35 * t); q = [onface((x + math.cos(a) * l * f) * s, z + math.sin(a) * l * f, h)[0] for f, h in ((0, -.0002), (.5, .0007), (1, .0004))]
+    for k in range(260):
+        t = max(0, RB.random() ** .85 - .04 * RB.random()); x, z = C[int(t * (len(C) - 1))]; w = np.interp(t, [0, .2, .6, 1], [.0015, .0023, .0016, .0003]); z += RB.uniform(-1, 1) * w; a = math.radians(np.interp(t, [0, .25, .7, 1], [66, 36, 8, -24]) + RB.uniform(-14, 14) - (z - C[int(t * (len(C) - 1))][1]) / w * 12); l = RB.uniform(.0042, .0068) * (1 - .35 * t); q = [onface((x + math.cos(a) * l * f) * s, z + math.sin(a) * l * f, h)[0] for f, h in ((0, -.0002), (.5, .0007), (1, .0004))]
         brow.add(*tube(q, lambda t: .00013 * (1 - t) + .00003, 6, 4))
-onhead(brow.done('brows', paint('brows', '#8f7f86', .5))); st = Bag()
+onhead(brow.done('brows', paint('brows', '#84706e', .55))); st = Bag()
 for x, z, q in ((-.0092, .0645, .0011), (.0125, .0290, .0012), (-.0125, .0290, .0012), (.0520, .0840, .0011), (.0480, .0800, .0009), (-.0030, .1080, .0012), (.0030, .1080, .0012)): st.add(*ball(onface(x, z, q * .5)[0], q, 14, 9))   # studs
 c = onface(0, .0592)[0]; st.add(*tube([c + V3((.0042 * math.sin(a), -.0006, -.0002 - .0042 * (1 - math.cos(a)))) for a in (math.radians(d) for d in range(-150, 151, 30))][::1], .00055, 40, 8)); onhead(st.done('piercings', STEEL))
 
@@ -86,45 +89,68 @@ def clear(p, off):  # keeps strands outside of neck, shoulders and chest
     if z > 1.415 or z < 1.02: return p
     w, f, b = (lerp_table([(q[0], q[i]) for q in BODY], z) + off for i in (1, 2, 3)); y = p.y - .012; g = math.hypot(p.x / w, y / (f if y < 0 else b)); return p if g >= 1 else V3((p.x / max(g, .05), y / max(g, .05) + .012, p.z))
 BODY = [(1.02, .150, .118, .098), (1.08, .134, .110, .090), (1.14, .124, .108, .082), (1.20, .128, .119, .082), (1.26, .142, .128, .086), (1.31, .158, .118, .088), (1.345, .166, .098, .086), (1.375, .150, .080, .078), (1.395, .108, .066, .068), (1.410, .070, .056, .062), (1.425, .056, .050, .058)]
-def strand(s, u, off, length, w):  # u 0 = at the forehead, 1 = back of the head
-    e = math.radians(41 + 119 * u); a = V3((s * .012, -math.cos(e), math.sin(e))).normalized(); phi = math.radians(56 + 122 * u ** .85); b = V3((s * math.sin(phi), -math.cos(phi), -.10)).normalized(); P = []
-    for k in range(7): t = k / 6; d = a.lerp(b, t).normalized(); d = (d + V3((0, -.16 * math.sin(math.pi * t) * (1 - u) ** 2, .05 * math.sin(math.pi * t)))).normalized(); P.append(dome(d, off + .004 * math.sin(math.pi * t)))
-    q = P[-1]; o = V3((b.x, b.y, 0)).normalized(); wob, ph = R.uniform(.002, .009), R.uniform(0, 6)
-    for k in range(1, 9): t = k / 8; P.append(clear(q + V3((0, 0, (length - q.z) * t)) + o * (.010 * math.sin(t * 2.5) + wob * math.sin(t * 6 + ph)) + V3((s * (.012 * t - .010 * (1 - u) * t), .035 * t * u, 0)), .012 + off * .7))
-    return lock(P, w, .0015, lambda p: V3((p.x, p.y - .004, max(0, p.z - .11) * 1.2)) if p.z > .02 else V3((p.x, p.y + (.02 if p.y > .03 else -.02), 0)), 38, .7, .15, R.uniform(-.5, .5))
-cap = [[skull(j / 90 * math.tau - math.pi, z, .0045) for j in range(90)] for z in [.05 + .183 * (1 - (1 - k / 40) ** 1.5) for k in range(41)]]; cV, cF = loft(cap)
-cF = [f for f in cF if not (lambda c: c.y < .020 and c.z < .188 - .060 * (abs(c.x) / .072) ** 2.2)(sum((cV[i] for i in f), V3()) / 4)]; onhead(mesh('hair cap', cV, cF, HAIR)); bags = [Bag(), Bag(), Bag()]
+HN = 44; arr = lambda P, n=HN: np.array([tuple(p) for p in spline(P, n)])
+def strand(s, u, off, length):  # u 0 = at the forehead, 1 = back of the head
+    e = math.radians(41 + 119 * u + R.uniform(-3, 3)); a = V3((s * R.uniform(.002, .030), -math.cos(e), math.sin(e))).normalized(); phi = math.radians(56 + 122 * u ** .85); b = V3((s * math.sin(phi), -math.cos(phi), -.10)).normalized(); P = []
+    for k in range(7): t = k / 6; d = a.lerp(b, t).normalized(); d = (d + V3((0, -.16 * math.sin(math.pi * t) * (1 - u) ** 2, .05 * math.sin(math.pi * t)))).normalized(); P.append(dome(d, .0015 + (off + .004 * math.sin(math.pi * t)) * min(1, t * 2.5)))
+    q = P[-1]; o = V3((b.x, b.y, 0)).normalized(); side = V3((-o.y, o.x, 0)); amp, ph = R.uniform(.5, 1.1), 3 * u + R.uniform(-.5, .5)
+    for k in range(1, 9):
+        t = k / 8; z = q.z + (length - q.z) * t; wave = math.sin(t * 7.5 + ph) * .010 * amp * t ** .7
+        P.append(clear(V3((q.x, q.y, z)) + o * (.010 * math.sin(t * 2.5) - .014 * t * (1 - u) + wave * .8) + side * wave + V3((s * (.006 * t - .008 * (1 - u) * t), .030 * t * u - .030 * t * max(0, .45 - u) / .45, 0)), .010 + off * .8))
+    return arr(P)
+def away(G):  # head: away from the skull, below it: away from the spine
+    o = G.copy(); o[..., 1] -= .004; o[..., 2] = np.maximum(0, G[..., 2] - .11) * 1.2; return o
+SCALP = paint('scalp', '#8f8590', .8)
+cap = [[skull(j / 90 * math.tau - math.pi, z, .0008) for j in range(90)] for z in [.05 + .183 * (1 - (1 - k / 40) ** 1.5) for k in range(41)]]; cV, cF = loft(cap)
+cF = [f for f in cF if not (lambda c: c.y < .020 and c.z < .190 - .060 * (abs(c.x) / .072) ** 2.2)(sum((cV[i] for i in f), V3()) / 4)]; onhead(mesh('hair cap', cV, cF, SCALP))
+TONES = np.array([hair.rgb(c) for c in ('#f3f0f5', '#f26fae', '#4f83ee')]); ROOTS = np.array([hair.rgb(c) for c in ('#c4bfcc', '#d27fb0', '#6f90d8')]); HM_ = hair.hairmat('single hair'); pick = lambda n, p=(.76, .13, .11): hair.RN.choice(3, n, p=p)
+def locks(name, G, per, spread, rad=.00009, p=(.76, .13, .11), o=None, c=None, **kw): c = np.repeat(pick(len(G), p) if c is None else c, per); return onhead(hair.grow(name, hair.bunch(G, away(G) if o is None else o, per, spread, **kw), rad, ROOTS[c], TONES[c], HM_))
+def streak(s, u):   # coloured strands sit together as wide streaks, a few single ones in between
+    x = u * 23 + s * 2.1; v = math.sin(x * 1.3) + .6 * math.sin(x * 3.1 + 1); return 1 if v > .95 else 2 if v < -1.02 else int(pick(1, (.94, .03, .03))[0])
+G, CO = [], []
 for s in (1, -1):
-    for layer, (cnt, off) in enumerate([(300, .005), (230, .010), (150, .015)]):
-        for k in range(cnt): u = (k + R.random()) / cnt; bags[R.choices((0, 1, 2), (72, 16, 12))[0]].add(*strand(s, u, off + R.uniform(-.002, .003), -.36 - .24 * u + R.uniform(-.10, .05), R.uniform(.0028, .0062) * (1.6 if layer == 0 else 1)))
-    for k in range(11):                                                                                                    # loose strands over the face
-        x0 = R.uniform(.030, .050); x1 = R.uniform(.058, .072); z1 = R.uniform(-.12, .02); P = [dome(V3((s * x0 * 4, -.62, .80)).normalized(), .010)] + [onface(s * (x0 + (x1 - x0) * t), .178 - (.178 - .035) * t, .007 + .006 * math.sin(3 * t))[0] for t in (.12, .4, .7, 1)]; P.append(P[-1] + V3((s * .006, -.004, z1 - .05))); P = [clear(p, .016) for p in P]; bags[R.choice((0, 0, 1, 2))].add(*lock(P, R.uniform(.0010, .0024), .0009, lambda p: V3((p.x * .5, -1, 0)), 34, .8, .2))
-for k in range(260):
-    x = R.uniform(-.060, .060); z = .174 - .052 * (abs(x) / .066) ** 2.2 + R.uniform(-.004, .012); a = onface(x, z, .0006)[0]; g = math.copysign(1, x); bags[0].add(*lock([a, a + V3((g * .006, -.002, .007)), a + V3((g * .014, .004, .013)), a + V3((g * .024, .012, .014))], .0011, .0004, lambda p: V3((0, -1, .5)), 8, .6, .3))
-RF = random.Random(5)
-for k in range(150):   # a light fringe of fine strands that parts in the middle
-    s = RF.choice((1, -1)); u = RF.random(); x0 = .004 + .020 * u; x1 = .016 + .050 * u ** .8; z1 = .134 - .060 * u ** 1.5 + RF.uniform(-.008, .006)
-    P = [dome(V3((s * x0, -.62, .74)).normalized(), .007)] + [onface(s * (x0 + (x1 - x0) * t ** 1.3), .176 - (.176 - z1) * t, .005 + .007 * math.sin(3 * t) * (1 - .4 * t))[0] for t in (.15, .4, .7, 1)]; bags[RF.choices((0, 1, 2), (80, 11, 9))[0]].add(*lock(P, RF.uniform(.0006, .0012), .0004, lambda p: V3((p.x * .5, -1, 0)), 26, .8, .2))
-for b, mat in zip(bags, HAIRS): onhead(b.done(mat.name, mat))
+    for cnt, off in ((330, .003), (270, .007), (190, .011)):
+        for k in range(cnt): u = (k + R.random()) / cnt; G.append(strand(s, u, off + R.uniform(-.0015, .002), -.36 - .24 * u + R.uniform(-.12, .05))); CO.append(streak(s, u))
+locks('long hair', hair.smooth(np.array(G), 10), 34, hair.RN.uniform(.0025, .0055, len(G)), c=np.array(CO), tip=.22)
+G = []
+for s in (1, -1):
+    for k in range(16):   # loose strands beside the face
+        x0 = R.uniform(.036, .050); x1 = R.uniform(.058, .070); z1 = R.uniform(-.12, .02); P = [dome(V3((s * x0 * 4, -.62, .80)).normalized(), .006)] + [onface(s * (x0 + (x1 - x0) * t), .178 - (.178 - .035) * t, .006 + .006 * math.sin(3 * t))[0] for t in (.12, .4, .7, 1)]; P.append(P[-1] + V3((s * .006, -.004, z1 - .05))); G.append(arr([clear(p, .014) for p in P]))
+front = np.array([[[0, -1, 0]]]); locks('side strands', hair.smooth(np.array(G), 6), 16, .0022, o=front)
+G = []
+for k in range(420):   # short fine hairs along the hairline
+    x = R.uniform(-.062, .062); z = .174 - .052 * (abs(x) / .066) ** 2.2 + R.uniform(-.004, .014); a = onface(x, z, .0002)[0]; g = math.copysign(1, x); l = R.uniform(.7, 1.5); G.append(arr([a, a + V3((g * .006, -.002, .007)) * l, a + V3((g * .014, .004, .013)) * l, a + V3((g * .024, .012, .014)) * l]))
+locks('hairline', np.array(G), 7, .0022, .00005, o=front, stray=.2)
+RF = random.Random(5); G = []
+for k in range(120):   # a light fringe that leaves the middle of the forehead open
+    s = RF.choice((1, -1)); u = RF.random(); x0 = .006 + .022 * u; x1 = .024 + .044 * u ** .8; z1 = .130 - .058 * u ** 1.5 + RF.uniform(-.008, .006)
+    G.append(arr([dome(V3((s * x0, -.62, .74)).normalized(), .003)] + [onface(s * (x0 + (x1 - x0) * t ** 1.3), .176 - (.176 - z1) * t, .004 + .007 * math.sin(3 * t) * (1 - .4 * t))[0] for t in (.15, .4, .7, 1)]))
+locks('fringe', hair.smooth(np.array(G), 4), 11, .0016, .00007, (.84, .08, .08), o=front, tip=.5)
 
 # ---------- fox ears with fluff
 for s in (1, -1):
     E = Matrix.Translation((.047 * s, .008, .206)) @ Matrix.Rotation(math.radians(20 * s), 4, 'Y') @ Matrix.Rotation(math.radians(-14 * s), 4, 'Z')
     def shell(scale, dy, hh): return loft([[E @ V3((scale * .036 * math.cos(a) * (1 - t) ** .72 * (1 + .25 * t), dy + scale * (.020 * math.sin(a) + (.012 if math.sin(a) < 0 else 0) * abs(math.sin(a))) * (1 - t) ** .8 + .010 * t * t, hh * t)) for a in (j / 28 * math.tau for j in range(28))] for t in (k / 16 for k in range(17))], caps=True)
-    onhead(mesh('fox ear', *shell(1, 0, .105), FUR)); onhead(mesh('fox ear inside', *shell(.70, -.0125, .082), PINK)); f = Bag()
-    for k in range(9): x = (k - 4) / 4; f.add(*lock([E @ V3(q) for q in ((x * .021, -.016, -.004), (x * .024, -.026, .018), (x * .013, -.024, .046 - .014 * abs(x)))], .010, .003, lambda p: V3((0, -1, 0)), 12))
-    onhead(f.done('ear fluff', FUR))
+    onhead(mesh('fox ear', *shell(1, 0, .105), FUR)); onhead(mesh('fox ear inside', *shell(.70, -.0125, .082), PINK))
+    eV, _ = shell(1, 0, .105); W = hair.rgb('#f4f0f4'); rows = np.array([tuple(v) for v in eV]).reshape(17, 28, 3); up = np.array(E.to_3x3() @ V3((0, 0, 1))); mid = rows.mean(1, keepdims=True); rn = hair.RN; k, j, a, b = rn.integers(0, 16, 15000), rn.integers(0, 28, 15000), rn.random((15000, 1)), rn.random((15000, 1))
+    q = (rows[k, j] * (1 - a) + rows[k, (j + 1) % 28] * a) * (1 - b) + (rows[k + 1, j] * (1 - a) + rows[k + 1, (j + 1) % 28] * a) * b; o = hair.unit(q - mid[k, 0]); ang = (j + a[:, 0]) / 28 * math.tau; inner = (np.sin(ang) < -.35) & (k < 13); q, o = q[~inner], o[~inner]; l = rn.uniform(.005, .010, (len(q), 1)); t = np.linspace(0, 1, 6)[None, :, None]
+    onhead(hair.grow('ear fur', q[:, None] + (o * .45 + up * .9)[:, None] * l[:, None] * t - o[:, None] * l[:, None] * .15 * t ** 2, .00009, W * .9, W, HM_))
+    L = []
+    for _ in range(150): x = rn.uniform(-1, 1); h = rn.uniform(.6, 1.2); L.append(arr([E @ V3(p) for p in ((x * .024, -.014, -.004), (x * .026, -.024, .016 * h), (x * (.016 - .004 * h), -.026, (.046 - .014 * abs(x)) * h))], 14))
+    onhead(hair.grow('ear fluff', hair.bunch(np.array(L), front, 14, .0022, frizz=.0012), .00008, W, W, HM_))
 
 # ---------- neck and chest
 NV, NF = loft([[V3((rx * math.sin(a), cy - ry * math.cos(a), z)) for a in (j / 40 * math.tau for j in range(40))] for z, rx, ry, cy in [(z, *(lerp_table([(q[0], q[i]) for q in ((1.25, .115, .085, 0), (1.31, .118, .082, 0), (1.35, .112, .070, .002), (1.385, .072, .054, .006), (1.405, .046, .044, .008), (1.43, .040, .040, .006), (1.455, .039, .040, .002), (1.48, .040, .042, 0))], z) for i in (1, 2, 3))) for z in (1.25 + .23 * k / 40 for k in range(41))]])
-tat = bpy.data.images.load(face.neck(OUT + '/neck.png')); tat.pack(); neck = mesh('neck', NV, NF, paint('neck skin', '#f3d3c8', .42, image=tat, skin=.22, coat=.5, bump=.10)); uv = neck.data.uv_layers.new(name='UVMap').data
+tat = bpy.data.images.load(face.neck(OUT + '/neck.png')); tat.pack(); neck = mesh('neck', NV, NF, paint('neck skin', '#f0c8b4', .46, image=tat, skin=.5, coat=.16, bump=.10)); uv = neck.data.uv_layers.new(name='UVMap').data
 for poly in neck.data.polygons:
     for i, l in enumerate(poly.loop_indices): v = poly.vertices[i]; j = v % 40; j = 40 if j == 0 and any(poly.vertices[q] % 40 == 39 for q in range(len(poly.vertices))) else j; uv[l].uv = ((j / 40 + .5) % 1.0001, (neck.data.vertices[v].co.z - 1.25) / .23)
 
 # ---------- white kosode: body
 def torso(a, z, off=0): w, f, b = (lerp_table([(q[0], q[i]) for q in BODY], z) for i in (1, 2, 3)); d = f if math.cos(a) > 0 else b; return V3((math.sin(a) * (w + off), -math.cos(a) * (d + off), z))
-def vee(z): return max(0, (z - 1.292) * .50 - .010 + max(0, z - 1.375) * 1.6)   # half opening of the collar
-tz = [1.02 + .405 * k / 60 for k in range(61)]; TV, TF = loft([[torso(j / 120 * math.tau, z) + V3((0, .0016 * math.sin(z * 95 + 5 * math.sin(j / 120 * math.tau)), 0)) for j in range(120)] for z in tz]); TF = [f for f in TF if not (lambda c: c.y < 0 and abs(c.x) < vee(c.z))(sum((TV[i] for i in f), V3()) / 4)]
+def vee(z): return max(0, (z - 1.292) * .50 - .010 + max(0, z - 1.375) * .5)   # half opening of the collar
+tz = [1.02 + .405 * k / 60 for k in range(61)]; TV, TF = loft([[torso(j / 120 * math.tau, z) + V3((0, .0016 * math.sin(z * 95 + 5 * math.sin(j / 120 * math.tau)), 0)) for j in range(120)] for z in tz]); cut = [v.y < 0 and abs(v.x) < vee(v.z) for v in TV]; TF = [f for f in TF if not all(cut[i] for i in f)]
+for i, v in enumerate(TV):   # points inside the opening move onto its line, so the edge is clean
+    if cut[i]: w_ = lerp_table([(q[0], q[1]) for q in BODY], v.z); TV[i] = torso(math.asin(min(1, vee(v.z) / w_)) * (1 if v.x >= 0 else -1), v.z)
 top = thick(mesh('kosode', TV, TF, WHITE), .004); solid = BVHTree.FromPolygons(TV := [torso(j / 120 * math.tau, z) for z in tz for j in range(120)], loft([[0] * 120] * 61)[1])
 def onbody(x, z, off): h = solid.ray_cast(V3((x, -1, z)), V3((0, 1, 0))); return (h[0] if h[0] else V3((x, -.05, z))) + V3((0, -off, 0))
 def band(s, w, off, mat, name, shift=0):  # collar: from the back of the neck over the shoulder to the other side of the waist; the wearer's left side lies on top
@@ -188,11 +214,11 @@ for s in (1, -1):
     sole = [[V3((x + (.040 - .006 * math.sin(a)) * math.cos(a) * g, y0 - .035 + .125 * math.sin(a) * g, z)) for a in (j / 40 * math.tau for j in range(40))] for z, g in ((0, .97), (.004, 1), (.020, 1), (.024, .97))]; mesh('sandal', *loft(sole, caps=True), STRAW); mesh('sandal strap', *tube([(x - .034, y0 - .02, .026), (x - .018, y0 - .075, .058), (x, y0 - .100, .056), (x + .018, y0 - .075, .058), (x + .034, y0 - .02, .026)], .0055), RED)
 
 # ---------- tail: a core and hundreds of tufts
-TP = [(.02, .10, 1.02), (.10, .22, .88), (.27, .30, .72), (.43, .27, .80), (.50, .22, 1.02), (.44, .20, 1.22), (.36, .20, 1.36)]; TC = spline(TP, 80); trad = lambda t: .022 + .100 * math.sin(math.pi * min(1, t * .98 + .02) ** .85) ** 1.15; mesh('tail', *tube(TP, lambda t: trad(t) * .9, 80, 28), FUR); white, tip = Bag(), Bag()
-for k in range(2600):
-    t = .02 + .955 * (k + .5) / 2600; i = t * 78; q = TC[int(i)].lerp(TC[int(i) + 1], i % 1); d = (TC[int(i) + 1] - TC[int(i)]).normalized(); x = d.orthogonal().normalized(); a = k * 2.39996; o = x * math.cos(a) + d.cross(x) * math.sin(a); r = trad(t); l = R.uniform(.075, .150) * (.55 + 4 * r); w = lambda p, o=o: o
-    (tip if t > .80 + .03 * math.sin(a * 3) else white).add(*lock([q + o * r * .72, q + o * (r + .006) + d * l * .40, q + o * (r + .010) + d * l * .75, q + o * (r * .80 + .004) + d * l * 1.12], (.008 + .05 * r) * R.uniform(.7, 1.2), .003, w, 10, .5, .4))
-white.done('tail fur', FUR); tip.done('tail tip', TIP)
+TP = [(.02, .10, 1.02), (.10, .22, .88), (.27, .30, .72), (.43, .27, .80), (.50, .22, 1.02), (.44, .20, 1.22), (.36, .20, 1.36)]; TC = spline(TP, 80); trad = lambda t: .022 + .100 * math.sin(math.pi * min(1, t * .98 + .02) ** .85) ** 1.15; mesh('tail', *tube(TP, lambda t: trad(t) * .9, 80, 28), FUR); TG, TO, TT, TR = [], [], [], []
+for k in range(3000):
+    t = .02 + .955 * (k + .5) / 3000; i = t * 78; q = TC[int(i)].lerp(TC[int(i) + 1], i % 1); d = (TC[int(i) + 1] - TC[int(i)]).normalized(); x = d.orthogonal().normalized(); a = k * 2.39996; o = x * math.cos(a) + d.cross(x) * math.sin(a); r = trad(t); l = R.uniform(.075, .150) * (.55 + 4 * r); 
+    TG.append(arr([q + o * r * .72, q + o * (r + .004) + d * l * .40, q + o * (r + .012) + d * l * .75, q + o * (r + .004) + d * l * 1.12], 12)); TO.append([tuple(o)]); TT.append(t + .03 * math.sin(a * 3)); TR.append(.003 + .030 * r)
+mix = np.clip((np.repeat(TT, 20) - .76) / .09, 0, 1)[:, None]; W, T = hair.rgb('#f4f0f4'), hair.rgb('#e0603f'); hair.grow('tail fur', hair.bunch(np.array(TG), np.array(TO), 20, TR, tip=.5, frizz=.003, stray=.06), .00020, (W * (1 - mix) + T * mix) * .85, W * (1 - mix) + T * mix, HM_)
 
 # ---------- hair ornament and fox fire
 orn = Bag(); c = skull(math.radians(66), .165, .028)
@@ -207,7 +233,7 @@ glowing = [mesh('fox fire', *flame(.034, .135), FIRE), mesh('fox fire core', *fl
 model = [o for o in scene.objects if o.type == 'MESH' and o not in glowing]; tris = sum(len(p.vertices) - 2 for o in model for p in o.data.polygons)
 bad = [o.name for o in model if not len(o.data.polygons) or not all(math.isfinite(c) for v in o.data.vertices for c in v.co)]; assert not bad, bad
 top_z = max((o.matrix_world @ v.co).z for o in model if o.name == 'head' for v in o.data.vertices); assert 1.6 < top_z < 1.75, top_z
-bpy.ops.wm.save_as_mainfile(filepath=OUT + '/zenko.blend', compress=True) if 'face' in sys.argv[-1] or len(sys.argv) < 4 else None; print('triangles', tris, 'height', round(top_z, 3))
+bpy.ops.wm.save_as_mainfile(filepath=OUT + '/zenko.blend', compress=True) if 'face' in sys.argv[-1] or len(sys.argv) < 4 else None; print('time model', round(time.time() - T0)); print('triangles', tris, 'height', round(top_z, 3))
 def light(kind, loc, look, e, col, size=1): l = bpy.data.lights.new(kind, kind); l.energy = e; l.color = col; o = bpy.data.objects.new(kind, l); o.location = loc; o.rotation_euler = (V3(look) - V3(loc)).to_track_quat('-Z', 'Y').to_euler(); scene.collection.objects.link(o); setattr(l, 'size' if kind == 'AREA' else 'shadow_soft_size', size); return o
 # night street: wet floor, a dark torii, neon tubes far behind, a camera flash in front
 mesh('floor', *loft([[V3((x, y, 0)) for x in (-12, 12)] for y in (-8, 12)], close=False), paint('wet floor', '#0a0a12', .16, bump=.3, bscale=6)); tor = Bag()
@@ -217,14 +243,14 @@ NR, NB, NW = paint('neon red', '#ff2a20', glow=22), paint('neon blue', '#2f7bff'
 for P, mat in (([(-2.6, 5, 1.95), (-.75, 5, 1.80)], NR), ([(.9, 5.5, 1.62), (2.3, 5.5, 1.70)], NB), ([(-2.2, 6, .5), (-2.2, 6, 1.5)], NB), ([(2.7, 5, .3), (2.7, 5, 2.3)], NR), ([(-.9, 7, 2.9), (1.6, 7, 2.9)], NW)): mesh('neon', *tube(P, .035, 6, 12), mat)
 light('AREA', (-2.2, 1.0, 1.9), (0, 0, 1.35), 48, (1, .12, .10), .7); light('AREA', (2.2, 1.0, 1.7), (0, 0, 1.3), 55, (.18, .38, 1), .7); light('AREA', (0, 1.6, 2.7), (0, 0, 1.5), 25, (.75, .8, 1), .6); light('POINT', F, (0, 0, 0), 1.2, (.25, .55, 1), .05)
 w = bpy.data.worlds.new('w'); scene.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.30, .42, .9, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .035
-scene.render.engine = 'CYCLES'; scene.cycles.samples = SAMPLES; scene.cycles.use_denoising = True; scene.cycles.max_bounces = 5; scene.view_settings.view_transform = 'AgX'; scene.view_settings.look = 'AgX - Medium High Contrast'; cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); scene.collection.objects.link(cam); scene.camera = cam; cam.data.dof.use_dof = True
+scene.render.engine = 'CYCLES'; scene.cycles.samples = SAMPLES; scene.cycles.use_denoising = True; scene.cycles.max_bounces = 10; scene.cycles.transmission_bounces = 8; scene.cycles.diffuse_bounces = 4; scene.cycles.glossy_bounces = 5; scene.cycles_curves.shape = 'RIBBONS'; scene.view_settings.view_transform = 'AgX'; scene.view_settings.look = 'AgX - Medium High Contrast'; cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); scene.collection.objects.link(cam); scene.camera = cam; cam.data.dof.use_dof = True
 from PIL import Image, ImageFilter, ImageChops
 def glow(path):  # soft bloom like a night photo
     im = Image.open(path).convert('RGB'); hot = im.point(lambda v: max(0, v - 150) * 2); s = im.width / 1000; im = ImageChops.screen(im, hot.filter(ImageFilter.GaussianBlur(9 * s)).point(lambda v: int(v * .34))); im = ImageChops.screen(im, hot.filter(ImageFilter.GaussianBlur(38 * s)).point(lambda v: int(v * .26))); im.save(path)
 VIEWS = {'mouth': ((-.22, -1.75, 1.52), (0, 0, 1.482), 380, 900, 900, 13), 'eyes': ((-.22, -1.75, 1.60), (0, 0, 1.533), 330, 1200, 600, 13), 'full': ((-.7, -5.2, 1.15), (.09, 0, .88), 82, 1000, 1500, 60), 'face': ((-.22, -1.75, 1.60), (0, 0, 1.525), 135, 1000, 1250, 13), 'back': ((2.4, 4.6, 1.5), (.12, .1, .86), 85, 800, 1200, 60), 'side': ((-4.6, -2.6, 1.3), (.05, 0, .86), 85, 800, 1200, 60)}
 for name in (sys.argv[3].split(',') if len(sys.argv) > 3 else VIEWS):
     loc, look, lens, x, y, power = VIEWS[name]; cam.location = loc; cam.rotation_euler = (V3(look) - V3(loc)).to_track_quat('-Z', 'Y').to_euler(); cam.data.lens = lens;  cam.data.dof.focus_distance = (V3(look) - V3(loc)).length - .08; cam.data.dof.aperture_fstop = 8 if name in ('eyes', 'mouth') else 5.6 if name == 'face' else 2.8; scene.render.resolution_x, scene.render.resolution_y = x, y; scene.render.resolution_percentage = int(os.environ.get('SCALE', 100))
-    flash = light('AREA', V3(loc) + V3((.10, 0, .16)), look, power * 1.0, (1, .96, .94), .10); 
+    flash = light('AREA', V3(loc) + V3((.10, 0, .16)), look, power * .55, (1, .95, .90), .16); key = light('AREA', V3(look) + V3((.95, -1.15, .75)) * (1 if power < 20 else 2.2), look, power * (.95 if power < 20 else 1), (1, .90, .80), .45)
     for o in scene.objects:
         if o.name.startswith(('torii', 'neon')): o.hide_render = name in ('back', 'side')
-    scene.render.filepath = f'{OUT}/{name}.png'; bpy.ops.render.render(write_still=True); glow(scene.render.filepath); bpy.data.objects.remove(flash)
+    scene.render.filepath = f'{OUT}/{name}.png'; bpy.ops.render.render(write_still=True); print('time', name, round(time.time() - T0)); glow(scene.render.filepath); bpy.data.objects.remove(flash); bpy.data.objects.remove(key)

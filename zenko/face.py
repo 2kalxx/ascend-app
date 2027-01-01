@@ -16,9 +16,9 @@ def grow(P, d): P = np.array(P); T = np.gradient(P, axis=0); T /= np.linalg.norm
 def eyeball(path, n=1024, size=.040):
     """White with fine veins, iris with fibres, pupil. The picture is .040 m wide, the iris sits in the middle."""
     g = np.random.default_rng(5); y, x = np.mgrid[0:n, 0:n]; x = (x + .5) / n * size - size / 2; y = size / 2 - (y + .5) / n * size; d = np.hypot(x, y); a = np.arctan2(y, x); mix = lambda A, B, t: A + (np.array(B, float) - A) * np.clip(t, 0, 1)[..., None]
-    im = np.ones((n, n, 3)) * (228, 220, 219); im = mix(im, (205, 150, 145), (d - .0085) / .016)
-    I = .00645; f = np.interp((a + math.pi) / math.tau * 720, np.arange(721), np.r_[(q := np.convolve(g.random(720), [.25, .5, .25], 'same')), q[0]]); f2 = np.interp((a + math.pi) / math.tau * 200, np.arange(201), np.r_[(q := g.random(200)), q[0]]); t = d / I
-    ir = np.ones((n, n, 3)) * (92, 136, 164); ir = mix(ir, (188, 214, 224), (f - .35) * 1.5 * np.clip(1.25 - t, 0, 1)); ir = mix(ir, (46, 72, 98), (f2 - .55) * 1.4); ir = mix(ir, (196, 160, 104), np.exp(-((t - .43) / .09) ** 2) * (.35 + .5 * f)); ir = mix(ir, (20, 30, 44), (t - .74) / .24); ir = mix(ir, (6, 6, 9), (.40 + .015 * f - t) / .03)
+    im = np.ones((n, n, 3)) * (200, 188, 185); im = mix(im, (205, 150, 145), (d - .0085) / .016)
+    I = .0059; f = np.interp((a + math.pi) / math.tau * 720, np.arange(721), np.r_[(q := np.convolve(g.random(720), [.25, .5, .25], 'same')), q[0]]); f2 = np.interp((a + math.pi) / math.tau * 200, np.arange(201), np.r_[(q := g.random(200)), q[0]]); t = d / I
+    ir = np.ones((n, n, 3)) * (84, 112, 128); ir = mix(ir, (168, 188, 194), (f - .35) * 1.5 * np.clip(1.25 - t, 0, 1)); ir = mix(ir, (44, 62, 78), (f2 - .55) * 1.4); ir = mix(ir, (196, 160, 104), np.exp(-((t - .43) / .09) ** 2) * (.35 + .5 * f)); ir = mix(ir, (20, 30, 44), (t - .74) / .24); ir = mix(ir, (6, 6, 9), (.40 + .015 * f - t) / .03)
     im = mix(im, (0, 0, 0), 0 * d) + (ir - im) * np.clip((I - d) / .0005 + .5, 0, 1)[..., None]; v = Image.fromarray(im.clip(0, 255).astype('uint8')); D = ImageDraw.Draw(v, 'RGBA'); R = random.Random(9)
     for k in range(34):
         b = R.uniform(0, math.tau); q = R.uniform(.013, .017); L = []
@@ -29,7 +29,7 @@ FONT = next(iter(glob.glob('/usr/share/fonts/**/*CJK*Bold*', recursive=True) + g
 def ink_text(im, text, at, size, color, a=.8, deg=0, scale=None, blur=.00016):
     k = scale or K; f = ImageFont.truetype(FONT, int(size * k)); w = int(size * k * (len(text) + .6)); m = Image.new('L', (w, int(size * k * 1.6)), 0); ImageDraw.Draw(m).text((size * k * .3, size * k * .1), text, font=f, fill=int(255 * a)); m = m.rotate(deg, expand=True, resample=Image.BICUBIC).filter(ImageFilter.GaussianBlur(blur * k))
     p = px(at) if scale is None else at; im.paste(Image.new('RGB', m.size, color), (int(p[0]), int(p[1])), m)
-def neck(path, w=2048, h=1536, skin='#f3d3c8'):
+def neck(path, w=2048, h=1536, skin='#f0c8b4'):
     """Neck and chest tattoo: waves in blue and red, open towards the chest, with her name in the middle."""
     im = Image.new('RGB', (w, h), skin); t = Image.new('RGB', (w, h), skin); d = ImageDraw.Draw(t); r = 74
     for row in range(-1, h // (r // 2) + 3):
@@ -49,7 +49,13 @@ def lip_lines(path):
     im = Image.new('L', (W, H), 128); d = ImageDraw.Draw(im); k = W / .18; q = lambda p: ((p[0] + .09) * k, (.24 - p[1]) * k)
     for P in creases(random.Random(11)): d.line([q(p) for p in P], fill=30, width=2)
     im.filter(ImageFilter.GaussianBlur(1.3)).save(path); return path
-def make(path, skin='#f3d3c8', iris=('#33485e', '#7fa3bd', '#cfe4ee')):
+def mottle(im, seed=4):
+    """Living skin is never one colour: soft patches of red, yellow and blue, stronger where blood is close to the surface."""
+    g = np.random.default_rng(seed); w, h = im.size; z, x = np.mgrid[0:h, 0:w].astype(np.float32); x = x / w * .18 - .09; z = .24 - z / h * .24; a = np.asarray(im, np.float32).copy(); G = lambda u, v, p, q: np.exp(-((np.abs(x) - u) / p) ** 2 - ((z - v) / q) ** 2)
+    def noise(n): m = Image.fromarray(g.normal(0, 1, (int(n * h / w), n)).astype(np.float32), 'F').resize((w, h), Image.BICUBIC); return np.asarray(m)
+    red = .26 * G(0, .064, .012, .009) + .40 * G(.040, .071, .018, .013) + .18 * G(0, .016, .013, .008) + .22 * G(.014, .061, .006, .006) + .18 * G(.030, .112, .016, .006) + .022 * noise(24) + .020 * noise(90); blue = .10 * G(.027, .084, .013, .005) + .04 * G(.050, .035, .020, .016); light = .007 * noise(60) + .012 * noise(260) + .012 * noise(700)
+    a *= 1 + light[..., None]; a += red[..., None] * np.array([4, -46, -44]) + blue[..., None] * np.array([-44, -30, -8]) + (.16 * G(0, .150, .05, .03))[..., None] * np.array([4, 0, -30]); return Image.fromarray(a.clip(0, 255).astype('uint8'))
+def make(path, skin='#f0c8b4', iris=('#33485e', '#7fa3bd', '#cfe4ee')):
     im = Image.new('RGB', (W * S, H * S), skin); size = im.size
     def layer(draw, color, blur=0, a=1.):
         m = Image.new('L', size, 0); draw(ImageDraw.Draw(m)); m = m.filter(ImageFilter.GaussianBlur(blur * K)) if blur else m; m = m.point(lambda v: int(v * a)); im.paste(Image.new('RGB', size, color), (0, 0), m)
@@ -57,25 +63,26 @@ def make(path, skin='#f3d3c8', iris=('#33485e', '#7fa3bd', '#cfe4ee')):
     def poly(P): return lambda d: d.polygon([px(p) for p in P], fill=255)
     def brush(P, w): # w: thickness along the line
         C = curve(P); t = np.linspace(0, 1, len(C)); r = np.interp(t, np.linspace(0, 1, len(w)), w) / 2; T = np.gradient(C, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True) + 1e-9; N = np.c_[-T[:, 1], T[:, 0]]; return poly(np.vstack([C + N * r[:, None], (C - N * r[:, None])[::-1]]))
+    im = mottle(im.resize((W, H))).resize(size, Image.BICUBIC)
     for s in (1, -1):
         m = lambda P: [((.0318 + (x - .0318) * .86) * s, .0985 + (z - .0985) * .74) for x, z in P]   # calmer, smaller, grown-up eyes
-        layer(oval((.042 * s, .074), .017, .010), '#e8736c', .007, .5); layer(oval((.033 * s, .101), .021, .012), '#c86a70', .004, .42)                                   # blush
+        layer(oval((.042 * s, .074), .017, .010), '#e0766a', .007, .22); layer(oval((.033 * s, .101), .021, .012), '#c0706c', .004, .26)                                   # blush
         up, lo = ([(x * s, z) for x, z in P] for P in rim()); e = lambda d, P, a=0, b=64: [(x * s, z) for x, z in grow(P, d)[a:b:7]]
-        layer(poly(np.vstack([np.array(up), np.array([(x * s, z) for x, z in grow(rim()[0], .0052)])[::-1]])), '#a8505a', .0016, .5)                    # shadow on the lid
-        layer(brush(e(.0052, rim()[0], 24), [0, .0030, .0036, .0010]), '#c22a44', .0013, .6)                                          # red of a shrine fox at the outer corner
+        layer(poly(np.vstack([np.array(up), np.array([(x * s, z) for x, z in grow(rim()[0], .0052)])[::-1]])), '#9a5a58', .0018, .42)                    # shadow on the lid
+        layer(brush(e(.0052, rim()[0], 24), [0, .0030, .0036, .0010]), '#b03044', .0014, .5)                                          # red of a shrine fox at the outer corner
         layer(brush(e(.0046, rim()[0], 4, 62), [0, .0008, .0010, .0008, 0]), '#8a4a4c', .0003, .8)                                      # crease
-        layer(brush([up[0], *e(.0003, rim()[0], 7, 60), up[-1], (.0528 * s, .1006)], [.0004, .0010, .0014, .0018, .0020, .0016, 0]), '#170c10', .0001)   # liner with a wing
+        layer(brush([up[0], *e(.0003, rim()[0], 7, 60), up[-1], (.0528 * s, .1006)], [.0002, .0005, .0008, .0011, .0014, .0011, 0]), '#24141a', .00022)   # liner with a wing
         layer(brush(e(-.0004, rim()[1], 26), [0, .0008, .0012]), '#7a3034', .0004, .75); layer(poly(up + lo[::-1]), '#b8626a', .0003)          # wet pink inside of the lids
-        layer(brush(m([(.0130, .1255), (.0250, .1310), (.0385, .1310), (.0520, .1235)]), [.0016, .0034, .0026, 0]), '#b08f8c', .0011, .38)      # brow
+        layer(brush(m([(.0130, .1255), (.0250, .1310), (.0385, .1310), (.0520, .1235)]), [.0008, .0028, .0024, 0]), '#b08f8c', .0014, .34)      # brow
         layer(brush(m([(.0025, .0625), (.0050, .0632)]), [.0006, .0010]), '#d98a7c', .0002)
     for s in (1, -1): layer(oval((.0052 * s, .0592), .0024, .0012), '#4a1c1c', .0004, .9); layer(brush([(.0128 * s, .0680), (.0146 * s, .0640), (.0118 * s, .0597)], [0, .0012, 0]), '#c88478', .0007, .6)   # nostrils
     rnd = random.Random(3)
-    for k in range(230):                                                                                        # freckles over nose and cheeks
-        x = rnd.gauss(0, .027); z = rnd.gauss(.0785, .0085) - abs(x) * .10; e = rnd.uniform(.00022, .00062)
-        if abs(x) < .062: layer_dot = ImageDraw.Draw(im); a, b = px((x, z)); q = e * K; layer_dot.ellipse([a - q, b - q * .8, a + q, b + q * .8], fill=rnd.choice(['#d99a86', '#cf8a74', '#c27c68']))
+    for k in range(620):                                                                                        # freckles over nose and cheeks
+        x = rnd.gauss(0, .027); z = rnd.gauss(.0785, .0085) - abs(x) * .10; e = rnd.uniform(.00012, .00030) * (1 + 1.1 * rnd.random() ** 5)
+        if abs(x) < .062: layer_dot = ImageDraw.Draw(im, 'RGBA'); a, b = px((x, z)); q = e * K; layer_dot.ellipse([a - q, b - q * .8, a + q, b + q * .8], fill=(*rnd.choice([(176, 112, 84), (164, 98, 72), (188, 126, 98)]), rnd.randint(50, 150)))
     layer(brush([(-.0012, .0790), (.0010, .0700), (.0002, .0655)], [0, .0009, .0004]), '#eaa898', .0004, .8)
-    layer(poly(mouth()), '#c9565c', .0005, .95); layer(poly(np.vstack([curve(LIP_MID), curve(LIP_LOW)[::-1]])), '#d8696c', .0008, .8)
-    for P in creases(random.Random(11)): layer_line = ImageDraw.Draw(im, 'RGBA'); layer_line.line([px(p) for p in P], fill=(150, 40, 52, 46), width=5)
-    layer(brush([(-.0178, .0404), *LIP_MID[1:-1], (.0178, .0404)], [.0002, .0007, .0009, .0007, .0009, .0007, .0002]), '#5c1a26', .0003, .9); layer(oval((0, .0350), .0080, .0024), '#ee9a96', .0018, .45); layer(oval((0, .0245), .0095, .0022), '#c78e84', .0020, .45)
-    ink_text(im, '善狐', (-.0530, .0800), .0095, '#7d2236', .80, 0); ink_text(im, '狐火', (.0080, .1560), .0125, '#a3243a', .75, -8)   # her own tattoos: good fox, fox fire
+    layer(poly(mouth()), '#bd6660', .0011, .88); layer(poly(np.vstack([curve(LIP_MID), curve(LIP_LOW)[::-1]])), '#cc7a70', .0014, .7)
+    for P in creases(random.Random(11)): layer_line = ImageDraw.Draw(im, 'RGBA'); layer_line.line([px(p) for p in P], fill=(140, 56, 58, 34), width=4)
+    layer(brush([(-.0178, .0404), *LIP_MID[1:-1], (.0178, .0404)], [.0002, .0007, .0009, .0007, .0009, .0007, .0002]), '#6a2a2c', .0005, .8); layer(oval((0, .0350), .0080, .0024), '#dc9a8e', .0020, .35); layer(oval((0, .0245), .0095, .0022), '#b88874', .0024, .30)
+    ink_text(im, '善狐', (-.0530, .0800), .0095, '#7d2236', .80, 0); ink_text(im, '狐火', (-.0095, .1470), .0095, '#a3243a', .75, 0)   # her own tattoos: good fox, fox fire
     im = im.resize((W, H), Image.LANCZOS); im.save(path); return path
