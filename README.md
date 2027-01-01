@@ -28,6 +28,10 @@ Install link: https://raw.githubusercontent.com/2kalxx/ascend-app/main/rvg/apk/R
 Idle evolution game – see `primordia/README.md`.
 Install link: https://raw.githubusercontent.com/2kalxx/ascend-app/main/primordia/apk/Primordia.apk
 
+## Hanaso
+Learn real spoken Japanese with Zenko, see `hanaso/README.md`.
+Install link: https://raw.githubusercontent.com/2kalxx/ascend-app/main/hanaso/apk/Hanaso.apk
+
 ## Thousand Lands
 Building game: one map with 1,000 regions, 14 raw goods, cards and a home island – see `lands/README.md`.
 Install link: https://raw.githubusercontent.com/2kalxx/ascend-app/main/lands/apk/ThousandLands.apk
