@@ -1,9 +1,9 @@
 {
-  "web": 101,
+  "web": 102,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/Jadefall.apk",
-  "notes": "Trees, bushes and grass get dark at night",
+  "notes": "From a total bond of 20, two friends fight beside you",
   "packs": [
     "archer-2b2b4e836d.js",
     "arms-bdfb4c87a0.js",

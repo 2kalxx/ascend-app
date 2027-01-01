@@ -25,7 +25,7 @@ function makeBattle(S, ev, R = Math.random) {
     if (mode === 'arena') rival(spec.foe, 0, -8); if (mode === 'bf') { for (let k = 0; k < 9; k++) { const a = k / 9 * ROUND; rival({ cls: k % 7, name: spec.names[k], bp: B.p.bp * (.55 + R() * .6), all: true }, Math.cos(a) * 13, Math.sin(a) * 13); } }
     if (mode === 'story' || mode === 'adv' || mode === 'exp' || mode === 'gi') wave(); if (PLUS[mode]) PLUS[mode].next(B, api); friend(mode); }
   // the chosen friend fights beside the hero in every adventure except duels and mass battles
-  function friend(mode) { const f = FRIENDS[S.x.mate]; if (!f || !open(S, 'friend') || ['arena', 'bf', 'war', 'mirror', 'nem', 'vault'].includes(mode)) return; const e = rival({ cls: f[1], name: f[0], bp: B.p.bp * (.3 + bondLv(S, S.x.mate) * .04), side: 0 }, B.p.x + 2, B.p.z + 1); e.friend = true; }
+  function friend(mode) { if (!open(S, 'friend') || ['arena', 'bf', 'war', 'mirror', 'nem', 'vault'].includes(mode)) return; mates(S).forEach((k, j) => { const f = FRIENDS[k], e = rival({ cls: f[1], name: f[0], bp: B.p.bp * (.3 + bondLv(S, k) * .04), side: 0 }, B.p.x + (j ? -2 : 2), B.p.z + 1); e.friend = true; }); }
   const api = { foe, rival: (...a) => rival(...a), R, S };
   // after a room of the Secret Realm: three blessings, one choice
   function offer() { const l = BLESS.map((_, k) => k); B.offer = [0, 1, 2].map(() => l.splice(Math.floor(R() * l.length), 1)[0]); B.offerT = 6; ev('offer', { l: B.offer }); }
