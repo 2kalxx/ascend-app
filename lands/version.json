@@ -1,7 +1,7 @@
 {
-  "web": 28,
+  "web": 29,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/ThousandLands.apk",
-  "notes": "City wishes can be completed: a counter shows every delivery, then you get a reward"
+  "notes": "Shipyard: build a ship from wood, steel, engines and oil before you can settle on a new island"
 }
