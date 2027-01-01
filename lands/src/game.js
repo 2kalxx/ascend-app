@@ -1,5 +1,5 @@
 // Thousand Lands: screens, touch, sound and saving. Rules are in engine.js, the map in view.js.
-const LANDS_WEB_VERSION = 25, KEY = 'lands', $ = i => document.getElementById(i), now = () => Date.now(), app = self.AppNative, hot = self.claude?.hot;
+const LANDS_WEB_VERSION = 26, KEY = 'lands', $ = i => document.getElementById(i), now = () => Date.now(), app = self.AppNative, hot = self.claude?.hot;
 let S = fresh(now()), v, f, stopped = false, page = null, arg = null, row, cloudOk = false, busy = false, cloudAt = 0, dist = 0, mark = -1, balloon = null, balloonAt = 90, clock = 0, apkUrl = '';
 const UNIT = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc', ...Array.from({ length: 90 }, (_, k) => String.fromCharCode(97 + k / 26, 97 + k % 26))]; function num(x) { if (x < 1000) return x < 10 && x % 1 ? x.toFixed(1) : String(Math.floor(x)); const e = Math.min(UNIT.length - 1, Math.floor(Math.log10(x) / 3 + 1e-9)), y = x / 1000 ** e; return (y < 10 ? y.toFixed(2) : y < 100 ? y.toFixed(1) : Math.floor(y)) + UNIT[e]; }
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]); let uid = 0; const I = (n, c = '') => `<i class="${c}" aria-hidden="true"><svg viewBox="0 0 32 32">${ICONS[n].replace(/ID_/g, 'u' + ++uid + '_')}</svg></i>`;
