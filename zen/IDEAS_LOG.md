@@ -1710,3 +1710,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v567
 - 🎇 New card in the ☰ menu under Progress, Dec 31 to Jan 6: Your 2026 in Zen Drop (time, stages, balls, gates, trophies). January does not change its numbers. Next year it needs the difference to the 2026 totals.
 - 🩺 Health check passed, card tested with a fake clock (tools/test/ty26.js).
+
+## v568
+- 🥇 While a stage is being cleared, the clear button shows which medal is still in reach and the seconds left for it.
+- 🩺 Health check passed.
