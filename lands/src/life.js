@@ -28,7 +28,7 @@ function runTrain(s, f, v, way, sec, t) { if (!train || train.s !== s) { train =
   const stops = s.own.filter(i => sells(s, f, i)); for (const i of stops) waits.set(i, Math.min(FULL, (waits.get(i) || 0) + per(f, v, site(s, i)) * sec)); if (train.rest > 0) { train.rest -= way / SPEED; return; }
   const L = train.line; train.d = Math.min(L.length - 1, train.d + way * train.v); if (train.d < L.length - 1) return; const cut = Math.floor(train.d) - 4; if (cut > 0) { L.splice(0, cut); train.d -= cut; }
   const have = train.load.reduce((a, l) => a + l[1], 0), share = Math.max(FULL / WAGONS, Math.ceil(FULL / Math.max(1, stops.length)));
-  if (!train.to) { train.load.forEach(([g, n], k) => coins.push({ i: 0, x: (k % 3 - 1) * .55, y: -.25 * k, t, n: n * G[g].price * f.pr * (s.wish.g === g ? 2 : 1) })); train.load = []; }
+  if (!train.to) { train.load.forEach(([g, n], k) => coins.push({ i: 0, x: (k % 3 - 1) * .55, y: -.25 * k, t, n: n * priceOf(f, g) * (s.wish.g === g ? 2 : 1) })); train.load = []; }
   else if (train.at !== train.to) { const i = train.at = train.to, g = site(s, i), n = sells(s, f, i) ? Math.min(Math.floor(waits.get(i) || 0), share, FULL - have) : 0; served.add(i); if (n > 0) { waits.set(i, waits.get(i) - n); train.load.push([g, n]); train.rest = STOP; return; } }
   const room = FULL - train.load.reduce((a, l) => a + l[1], 0), ready = () => stops.filter(i => !served.has(i) && waits.get(i) >= 5); let to = ready(); if (!to.length && !train.to) { served.clear(); to = ready(); } train.at = -1;
   if (room > 0 && train.load.length < WAGONS && leg(to)) return; if (train.to && !leg([0])) train = null; }

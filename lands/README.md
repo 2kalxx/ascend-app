@@ -1,21 +1,22 @@
 # Thousand Lands
 
-Idle building game for Android and the browser, for personal use: no purchases, no ads, no account. One big map with 50 regions (4200 sectors) and 233 goods. Every raw good runs through 5 to 10 factories, and cities buy only the 44 finished products. Idea and look follow the genre of *States Builder*, but nothing ever starts over. Name, models and code are our own.
+Idle building game for Android and the browser, for personal use: no purchases, no ads, no account. One big map with 50 regions (4200 sectors) and 14 raw goods. Every line runs through 5 to 7 factories, and the city buys only the 31 finished products; many combine several raw goods. Idea and look follow the genre of *States Builder*, but nothing ever starts over. Name, models and code are our own.
 
 Install: https://raw.githubusercontent.com/2kalxx/ascend-app/main/lands/apk/ThousandLands.apk
 
 ## Files
-- `src/engine.js`: all rules and the fixed map. `view.js`: 3D map (three.js) and moving goods. `game.js`: windows, touch, tips, saving. `index.html`: layout
+- `src/engine.js`: all rules and the fixed map. `view.js`: 3D map (three.js) and moving goods. `hub.js`: cards, chests, advisors and the home island. `game.js`: windows, touch, tips, saving. `index.html`: layout
 - `icons.py`: collects the product pictures into `src/icons.js`. `build.py`: puts everything into `web/index.html`
-- `test/rules.test.js`: rules, saves, and that the map is unchanged. `test/sim.js 90`: a manager playing non-stop (1000 sectors in 9.5 hours, all 4200 in about 72 days, stops after 55 s). `test/money.js`: 2000 random players, money can never run out, break or shrink. `test/screens.js <folder>`: plays in a browser and takes pictures
+- `test/rules.test.js`: rules, saves, and that the map is unchanged. `test/sim.js 90`: a manager playing non-stop (stops after 55 s, prints how long 1000 and all sectors take). `test/money.js`: 2000 random players, money can never run out, break or shrink. `test/names.js`: all scripts share one page, so no name may exist twice. `test/screens.js <folder>`: plays in a browser and takes pictures
 
 ## Rules for updates (saves must never break)
 - A sector's number is its place in `MAP`. Never change, move or reorder existing sectors; the test compares checksums of the first 1000 and of all 4200.
 - The user wants 1000 regions in the long run. New regions: append to `REGION` with raw goods, but keep `grow(N, r2)` and the seats of the first 50 exactly as they are and add the new ring in its own step with its own dice, then add a third checksum. Check the time for `changed()` and `advise()` in test/screens.js while the map grows.
-- New goods: only at the end of `G` (saved by number). `CITY` is `G.length`, so when the list grows, `load()` must move the saved city level, as it does for version 1. Every finished product needs 5 to 10 factories on its longest and shortest way (tested).
+- What stands on a sector is fixed by the baked text `KIND_`, its raw good by the third entry of `REGION`. Version 4 saves (web 24) have the new goods; `modern()` and `settle()` convert older ones.
+- Only 14 raw goods, those of the original (a wish of the user). New products: only at the end of `G` (saved by number), made of goods in the list. `CITY` is `G.length`, so when the list grows, `load()` must move the saved city level. Ready factories (`made`) depend on `ENDS`; the checksums notice when they change. Every finished product needs 5 to 10 factories on its longest and shortest way (tested).
 - Outer regions are "rich": buildings there work faster (`RICH`), and land costs more (`tier`).
 - Pace: run `test/sim.js 400` after every change of prices. The whole way must not get shorter.
-- One city only (sector 0). `MAXMADE` and `MAXRAW` limit buildings of a kind per region; surplus sectors of the grown map (`t0`, `g0`) are shown as empty land.
+- One city only (sector 0). `MAXMADE` and `MAXRAW` limit buildings of a kind per region; prices of products are always `priceOf(f, e)`, which includes cards, advisors and ministries (`boosts`, kept in `BOOST`: delete the entry after every change).
 - Unfinished lines work and fill `S.stock` (`start_`, `store`); as soon as the next factory works, the stock goes to it from the city. `cycle` is the timer of a building: it only bundles goods into rounds, income stays the same.
 - On the screen every sector has free land on all six sides (`FREE`, `GATE` in `view.js`; the rules in `engine.js` don't know about it). Streets (`reroute`) run only over that free land, never through a building; existing streets are preferred.
 - `tidy` moves buildings on building land closer to their partners, only inside their region, and never lowers the income. It runs once for saves from before version 15 (`S.tidy`) and with the button under Products. The manager builds at the `nearest` free place.
@@ -34,9 +35,13 @@ Product pictures: Fluent Emoji Flat by Microsoft, MIT. three.js, MIT. Font: Fred
 ## Life on the map
 `src/life.js` holds only pictures, no rules (the income runs on without waiting for the train): trucks from `TRUCK` pieces of street on, one train that collects up to `FULL` finished products (100 per wagon) at the factories and brings them to the city (`runTrain`, `drawTrain`; sprites taken once from 12 sides by `shoot`), rails, smoke, animals, mill wheels, night, rain and the city model (`GROW` = the levels at which it grows). Vehicles count more than single items (`bulk`), otherwise the map is stuffed. Nothing may cover the city. City wishes (`wish`, `wishPay`) are rules and live in `engine.js`; they only run while the game is open.
 
+## Cards and the home island
+Rules in `engine.js` (`S.meta`), windows in `hub.js`. Stars upgrade 33 cards, elixir 18 advisors, hammers the 6 island buildings. Chests: treasures, complete regions, free every 4 hours. Everything is earned by playing: never real money, no ads. The manager does it all except spending crystals (`autoMeta`). `test/sim.js` uses it too, because it changes the pace a lot. The island picture is taken once per change (`islePic`) with its own renderer, which is thrown away after.
+
 ## Ideas
 - [ ] More regions, a ring at a time, on the way to 1000
 - [ ] Islands behind the coast, reached by ship
+- [x] Cards, chests, advisors and a home island (web 24)
 - [x] Trains and trucks on busy roads (web 22)
 - [x] Cities that grow visibly with their level (web 22)
 - [x] A visible change on buildings every 10 levels: a banner in a new colour (web 21)
