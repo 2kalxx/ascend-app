@@ -51,3 +51,17 @@ Rules in `engine.js` (`S.meta`), windows in `hub.js`. Stars upgrade 33 cards, el
 - [x] Smoke, mill wheels and animals that move (web 22)
 - [x] Statistics: the Products window shows what earns most and its slowest step (web 12)
 - [x] Weather and day and night (web 22)
+
+Road to 1.0 (shown as 1.0 at web 100). Build from the top, one finished piece a day. No empty releases just for the number.
+
+- [ ] Captain's log: a list of all ships and islands, the next harbour, a tap flies there
+- [ ] Every island group gets its own look (snow, jungle, volcano, desert)
+- [ ] Airport: cargo planes to the far islands, built like ships but from aluminium or plastic, chips and fuel
+- [ ] Skyline: the user picks landmarks for the city (stadium, harbour, tower), each with a small bonus
+- [ ] Festivals: spring blossom, summer fair, harvest, winter lights; only looks and gifts, nothing is lost by missing one
+- [ ] Achievements with a trophy hall on the home island
+- [ ] Production book: every product with its whole line, collected like an album
+- [ ] World wonders in several building steps, each step needs many different goods
+- [ ] Space port: rockets and satellites as the last big goal after the islands
+- [ ] Photo mode: hide all buttons and save a picture of the lands
+- [ ] 1.0: a finale when all 1000 regions are owned, with statistics of the whole journey
