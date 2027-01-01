@@ -1,7 +1,7 @@
 {
-  "web": 29,
+  "web": 30,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/ThousandLands.apk",
-  "notes": "Shipyard: build a ship from wood, steel, engines and oil before you can settle on a new island"
+  "notes": "Space port: ten rocket missions, built from your own products"
 }
