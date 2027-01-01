@@ -15,6 +15,7 @@ Install: https://raw.githubusercontent.com/2kalxx/ascend-app/main/lands/apk/Thou
 - Only fields near the screen are drawn (`ground`), flat plates when far away. Check the times in test/screens.js after changes: the full map must not get slower.
 - Prices of islands: `LG`, `RG`, `DEAR`. Costs and income must grow together, or the pace explodes or stops. Test them to the very end: `SAVE=x.json STOP=4200 node test/sim.js 900`, then `START=x.json SECS=500 node test/sim.js 9000`.
 - What stands on a sector is fixed by the baked text `KIND_`, its raw good by the third entry of `REGION`. Version 4 saves (web 24) have the new goods; `modern()` and `settle()` convert older ones.
+- `src/journey.js` holds the windows of the journey. Rules in `engine.js`: `WORKS` (15 steps in `s.works`), `MARKS`, `TROPHY` (`s.won`, tiers 0 to 4), `festival` (calendar of the device), `AIR`/`PLANE` (from that region on planes instead of ships). All saved by number: new entries only at the end. `PLACES` and `SHUT` in `view.js` are the fields without streets. Scenery (`SCENE`, `THEME`) never stands on a street. `photo` hides every label.
 - Space port: `MISSIONS` (saved by number, new ones only at the end), `s.pad` = mission, goods so far, seconds it has been ready. The user launches; the manager does it after 10 minutes. The pad stands on `PAD`, a free field without links for streets. `flight` in `life.js` is only the picture.
 - Ships (a wish of the user): the first landing on an island needs a ship (`SHIP`, `SHIPTIME`, `shipyard`), built one at a time from wood, steel, engines (tools) and oil. The goods are counted from the production, the income stays the same. `s.yard` is the ship being built, `s.sail` the islands with one; an island with owned land needs none. `frontier` leaves out islands without a ship, `harbors` lists them. The manager builds ships by itself when it may buy land.
 - Only 14 raw goods, those of the original (a wish of the user). New products: only at the end of `G` (saved by number), made of goods in the list. `CITY` is `G.length`, so when the list grows, `load()` must move the saved city level. Ready factories (`made`) depend on `ENDS`; the checksums notice when they change. Every finished product needs 5 to 10 factories on its longest and shortest way (tested).
@@ -53,16 +54,10 @@ Rules in `engine.js` (`S.meta`), windows in `hub.js`. Stars upgrade 33 cards, el
 - [x] Statistics: the Products window shows what earns most and its slowest step (web 12)
 - [x] Weather and day and night (web 22)
 
-Road to 1.0 (shown as 1.0 at web 100). Build from the top, one finished piece a day. No empty releases just for the number.
+The road to 1.0 is built (web 30 and 31): space port, captain's log, scenery for every kind of region, cargo planes, landmarks, festivals, trophies, production book, great works, photo mode and the finale. The game calls itself "1.0 preview" until the user says it runs well on the phone; then change the text in Settings to 1.0.
 
-- [ ] Captain's log: a list of all ships and islands, the next harbour, a tap flies there
-- [ ] Every island group gets its own look (snow, jungle, volcano, desert)
-- [ ] Airport: cargo planes to the far islands, built like ships but from aluminium or plastic, chips and fuel
-- [ ] Skyline: the user picks landmarks for the city (stadium, harbour, tower), each with a small bonus
-- [ ] Festivals: spring blossom, summer fair, harvest, winter lights; only looks and gifts, nothing is lost by missing one
-- [ ] Achievements with a trophy hall on the home island
-- [ ] Production book: every product with its whole line, collected like an album
-- [ ] World wonders in several building steps, each step needs many different goods
-- [x] Space port: ten rocket missions from 30 sectors on (web 30)
-- [ ] Photo mode: hide all buttons and save a picture of the lands
-- [ ] 1.0: a finale when all 1000 regions are owned, with statistics of the whole journey
+New ideas (one finished piece a day, wishes of the user first):
+
+- [ ] Fireworks over the city for a finished great work, a complete region and the finale
+- [ ] Spaceport guests: satellites that cross the night sky after mission 3
+- [ ] More landmarks and festival decorations in the city

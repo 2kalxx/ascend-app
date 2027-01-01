@@ -3,7 +3,7 @@ import base64, json, pathlib, re
 R = pathlib.Path(__file__).parent; src = R / 'src'; h = (src / 'index.html').read_text()
 f = base64.b64encode((src / 'fredoka.woff2').read_bytes()).decode()
 h = h.replace('<style>', "<style>@font-face{font-family:Fredoka;font-weight:300 700;src:url(data:font/woff2;base64," + f + ")format('woff2')}\n", 1)
-for name in ('three.min', 'icons', 'engine', 'view', 'life', 'sound', 'hub', 'game'):
+for name in ('three.min', 'icons', 'engine', 'view', 'life', 'sound', 'hub', 'journey', 'game'):
     js = (src / f'{name}.js').read_text(); tag = f'<script src="{name}.js"></script>'
     assert h.count(tag) == 1 and '</script' not in js, name
     h = h.replace(tag, '<script>' + js + '</script>')

@@ -1,7 +1,11 @@
 """Picks the used pictures out of @iconify-json/fluent-emoji-flat (MIT): python3 -I icons.py <icons.json>"""
 import json, re, sys, pathlib
-R = pathlib.Path(__file__).parent / 'src'; d = json.load(open(sys.argv[1])); s = ''.join((R / f).read_text() for f in ('engine.js', 'game.js', 'view.js', 'hub.js'))
+R = pathlib.Path(__file__).parent / 'src'; d = json.load(open(sys.argv[1])); s = ''.join((R / f).read_text() for f in ('engine.js', 'game.js', 'view.js', 'hub.js', 'life.js', 'journey.js'))
 own = {  # drawn for this game
+ 'x-foxwork': '<path fill="#ffb21f" d="M5 4l7 5h8l7-5-1 13-10 11L6 17z"/><path fill="#fff4cf" d="M6 17l10 11 10-11-7 1-3 5-3-5z"/><path fill="#d98a00" d="M7 7l4 3-3 3zM25 7l-4 3 3 3z"/><g fill="#3b2f20"><circle cx="12" cy="15" r="1.500"/><circle cx="20" cy="15" r="1.500"/><circle cx="16" cy="26" r="1.800"/></g>',
+ 'x-light': '<path fill="#8b94a6" d="M7 26h18v4H7z"/><path fill="#fff" d="M12 10h8l2 16H10z"/><path fill="#e8482f" d="M11.600 13h8.800l.5 4h-9.800zM10.700 21h10.600l.5 4H10.200z"/><path fill="#ffe27a" d="M12 6h8v4h-8z"/><path fill="#c4302f" d="M16 1l6 5H10z"/>',
+ 'x-wind': '<path fill="#fff2dc" d="M12 13h8l3 17H9z"/><path fill="#c4472f" d="M16 7l6 6H10z"/><path fill="#7a4a28" d="M14 24h4v6h-4z"/><g fill="#9ab4d0"><path d="M15 13L4 5l3-3 10 10zM17 13l11 8-3 3-10-10zM17 12L9 24l-3-3 9-11zM15 12l8-11 3 3-9 10z"/></g>',
+ 'x-clock': '<path fill="#2f9e6a" d="M16 1l7 8H9z"/><path fill="#d9a066" d="M10 9h12v21H10z"/><circle cx="16" cy="15" r="4.500" fill="#fff"/><path stroke="#26304a" stroke-width="1.300" fill="none" d="M16 12v3h2.500"/><path fill="#7a4a28" d="M14 25h4v5h-4z"/>',
  'x-plank': ''.join(f'<path fill="{b}" d="M{x} {y}l20-5 5 3-20 6z"/><path fill="{c}" d="M{x} {y}l5 4v4l-5-4zM{x+5} {y+4}l20-6v4l-20 6z"/>' for x, y, b, c in [(3, 21, '#e2a765', '#b87a3d'), (3, 15, '#efba7a', '#c98a4a'), (3, 9, '#f7cb90', '#d99a55')]),
  'x-flour': '<path fill="#f3e6cd" d="M9 9c-4 6-5 12-4 18 6 3 16 3 22 0 1-6 0-12-4-18z"/><path fill="#d9c39b" d="M9 9c4 2 10 2 14 0l2-6c-5 2-13 2-18 0z"/><path fill="#b5653a" d="M8 8h16v3H8z"/><path fill="#e0a23a" d="M16 15l3 4-3 5-3-5z"/>',
  'x-fabric': '<rect x="4" y="6" width="24" height="9" rx="4.5" fill="#4a9fd8"/><circle cx="8" cy="10.500" r="4.500" fill="#d6effc"/><circle cx="8" cy="10.500" r="2" fill="#b5743a"/><path fill="#7fc4e8" d="M10 15h18v12l-4-2-5 2-5-2-4 2z"/><path fill="#fff" d="M10 18h18v2H10z"/>',
