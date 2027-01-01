@@ -36,7 +36,7 @@ Product pictures: Fluent Emoji Flat by Microsoft, MIT. three.js, MIT. Font: Fred
 - [ ] Islands behind the coast, reached by ship
 - [ ] Trains and trucks on busy roads
 - [ ] Cities that grow visibly with their level
-- [ ] A visible change on buildings every 10 levels
+- [x] A visible change on buildings every 10 levels: a banner in a new colour (web 21)
 - [ ] City wishes: one city pays double for one product for a while
 - [ ] Smoke, mill wheels and animals that move
 - [x] Statistics: the Products window shows what earns most and its slowest step (web 12)

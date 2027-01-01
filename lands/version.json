@@ -1,7 +1,7 @@
 {
-  "web": 20,
+  "web": 21,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/ThousandLands.apk",
-  "notes": "Counters go up by one for every item that drives into a factory"
+  "notes": "Every building gets a banner, with a new colour every 10 levels"
 }
