@@ -68,7 +68,13 @@ for s in (1, -1):
             t = (k + R.random() * .7) / cnt; t = .10 + .88 * t; x, z = P[int(t * 63)]; a = V3((x * s, ball_y(x * s, z) - .0010, z)); f = l * (.45 + .65 * math.sin(math.pi * min(1, t * .80 + .08))) * R.uniform(.75, 1.12); d = V3((s * (-.40 + 1.30 * t) + R.uniform(-.12, .12), 0, high_))
             lash.add(*tube([a, a + V3((d.x * f * .25, -f * .50, -f * .06 * high_)), a + V3((d.x * f * .55, -f * .82, d.z * f * .16)), a + V3((d.x * f * .82, -f * .92, d.z * f * .52))], lambda t: .00017 * (1 - t) + .00003, 8, 5))
 onhead(wet.done('tear line', paint('tear', '#f0cfcb', .05, coat=1, skin=.3))); onhead(pink.done('eye corner', paint('eye corner', '#d98a88', .2, coat=1, skin=.3)))
-onhead(lash.done('lashes', LASH)); st = Bag()
+onhead(lash.done('lashes', LASH)); brow = Bag(); RB = random.Random(21)   # own dice, so the hair stays as it was
+for s in (1, -1):   # brows from single hairs: upright at the inner end, lying flat towards the temple
+    C = face.curve([((.0318 + (x - .0318) * .86), .0985 + (z - .0985) * .74) for x, z in ((.0130, .1250), (.0250, .1306), (.0385, .1308), (.0530, .1228))], 24)
+    for k in range(210):
+        t = RB.random(); x, z = C[int(t * (len(C) - 1))]; w = np.interp(t, [0, .2, .6, 1], [.0019, .0024, .0017, .0003]); z += RB.uniform(-1, 1) * w; a = math.radians(np.interp(t, [0, .25, .7, 1], [72, 38, 8, -24]) + RB.uniform(-9, 9) - (z - C[int(t * (len(C) - 1))][1]) / w * 12); l = RB.uniform(.0042, .0068) * (1 - .35 * t); q = [onface((x + math.cos(a) * l * f) * s, z + math.sin(a) * l * f, h)[0] for f, h in ((0, -.0002), (.5, .0007), (1, .0004))]
+        brow.add(*tube(q, lambda t: .00013 * (1 - t) + .00003, 6, 4))
+onhead(brow.done('brows', paint('brows', '#8f7f86', .5))); st = Bag()
 for x, z, q in ((-.0092, .0645, .0011), (.0125, .0290, .0012), (-.0125, .0290, .0012), (.0520, .0840, .0011), (.0480, .0800, .0009), (-.0030, .1080, .0012), (.0030, .1080, .0012)): st.add(*ball(onface(x, z, q * .5)[0], q, 14, 9))   # studs
 c = onface(0, .0592)[0]; st.add(*tube([c + V3((.0042 * math.sin(a), -.0006, -.0002 - .0042 * (1 - math.cos(a)))) for a in (math.radians(d) for d in range(-150, 151, 30))][::1], .00055, 40, 8)); onhead(st.done('piercings', STEEL))
 
@@ -81,20 +87,24 @@ def clear(p, off):  # keeps strands outside of neck, shoulders and chest
     w, f, b = (lerp_table([(q[0], q[i]) for q in BODY], z) + off for i in (1, 2, 3)); y = p.y - .012; g = math.hypot(p.x / w, y / (f if y < 0 else b)); return p if g >= 1 else V3((p.x / max(g, .05), y / max(g, .05) + .012, p.z))
 BODY = [(1.02, .150, .118, .098), (1.08, .134, .110, .090), (1.14, .124, .108, .082), (1.20, .128, .119, .082), (1.26, .142, .128, .086), (1.31, .158, .118, .088), (1.345, .166, .098, .086), (1.375, .150, .080, .078), (1.395, .108, .066, .068), (1.410, .070, .056, .062), (1.425, .056, .050, .058)]
 def strand(s, u, off, length, w):  # u 0 = at the forehead, 1 = back of the head
-    e = math.radians(50 + 110 * u); a = V3((s * .012, -math.cos(e), math.sin(e))).normalized(); phi = math.radians(56 + 122 * u ** .85); b = V3((s * math.sin(phi), -math.cos(phi), -.10)).normalized(); P = []
+    e = math.radians(41 + 119 * u); a = V3((s * .012, -math.cos(e), math.sin(e))).normalized(); phi = math.radians(56 + 122 * u ** .85); b = V3((s * math.sin(phi), -math.cos(phi), -.10)).normalized(); P = []
     for k in range(7): t = k / 6; d = a.lerp(b, t).normalized(); d = (d + V3((0, -.16 * math.sin(math.pi * t) * (1 - u) ** 2, .05 * math.sin(math.pi * t)))).normalized(); P.append(dome(d, off + .004 * math.sin(math.pi * t)))
     q = P[-1]; o = V3((b.x, b.y, 0)).normalized(); wob, ph = R.uniform(.002, .009), R.uniform(0, 6)
     for k in range(1, 9): t = k / 8; P.append(clear(q + V3((0, 0, (length - q.z) * t)) + o * (.010 * math.sin(t * 2.5) + wob * math.sin(t * 6 + ph)) + V3((s * (.012 * t - .010 * (1 - u) * t), .035 * t * u, 0)), .012 + off * .7))
     return lock(P, w, .0015, lambda p: V3((p.x, p.y - .004, max(0, p.z - .11) * 1.2)) if p.z > .02 else V3((p.x, p.y + (.02 if p.y > .03 else -.02), 0)), 38, .7, .15, R.uniform(-.5, .5))
 cap = [[skull(j / 90 * math.tau - math.pi, z, .0045) for j in range(90)] for z in [.05 + .183 * (1 - (1 - k / 40) ** 1.5) for k in range(41)]]; cV, cF = loft(cap)
-cF = [f for f in cF if not (lambda c: c.y < .020 and c.z < .200 - .070 * (abs(c.x) / .072) ** 2.2)(sum((cV[i] for i in f), V3()) / 4)]; onhead(mesh('hair cap', cV, cF, HAIR)); bags = [Bag(), Bag(), Bag()]
+cF = [f for f in cF if not (lambda c: c.y < .020 and c.z < .188 - .060 * (abs(c.x) / .072) ** 2.2)(sum((cV[i] for i in f), V3()) / 4)]; onhead(mesh('hair cap', cV, cF, HAIR)); bags = [Bag(), Bag(), Bag()]
 for s in (1, -1):
     for layer, (cnt, off) in enumerate([(300, .005), (230, .010), (150, .015)]):
         for k in range(cnt): u = (k + R.random()) / cnt; bags[R.choices((0, 1, 2), (72, 16, 12))[0]].add(*strand(s, u, off + R.uniform(-.002, .003), -.36 - .24 * u + R.uniform(-.10, .05), R.uniform(.0028, .0062) * (1.6 if layer == 0 else 1)))
     for k in range(11):                                                                                                    # loose strands over the face
         x0 = R.uniform(.030, .050); x1 = R.uniform(.058, .072); z1 = R.uniform(-.12, .02); P = [dome(V3((s * x0 * 4, -.62, .80)).normalized(), .010)] + [onface(s * (x0 + (x1 - x0) * t), .178 - (.178 - .035) * t, .007 + .006 * math.sin(3 * t))[0] for t in (.12, .4, .7, 1)]; P.append(P[-1] + V3((s * .006, -.004, z1 - .05))); P = [clear(p, .016) for p in P]; bags[R.choice((0, 0, 1, 2))].add(*lock(P, R.uniform(.0010, .0024), .0009, lambda p: V3((p.x * .5, -1, 0)), 34, .8, .2))
 for k in range(260):
-    x = R.uniform(-.060, .060); z = .186 - .062 * (abs(x) / .066) ** 2.2 + R.uniform(-.004, .012); a = onface(x, z, .0006)[0]; g = math.copysign(1, x); bags[0].add(*lock([a, a + V3((g * .006, -.002, .007)), a + V3((g * .014, .004, .013)), a + V3((g * .024, .012, .014))], .0011, .0004, lambda p: V3((0, -1, .5)), 8, .6, .3))
+    x = R.uniform(-.060, .060); z = .174 - .052 * (abs(x) / .066) ** 2.2 + R.uniform(-.004, .012); a = onface(x, z, .0006)[0]; g = math.copysign(1, x); bags[0].add(*lock([a, a + V3((g * .006, -.002, .007)), a + V3((g * .014, .004, .013)), a + V3((g * .024, .012, .014))], .0011, .0004, lambda p: V3((0, -1, .5)), 8, .6, .3))
+RF = random.Random(5)
+for k in range(150):   # a light fringe of fine strands that parts in the middle
+    s = RF.choice((1, -1)); u = RF.random(); x0 = .004 + .020 * u; x1 = .016 + .050 * u ** .8; z1 = .134 - .060 * u ** 1.5 + RF.uniform(-.008, .006)
+    P = [dome(V3((s * x0, -.62, .74)).normalized(), .007)] + [onface(s * (x0 + (x1 - x0) * t ** 1.3), .176 - (.176 - z1) * t, .005 + .007 * math.sin(3 * t) * (1 - .4 * t))[0] for t in (.15, .4, .7, 1)]; bags[RF.choices((0, 1, 2), (80, 11, 9))[0]].add(*lock(P, RF.uniform(.0006, .0012), .0004, lambda p: V3((p.x * .5, -1, 0)), 26, .8, .2))
 for b, mat in zip(bags, HAIRS): onhead(b.done(mat.name, mat))
 
 # ---------- fox ears with fluff
