@@ -1,7 +1,7 @@
 {
-  "web": 27,
+  "web": 28,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/ThousandLands.apk",
-  "notes": "Tidy regions: one street per building, main roads to the city, green space and a side for every product"
+  "notes": "City wishes can be completed: a counter shows every delivery, then you get a reward"
 }
