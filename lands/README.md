@@ -1,6 +1,6 @@
 # Thousand Lands
 
-Idle building game for Android and the browser, for personal use: no purchases, no ads, no account. One big map with 50 regions (4200 sectors) and 14 raw goods. Every line runs through 5 to 7 factories, and the city buys only the 31 finished products; many combine several raw goods. Idea and look follow the genre of *States Builder*, but nothing ever starts over. Name, models and code are our own.
+Idle building game for Android and the browser, for personal use: no purchases, no ads, no account. One big map with 1,000 regions (19,365 sectors: 50 on the land, 950 islands reached by ship) and 14 raw goods. Every line runs through 5 to 7 factories, and the city buys only the 31 finished products; many combine several raw goods. Idea and look follow the genre of *States Builder*, but nothing ever starts over. Name, models and code are our own.
 
 Install: https://raw.githubusercontent.com/2kalxx/ascend-app/main/lands/apk/ThousandLands.apk
 
@@ -10,8 +10,10 @@ Install: https://raw.githubusercontent.com/2kalxx/ascend-app/main/lands/apk/Thou
 - `test/rules.test.js`: rules, saves, and that the map is unchanged. `test/sim.js 90`: a manager playing non-stop (stops after 55 s, prints how long 1000 and all sectors take). `test/money.js`: 2000 random players, money can never run out, break or shrink. `test/names.js`: all scripts share one page, so no name may exist twice. `test/screens.js <folder>`: plays in a browser and takes pictures
 
 ## Rules for updates (saves must never break)
-- A sector's number is its place in `MAP`. Never change, move or reorder existing sectors; the test compares checksums of the first 1000 and of all 4200.
-- The user wants 1000 regions in the long run. New regions: append to `REGION` with raw goods, but keep `grow(N, r2)` and the seats of the first 50 exactly as they are and add the new ring in its own step with its own dice, then add a third checksum. Check the time for `changed()` and `advise()` in test/screens.js while the map grows.
+- A sector's number is its place in `MAP`. Never change, move or reorder existing sectors; the test compares checksums of the first 1000, of the land (4200, `MAIN`) and of everything with its ferries.
+- All 1000 regions the user wished for are there. Islands (`ISLES`, from region `LANDS` on) are made by their own dice at the end of `MAP`. `h.f` are ferries to other land: they count for buying (`reached`, `frontier`), not for the neighbour bonus. In `view.js` a ferry is a row of points in the sea (from `SEA0` on, pieces from `LAND0` on); whatever drives there is drawn as a ship. The train stays on the land.
+- Only fields near the screen are drawn (`ground`), flat plates when far away. Check the times in test/screens.js after changes: the full map must not get slower.
+- Prices of islands: `LG`, `RG`, `DEAR`. Costs and income must grow together, or the pace explodes or stops. Test them to the very end: `SAVE=x.json STOP=4200 node test/sim.js 900`, then `START=x.json SECS=500 node test/sim.js 9000`.
 - What stands on a sector is fixed by the baked text `KIND_`, its raw good by the third entry of `REGION`. Version 4 saves (web 24) have the new goods; `modern()` and `settle()` convert older ones.
 - Only 14 raw goods, those of the original (a wish of the user). New products: only at the end of `G` (saved by number), made of goods in the list. `CITY` is `G.length`, so when the list grows, `load()` must move the saved city level. Ready factories (`made`) depend on `ENDS`; the checksums notice when they change. Every finished product needs 5 to 10 factories on its longest and shortest way (tested).
 - Outer regions are "rich": buildings there work faster (`RICH`), and land costs more (`tier`).
@@ -39,8 +41,7 @@ Product pictures: Fluent Emoji Flat by Microsoft, MIT. three.js, MIT. Font: Fred
 Rules in `engine.js` (`S.meta`), windows in `hub.js`. Stars upgrade 33 cards, elixir 18 advisors, hammers the 6 island buildings. Chests: treasures, complete regions, free every 4 hours. Everything is earned by playing: never real money, no ads. The manager does it all except spending crystals (`autoMeta`). `test/sim.js` uses it too, because it changes the pace a lot. The island picture is taken once per change (`islePic`) with its own renderer, which is thrown away after.
 
 ## Ideas
-- [ ] More regions, a ring at a time, on the way to 1000
-- [ ] Islands behind the coast, reached by ship
+- [x] 1000 regions: 950 islands behind the coast, reached by ship (web 25)
 - [x] Cards, chests, advisors and a home island (web 24)
 - [x] Trains and trucks on busy roads (web 22)
 - [x] Cities that grow visibly with their level (web 22)
