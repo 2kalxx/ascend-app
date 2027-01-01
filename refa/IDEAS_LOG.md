@@ -1,7 +1,7 @@
 # ReFa Trainer – Ideen & Update-Log
 
 ## Ideen-Backlog (für die täglichen Updates)
-- Mehr Fragen für Themen mit nur 5 Fragen (noch offen u. a. GL4, GL5, GL7, GL12, GL14, GL20, WiSo1, WiSo3, WiSo5, WiSo6, WiSo8–11, RAW2)
+- Mehr Fragen für Themen mit nur 5 Fragen (noch offen u. a. VK6, VK9, VK10, VK17, VK28, WiSo10, WiSo11, RAW2)
 - Lernzettel-Ansicht pro Thema (Kernwissen + Merksatz aus Alex' Lernzettel)
 - Werte 2027 noch aktualisieren: Pfändungsfreigrenze (Juli)
 - RVG-Rechner erweitern: GKG-Gerichtskosten
@@ -9,6 +9,7 @@
 - Lückentext-Modus für Paragraphen
 
 ## Erledigt
+- 2027-01-01 v27: 14 neue Fragen für Themen mit nur 5 Fragen (Melderegister, Erbquoten, Fremdgeld, Konferenz, Skonto, Telefonnotiz, Nachfrage, Beitragsbemessungsgrenze, BNE, Güterarten, Vorstellungsgespräch, Generationenvertrag) – jetzt 1262 Fragen
 - 2026-12-31 v26: Rechtsänderung ab 01.01.2027: Kinderlosenzuschlag in der Pflegeversicherung 0,9 statt 0,6 % – 2 Fragen aktualisiert, 3 neue dazu · 12 neue Fragen für Themen mit nur 5 Fragen (Rückabwicklung, Terminsverlegung, Zwangssicherungshypothek, Gegenstandswert, Hebegebühr, Bezugspreis, Gewinn) – jetzt 1248 Fragen
 - 2026-12-30 v25: RVG-Rechner erweitert – 6 neue Aufgabentypen: Erhöhungsgebühr Nr. 1008 VV (Ehepaar außergerichtlich, 3 Kläger mit Termin), Anrechnung Vorbem. 3 Abs. 4 VV (auf Nr. 3100, mit 0,75-Grenze, auf Nr. 3305, Klage mit Termin) + 2 Merkregeln
 - 2026-12-29 v24: 14 neue Fragen für Themen mit nur 5 Fragen (RAW33 ×3: Cousin 4. Grad, Verlobte, Belehrung § 383 Abs. 2; RAW31: § 595 ZPO; RAW21 ×2: § 78 Abs. 4, Parteiprozess AG; RAW22: § 52 ZPO; RAW24: § 322 ZPO; WiSo24 ×3: § 9 BetrVG, § 7 BetrVG, Zweitstimme; GL13 Laissez-faire; GL15 alphanumerisch; GL24 Eisenhower) – jetzt 1233 Fragen
