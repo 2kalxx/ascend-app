@@ -25,7 +25,7 @@
 - [ ] Eternal Garden (chapter 8) gets its own monsters instead of recoloured ones
 - [ ] The rival's lines after ten wins, and a new look for the rival
 - [x] A second friend slot from total bond 20 (web 102)
-- [ ] A black and white Taiji circle with a golden fire edge on the ground for the strongest skill, about 1.2 seconds (original)
+- [x] A black and white Taiji circle with a golden fire edge on the ground for the strongest skill, about 1.2 seconds (original) (done in 103)
 - [ ] EXP Instance: a stone arena high above the clouds as its own place (original)
 
 ## Videos of the original still to study

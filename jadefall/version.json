@@ -1,9 +1,9 @@
 {
-  "web": 102,
+  "web": 103,
   "apk": 1,
   "minApk": 1,
   "apkPath": "apk/Jadefall.apk",
-  "notes": "From a total bond of 20, two friends fight beside you",
+  "notes": "Your strongest skill opens a golden Taiji circle on the ground",
   "packs": [
     "archer-2b2b4e836d.js",
     "arms-bdfb4c87a0.js",
