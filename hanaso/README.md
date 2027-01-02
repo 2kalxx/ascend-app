@@ -19,7 +19,7 @@ Release: raise `"web"` in `version.json` and `HANASO_WEB_VERSION` in `src/app.js
 Speech recognition is the phone's own: it notices wrong words and forms, not accent. Free talk needs the person's own Gemini key, which stays on the phone. All talks and memories are kept in the app's storage; the newest 40 messages and up to 400 memories go along with each message.
 
 ## Ideas (one per day, user wishes first)
-- [ ] Lesson: phone calls and making an appointment
+- [x] Lesson: phone calls and making an appointment
 - [ ] Lesson: あげる, くれる, もらう (giving and getting)
 - [ ] Lesson: because and so: から, ので, し
 - [ ] Lesson: if and when: たら, なら, ば
