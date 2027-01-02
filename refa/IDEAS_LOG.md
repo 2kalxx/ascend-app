@@ -1,7 +1,7 @@
 # ReFa Trainer – Ideen & Update-Log
 
 ## Ideen-Backlog (für die täglichen Updates)
-- Mehr Fragen für Themen mit nur 5 Fragen (noch offen u. a. VK6, VK9, VK10, VK17, VK28, WiSo10, WiSo11, RAW2)
+- Mehr Fragen für Themen mit nur 5 Fragen (noch offen u. a. VK2, VK15, VK22, VK23, VK26, VK27, VK30, VK31, RAW2, GL28, WiSo30, RAW53)
 - Lernzettel-Ansicht pro Thema (Kernwissen + Merksatz aus Alex' Lernzettel)
 - Werte 2027 noch aktualisieren: Pfändungsfreigrenze (Juli)
 - RVG-Rechner erweitern: GKG-Gerichtskosten
@@ -9,6 +9,7 @@
 - Lückentext-Modus für Paragraphen
 
 ## Erledigt
+- 2027-01-02 v28: 14 neue Fragen für Themen mit nur 5 Fragen (Beratungsgebühr, Nr. 1008 VV, Kostenfestsetzung, vorzeitige Beendigung, Hebegebühr, § 14 RVG, Fahrtkosten, OHG-Gewinn, Güterarten) – jetzt 1276 Fragen
 - 2027-01-01 v27: 14 neue Fragen für Themen mit nur 5 Fragen (Melderegister, Erbquoten, Fremdgeld, Konferenz, Skonto, Telefonnotiz, Nachfrage, Beitragsbemessungsgrenze, BNE, Güterarten, Vorstellungsgespräch, Generationenvertrag) – jetzt 1262 Fragen
 - 2026-12-31 v26: Rechtsänderung ab 01.01.2027: Kinderlosenzuschlag in der Pflegeversicherung 0,9 statt 0,6 % – 2 Fragen aktualisiert, 3 neue dazu · 12 neue Fragen für Themen mit nur 5 Fragen (Rückabwicklung, Terminsverlegung, Zwangssicherungshypothek, Gegenstandswert, Hebegebühr, Bezugspreis, Gewinn) – jetzt 1248 Fragen
 - 2026-12-30 v25: RVG-Rechner erweitert – 6 neue Aufgabentypen: Erhöhungsgebühr Nr. 1008 VV (Ehepaar außergerichtlich, 3 Kläger mit Termin), Anrechnung Vorbem. 3 Abs. 4 VV (auf Nr. 3100, mit 0,75-Grenze, auf Nr. 3305, Klage mit Termin) + 2 Merkregeln
