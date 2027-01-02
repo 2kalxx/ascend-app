@@ -1,7 +1,7 @@
 {
-  "web": 568,
+  "web": 569,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/ZenDrop.apk",
-  "notes": "v568: v1.3.5: Medal timer on the clear button"
+  "notes": "v569: v1.3.6: See when offline earnings are full"
 }

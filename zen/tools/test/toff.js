@@ -1,0 +1,8 @@
+// The offline earnings row says when they are full: fake clock, 4 h at the start, also past midnight. node toff.js [screenshot]
+const {chromium}=require('playwright'),path=require('path'),assert=require('assert');
+(async()=>{ const b=await chromium.launch(), c=await b.newContext({viewport:{width:412,height:915},timezoneId:'Europe/Berlin',locale:'en-GB'}), p=await c.newPage(), errs=[]; p.on('pageerror',e=>errs.push(e.message));
+ await p.clock.install({time:new Date('2027-01-02T22:30:00+01:00')}); await p.addInitScript(()=>localStorage.setItem('zen_state_v3',JSON.stringify({v:3,intro:1,coins:1e9,total:5e12,unlocked:12,best:12})));
+ await p.goto('file://'+path.resolve(__dirname,'../../web/index.html')); await p.waitForTimeout(7000);
+ const t=await p.evaluate(()=>{ document.getElementById('layer').innerHTML=''; document.getElementById('menuB').click(); let x=null; const look=()=>x=[...document.querySelectorAll('#layer .srow')].find(e=>/Offline earnings/.test(e.textContent)); look(); if(!x) for(const b of [...document.querySelectorAll('#layer .menu button')].filter(b=>/Progress/.test(b.textContent)).slice(0,1)){ b.click(); look(); } if(x) x.scrollIntoView({block:'center'}); return [x&&x.textContent,+(x&&x.textContent.match(/up to (\d+)h/)||[])[1]]; });
+ if(process.argv[2]) await p.screenshot({path:process.argv[2]}); const h=(22.5+t[1])%24, hm=String(Math.floor(h)).padStart(2,'0')+':'+(h%1?'30':'00');
+ assert(t[0]&&t[0].includes('full at Sun '+hm),JSON.stringify(t)+hm); assert.deepEqual(errs,[]); console.log('offline row ok',hm); await b.close(); })().catch(e=>{ console.error(e.message); process.exit(1); });

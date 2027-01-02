@@ -1714,3 +1714,7 @@ Removed the leftover colour-ball drop rings (white/cyan/… circles at the top a
 ## v568
 - 🥇 While a stage is being cleared, the clear button shows which medal is still in reach and the seconds left for it.
 - 🩺 Health check passed.
+
+## v569
+- 🌙 The Offline earnings row in the ☰ menu says at what time they are full if you close the game now.
+- 🩺 Health check passed, the row tested with a fake clock past midnight (tools/test/toff.js).
