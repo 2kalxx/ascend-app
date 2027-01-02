@@ -8,7 +8,8 @@ Goal: the look of a glossy, hyper-real night portrait with a camera flash: silve
 - [x] Day 4, upper face: lower hairline, a light fringe of fine strands, brows from single hairs
 - [x] Day 5, hair and a more realistic face (wish of the user): real single hairs for head, ears and tail (`hair.py`), pink and blue streaks, warm skin with pores, uneven colour and down, softer lips, brows and liner, real iris size, side light, clean collar edge
 - [x] Day 6, wishes of the user: softer nose, hair in natural waving locks with flyaways, more beautiful eyes (almond shape, richer iris, longer fine lashes)
-- [ ] Face, next round: philtrum, a little asymmetry, real nostrils, lips with a softer lower edge
+- [x] Day 7, face: philtrum, a little asymmetry, real nostrils, lips with softer edges
+- [ ] Hair: remove the two flat pale strips beside the parting, hide the dark parting line under short hairs
 - [ ] Kosode with the method of outfit.py: real folds, thickness, stitches, sleeves without the hard shoulder and cuff line
 - [ ] Ears: veins and piercings
 - [ ] Neck tattoo with a koi of her own, soft edges like real ink; tattoos on the hands

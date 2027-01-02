@@ -26,6 +26,8 @@
 - [ ] The rival's lines after ten wins, and a new look for the rival
 - [x] A second friend slot from total bond 20 (web 102)
 - [x] A black and white Taiji circle with a golden fire edge on the ground for the strongest skill, about 1.2 seconds (original) (done in 103)
+- [ ] Awakened form: a tall golden spirit warrior rises behind you and strikes with your skill (video, about 3 seconds)
+- [ ] Ice bosses: a wide cyan frost circle with swirling ice before their big strike (video)
 - [ ] EXP Instance: a stone arena high above the clouds as its own place (original)
 
 ## Videos of the original still to study
@@ -33,7 +35,7 @@ Format: YouTube ID, from second
 
 - [x] HCQsrmpK2hE 0
 - [x] L9-dn3IvZzw 900
-- [ ] naw9uM0reZg 900
+- [x] naw9uM0reZg 900 (upright version with other menus, maybe a sister game: use only as a hint)
 - [ ] iop_1UcMNK4 0
 - [ ] ucSZ2dzTqZM 0
 - [ ] ZqeABMU12PI 0
