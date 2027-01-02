@@ -1,7 +1,7 @@
 {
-  "web": 1,
+  "web": 2,
   "apk": 2,
   "minApk": 1,
   "apkPath": "apk/LiftRank.apk",
-  "notes": "App update: checks & installs updates automatically when opened"
+  "notes": "Tap a personal record under History to see your progress curve"
 }

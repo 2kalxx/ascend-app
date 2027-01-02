@@ -59,7 +59,7 @@ svg .m{transition:fill .4s}
 <script>
 (function(){
 "use strict";
-const LIFTRANK_WEB_VERSION = 1; // bump on every web update (the Android app reads this)
+const LIFTRANK_WEB_VERSION = 2; // bump on every web update (the Android app reads this)
 const NATIVE = (typeof window.AppNative!=="undefined") ? window.AppNative : null;
 
 /* ================= ranks ================= */
@@ -382,6 +382,24 @@ function showRankUp(list){
   el.querySelector("button").onclick=()=>el.remove(); setTimeout(()=>el.remove(),6000);
 }
 
+/* ---------- progress of one exercise: the best set of every day it was trained ---------- */
+function progressOf(id){ const ex=EXB[id], day={};
+  const add=(d,st)=>{ const v=ex.kind==="r"||ex.kind==="t"?+st.reps||0:e1rm(+st.kg||0,+st.reps||0); if(d&&v>0&&!(day[d]>=v)) day[d]=v; };
+  (state.baseline||[]).forEach(b=>{ if(b.ex===id) add(b.date,b); });
+  state.workouts.forEach(w=>w.ex.forEach(e=>{ if(e.id===id) e.sets.forEach(st=>{ if(st.done) add(w.date,st); }); }));
+  return Object.entries(day).sort((a,b)=>a[0]<b[0]?-1:1); }
+function openProgress(id){ const ex=EXB[id], all=progressOf(id), P=all.slice(-20), wt=ex.kind==="w"||ex.kind==="d", unit=wt?unitL():ex.kind==="t"?"s":"reps", show=v=>wt?showW(v):v;
+  if(!P.length) return; const V=P.map(p=>p[1]), hi=Math.max(...V), lo=Math.min(...V), pad_=(hi-lo)||hi*.1||1, a=Math.max(0,lo-pad_*.25), z=hi+pad_*.15, X=i=>P.length<2?160:34+i*(276/(P.length-1)), Y=v=>112-(v-a)/(z-a)*96;
+  const first=all[0][1], last=all[all.length-1][1], diff=last-first, pct=Math.round(diff/first*100);
+  sheet(`<div class="row between"><h2 style="margin:0">${esc(ex.name)}</h2><button class="chip" id="k" aria-label="Close">✕</button></div>
+    <p class="small mut" style="margin:4px 0 10px">${wt?"Estimated one-rep max":ex.kind==="t"?"Longest hold":"Most reps"} per training day${all.length>P.length?", last "+P.length:""}</p>
+    <svg viewBox="0 0 320 134" width="100%" role="img" aria-label="From ${show(first)} to ${show(last)} ${unit}"><line x1="34" x2="312" y1="${Y(hi)}" y2="${Y(hi)}" stroke="var(--line)"/><line x1="34" x2="312" y1="${Y(lo)}" y2="${Y(lo)}" stroke="var(--line)"/>
+      <text x="29" y="${Y(hi)+4}" font-size="10" text-anchor="end" fill="var(--mut)">${show(hi)}</text>${hi>lo?`<text x="29" y="${Y(lo)+4}" font-size="10" text-anchor="end" fill="var(--mut)">${show(lo)}</text>`:""}
+      ${P.length>1?`<polyline points="${P.map((p,i)=>X(i)+","+Y(p[1])).join(" ")}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`:""}${P.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p[1])}" r="${p[1]===hi?4.5:3}" fill="${p[1]===hi?"var(--acc2)":"var(--acc)"}"/>`).join("")}
+      <text x="${P.length>1?34:160}" y="130" font-size="10" text-anchor="${P.length>1?"start":"middle"}" fill="var(--mut)">${fmtDate(P[0][0])}</text>${P.length>1?`<text x="312" y="130" font-size="10" text-anchor="end" fill="var(--mut)">${fmtDate(P[P.length-1][0])}</text>`:""}</svg>
+    <div class="row" style="gap:8px;margin-top:10px"><div class="card center" style="flex:1;padding:10px"><b>${show(hi)} ${unit}</b><div class="tiny mut">${all.length>P.length?"BEST SHOWN":"BEST"}</div></div><div class="card center" style="flex:1;padding:10px"><b style="color:${diff>0?"var(--ok)":"inherit"}">${all.length<2?"–":(pct>0?"+":"")+pct+" %"}</b><div class="tiny mut">SINCE START</div></div><div class="card center" style="flex:1;padding:10px"><b>${all.length}</b><div class="tiny mut">TRAINING DAYS</div></div></div>
+    ${all.length<2?'<p class="small mut center" style="margin-top:12px">Train it once more to see your curve.</p>':""}`,s=>s.querySelector("#k").onclick=closeSheet); }
+
 /* ---------- history ---------- */
 function renderHistory(){
   const ws=state.workouts.slice().reverse(), best=bestPerExercise();
@@ -394,10 +412,11 @@ function renderHistory(){
       <div class="card center" style="flex:1;padding:12px"><b style="font-size:22px">${wk[wk.length-1][1]}</b><div class="tiny mut">THIS WEEK</div></div></div>
     <h2>Workouts per week</h2><div class="card"><div class="row" style="align-items:flex-end;gap:6px;height:100px">${wk.map(([k,v],i)=>`<div style="flex:1;text-align:center"><div style="height:${Math.round(v/mx*76)}px;min-height:3px;background:${i===wk.length-1?"var(--acc)":"#3a3546"};border-radius:6px 6px 2px 2px"></div><div class="tiny mut" style="margin-top:3px">${new Date(k).getDate()}.${new Date(k).getMonth()+1}</div></div>`).join("")}</div></div>
     <h2>Personal records</h2><div class="card" style="padding:4px 14px">${Object.keys(best).length?Object.entries(best).sort((a,b)=>levelFor(EXB[b[0]],b[1].v)-levelFor(EXB[a[0]],a[1].v)).map(([id,b])=>{ const ex=EXB[id], L=levelFor(ex,b.v);
-      return `<div class="exrow" style="cursor:default">${badge(L,30)}<div style="flex:1"><b>${esc(ex.name)}</b><div class="tiny mut">${ex.kind==="r"?b.set.reps+" reps":ex.kind==="t"?b.set.reps+" s":showW(b.set.kg)+" "+unitL()+" × "+b.set.reps+" · 1RM ≈ "+showW(e1rm(+b.set.kg,+b.set.reps))+" "+unitL()}</div></div><span class="small" style="color:${rankOf(L).color};font-weight:800">${rankOf(L).label}</span></div>`; }).join(""):'<p class="small mut" style="padding:12px 0">No records yet.</p>'}</div>
+      return `<button class="exrow" data-prog="${id}" aria-label="${esc(ex.name)}: show progress">${badge(L,30)}<div style="flex:1"><b>${esc(ex.name)}</b><div class="tiny mut">${ex.kind==="r"?b.set.reps+" reps":ex.kind==="t"?b.set.reps+" s":showW(b.set.kg)+" "+unitL()+" × "+b.set.reps+" · 1RM ≈ "+showW(e1rm(+b.set.kg,+b.set.reps))+" "+unitL()}</div></div><span class="small" style="color:${rankOf(L).color};font-weight:800">${rankOf(L).label}</span><span class="mut">›</span></button>`; }).join(""):'<p class="small mut" style="padding:12px 0">No records yet.</p>'}</div>
     <h2>Past workouts</h2>${ws.length?ws.map(w=>`<div class="card" style="margin-bottom:9px;padding:12px 14px"><div class="row between"><b>${fmtDate(w.date)}</b><span class="tiny mut">${w.mins} min</span></div>
       ${w.ex.map(e=>`<div class="small" style="margin-top:4px"><span class="mut">${esc(EXB[e.id]?EXB[e.id].name:e.id)}:</span> ${e.sets.map(s=>EXB[e.id]&&EXB[e.id].kind==="t"?s.reps+"s":(+s.kg?showW(+s.kg)+"×":"")+s.reps).join(", ")}</div>`).join("")}
       <button class="tiny mut" data-delw="${w.id}" style="margin-top:6px">Delete</button></div>`).join(""):'<p class="small mut">No workouts yet.</p>'}`;
+  $app.querySelectorAll("[data-prog]").forEach(b=>b.onclick=()=>openProgress(b.dataset.prog));
   $app.querySelectorAll("[data-delw]").forEach(b=>b.onclick=()=>sheet(`<p style="margin-bottom:14px">Delete this workout? Ranks are recalculated.</p><div class="row"><button class="btn ghost full" id="k">Keep</button><button class="btn bad full" id="d">Delete</button></div>`,s=>{s.querySelector("#k").onclick=closeSheet;s.querySelector("#d").onclick=()=>{state.workouts=state.workouts.filter(w=>w.id!==b.dataset.delw);save();closeSheet();render();};}));
 }
 
@@ -485,7 +504,7 @@ if(state&&state.active){ workout=state.active; }
 render(); nativeSync();
 try{ const seen=+localStorage.getItem("liftrank_seen_ver")||0; if(state&&seen&&seen<LIFTRANK_WEB_VERSION) setTimeout(()=>toast("✨ LiftRank updated"),400); localStorage.setItem("liftrank_seen_ver",String(LIFTRANK_WEB_VERSION)); }catch(e){}
 window.addEventListener("focus",()=>{ if(state&&state.setup) render(); });
-window.__lr={get state(){return state;},muscleLevels,levelFor,EXB,rankOf,valueForLevel};
+window.__lr={get state(){return state;},muscleLevels,levelFor,EXB,rankOf,valueForLevel,progressOf};
 })();
 </script>
 </body>
